@@ -217,8 +217,8 @@ jobs:
           RUNNER_SERVICE_URL: http://127.0.0.1:8787
           CONFORMANCE_RUNNER: service
         run: |
-          node code-runner/scripts/images.js dispatch --addr 127.0.0.1:8787 &
-          until curl -sf http://127.0.0.1:8787/health; do sleep 1; done
+          node code-runner/scripts/images.js dispatch --addr 127.0.0.1:8787 > dispatch.log 2>&1 &
+          timeout 180 sh -c 'until curl -sf http://127.0.0.1:8787/health; do sleep 1; done' || { cat dispatch.log; exit 1; }
           npx jest -c jest.conformance.config.js test/conformance/python.test.ts test/conformance/java.test.ts
           npx jest -c jest.conformance.config.js test/conformance/controls.test.ts -t "Python |Java "
 
