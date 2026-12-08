@@ -6,7 +6,7 @@ import { performance } from 'perf_hooks';
 import { LanguageName } from 'utils/constants/lesson';
 import { LanguageRuntime, Limits } from '../runtimes/types';
 import { RunOutcome } from '../verdict';
-import { COMPILE_SECONDS, internalError, outcomeFromOutputs } from './runScript';
+import { COMPILE_SECONDS, internalError, outcomeFromOutputs } from './runner';
 
 // Runs a program with this machine's own Node.js and Python, for people
 // without Docker (CODE_RUNNER=system), and reports it the way

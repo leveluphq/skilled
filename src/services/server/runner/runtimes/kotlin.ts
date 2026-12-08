@@ -701,10 +701,10 @@ export const kotlinRuntime: LanguageRuntime = {
   // The JVM needs more memory than the interpreted languages
   limits: { cpuSeconds: 5, wallSeconds: 10, memoryKb: 512000, maxFileSizeKb: 1024 },
   docker: {
-    image: 'skilled-runner/kotlin:2.4.21',
+    image: 'runner/kotlin:2.4.21-r1',
     sourceFile: 'Main.kt',
     // kotlinc-aot is the compiler on a tuned JVM with an AOT cache of its
-    // classes (docker/runner/kotlin/Dockerfile)
+    // classes (the code runner's images/kotlin)
     compile: 'kotlinc-aot -nowarn -no-reflect -Xdisable-default-scripting-plugin -d . Main.kt',
     run: 'java -Xmx256m -Xss8m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -XX:-UsePerfData -cp /opt/kotlinc/lib/kotlin-stdlib.jar:. MainKt',
     compileMemoryKb: 1024000,

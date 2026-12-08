@@ -577,7 +577,7 @@ export const javaRuntime: LanguageRuntime = {
   // The JVM needs more memory than the interpreted languages
   limits: { cpuSeconds: 5, wallSeconds: 10, memoryKb: 512000, maxFileSizeKb: 1024 },
   docker: {
-    image: 'eclipse-temurin:25.0.4.1_1-jdk-noble',
+    image: 'runner/java:25.0.4.1_1-jdk-noble-r1',
     sourceFile: 'Main.java',
     compile:
       'javac -J-Xmx512m -J-XX:+UseSerialGC -J-XX:TieredStopAtLevel=1 -encoding UTF-8 -nowarn -Xmaxerrs 20 Main.java',

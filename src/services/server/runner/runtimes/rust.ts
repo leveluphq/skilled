@@ -856,7 +856,7 @@ export const rustRuntime: LanguageRuntime = {
   // as one) only if the stack fits in memory
   limits: { cpuSeconds: 5, wallSeconds: 10, memoryKb: 512000, maxFileSizeKb: 1024 },
   docker: {
-    image: 'rust:1.99.0-slim',
+    image: 'runner/rust:1.99.0-slim-r1',
     sourceFile: 'main.rs',
     // Overflow checks as on LeetCode; lints off so the learner sees only
     // errors; never panic=abort, which would stop catching a test's panic

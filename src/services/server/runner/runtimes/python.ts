@@ -122,7 +122,7 @@ export const pythonRuntime: LanguageRuntime = {
   limits: { cpuSeconds: 5, wallSeconds: 10, memoryKb: 256000, maxFileSizeKb: 1024 },
   // Python 3.14.0 on Judge0, the website's bridge
   judge0: { languageId: 113 },
-  docker: { image: 'python:3.14.8-slim', sourceFile: 'script.py', run: 'python3 script.py' },
+  docker: { image: 'runner/python:3.14.8-slim-r1', sourceFile: 'script.py', run: 'python3 script.py' },
   system: { run: ['{python}', 'script.py'] },
   normalize: normalizeCode,
   assemble,

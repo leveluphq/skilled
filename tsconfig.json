@@ -73,5 +73,5 @@
     "additional.d.ts"
   ],
   // The Cloudflare Worker has its own types and tsconfig
-  "exclude": ["node_modules", "runner/cloudflare"]
+  "exclude": ["node_modules", "code-runner"]
 }

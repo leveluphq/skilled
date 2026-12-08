@@ -156,7 +156,7 @@ export const javascriptRuntime: LanguageRuntime = {
   version: 'javascript-2',
   limits: LIMITS,
   judge0: { languageId: 102 },
-  docker: { image: 'node:24.22.0-slim', sourceFile: 'script.js', run: 'node script.js' },
+  docker: { image: 'runner/javascript:24.22.0-slim-r1', sourceFile: 'script.js', run: 'node script.js' },
   // Node.js can't be held to a memory limit from outside, but its heap can
   system: { run: ['{node}', '--max-old-space-size={memoryMb}', 'script.js'] },
   normalize: normalizeCode,
@@ -177,7 +177,7 @@ export const typescriptRuntime: LanguageRuntime = {
   limits: LIMITS,
   judge0: { languageId: 101, compilerOptions: JUDGE0_TSC_OPTIONS },
   docker: {
-    image: 'skilled-runner/typescript:7.0.2',
+    image: 'runner/typescript:7.0.2-1-r1',
     sourceFile: 'script.ts',
     compile: `tsc ${TSC_OPTIONS} script.ts`,
     run: 'node script.js',

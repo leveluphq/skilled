@@ -614,12 +614,12 @@ export const cppRuntime: LanguageRuntime = {
   // The harness runs the tests on a 128 MB stack, half of this
   limits: { cpuSeconds: 5, wallSeconds: 10, memoryKb: 256000, maxFileSizeKb: 1024 },
   docker: {
-    // gcc:16.2.0 with <bits/stdc++.h> precompiled (docker/runner/cpp), for
+    // gcc:16.2.0 with <bits/stdc++.h> precompiled (the code runner's images/cpp), for
     // the flags up to -D_GLIBCXX_ASSERTIONS; change both together
-    image: 'skilled-runner/cpp:16.2.0-2',
+    image: 'runner/cpp:16.2.0-1-r1',
     sourceFile: 'main.cpp',
     compile:
-      'g++ -std=gnu++23 -O0 -D_GLIBCXX_ASSERTIONS -Werror=return-type -I/opt/skilled/pch -fmax-errors=20 -fdiagnostics-plain-output -fdiagnostics-column-unit=byte -o main main.cpp',
+      'g++ -std=gnu++23 -O0 -D_GLIBCXX_ASSERTIONS -Werror=return-type -I/opt/pch -fmax-errors=20 -fdiagnostics-plain-output -fdiagnostics-column-unit=byte -o main main.cpp',
     run: './main',
     // cc1plus needs 200-400 MB, more than the program gets
     compileMemoryKb: 1024000,

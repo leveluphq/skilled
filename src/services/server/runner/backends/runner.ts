@@ -2,82 +2,64 @@ import { Judge0Status } from 'utils/constants/codeRunner';
 import { LanguageRuntime, Limits } from '../runtimes/types';
 import { RunOutcome } from '../verdict';
 
-// What every backend that runs programs in a language image shares: the
-// script that compiles and runs inside the container, its environment, and
-// reading the files it leaves into an outcome reported the way Judge0 would.
-// The local Docker backend and the runner service both use these.
+// What the backends share. The Docker backend and the runner service run
+// programs on the code runner (github.com/leveluphq/code-runner): its images,
+// with its agent inside, compile and run a program and say what happened. The
+// system backend runs programs itself. All three report the outcome the way
+// Judge0 would.
 
-// Runs as .run.sh in the program's folder (SK_DIR, /box by default). SK_PHASE
-// is "compile", "run" or "both": a compiler that needs more memory than the
-// program may use gets a container of its own.
-export const RUN_SCRIPT = `
-cd "\${SK_DIR:-/box}"
-# Everything the container creates belongs to nobody. On a Linux host that
-# includes folders a compiler makes (Kotlin's META-INF), whose files the app
-# couldn't delete afterwards unless they're writable by all.
-umask 000
-# A process limit, where the program has the machine to itself (the runner
-# service's one container per run); Docker's --pids-limit does it locally
-if [ -n "$SK_NPROC" ]; then
-  ulimit -u "$SK_NPROC"
-fi
-if [ "$SK_PHASE" != run ] && [ -n "$SK_COMPILE" ]; then
-  timeout -k 1 "$SK_COMPILE_SECONDS" sh -c "$SK_COMPILE" > .compile_output 2>&1
-  status=$?
-  if [ "$status" -ne 0 ]; then
-    echo "$status" > .compile_status
-    exit 0
-  fi
-fi
-if [ "$SK_PHASE" = compile ]; then
-  exit 0
-fi
-# CPU seconds, and output in 512-byte blocks (dash's unit); going over either
-# is the same SIGXCPU / SIGXFSZ Judge0 reports. The hard CPU limit is a second
-# above the soft one, or the kernel's SIGKILL arrives with the SIGXCPU and a
-# time-out looks like running out of memory.
-ulimit -H -t "$((SK_CPU_SECONDS + 1))"
-ulimit -S -t "$SK_CPU_SECONDS"
-ulimit -f "$SK_FILE_BLOCKS"
-started=$(date +%s.%N)
-# A shell that waits on a program killed by a signal says so ("CPU time limit
-# exceeded", "Killed") on its stderr, which Judge0 doesn't. So the program's
-# stderr is redirected only inside the shell that execs it.
-timeout -k 1 "$SK_WALL_SECONDS" sh -c "exec $SK_RUN 2> .stderr" < .stdin > .stdout
-echo $? > .exit_status
-finished=$(date +%s.%N)
-echo "$started $finished" > .times
-`;
-
+// How long a compile may take; the code runner uses the same
 export const COMPILE_SECONDS = 30;
 
-// The files the script may leave
-export const RUN_OUTPUTS = [
-  '.compile_status',
-  '.compile_output',
-  '.exit_status',
-  '.stdout',
-  '.stderr',
-  '.times',
-];
+// What the code runner's agent takes (POST /run/{language}, or on stdin in
+// its "once" mode). Lesson programs need their own compile flags and file
+// names, so every request says how to compile and run.
+export interface RunnerRequest {
+  source: string;
+  stdin: string;
+  limits: { cpuSeconds: number; wallSeconds: number; memoryKb: number; outputKb: number };
+  sourceFile: string;
+  compile?: string;
+  run: string;
+  env?: Record<string, string>;
+}
 
-export type Phase = 'compile' | 'run' | 'both';
+// What it answers. Exit codes are 124 for a time-out and 128 plus the signal
+// for a program killed by one, as the run script reports them.
+export interface RunnerResponse {
+  compile?: { exitCode: number; output: string };
+  run?: { exitCode: number; stdout: string; stderr: string; wallSeconds: number };
+  error?: string;
+}
 
-export const scriptEnv = (
+export const runnerRequest = (
   runtime: LanguageRuntime,
+  source: string,
+  stdin: string,
   limits: Limits,
-  phase: Phase,
-): Record<string, string> => ({
-  ...runtime.docker.env,
-  HOME: '/tmp',
-  SK_PHASE: phase,
-  SK_COMPILE: runtime.docker.compile || '',
-  SK_COMPILE_SECONDS: String(COMPILE_SECONDS),
-  SK_RUN: runtime.docker.run,
-  SK_CPU_SECONDS: String(limits.cpuSeconds),
-  SK_WALL_SECONDS: String(limits.wallSeconds),
-  SK_FILE_BLOCKS: String(limits.maxFileSizeKb * 2),
+): RunnerRequest => ({
+  source,
+  stdin,
+  limits: {
+    cpuSeconds: limits.cpuSeconds,
+    wallSeconds: limits.wallSeconds,
+    memoryKb: limits.memoryKb,
+    outputKb: limits.maxFileSizeKb,
+  },
+  sourceFile: runtime.docker.sourceFile,
+  ...(runtime.docker.compile ? { compile: runtime.docker.compile } : {}),
+  run: runtime.docker.run,
+  ...(runtime.docker.env ? { env: runtime.docker.env } : {}),
 });
+
+// The longest a run can take on the code runner: compiling, running and its
+// margin (agent/run.go)
+export const runnerSeconds = (limits: Limits) => COMPILE_SECONDS + limits.wallSeconds + 15;
+
+// The memory a run's container needs: the program's, or the compiler's when
+// that's more, since one container compiles and runs
+export const containerMemoryKb = (runtime: LanguageRuntime, limits: Limits) =>
+  Math.max(limits.memoryKb, runtime.docker.compileMemoryKb || 0);
 
 export const internalError = (message: string): RunOutcome => ({
   statusId: Judge0Status.InternalError,
@@ -113,8 +95,9 @@ export const statusForExit = (code: number): { id: number; description: string }
   }
 };
 
-// The outcome of a run, from the files the script left. `read` returns a
-// file's contents, or null when the script didn't write it.
+// The outcome of a run, from what a run left: the files the code runner's
+// script writes (.compile_status, .exit_status...), named the same way here.
+// `read` returns one's contents, or null when the run didn't leave it.
 export const outcomeFromOutputs = (
   read: (name: string) => Buffer | null,
   limits: Limits,
@@ -165,4 +148,26 @@ export const outcomeFromOutputs = (
     timeSeconds: Number.isFinite(timeSeconds as number) ? timeSeconds : null,
     memoryKb: null,
   };
+};
+
+// The outcome of a run on the code runner, from its answer
+export const outcomeFromResponse = (response: RunnerResponse, limits: Limits): RunOutcome => {
+  if (response.error) {
+    return internalError(`The code runner couldn't run the code: ${response.error}`);
+  }
+
+  const { compile, run } = response;
+  const files: Record<string, string | undefined> = {
+    '.compile_status': compile && compile.exitCode !== 0 ? String(compile.exitCode) : undefined,
+    '.compile_output': compile && compile.output,
+    '.exit_status': run && String(run.exitCode),
+    '.stdout': run && run.stdout,
+    '.stderr': run && run.stderr,
+    '.times': run && `0 ${run.wallSeconds}`,
+  };
+
+  return outcomeFromOutputs((name) => {
+    const text = files[name];
+    return text === undefined ? null : Buffer.from(text, 'utf8');
+  }, limits);
 };
