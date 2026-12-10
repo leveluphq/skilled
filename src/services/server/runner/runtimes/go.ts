@@ -649,7 +649,7 @@ export const goRuntime: LanguageRuntime = {
     // (the code runner's images/go; GOCACHE is set there). A run compiles
     // only main.go, in about 0.2 s and 60 MB, so it compiles in the run's own
     // container. Cold, go build takes 4-5 s and up to 320 MB.
-    image: 'runner/go:1.27.2-r1',
+    image: 'runner/go:1.27.2-r2',
     sourceFile: 'main.go',
     compile: 'go build -o main main.go',
     run: './main',

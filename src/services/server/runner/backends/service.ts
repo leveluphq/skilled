@@ -10,7 +10,7 @@ import {
 } from './runner';
 
 // Runs a program on a hosted code runner (docs/runner-service.md): the
-// language images with the runner's agent, behind POST /run/{language}.
+// language images with the runner's agent, behind POST /v1/run.
 // Cloudflare Containers hosts it, and a Docker host can, with the agent's
 // dispatcher; the app only knows RUNNER_SERVICE_URL and RUNNER_SERVICE_SECRET,
 // so moving hosts changes nothing here.
@@ -45,7 +45,7 @@ export const runOnService = async (
 
   try {
     const response = await fetch(
-      `${url.replace(/\/+$/, '')}/run/${runtime.language.toLowerCase()}`,
+      `${url.replace(/\/+$/, '')}/v1/run`,
       {
         method: 'POST',
         headers: { authorization: `Bearer ${secret}`, 'content-type': 'application/json' },
@@ -63,11 +63,10 @@ export const runOnService = async (
     clearTimeout(timer);
   }
 
-  if (status !== 200 || !body || body.error || !(body.compile || body.run)) {
-    return internalError(
-      `The runner service couldn't run the code: ${(body && body.error) || `HTTP ${status}`}`,
-    );
+  if (status !== 200 || !body || 'error' in body || !body.status) {
+    const reason = body && 'error' in body && body.error && body.error.message;
+    return internalError(`The runner service couldn't run the code: ${reason || `HTTP ${status}`}`);
   }
 
-  return outcomeFromResponse(body, limits);
+  return outcomeFromResponse(body);
 };

@@ -1,13 +1,13 @@
 // Builds the code runner's images that the local code runner uses, one per
 // language (docs/README.md, "Run Lesson Code"). The images, and the agent in
 // them that compiles and runs each program, come from the code runner
-// (github.com/leveluphq/code-runner); this repo pins the ones it uses.
+// (github.com/dynamismlabs/isobox); this repo pins the ones it uses.
 //
 //   node scripts/runner-images.js                 # every language
 //   node scripts/runner-images.js javascript python
 //
 // It builds them from a checkout of the code runner: RUNNER_REPO, or
-// ../code-runner next to this repo.
+// ../isobox next to this repo.
 
 const { spawnSync } = require('child_process');
 const fs = require('fs');
@@ -17,22 +17,22 @@ const path = require('path');
 // src/services/server/runner/runtimes (a test checks). The tag is the
 // language image's, then the code runner's release.
 const IMAGES = {
-  javascript: { image: 'runner/javascript:24.22.0-slim-r1' },
-  typescript: { image: 'runner/typescript:7.0.2-1-r1' },
-  python: { image: 'runner/python:3.14.8-slim-r1' },
-  java: { image: 'runner/java:25.0.4.1_1-jdk-noble-r1' },
-  cpp: { image: 'runner/cpp:16.2.0-1-r1' },
-  csharp: { image: 'runner/csharp:10.0.402-noble-r1' },
-  go: { image: 'runner/go:1.27.2-r1' },
-  kotlin: { image: 'runner/kotlin:2.4.21-r1' },
-  swift: { image: 'runner/swift:6.4.1-noble-r1' },
-  rust: { image: 'runner/rust:1.99.0-slim-r1' },
+  javascript: { image: 'runner/javascript:24.22.0-slim-r2' },
+  typescript: { image: 'runner/typescript:7.0.2-1-r2' },
+  python: { image: 'runner/python:3.14.8-slim-r2' },
+  java: { image: 'runner/java:25.0.4.1_1-jdk-noble-r2' },
+  cpp: { image: 'runner/cpp:16.2.0-1-r2' },
+  csharp: { image: 'runner/csharp:10.0.402-noble-r2' },
+  go: { image: 'runner/go:1.27.2-r2' },
+  kotlin: { image: 'runner/kotlin:2.4.21-r2' },
+  swift: { image: 'runner/swift:6.4.1-noble-r2' },
+  rust: { image: 'runner/rust:1.99.0-slim-r2' },
 };
 
 module.exports = { IMAGES };
 
 const runnerRepo = () => {
-  const candidates = [process.env.RUNNER_REPO, path.join(__dirname, '../../code-runner')];
+  const candidates = [process.env.RUNNER_REPO, path.join(__dirname, '../../isobox')];
   return candidates.find(
     (dir) => dir && fs.existsSync(path.join(dir, 'scripts/images.js')),
   );
@@ -54,7 +54,7 @@ if (require.main === module) {
 
   if (!repo) {
     console.error(
-      'The images come from the code runner. Clone it next to this repo, or set RUNNER_REPO to a checkout:\n\n  git clone https://github.com/leveluphq/code-runner ../code-runner\n',
+      'The images come from the code runner. Clone it next to this repo, or set RUNNER_REPO to a checkout:\n\n  git clone https://github.com/dynamismlabs/isobox ../isobox\n',
     );
     process.exit(1);
   }

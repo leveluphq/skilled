@@ -3,7 +3,7 @@ import { LanguageRuntime, Limits } from '../runtimes/types';
 import { RunOutcome } from '../verdict';
 
 // What the backends share. The Docker backend and the runner service run
-// programs on the code runner (github.com/leveluphq/code-runner): its images,
+// programs on the code runner, Isobox (github.com/dynamismlabs/isobox): its images,
 // with its agent inside, compile and run a program and say what happened. The
 // system backend runs programs itself. All three report the outcome the way
 // Judge0 would.
@@ -11,26 +11,37 @@ import { RunOutcome } from '../verdict';
 // How long a compile may take; the code runner uses the same
 export const COMPILE_SECONDS = 30;
 
-// What the code runner's agent takes (POST /run/{language}, or on stdin in
-// its "once" mode). Lesson programs need their own compile flags and file
-// names, so every request says how to compile and run.
+// What the code runner's agent takes (POST /v1/run, or on stdin in its "once"
+// mode). Lesson programs need their own compile flags and file names, so every
+// request says how to compile and run.
 export interface RunnerRequest {
+  language: string;
   source: string;
   stdin: string;
   limits: { cpuSeconds: number; wallSeconds: number; memoryKb: number; outputKb: number };
   sourceFile: string;
-  compile?: string;
-  run: string;
+  compileCommand?: string;
+  runCommand: string;
   env?: Record<string, string>;
 }
 
-// What it answers. Exit codes are 124 for a time-out and 128 plus the signal
-// for a program killed by one, as the run script reports them.
-export interface RunnerResponse {
-  compile?: { exitCode: number; output: string };
-  run?: { exitCode: number; stdout: string; stderr: string; wallSeconds: number };
-  error?: string;
+// What it answers: what became of the program
+export interface RunnerResult {
+  status: string;
+  stdout: string;
+  stderr: string;
+  // Null when the program never ran
+  exitCode: number | null;
+  wallSeconds: number;
+  compileOutput: string;
 }
+
+// Or, when the runner itself failed or refused the request, why
+export interface RunnerError {
+  error: { code: string; message: string };
+}
+
+export type RunnerResponse = RunnerResult | RunnerError;
 
 export const runnerRequest = (
   runtime: LanguageRuntime,
@@ -38,6 +49,7 @@ export const runnerRequest = (
   stdin: string,
   limits: Limits,
 ): RunnerRequest => ({
+  language: runtime.language.toLowerCase(),
   source,
   stdin,
   limits: {
@@ -47,8 +59,8 @@ export const runnerRequest = (
     outputKb: limits.maxFileSizeKb,
   },
   sourceFile: runtime.docker.sourceFile,
-  ...(runtime.docker.compile ? { compile: runtime.docker.compile } : {}),
-  run: runtime.docker.run,
+  ...(runtime.docker.compile ? { compileCommand: runtime.docker.compile } : {}),
+  runCommand: runtime.docker.run,
   ...(runtime.docker.env ? { env: runtime.docker.env } : {}),
 });
 
@@ -150,24 +162,55 @@ export const outcomeFromOutputs = (
   };
 };
 
+// Judge0's name for how a program ended on the code runner
+const endingFor = (
+  status: string,
+  exitCode: number | null,
+): { id: number; description: string; message?: string } => {
+  switch (status) {
+    case 'ok':
+      return { id: Judge0Status.Accepted, description: 'Accepted' };
+    case 'compile_error':
+      return { id: Judge0Status.CompilationError, description: 'Compilation Error' };
+    case 'timed_out':
+      return { id: Judge0Status.TimeLimitExceeded, description: 'Time Limit Exceeded' };
+    case 'output_limit':
+      return {
+        id: Judge0Status.RuntimeErrorSigxfsz,
+        description: 'Runtime Error (SIGXFSZ)',
+        message: 'Exited with error status 153',
+      };
+    case 'out_of_memory':
+      return {
+        id: Judge0Status.RuntimeErrorOther,
+        description: 'Runtime Error (Other)',
+        message: 'Exited with error status 137',
+      };
+    default:
+      return {
+        ...statusForExit(exitCode ?? 1),
+        message: `Exited with error status ${exitCode ?? 1}`,
+      };
+  }
+};
+
 // The outcome of a run on the code runner, from its answer
-export const outcomeFromResponse = (response: RunnerResponse, limits: Limits): RunOutcome => {
-  if (response.error) {
-    return internalError(`The code runner couldn't run the code: ${response.error}`);
+export const outcomeFromResponse = (response: RunnerResponse): RunOutcome => {
+  if ('error' in response) {
+    return internalError(`The code runner couldn't run the code: ${response.error.message}`);
   }
 
-  const { compile, run } = response;
-  const files: Record<string, string | undefined> = {
-    '.compile_status': compile && compile.exitCode !== 0 ? String(compile.exitCode) : undefined,
-    '.compile_output': compile && compile.output,
-    '.exit_status': run && String(run.exitCode),
-    '.stdout': run && run.stdout,
-    '.stderr': run && run.stderr,
-    '.times': run && `0 ${run.wallSeconds}`,
-  };
+  const { status, stdout, stderr, exitCode, wallSeconds, compileOutput } = response;
+  const ended = endingFor(status, exitCode);
 
-  return outcomeFromOutputs((name) => {
-    const text = files[name];
-    return text === undefined ? null : Buffer.from(text, 'utf8');
-  }, limits);
+  return {
+    statusId: ended.id,
+    statusDescription: ended.description,
+    stdout: Buffer.from(stdout, 'utf8'),
+    stderr,
+    compileOutput,
+    message: ended.message || '',
+    timeSeconds: status === 'compile_error' ? null : wallSeconds,
+    memoryKb: null,
+  };
 };

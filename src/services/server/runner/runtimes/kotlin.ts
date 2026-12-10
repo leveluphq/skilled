@@ -701,7 +701,7 @@ export const kotlinRuntime: LanguageRuntime = {
   // The JVM needs more memory than the interpreted languages
   limits: { cpuSeconds: 5, wallSeconds: 10, memoryKb: 512000, maxFileSizeKb: 1024 },
   docker: {
-    image: 'runner/kotlin:2.4.21-r1',
+    image: 'runner/kotlin:2.4.21-r2',
     sourceFile: 'Main.kt',
     // kotlinc-aot is the compiler on a tuned JVM with an AOT cache of its
     // classes (the code runner's images/kotlin)

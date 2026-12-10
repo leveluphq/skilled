@@ -101,7 +101,7 @@ node scripts/runner-starter.js count-islands JAVA
 
 ## The code runner's image, and limits
 
-The language's image comes from the code runner ([leveluphq/code-runner](https://github.com/leveluphq/code-runner); [The Code Runner](runner-service.md)). If it doesn't have the language yet, add it there first: an entry in its `languages.json` (the image, at the current stable release with its exact tag, and how a program compiles and runs) and a container class for its Cloudflare Worker, as its `docs/adding-a-language.md` says. Then pin the new image in `scripts/runner-images.js` and the runtime's `docker.image`.
+The language's image comes from the code runner ([dynamismlabs/isobox](https://github.com/dynamismlabs/isobox); [The Code Runner](runner-service.md)). If it doesn't have the language yet, add it there first: an entry in its `languages.json` (the image, at the current stable release with its exact tag, and how a program compiles and runs) and a container class for its Cloudflare Worker, as its `docs/adding-a-language.md` says. Then pin the new image in `scripts/runner-images.js` and the runtime's `docker.image`.
 
 The runtime's `docker` settings are how the lessons compile and run, sent with every run, so they can differ from the code runner's defaults where the harness needs it. The container has no network, a read-only filesystem apart from its working folder and `/tmp`, runs as `nobody`, and `HOME` is `/tmp`. If the compiler needs more memory than the program should get (the JVM, `swiftc`, `rustc`), set `docker.compileMemoryKb`: the container that compiles and runs gets that much. The `run` command is exec'd, so it must be a single command (use `env` for variables, or `docker.env`).
 

@@ -142,5 +142,5 @@ export const runInDocker = async (
     return internalError(dockerProblem(finished.stderr, docker.image));
   }
 
-  return outcomeFromResponse(response, limits);
+  return outcomeFromResponse(response);
 };

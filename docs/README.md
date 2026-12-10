@@ -161,22 +161,22 @@ It checks each step on this page and says how to fix the first one that isn't do
 The code editor in each lesson runs the learner's code on your machine, in Docker, in any of ten languages. There's nothing to sign up for. The images come from the code runner ([The Code Runner](runner-service.md)), a separate repo: clone it next to this one, then build the images for the languages you'll use, once:
 
 ```bash
-git clone https://github.com/leveluphq/code-runner ../code-runner
+git clone https://github.com/dynamismlabs/isobox ../isobox
 npm run runner:images javascript python java   # or with no names, all ten
 ```
 
 | Language   | Name for `runner:images` | Image                                 | Runs                            | Disk   |
 | ---------- | ------------------------ | ------------------------------------- | ------------------------------- | ------ |
-| JavaScript | `javascript`             | `runner/javascript:24.22.0-slim-r1`   | Node.js 24                      | 360 MB |
-| TypeScript | `typescript`             | `runner/typescript:7.0.2-1-r1`        | TypeScript 7.0, then Node.js 24 | 400 MB |
-| Python     | `python`                 | `runner/python:3.14.8-slim-r1`        | Python 3.14                     | 210 MB |
-| Java       | `java`                   | `runner/java:25.0.4.1_1-jdk-noble-r1` | Java 25                         | 590 MB |
-| C++        | `cpp`                    | `runner/cpp:16.2.0-1-r1`              | GCC 16, C++23                   | 2.4 GB |
-| C#         | `csharp`                 | `runner/csharp:10.0.402-noble-r1`     | .NET 10                         | 1.4 GB |
-| Go         | `go`                     | `runner/go:1.27.2-r1`                 | Go 1.27                         | 1.6 GB |
-| Kotlin     | `kotlin`                 | `runner/kotlin:2.4.21-r1`             | Kotlin 2.4 on Java 25           | 850 MB |
-| Swift      | `swift`                  | `runner/swift:6.4.1-noble-r1`         | Swift 6.4                       | 5.5 GB |
-| Rust       | `rust`                   | `runner/rust:1.99.0-slim-r1`          | Rust 1.99                       | 1.2 GB |
+| JavaScript | `javascript`             | `runner/javascript:24.22.0-slim-r2`   | Node.js 24                      | 360 MB |
+| TypeScript | `typescript`             | `runner/typescript:7.0.2-1-r2`        | TypeScript 7.0, then Node.js 24 | 400 MB |
+| Python     | `python`                 | `runner/python:3.14.8-slim-r2`        | Python 3.14                     | 210 MB |
+| Java       | `java`                   | `runner/java:25.0.4.1_1-jdk-noble-r2` | Java 25                         | 590 MB |
+| C++        | `cpp`                    | `runner/cpp:16.2.0-1-r2`              | GCC 16, C++23                   | 2.4 GB |
+| C#         | `csharp`                 | `runner/csharp:10.0.402-noble-r2`     | .NET 10                         | 1.4 GB |
+| Go         | `go`                     | `runner/go:1.27.2-r2`                 | Go 1.27                         | 1.6 GB |
+| Kotlin     | `kotlin`                 | `runner/kotlin:2.4.21-r2`             | Kotlin 2.4 on Java 25           | 850 MB |
+| Swift      | `swift`                  | `runner/swift:6.4.1-noble-r2`         | Swift 6.4                       | 5.5 GB |
+| Rust       | `rust`                   | `runner/rust:1.99.0-slim-r2`          | Rust 1.99                       | 1.2 GB |
 
 These are current stable releases. All ten take about 14 GB of disk, most of it Swift. If a lesson is run in a language whose image isn't there, the editor says which command to run. The C++, Go and Kotlin images precompile what they can, so a compile takes about a second or less.
 

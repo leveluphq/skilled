@@ -616,7 +616,7 @@ export const cppRuntime: LanguageRuntime = {
   docker: {
     // gcc:16.2.0 with <bits/stdc++.h> precompiled (the code runner's images/cpp), for
     // the flags up to -D_GLIBCXX_ASSERTIONS; change both together
-    image: 'runner/cpp:16.2.0-1-r1',
+    image: 'runner/cpp:16.2.0-1-r2',
     sourceFile: 'main.cpp',
     compile:
       'g++ -std=gnu++23 -O0 -D_GLIBCXX_ASSERTIONS -Werror=return-type -I/opt/pch -fmax-errors=20 -fdiagnostics-plain-output -fdiagnostics-column-unit=byte -o main main.cpp',

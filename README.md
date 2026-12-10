@@ -51,7 +51,7 @@ With a coding agent, ask it to set up the repo. The steps it needs are in [`.age
 
 - [Running Skilled.dev Locally](./docs/README.md): setup step by step, environment variables, running lesson code (with or without Docker), changing lessons, tests, and troubleshooting. The running app has a shorter version at `/docs`.
 - [Adding a Language](./docs/adding-a-language.md): how the code runner works, and what a new language needs.
-- [The Code Runner](./docs/runner-service.md): how lesson code runs, locally and on the website, on the code runner ([leveluphq/code-runner](https://github.com/leveluphq/code-runner)).
+- [The Code Runner](./docs/runner-service.md): how lesson code runs, locally and on the website, on the code runner ([dynamismlabs/isobox](https://github.com/dynamismlabs/isobox)).
 - [Scripts](./scripts/README.md): the course seed, lesson checks and generators.
 - [Publishing Guides and Tools](./docs/publishing-resources.md): resource content, editorial checks, metadata, and configuring a public deployment or fork.
 - [Operating a Public Learning Site](./docs/seo-operations.md): release verification, public access checks, Search Console, learning events, and maintenance.
@@ -62,7 +62,7 @@ With a coding agent, ask it to set up the repo. The steps it needs are in [`.age
 - Apollo Client + GraphQL proxy (`src/pages/api/graphql.ts`)
 - Hasura GraphQL Engine v2 + Postgres 16 (`hasura/`)
 - Styled Components + MDX content system
-- Lesson code (`src/services/server/runner/`) runs on the code runner ([leveluphq/code-runner](https://github.com/leveluphq/code-runner)): its images in Docker locally, and a hosted runner on the website
+- Lesson code (`src/services/server/runner/`) runs on the code runner ([dynamismlabs/isobox](https://github.com/dynamismlabs/isobox)): its images in Docker locally, and a hosted runner on the website
 - Optional: OAuth (GitHub, Google, Facebook), Stripe, Brevo (Sendinblue) email, Sentry, Judge0
 
 ## Repo Layout
