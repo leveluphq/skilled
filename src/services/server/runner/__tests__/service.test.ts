@@ -1,20 +1,19 @@
 /**
- * The runner service backend: what it sends to POST /run/{language} and how
+ * The runner service backend: what it sends to POST /v1/run and how
  * it reads the answer. The real thing is checked end to end by the conformance
  * suite with CONFORMANCE_RUNNER=service (docs/runner-service.md).
  */
 jest.mock('isomorphic-unfetch', () => jest.fn());
 
 import fetch from 'isomorphic-unfetch';
-import { RUN_SCRIPT } from 'services/server/runner/backends/runScript';
-import { runOnService, serviceRequest } from 'services/server/runner/backends/service';
+import { runnerRequest } from 'services/server/runner/backends/runner';
+import { runOnService } from 'services/server/runner/backends/service';
 import { javaRuntime } from 'services/server/runner/runtimes/java';
 import { pythonRuntime } from 'services/server/runner/runtimes/python';
 import { Judge0Status } from 'utils/constants/codeRunner';
 
 const mockFetch = fetch as unknown as jest.Mock;
 const ENV = process.env;
-const base64 = (text: string) => Buffer.from(text).toString('base64');
 
 const respond = (status: number, body: unknown) =>
   mockFetch.mockResolvedValue({ status, json: async () => body });
@@ -32,49 +31,56 @@ afterAll(() => {
   process.env = ENV;
 });
 
-describe('serviceRequest', () => {
-  it('sends the program, its input and the run script, to compile and run in one container', () => {
-    const request = serviceRequest(
-      javaRuntime,
-      'class Solution {}',
-      'nonce\n{}',
-      javaRuntime.limits,
-    );
+describe('runnerRequest', () => {
+  it("sends the program, its input, its limits and the harness's own compile and run commands", () => {
+    const request = runnerRequest(javaRuntime, 'class Solution {}', 'nonce\n{}', javaRuntime.limits);
 
-    expect(request.files).toEqual({
-      'Main.java': 'class Solution {}',
-      '.stdin': 'nonce\n{}',
-      '.run.sh': RUN_SCRIPT,
+    expect(request).toEqual({
+      language: 'java',
+      source: 'class Solution {}',
+      stdin: 'nonce\n{}',
+      limits: { cpuSeconds: 5, wallSeconds: 10, memoryKb: 512000, outputKb: 1024 },
+      sourceFile: 'Main.java',
+      compileCommand: javaRuntime.docker.compile,
+      runCommand: javaRuntime.docker.run,
     });
-    expect(request.env).toMatchObject({ SK_PHASE: 'both', SK_RUN: javaRuntime.docker.run });
-    // The compiler needs more memory than the program, and they share the container
-    expect(request.memoryKb).toBe(javaRuntime.docker.compileMemoryKb);
-    expect(request.outputs).toContain('.exit_status');
+  });
+
+  it('leaves out what a language doesn’t have', () => {
+    const request = runnerRequest(pythonRuntime, 'print(1)', '', pythonRuntime.limits);
+
+    expect(request).not.toHaveProperty('compileCommand');
+    expect(request).not.toHaveProperty('env');
   });
 });
 
 describe('runOnService', () => {
-  it('posts to the language with the secret, and reads the outcome', async () => {
-    respond(200, {
-      outputs: {
-        '.exit_status': base64('0\n'),
-        '.stdout': base64('hello'),
-        '.stderr': base64(''),
-        '.times': base64('1.0 1.25\n'),
-        '.compile_status': null,
-        '.compile_output': null,
-      },
-    });
+  const result = {
+    status: 'ok',
+    stdout: '',
+    stderr: '',
+    exitCode: 0,
+    wallSeconds: 0.25,
+    compileOutput: '',
+  };
+
+  it('posts the program with the secret, and reads the outcome', async () => {
+    respond(200, { ...result, stdout: 'hello' });
 
     const outcome = await runOnService(pythonRuntime, 'print(1)', '', pythonRuntime.limits);
 
     expect(mockFetch).toHaveBeenCalledWith(
-      'https://runner.example/run/python',
+      'https://runner.example/v1/run',
       expect.objectContaining({
         method: 'POST',
         headers: expect.objectContaining({ authorization: 'Bearer s3cret' }),
       }),
     );
+    expect(JSON.parse(mockFetch.mock.calls[0][1].body)).toMatchObject({
+      language: 'python',
+      source: 'print(1)',
+      runCommand: 'python3 script.py',
+    });
     expect(outcome).toMatchObject({
       statusId: Judge0Status.Accepted,
       stderr: '',
@@ -86,10 +92,11 @@ describe('runOnService', () => {
 
   it('reads a compile error', async () => {
     respond(200, {
-      outputs: {
-        '.compile_status': base64('1\n'),
-        '.compile_output': base64('Main.java:1: error'),
-      },
+      ...result,
+      status: 'compile_error',
+      exitCode: null,
+      wallSeconds: 0,
+      compileOutput: 'Main.java:1: error',
     });
 
     const outcome = await runOnService(javaRuntime, 'x', '', javaRuntime.limits);
@@ -98,8 +105,25 @@ describe('runOnService', () => {
     expect(outcome.compileOutput).toBe('Main.java:1: error');
   });
 
+  it.each([
+    ['timed_out', 137, Judge0Status.TimeLimitExceeded, ''],
+    ['out_of_memory', 137, Judge0Status.RuntimeErrorOther, 'Exited with error status 137'],
+    ['output_limit', 1, Judge0Status.RuntimeErrorSigxfsz, 'Exited with error status 153'],
+    ['failed', 139, Judge0Status.RuntimeErrorSigsegv, 'Exited with error status 139'],
+    ['failed', 3, Judge0Status.RuntimeErrorNzec, 'Exited with error status 3'],
+    ['a status from the future', 3, Judge0Status.RuntimeErrorNzec, 'Exited with error status 3'],
+  ])('reads %s', async (status, exitCode, statusId, message) => {
+    respond(200, { ...result, status, exitCode });
+
+    const outcome = await runOnService(javaRuntime, 'x', '', javaRuntime.limits);
+
+    expect(outcome).toMatchObject({ statusId, message });
+  });
+
   it("reports the service's own error as a runner error", async () => {
-    respond(502, { error: "The run's container failed: no capacity" });
+    respond(502, {
+      error: { code: 'runner_error', message: "The run's container failed: no capacity" },
+    });
 
     const outcome = await runOnService(pythonRuntime, 'x', '', pythonRuntime.limits);
 

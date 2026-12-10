@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 20
     env:
       CONFORMANCE_RUNNER: service
-      RUNNER_SERVICE_URL: https://runner.skilled.dev
+      RUNNER_SERVICE_URL: https://api.isobox.ai
       RUNNER_SERVICE_SECRET: ${{ secrets.RUNNER_SERVICE_SECRET }}
 
     steps:

@@ -23,17 +23,21 @@ export interface Judge0Settings {
   commandLineArguments?: string;
 }
 
-// How the docker backend compiles and runs a program
+// How the code runner compiles and runs a lesson program, locally in Docker
+// or on the runner service. Each run sends these (backends/runner.ts), since
+// the harness needs its own flags; the runner's own defaults are for other
+// callers.
 export interface DockerSettings {
+  // The code runner's image for the language (scripts/runner-images.js)
   image: string;
   // Name of the source file inside the container's working directory
   sourceFile: string;
   // Shell commands, run in the working directory. `run` must be a single
-  // command, as the Docker backend execs it.
+  // command, as the run script execs it.
   compile?: string;
   run: string;
-  // Compile in a container of its own with this much memory, for compilers
-  // that need more than the program may use (the JVM, swiftc, rustc)
+  // Memory for a compiler that needs more than the program may use (the JVM,
+  // swiftc, rustc). One container compiles and runs, so it gets this much.
   compileMemoryKb?: number;
   // Environment for both steps. HOME is /tmp, the only writable place
   // besides the working directory.

@@ -101,6 +101,12 @@ jobs:
           # Node's default heap on the runner is too small for the build
           NODE_OPTIONS: --max-old-space-size=4096
 
+      # The images come from the code runner (docs/runner-service.md)
+      - uses: actions/checkout@v4
+        with:
+          repository: dynamismlabs/isobox
+          path: isobox
+
       - name: The built app runs a lesson's code (npm run check:setup)
         # The check a new contributor ends their setup with, on this build:
         # the schema and seed, a lesson page, and Run Code in Docker
@@ -111,6 +117,7 @@ jobs:
           timeout 120 sh -c 'until curl -s -o /dev/null http://localhost:3000/; do sleep 2; done'
           npm run check:setup -- javascript || { tail -50 "$RUNNER_TEMP/app.log"; exit 1; }
         env:
+          RUNNER_REPO: isobox
           APP_STAGE: development
           ROOT_DOMAIN: localhost
           ROOT_URL: http://localhost:3000
@@ -154,7 +161,15 @@ jobs:
 
       - run: npm ci
 
+      # The images come from the code runner (docs/runner-service.md)
+      - uses: actions/checkout@v4
+        with:
+          repository: dynamismlabs/isobox
+          path: isobox
+
       - name: Runner images
+        env:
+          RUNNER_REPO: isobox
         run: npm run runner:images ${{ matrix.images }}
 
       - name: Lessons
@@ -170,10 +185,10 @@ jobs:
         run: npx jest -c jest.conformance.config.js test/conformance/parity.test.ts
 
   runner-service:
-    # The runner service (docs/runner-service.md): the agent's tests, the
-    # Cloudflare Worker's types and tests, and two languages' lessons and
-    # controls run through the agent's Docker-host dispatcher, a fresh
-    # container per run
+    # Two languages' lessons and controls through the code runner's HTTP API
+    # (CONFORMANCE_RUNNER=service, as the website runs code), served by its
+    # Docker-host dispatcher, a fresh container per run. The code runner's own
+    # tests run in its repo.
     runs-on: ubuntu-24.04
 
     steps:
@@ -184,30 +199,18 @@ jobs:
           node-version: 24
           cache: npm
 
-      - uses: actions/setup-go@v5
-        with:
-          go-version: '1.27'
-
-      - name: Agent tests
-        working-directory: runner/agent
-        run: |
-          test -z "$(gofmt -l .)"
-          go vet ./...
-          go test ./...
-
-      - name: Cloudflare Worker
-        working-directory: runner/cloudflare
-        run: |
-          npm ci
-          npm run typecheck
-          npm test
-
       - run: npm ci
 
-      - name: Service images
-        run: |
-          npm run runner:images python java
-          node scripts/runner-service.js build python java
+      # The images come from the code runner (docs/runner-service.md)
+      - uses: actions/checkout@v4
+        with:
+          repository: dynamismlabs/isobox
+          path: isobox
+
+      - name: Runner images
+        env:
+          RUNNER_REPO: isobox
+        run: npm run runner:images python java
 
       - name: Lessons and controls through the dispatcher
         env:
@@ -215,8 +218,8 @@ jobs:
           RUNNER_SERVICE_URL: http://127.0.0.1:8787
           CONFORMANCE_RUNNER: service
         run: |
-          node scripts/runner-service.js dispatch --addr 127.0.0.1:8787 &
-          until curl -sf http://127.0.0.1:8787/health; do sleep 1; done
+          node isobox/scripts/images.js dispatch --addr 127.0.0.1:8787 > dispatch.log 2>&1 &
+          timeout 180 sh -c 'until curl -sf http://127.0.0.1:8787/health; do sleep 1; done' || { cat dispatch.log; exit 1; }
           npx jest -c jest.conformance.config.js test/conformance/python.test.ts test/conformance/java.test.ts
           npx jest -c jest.conformance.config.js test/conformance/controls.test.ts -t "Python |Java "
 

@@ -592,7 +592,7 @@ export const swiftRuntime: LanguageRuntime = {
   // interpreted languages' 256 MB
   limits: { cpuSeconds: 5, wallSeconds: 10, memoryKb: 512000, maxFileSizeKb: 1024 },
   docker: {
-    image: 'swift:6.4.1-noble',
+    image: 'runner/swift:6.4.1-noble-r2',
     sourceFile: 'main.swift',
     // Swift 5 language mode: Swift 6 mode rejects the global and static
     // mutable state LeetCode-style code uses (a `static var memo`). -Onone

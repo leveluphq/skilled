@@ -870,7 +870,7 @@ export const csharpRuntime: LanguageRuntime = {
   // The runtime and a 256 MB test stack need more than the interpreted languages
   limits: { cpuSeconds: 5, wallSeconds: 10, memoryKb: 512000, maxFileSizeKb: 1024 },
   docker: {
-    image: 'mcr.microsoft.com/dotnet/sdk:10.0.402-noble',
+    image: 'runner/csharp:10.0.402-noble-r2',
     sourceFile: USER_FILE,
     compile: [
       `printf '%s' '${RUNTIME_CONFIG}' > Main.runtimeconfig.json &&`,

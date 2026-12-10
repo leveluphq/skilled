@@ -17,8 +17,7 @@ Lessons are written once, as a language-neutral spec, and run in every language 
 | `src/services/server/runner/preludes/<lang>.<Type>.<ext>` | One file per runner type (`ListNode`, `BinaryNode`, `Interval`, `Item`): the type and its converters. Only the types a lesson uses are added, so a learner's own `ListNode` stays legal in other lessons. |
 | `src/services/server/runner/runtimes/<lang>.ts`           | The `LanguageRuntime`: type mapping, driver generator, normalizer, compiler diagnostics, starting code, Docker settings and limits                                                                        |
 | `src/services/server/runner/runtimes/index.ts`            | One line registering the runtime                                                                                                                                                                          |
-| `docker/runner/<lang>/Dockerfile`                         | Only if no official image fits; otherwise pin an official image's exact tag                                                                                                                               |
-| `scripts/runner-images.js`                                | One line: the image to pull or build                                                                                                                                                                      |
+| `scripts/runner-images.js`                                | One line: the code runner's image for the language (add the language to the code runner first, below)                                                                                                     |
 | `test/conformance/controls/<lang>.ts`                     | The control programs (below)                                                                                                                                                                              |
 | `test/conformance/<lang>.test.ts`                         | `defineConformanceTests(CodingLanguage.X)`                                                                                                                                                                |
 | `src/services/server/runner/__tests__/<lang>.test.ts`     | Unit tests for the parts that don't need Docker                                                                                                                                                           |
@@ -100,9 +99,11 @@ The learner's line N must be line N of the file the compiler sees, so compiler e
 node scripts/runner-starter.js count-islands JAVA
 ```
 
-## Docker image and limits
+## The code runner's image, and limits
 
-Use the language's current stable release and pin the exact image tag. The container has no network, a read-only filesystem apart from its working folder and `/tmp`, runs as `nobody`, and `HOME` is `/tmp`. If the compiler needs more memory than the program should get (the JVM, `swiftc`, `rustc`), set `docker.compileMemoryKb`: the compile then runs in a container of its own. The `run` command is exec'd, so it must be a single command (use `env` for variables, or `docker.env`).
+The language's image comes from the code runner ([dynamismlabs/isobox](https://github.com/dynamismlabs/isobox); [The Code Runner](runner-service.md)). If it doesn't have the language yet, add it there first: an entry in its `languages.json` (the image, at the current stable release with its exact tag, and how a program compiles and runs) and a container class for its Cloudflare Worker, as its `docs/adding-a-language.md` says. Then pin the new image in `scripts/runner-images.js` and the runtime's `docker.image`.
+
+The runtime's `docker` settings are how the lessons compile and run, sent with every run, so they can differ from the code runner's defaults where the harness needs it. The container has no network, a read-only filesystem apart from its working folder and `/tmp`, runs as `nobody`, and `HOME` is `/tmp`. If the compiler needs more memory than the program should get (the JVM, `swiftc`, `rustc`), set `docker.compileMemoryKb`: the container that compiles and runs gets that much. The `run` command is exec'd, so it must be a single command (use `env` for variables, or `docker.env`).
 
 Set `limits` (CPU seconds, wall seconds, memory) so a correct solution has headroom: interpreted languages use 256 MB, the JVM 512 MB.
 
@@ -138,4 +139,4 @@ The lesson text follows the selected language too, so every code snippet needs a
 
 `node scripts/lesson-snippets.js --missing <LANGUAGE>` lists what's still missing, and `node scripts/add-language-imports.js` adds the new files to the code maps. A test per language (`lesson snippets` in `src/services/server/runner/__tests__/generated.test.ts`) fails until every snippet has one.
 
-For the website to run the new language, the runner service needs it too ([the runner service](runner-service.md)). The dispatcher and the Cloudflare deploy build from `scripts/runner-images.js`; also add the language to `LANGUAGES` in `runner/cloudflare/src/routing.ts` and export its container class from `runner/cloudflare/src/index.ts` (the Worker's tests check the three agree). `deploy.js` gives the new class a Cloudflare migration of its own.
+For the website to run the new language, the hosted code runner needs it too: deploy the code runner release that has it ([The Code Runner](runner-service.md)).

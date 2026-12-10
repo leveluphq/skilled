@@ -329,7 +329,8 @@ describe('the languages the system runner offers', () => {
     const { optionalDependencies } = JSON.parse(
       fs.readFileSync(path.join(__dirname, '../../../../../package.json'), 'utf8'),
     );
-    const imageVersion = typescriptRuntime.docker.image.split(':')[1];
+    // runner/typescript:7.0.2-1-r2: tsc's version, the image's build, the runner's release
+    const imageVersion = /:(\d+\.\d+\.\d+)/.exec(typescriptRuntime.docker.image)?.[1];
 
     expect(imageVersion).toBe('7.0.2');
     for (const platform of ['darwin-arm64', 'darwin-x64', 'linux-arm64', 'linux-x64']) {

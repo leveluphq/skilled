@@ -1,27 +1,24 @@
 import { spawn } from 'child_process';
-import { promises as fs } from 'fs';
-import os from 'os';
-import path from 'path';
 import { LanguageRuntime, Limits } from '../runtimes/types';
 import { RunOutcome } from '../verdict';
 import {
-  COMPILE_SECONDS,
-  Phase,
-  RUN_OUTPUTS,
-  RUN_SCRIPT,
+  RunnerResponse,
+  containerMemoryKb,
   internalError,
-  outcomeFromOutputs,
-  scriptEnv,
-} from './runScript';
+  outcomeFromResponse,
+  runnerRequest,
+  runnerSeconds,
+} from './runner';
 
-// Runs a program in a throwaway container from the language's image, and
-// reports it the way Judge0 would. This is how the open-source app runs code
-// with no Judge0 account, and how the conformance suite checks
-// every lesson in every language.
+// Runs a program in a throwaway container of the code runner's image for the
+// language: its agent reads the program on stdin, compiles and runs it, and
+// says what happened (docs/runner-service.md), reported the way Judge0 would.
+// This is how the open-source app runs code with no Judge0 account, and how
+// the conformance suite checks every lesson in every language.
 //
 // It's a sandbox for a person running their own code on their own machine.
-// It is not hardened for running strangers' code on a public server; the
-// runner service is (docs/runner-service.md).
+// It is not hardened for running strangers' code on a public server; a hosted
+// code runner is (docs/runner-service.md).
 
 interface ProcessResult {
   code: number | null;
@@ -29,9 +26,17 @@ interface ProcessResult {
   stderr: string;
 }
 
-const run = (command: string, args: string[], timeoutMs: number): Promise<ProcessResult> =>
+const run = (
+  command: string,
+  args: string[],
+  timeoutMs: number,
+  input?: string,
+): Promise<ProcessResult> =>
   new Promise((resolve) => {
     const child = spawn(command, args);
+    // A container that dies early closes stdin; its exit says why
+    child.stdin.on('error', () => undefined);
+    child.stdin.end(input);
     let stdout = '';
     let stderr = '';
     const timer = setTimeout(() => child.kill('SIGKILL'), timeoutMs);
@@ -46,14 +51,6 @@ const run = (command: string, args: string[], timeoutMs: number): Promise<Proces
       resolve({ code, stdout, stderr });
     });
   });
-
-const readOptional = async (file: string) => {
-  try {
-    return await fs.readFile(file);
-  } catch (error) {
-    return null;
-  }
-};
 
 // What to tell whoever runs this app when Docker can't start a run. The
 // editor shows it in place of a generic error.
@@ -86,98 +83,64 @@ export const runInDocker = async (
   stdin: string,
   limits: Limits = runtime.limits,
 ): Promise<RunOutcome> => {
-  // realpath: Docker Desktop can only mount the resolved macOS temp directory
-  const dir = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'skilled-run-')));
+  const { docker } = runtime;
+  const name = `skilled-run-${Math.random().toString(36).slice(2, 12)}`;
+  const memory = `${containerMemoryKb(runtime, limits)}k`;
+  // A compiler gets a second CPU, as the separate compile container had;
+  // the CPU limit counts every thread's time, so a program gains nothing
+  const compiles = !!docker.compile;
+  const args = [
+    'run',
+    '--rm',
+    '-i',
+    // Images come from `npm run runner:images`, never from a pull mid-run
+    '--pull',
+    'never',
+    '--name',
+    name,
+    '--network',
+    'none',
+    '--cpus',
+    compiles ? '2' : '1',
+    '--memory',
+    memory,
+    '--memory-swap',
+    memory,
+    '--pids-limit',
+    compiles ? '512' : '256',
+    '--read-only',
+    '--tmpfs',
+    '/tmp:rw,exec,size=512m',
+    '--user',
+    '65534:65534',
+    '--cap-drop',
+    'ALL',
+    '--security-opt',
+    'no-new-privileges',
+    '--entrypoint',
+    '/usr/local/bin/runner-agent',
+    docker.image,
+    'once',
+  ];
 
+  const finished = await run(
+    'docker',
+    args,
+    (runnerSeconds(limits) + 30) * 1000,
+    JSON.stringify(runnerRequest(runtime, source, stdin, limits)),
+  );
+
+  let response: RunnerResponse | null = null;
   try {
-    // The container runs as nobody and writes its results here
-    await fs.chmod(dir, 0o777);
-    await fs.writeFile(path.join(dir, runtime.docker.sourceFile), source);
-    await fs.writeFile(path.join(dir, '.stdin'), stdin);
-    await fs.writeFile(path.join(dir, '.run.sh'), RUN_SCRIPT);
-
-    const id = path.basename(dir).slice('skilled-run-'.length).toLowerCase();
-    const { docker } = runtime;
-    const separateCompile = !!docker.compile && !!docker.compileMemoryKb;
-    const container = (phase: Phase) => {
-      const compiling = phase === 'compile';
-      const memoryKb = compiling ? (docker.compileMemoryKb as number) : limits.memoryKb;
-      const env = scriptEnv(runtime, limits, phase);
-
-      return [
-        'run',
-        '--rm',
-        // Images come from `npm run runner:images`, never from a pull mid-run
-        '--pull',
-        'never',
-        '--name',
-        `skilled-${phase}-${id}`,
-        '--network',
-        'none',
-        '--cpus',
-        compiling ? '2' : '1',
-        '--memory',
-        `${memoryKb}k`,
-        '--memory-swap',
-        `${memoryKb}k`,
-        '--pids-limit',
-        compiling ? '512' : '256',
-        '--read-only',
-        '--tmpfs',
-        '/tmp:rw,exec,size=512m',
-        '--user',
-        '65534:65534',
-        '--cap-drop',
-        'ALL',
-        '--security-opt',
-        'no-new-privileges',
-        ...Object.entries(env).reduce<string[]>(
-          (all, [key, value]) => all.concat('-e', `${key}=${value}`),
-          [],
-        ),
-        '-v',
-        `${dir}:/box`,
-        '-w',
-        '/box',
-        docker.image,
-        'sh',
-        '/box/.run.sh',
-      ];
-    };
-    const runContainer = async (phase: Phase) => {
-      const seconds =
-        (phase === 'run' ? 0 : COMPILE_SECONDS) + (phase === 'compile' ? 0 : limits.wallSeconds);
-      const result = await run('docker', container(phase), (seconds + 30) * 1000);
-
-      if (result.code !== 0) {
-        await run('docker', ['rm', '--force', `skilled-${phase}-${id}`], 15000);
-      }
-
-      return result;
-    };
-
-    let finished = await runContainer(separateCompile ? 'compile' : 'both');
-
-    if (
-      finished.code === 0 &&
-      separateCompile &&
-      !(await readOptional(path.join(dir, '.compile_status')))
-    ) {
-      finished = await runContainer('run');
-    }
-
-    if (finished.code !== 0) {
-      return internalError(dockerProblem(finished.stderr, docker.image));
-    }
-
-    const outputs = new Map<string, Buffer | null>();
-    for (const name of RUN_OUTPUTS) {
-      outputs.set(name, await readOptional(path.join(dir, name)));
-    }
-
-    return outcomeFromOutputs((name) => outputs.get(name) || null, limits);
-  } finally {
-    // Best effort: a file left behind mustn't cost the learner their result
-    await fs.rm(dir, { recursive: true, force: true }).catch(() => undefined);
+    response = JSON.parse(finished.stdout) as RunnerResponse;
+  } catch (error) {
+    // Docker itself failed: the container didn't run, or was killed
   }
+
+  if (!response) {
+    await run('docker', ['rm', '--force', name], 15000);
+    return internalError(dockerProblem(finished.stderr, docker.image));
+  }
+
+  return outcomeFromResponse(response);
 };
