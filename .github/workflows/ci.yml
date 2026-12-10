@@ -101,6 +101,12 @@ jobs:
           # Node's default heap on the runner is too small for the build
           NODE_OPTIONS: --max-old-space-size=4096
 
+      # The images come from the code runner (docs/runner-service.md)
+      - uses: actions/checkout@v4
+        with:
+          repository: dynamismlabs/isobox
+          path: isobox
+
       - name: The built app runs a lesson's code (npm run check:setup)
         # The check a new contributor ends their setup with, on this build:
         # the schema and seed, a lesson page, and Run Code in Docker
@@ -111,6 +117,7 @@ jobs:
           timeout 120 sh -c 'until curl -s -o /dev/null http://localhost:3000/; do sleep 2; done'
           npm run check:setup -- javascript || { tail -50 "$RUNNER_TEMP/app.log"; exit 1; }
         env:
+          RUNNER_REPO: isobox
           APP_STAGE: development
           ROOT_DOMAIN: localhost
           ROOT_URL: http://localhost:3000
