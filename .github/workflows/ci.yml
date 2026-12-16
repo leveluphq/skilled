@@ -104,7 +104,7 @@ jobs:
       # The images come from the code runner (docs/runner-service.md)
       - uses: actions/checkout@v4
         with:
-          repository: dynamismlabs/isobox
+          repository: treyhuffine/isobox
           path: isobox
 
       - name: The built app runs a lesson's code (npm run check:setup)
@@ -164,7 +164,7 @@ jobs:
       # The images come from the code runner (docs/runner-service.md)
       - uses: actions/checkout@v4
         with:
-          repository: dynamismlabs/isobox
+          repository: treyhuffine/isobox
           path: isobox
 
       - name: Runner images
@@ -204,7 +204,7 @@ jobs:
       # The images come from the code runner (docs/runner-service.md)
       - uses: actions/checkout@v4
         with:
-          repository: dynamismlabs/isobox
+          repository: treyhuffine/isobox
           path: isobox
 
       - name: Runner images

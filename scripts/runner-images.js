@@ -1,7 +1,7 @@
 // Builds the code runner's images that the local code runner uses, one per
 // language (docs/README.md, "Run Lesson Code"). The images, and the agent in
 // them that compiles and runs each program, come from the code runner
-// (github.com/dynamismlabs/isobox); this repo pins the ones it uses.
+// (github.com/treyhuffine/isobox); this repo pins the ones it uses.
 //
 //   node scripts/runner-images.js                 # every language
 //   node scripts/runner-images.js javascript python
@@ -54,7 +54,7 @@ if (require.main === module) {
 
   if (!repo) {
     console.error(
-      'The images come from the code runner. Clone it next to this repo, or set RUNNER_REPO to a checkout:\n\n  git clone https://github.com/dynamismlabs/isobox ../isobox\n',
+      'The images come from the code runner. Clone it next to this repo, or set RUNNER_REPO to a checkout:\n\n  git clone https://github.com/treyhuffine/isobox ../isobox\n',
     );
     process.exit(1);
   }

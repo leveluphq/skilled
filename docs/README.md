@@ -161,7 +161,7 @@ It checks each step on this page and says how to fix the first one that isn't do
 The code editor in each lesson runs the learner's code on your machine, in Docker, in any of ten languages. There's nothing to sign up for. The images come from the code runner ([The Code Runner](runner-service.md)), a separate repo: clone it next to this one, then build the images for the languages you'll use, once:
 
 ```bash
-git clone https://github.com/dynamismlabs/isobox ../isobox
+git clone https://github.com/treyhuffine/isobox ../isobox
 npm run runner:images javascript python java   # or with no names, all ten
 ```
 

@@ -3,7 +3,7 @@ import { LanguageRuntime, Limits } from '../runtimes/types';
 import { RunOutcome } from '../verdict';
 
 // What the backends share. The Docker backend and the runner service run
-// programs on the code runner, Isobox (github.com/dynamismlabs/isobox): its images,
+// programs on the code runner, Isobox (github.com/treyhuffine/isobox): its images,
 // with its agent inside, compile and run a program and say what happened. The
 // system backend runs programs itself. All three report the outcome the way
 // Judge0 would.

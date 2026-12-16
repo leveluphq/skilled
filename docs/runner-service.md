@@ -1,6 +1,6 @@
 # The Code Runner
 
-Lesson code runs on the **code runner** ([dynamismlabs/isobox](https://github.com/dynamismlabs/isobox)), a separate project: one image per language with a small Go agent inside that compiles and runs a program, and the hosts that run those images. This repo pins the images it uses and sends the runner each lesson program.
+Lesson code runs on the **code runner** ([treyhuffine/isobox](https://github.com/treyhuffine/isobox)), a separate project: one image per language with a small Go agent inside that compiles and runs a program, and the hosts that run those images. This repo pins the images it uses and sends the runner each lesson program.
 
 - **Locally**, the app runs each program in a throwaway container of the language's image, on your machine's Docker (`CODE_RUNNER=docker`, the default; [6. Run Lesson Code](README.md#6-run-lesson-code)).
 - **On the website**, it sends each program to a hosted code runner (`CODE_RUNNER=service`). A public website can't use Docker: Vercel has none, and strangers' code needs stronger isolation than containers sharing a kernel. The hosted runner gives each run a fresh container, its own VM on Cloudflare.
@@ -12,7 +12,7 @@ Both speak the same API, so a run behaves the same way in either.
 Clone the code runner next to this repo (or set `RUNNER_REPO` to a checkout), then build the languages you'll use:
 
 ```bash
-git clone https://github.com/dynamismlabs/isobox ../isobox
+git clone https://github.com/treyhuffine/isobox ../isobox
 npm run runner:images javascript python java   # or with no names, all ten
 ```
 
