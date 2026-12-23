@@ -3,6 +3,7 @@
  * spec must be valid.
  */
 import fs from 'fs';
+import path from 'path';
 import specs from 'content/runnerSpecs.gen';
 import { validateSpec } from 'utils/shared/runner/spec';
 import { runtimes } from 'services/server/runner/runtimes';
@@ -13,7 +14,7 @@ const preludes = require('../../../../../scripts/generate-runner-preludes');
 const specRegistry = require('../../../../../scripts/generate-runner-specs');
 const lessonLanguages = require('../../../../../scripts/generate-lesson-languages');
 const languageImports = require('../../../../../scripts/add-language-imports');
-const { IMAGES } = require('../../../../../scripts/runner-images');
+const { IMAGES, RELEASE } = require('../../../../../scripts/runner-images');
 const lessonSnippets = require('../../../../../scripts/lesson-snippets');
 /* eslint-enable @typescript-eslint/no-var-requires */
 
@@ -40,6 +41,34 @@ it("lists every runtime's Docker image in scripts/runner-images.js", () => {
     .sort();
 
   expect(listed).toEqual(used);
+});
+
+// A checkout of the code runner without a release gets its newest one, whose
+// images aren't the ones pinned here
+it.each([
+  ['.github/workflows/ci.yml', /repository: treyhuffine\/isobox\n(?:\s*#.*\n)*\s*ref: (\S+)/g, 3],
+  ['docs/README.md', /git clone --branch (\S+) https:\/\/github\.com\/treyhuffine\/isobox/g, 1],
+  [
+    'docs/runner-service.md',
+    /git clone --branch (\S+) https:\/\/github\.com\/treyhuffine\/isobox/g,
+    1,
+  ],
+  ['docs/runner-service.md', /checkout (v[\d.]+)`/g, 1],
+])('checks out the pinned code runner release in %s', (file, pattern, count) => {
+  const text = fs.readFileSync(path.join(__dirname, '../../../../..', file), 'utf8');
+  const releases = Array.from(text.matchAll(pattern), (match) => match[1]);
+
+  expect(releases).toEqual(Array(count).fill(RELEASE));
+  // None left without a release
+  expect(text).not.toMatch(/git clone https:\/\/github\.com\/treyhuffine\/isobox/);
+});
+
+it("lists every image in the docs' table", () => {
+  const text = fs.readFileSync(path.join(__dirname, '../../../../../docs/README.md'), 'utf8');
+
+  for (const { image } of Object.values(IMAGES) as { image: string }[]) {
+    expect(text).toContain(`\`${image}\``);
+  }
 });
 
 describe('lesson snippets', () => {

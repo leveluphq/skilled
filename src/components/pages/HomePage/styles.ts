@@ -51,6 +51,16 @@ export const SectionLead = styled.p`
   font-size: 1.125rem;
   line-height: 1.65;
   color: ${({ theme }) => theme.color.textSecondary};
+
+  & + & {
+    margin-top: 12px;
+  }
+
+  a,
+  a:visited {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
 `;
 
 export const SectionHeader = styled.header<{ centered?: boolean }>`

@@ -16,6 +16,8 @@ import { languageGuides, resourcePath } from 'content/resources';
 import videos from 'content/videos/catalog.json';
 import { programmingLanguageLabel } from 'utils/shared/programmingLanguages';
 import { site } from 'utils/shared/site';
+import { runsOnIsobox } from 'utils/shared/runner/settings';
+import { ISOBOX_SOURCE_URL, ISOBOX_URL } from 'utils/constants/isobox';
 import { GIFT_CARD_ID } from 'components/pages/PricingPage/PricingPage';
 import { PageRoot } from 'utils/constants/routes';
 import PageLayoutDefault from 'components/pages/PageLayout/Default';
@@ -296,6 +298,19 @@ const HomePage: React.FC<Props> = () => {
                   This is the real editor. Pick a language, write a solution and run it against the
                   lesson's tests.
                 </SectionLead>
+                {runsOnIsobox() && (
+                  <SectionLead>
+                    Your code runs on{' '}
+                    <a href={ISOBOX_URL} target="_blank" rel="noopener noreferrer">
+                      Isobox
+                    </a>
+                    , our{' '}
+                    <a href={ISOBOX_SOURCE_URL} target="_blank" rel="noopener noreferrer">
+                      open-source
+                    </a>{' '}
+                    code runner.
+                  </SectionLead>
+                )}
               </SectionHeader>
               <DemoFrame>
                 <SampleEditor userId="" />

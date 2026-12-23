@@ -105,6 +105,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: treyhuffine/isobox
+          # The release scripts/runner-images.js pins
+          ref: v1.3.0
           path: isobox
 
       - name: The built app runs a lesson's code (npm run check:setup)
@@ -165,6 +167,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: treyhuffine/isobox
+          # The release scripts/runner-images.js pins
+          ref: v1.3.0
           path: isobox
 
       - name: Runner images
@@ -205,6 +209,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: treyhuffine/isobox
+          # The release scripts/runner-images.js pins
+          ref: v1.3.0
           path: isobox
 
       - name: Runner images

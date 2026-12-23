@@ -1,5 +1,5 @@
-import styled from 'styled-components';
-import { mobile } from 'style/breakpoints';
+import styled, { css } from 'styled-components';
+import { mobile, tablet } from 'style/breakpoints';
 import { ActionButton, PillButton, GhostButton, RawButton, CONTAINER_PAD } from 'style/elements';
 import { Content } from 'components/blocks/StyledMarkdown/styles';
 
@@ -82,9 +82,55 @@ export const Container = styled.div`
 export const RunButton = styled(ActionButton)`
   box-shadow: ${({ theme }) => theme.shadow.medium};
   width: 92px;
+  flex-shrink: 0;
   padding: 8px 16px;
   font-size: 12px;
   height: 100%;
+`;
+
+export const IsoboxLink = styled.a<{ hideWhenNarrow?: boolean }>`
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  margin-left: 14px;
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+
+  &,
+  &:visited {
+    color: ${({ theme }) => theme.color.textSecondary};
+  }
+
+  &:hover {
+    color: ${({ theme }) => theme.color.textPrimary};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${({ theme }) => theme.color.brand};
+    outline-offset: 3px;
+  }
+
+  /* The smallest phones have room only for the buttons */
+  @media only screen and (max-width: 350px) {
+    display: none;
+  }
+
+  ${({ hideWhenNarrow }) =>
+    hideWhenNarrow &&
+    css`
+      ${tablet()} {
+        display: none;
+      }
+    `}
+`;
+
+export const IsoboxName = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: ${({ theme }) => theme.color.textPrimary};
 `;
 
 export const Section = styled.div`
@@ -249,6 +295,11 @@ export const ResetText = styled.span`
   transform: translateX(8px);
   opacity: 0;
   transition: transform 100ms linear, opacity 100ms linear;
+
+  /* It shows on hover, so on a phone it only takes up the bar's room */
+  ${mobile()} {
+    display: none;
+  }
 `;
 
 export const SvgButton = styled(RawButton)`
@@ -256,6 +307,10 @@ export const SvgButton = styled(RawButton)`
   display: flex;
   align-items: center;
   margin-left: 16px;
+
+  svg {
+    flex: none;
+  }
 
   &:hover {
     ${ResetText} {

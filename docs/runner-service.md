@@ -12,11 +12,11 @@ Both speak the same API, so a run behaves the same way in either.
 Clone the code runner next to this repo (or set `RUNNER_REPO` to a checkout), then build the languages you'll use:
 
 ```bash
-git clone https://github.com/treyhuffine/isobox ../isobox
+git clone --branch v1.3.0 https://github.com/treyhuffine/isobox ../isobox
 npm run runner:images javascript python java   # or with no names, all ten
 ```
 
-`scripts/runner-images.js` lists the image tags this repo uses (`runner/<language>:<version>-r<release>`), and stops if the checkout makes different ones: check out the code runner release that matches, or update the pins and the runtimes together.
+`scripts/runner-images.js` lists the image tags this repo uses (`runner/<language>:<version>-r<release>`), and stops if the checkout makes different ones: check out the release this repo uses (`git -C ../isobox fetch --tags && git -C ../isobox checkout v1.3.0`). To move to a newer one, update `RELEASE` and the tags in that script, each runtime's `docker.image`, and the release in the docs and `.github/workflows/ci.yml` together. A test lists any that differ.
 
 ## Using a hosted runner from the app
 

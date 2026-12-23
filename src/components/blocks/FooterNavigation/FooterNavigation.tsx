@@ -2,6 +2,8 @@ import * as React from 'react';
 import Link from 'next/link';
 import styled from 'styled-components';
 import { site } from 'utils/shared/site';
+import { runsOnIsobox } from 'utils/shared/runner/settings';
+import { ISOBOX_URL } from 'utils/constants/isobox';
 
 const Navigation = styled.nav`
   display: grid;
@@ -72,6 +74,7 @@ const groups = [
     title: 'Open source',
     links: [
       ['GitHub', site.sourceUrl],
+      ...(runsOnIsobox() ? [['Isobox, our code runner', ISOBOX_URL]] : []),
       ['Docs', '/docs'],
       ['Run it locally', '/docs#install'],
       ['Report a security issue', `${site.sourceUrl}/security/policy`],

@@ -677,6 +677,29 @@ describe('UserSolution chrome', () => {
     expect(screen.getByLabelText('reset code')).toBeInTheDocument();
   });
 
+  it.each([
+    ['the lesson', {}],
+    ['full screen', { fullScreen: true }],
+  ])('says what runs the code beside Run Code, in %s', (_name, overrides) => {
+    renderEditor(overrides);
+
+    const link = screen.getByRole('link', { name: 'Runs on Isobox' });
+    expect(link).toHaveAttribute('href', 'https://www.isobox.ai');
+    // A new tab, so the code in the editor stays put
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(link.parentElement).toContainElement(screen.getByText('Run Code'));
+  });
+
+  it.each(['judge0', 'system'])("doesn't credit Isobox when %s runs the code", (backend) => {
+    const env = process.env;
+    process.env = { ...env, CODE_RUNNER: backend };
+    renderEditor();
+    process.env = env;
+
+    expect(screen.queryByText(/isobox/i)).not.toBeInTheDocument();
+  });
+
   it('opens the full screen editor from the maximize button', () => {
     const { props } = renderEditor();
 
