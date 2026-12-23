@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { ISOBOX_URL } from 'utils/constants/isobox';
 import { runsOnIsobox } from 'utils/shared/runner/settings';
+import IsoboxMark from 'svg/IsoboxMark';
 import { IsoboxLink, IsoboxName } from './styles';
 
 interface Props {
@@ -20,19 +21,7 @@ const RunsOnIsobox: React.FC<Props> = ({ hideWhenNarrow }) =>
     >
       Runs on{' '}
       <IsoboxName>
-        <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true">
-          <rect
-            x="1"
-            y="1"
-            width="14"
-            height="14"
-            rx="3.5"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-          />
-          <rect x="5.5" y="5.5" width="5" height="5" rx="1.2" fill="currentColor" />
-        </svg>
+        <IsoboxMark size={13} />
         Isobox
       </IsoboxName>
     </IsoboxLink>

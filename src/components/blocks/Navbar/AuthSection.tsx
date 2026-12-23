@@ -6,7 +6,8 @@ import { IS_FULL_COURSE_FREE } from 'utils/constants/payments';
 import { PageRoot, AccountPaths } from 'utils/constants/routes';
 import { getHasSubscription } from 'utils/client/lesson';
 import { codingLanguageList, LanguageName } from 'utils/constants/lesson';
-import { runnableLanguages } from 'utils/shared/runner/settings';
+import { runnableLanguages, runsOnIsobox } from 'utils/shared/runner/settings';
+import { ISOBOX_URL } from 'utils/constants/isobox';
 import useCodingLanguage from 'components/hooks/useCodingLanguage';
 import { AffiliateStatus } from 'utils/shared/affiliate/constants';
 
@@ -57,7 +58,13 @@ const AuthSection: React.FC<AuthProps> = ({
     { name: 'Course', href: `/${PageRoot.Course}` },
     { name: 'Resources', href: '/learn' },
     !IS_FULL_COURSE_FREE ? { name: 'Pricing', href: `/${PageRoot.Pricing}` } : null,
-  ].filter(Boolean) as { name: string; href?: string; onClick?: () => void }[];
+    runsOnIsobox() ? { name: 'Isobox', href: ISOBOX_URL, external: true } : null,
+  ].filter(Boolean) as {
+    name: string;
+    href?: string;
+    external?: boolean;
+    onClick?: () => void;
+  }[];
   let userDropdownItems = hasSubscription ? SUBSCRIBED_ITEMS : UNSUBSCRIBED_ITEMS;
 
   if (isAffiliate) {
