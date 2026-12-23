@@ -86,3 +86,27 @@ it('gives every image alternative text and uses logos that exist', () => {
     '/images/companylogos/windows.svg',
   );
 });
+
+it('says the editor runs on Isobox, and that Isobox is open source', () => {
+  const { container } = renderHome();
+  const section = container.querySelector<HTMLElement>('#code-section')!;
+  expect(section).toHaveTextContent('Your code runs on Isobox, our open-source code runner.');
+
+  for (const [name, href] of [
+    ['Isobox', 'https://www.isobox.ai'],
+    ['open-source', 'https://github.com/treyhuffine/isobox'],
+  ]) {
+    const link = within(section).getByRole('link', { name });
+    expect(link).toHaveAttribute('href', href);
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  }
+});
+
+it("leaves Isobox out on a copy of the site that doesn't run on it", () => {
+  const env = process.env;
+  process.env = { ...env, CODE_RUNNER: 'judge0' };
+  renderHome();
+  process.env = env;
+
+  expect(screen.queryByText(/isobox/i)).not.toBeInTheDocument();
+});

@@ -6,6 +6,7 @@ import { CodingLanguage } from 'utils/constants/lesson';
 import {
   getRunnerBackend,
   runnableLanguages,
+  runsOnIsobox,
   unavailableMessage,
   usesNewRunner,
 } from '../settings';
@@ -55,6 +56,18 @@ describe('getRunnerBackend', () => {
   it('ignores a setting it does not know', () => {
     set({ CODE_RUNNER: 'native' });
     expect(getRunnerBackend()).toBe('docker');
+  });
+});
+
+describe('runsOnIsobox', () => {
+  it.each([
+    ['docker', true],
+    ['service', true],
+    ['judge0', false],
+    ['system', false],
+  ])('with CODE_RUNNER=%s, is %s', (backend, expected) => {
+    set({ CODE_RUNNER: backend });
+    expect(runsOnIsobox()).toBe(expected);
   });
 });
 

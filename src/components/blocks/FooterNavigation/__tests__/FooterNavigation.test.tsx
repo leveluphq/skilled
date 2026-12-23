@@ -11,13 +11,14 @@ const renderFooter = () =>
     </ThemeProvider>,
   );
 
-it('has an open-source column whose GitHub links open in a new tab', () => {
+it('has an open-source column whose outside links open in a new tab', () => {
   renderFooter();
   const column = screen.getByRole('heading', { name: 'Open source' }).closest('section')!;
   const link = (name: string) => within(column).getByRole('link', { name });
 
   for (const [name, href] of [
     ['GitHub', 'https://github.com/leveluphq/skilled'],
+    ['Isobox, our code runner', 'https://www.isobox.ai'],
     ['Report a security issue', 'https://github.com/leveluphq/skilled/security/policy'],
     ['License', 'https://github.com/leveluphq/skilled/blob/main/LICENSE'],
   ]) {

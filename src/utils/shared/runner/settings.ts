@@ -27,6 +27,10 @@ export const getRunnerBackend = (): RunnerBackend => {
   return process.env.JUDGE0_API_KEY ? 'judge0' : 'docker';
 };
 
+// Whether Isobox runs the code: its images in Docker, or the runner service,
+// which is Isobox hosted. Judge0 and this machine's own runtimes aren't.
+export const runsOnIsobox = () => ['docker', 'service'].includes(getRunnerBackend());
+
 // Whether a lesson with a spec runs on the new runner. Docker runs nothing
 // else. On Judge0 the website moves over lesson by lesson: RUNNER_V2_LESSONS is
 // "all" or a comma-separated list of slugs, and lessons not in it keep the old

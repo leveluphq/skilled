@@ -25,6 +25,7 @@ import { learningEvent } from 'utils/client/learningEvents';
 import LanguageSelect from 'components/blocks/LanguageSelect';
 import { Running, ErrorMessage, RunProblem } from './ExecutionResults';
 import getSubmissionOutcome from './submissionOutcome';
+import RunsOnIsobox from './RunsOnIsobox';
 
 import {
   UserCodeSection,
@@ -287,6 +288,7 @@ const UserSolution: React.FC<Props> = ({
               <RunButton disabled={isRunning || unavailable} onClick={runCode}>
                 {isRunning ? 'Running...' : 'Run Code'}
               </RunButton>
+              <RunsOnIsobox />
               {loading && <SavingText>{SAVING_TEXT}</SavingText>}
             </FlexItems>
             <FlexItems>
@@ -350,6 +352,7 @@ const UserSolution: React.FC<Props> = ({
             <LanguageSelectWrapper>
               <LanguageSelect up left />
             </LanguageSelectWrapper>
+            <RunsOnIsobox hideWhenNarrow />
             {loading && <SavingText>{SAVING_TEXT}</SavingText>}
           </FlexItems>
           <FlexItems>
