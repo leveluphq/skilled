@@ -13,23 +13,28 @@ const { spawnSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
+// The code runner release that makes these images. The docs and the CI workflow
+// check out the same one (a test checks), so its next release can't change
+// what this repo builds.
+const RELEASE = 'v1.3.0';
+
 // Keep in step with the `docker.image` of each runtime in
 // src/services/server/runner/runtimes (a test checks). The tag is the
 // language image's, then the code runner's release.
 const IMAGES = {
-  javascript: { image: 'runner/javascript:24.22.0-slim-r2' },
-  typescript: { image: 'runner/typescript:7.0.2-1-r2' },
-  python: { image: 'runner/python:3.14.8-slim-r2' },
-  java: { image: 'runner/java:25.0.4.1_1-jdk-noble-r2' },
-  cpp: { image: 'runner/cpp:16.2.0-1-r2' },
-  csharp: { image: 'runner/csharp:10.0.402-noble-r2' },
-  go: { image: 'runner/go:1.27.2-r2' },
-  kotlin: { image: 'runner/kotlin:2.4.21-r2' },
-  swift: { image: 'runner/swift:6.4.1-noble-r2' },
-  rust: { image: 'runner/rust:1.99.0-slim-r2' },
+  javascript: { image: 'runner/javascript:24.22.0-slim-r5' },
+  typescript: { image: 'runner/typescript:7.0.2-1-r5' },
+  python: { image: 'runner/python:3.14.8-1-r5' },
+  java: { image: 'runner/java:25.0.4.1-1-r5' },
+  cpp: { image: 'runner/cpp:16.2.0-1-r5' },
+  csharp: { image: 'runner/csharp:10.0.402-noble-r5' },
+  go: { image: 'runner/go:1.27.2-r5' },
+  kotlin: { image: 'runner/kotlin:2.4.21-r5' },
+  swift: { image: 'runner/swift:6.4.1-noble-r5' },
+  rust: { image: 'runner/rust:1.99.0-slim-r5' },
 };
 
-module.exports = { IMAGES };
+module.exports = { IMAGES, RELEASE };
 
 const runnerRepo = () => {
   const candidates = [process.env.RUNNER_REPO, path.join(__dirname, '../../isobox')];
@@ -54,7 +59,8 @@ if (require.main === module) {
 
   if (!repo) {
     console.error(
-      'The images come from the code runner. Clone it next to this repo, or set RUNNER_REPO to a checkout:\n\n  git clone https://github.com/treyhuffine/isobox ../isobox\n',
+      'The images come from the code runner. Clone it next to this repo, or set RUNNER_REPO to a checkout:\n\n  ' +
+        `git clone --branch ${RELEASE} https://github.com/treyhuffine/isobox ../isobox\n`,
     );
     process.exit(1);
   }
@@ -70,7 +76,7 @@ if (require.main === module) {
     console.error(
       `${repo} makes other images than this repo pins (${different
         .map((language) => `${language}: ${theirs[language] || 'none'}, not ${IMAGES[language].image}`)
-        .join('; ')}). Check out the code runner release this repo uses, or update the pins.`,
+        .join('; ')}). Check out the code runner release this repo uses, ${RELEASE}, or update the pins.`,
     );
     process.exit(1);
   }
