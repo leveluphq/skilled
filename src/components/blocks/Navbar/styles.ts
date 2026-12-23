@@ -282,6 +282,21 @@ export const NavItem = styled.a<{ displayMobile?: boolean }>`
   }
 `;
 
+export const IsoboxNavItem = styled(NavItem)<{ sidebar?: boolean; minBarWidth: number }>`
+  gap: 7px;
+  white-space: nowrap;
+
+  svg {
+    flex: none;
+    margin-left: 0;
+  }
+
+  @media only screen and (max-width: ${({ sidebar, minBarWidth }) =>
+      minBarWidth + (sidebar ? SIDEBAR_WIDTH : 0) - 1}px) {
+    display: none;
+  }
+`;
+
 export const AuthButton = styled(RawButton)`
   ${rawButtonStyles};
   ${navItem};

@@ -73,8 +73,14 @@ const viewer = (overrides: any = {}) => ({
 
 const linkHrefs = () => screen.queryAllByRole('link').map((el) => el.getAttribute('href'));
 
+const ENV = process.env;
+
 beforeEach(() => {
   mockFlags.isFullCourseFree = true;
+});
+
+afterEach(() => {
+  process.env = ENV;
 });
 
 describe('Navbar', () => {
@@ -145,6 +151,38 @@ describe('Navbar', () => {
     renderNavbar({ loading: false });
 
     expect(screen.queryByText(/Continue/)).not.toBeInTheDocument();
+  });
+
+  it('links to Isobox, which runs the code, in a new tab', () => {
+    renderNavbar({ loading: false });
+
+    const link = screen.getByRole('link', { name: 'Isobox' });
+    expect(link).toHaveAttribute('href', 'https://www.isobox.ai');
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  });
+
+  // The phone menu's button is hidden at the width these tests run at
+  const openPhoneMenu = () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Settings', hidden: true }));
+    return within(screen.getByRole('menu', { hidden: true }));
+  };
+
+  it('has Isobox in the phone menu, where the bar has no room for it', () => {
+    renderNavbar({ loading: false });
+
+    expect(openPhoneMenu().getByRole('menuitem', { name: 'Isobox', hidden: true })).toHaveAttribute(
+      'href',
+      'https://www.isobox.ai',
+    );
+  });
+
+  it("leaves Isobox out on a copy of the site that doesn't run on it", () => {
+    process.env = { ...ENV, CODE_RUNNER: 'judge0' };
+    renderNavbar({ loading: false });
+    openPhoneMenu();
+
+    expect(screen.queryByText('Isobox')).not.toBeInTheDocument();
   });
 
   describe('when the full course is free', () => {
@@ -257,7 +295,7 @@ describe('Navbar account menu', () => {
     expect(screen.queryByText('🤑 Affiliate Dashboard')).not.toBeInTheDocument();
   });
 
-  it('gives signed-out visitors a mobile menu with login, course and resources', () => {
+  it('gives signed-out visitors a mobile menu with login, course, resources and Isobox', () => {
     renderNavbar({ loading: false });
 
     fireEvent.click(screen.getByText('Settings').closest('button')!);
@@ -269,7 +307,7 @@ describe('Navbar account menu', () => {
       within(menu)
         .getAllByRole('menuitem', { hidden: true })
         .map((el) => el.textContent),
-    ).toEqual(['Sign Up / Log In', 'Course', 'Resources']);
+    ).toEqual(['Sign Up / Log In', 'Course', 'Resources', 'Isobox']);
   });
 
   it('keeps pricing in the mobile menu when the course is paid', () => {
