@@ -670,6 +670,78 @@ export const Outline = styled.ol`
 
 /* The teacher: a title on the left, the bio on the right */
 
+/* What's open source: one line each, like the course outline */
+
+export const Projects = styled.ul`
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 8px 48px;
+    padding: 28px 0;
+    box-shadow: inset 0 -1px 0 ${rgba(BasePalette.White, 0.07)};
+  }
+
+  li:last-child {
+    box-shadow: none;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 600;
+    line-height: 1.5;
+    color: ${({ theme }) => theme.color.textPrimary};
+  }
+
+  h3 a {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    text-decoration: none;
+  }
+
+  h3 a,
+  h3 a:visited {
+    color: ${({ theme }) => theme.color.textPrimary};
+  }
+
+  h3 a:hover {
+    color: ${({ theme }) => theme.color.brand};
+  }
+
+  p {
+    margin: 0;
+    max-width: 560px;
+    font-size: 1.05rem;
+    line-height: 1.65;
+    color: ${({ theme }) => theme.color.textSecondary};
+  }
+
+  p a,
+  p a:visited {
+    color: ${({ theme }) => theme.color.textPrimary};
+    text-decoration: underline;
+    text-decoration-color: ${rgba(BasePalette.White, 0.3)};
+    text-underline-offset: 4px;
+  }
+
+  p a:hover {
+    color: ${({ theme }) => theme.color.brand};
+  }
+
+  ${tablet()} {
+    li {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 24px 0;
+    }
+  }
+`;
+
 export const Teacher = styled.div`
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

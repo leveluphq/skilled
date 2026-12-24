@@ -332,7 +332,9 @@ export const ToggleContainer = styled.div`
   padding: 0 24px;
 `;
 
-export const ToggleButton = styled(PillButton)<{ isActive: boolean }>`
+export const ToggleButton = styled(PillButton).attrs<{ isActive: boolean }>(({ isActive }) => ({
+  'aria-pressed': isActive,
+}))<{ isActive: boolean }>`
   font-weight: 600;
   font-size: 0.9em;
   padding: 10px;

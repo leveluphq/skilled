@@ -23,6 +23,7 @@ import PageLayoutDefault from 'components/pages/PageLayout/Default';
 import AuthModal from 'components/blocks/Modal/AuthModal';
 import useSmoothScrollLinks from 'components/hooks/useSmoothScrollLinks';
 import FollowTeacher from 'components/blocks/FollowTeacher';
+import IsoboxMark from 'svg/IsoboxMark';
 import SampleVideo from './SampleVideo';
 import SampleArticle from './SampleArticle';
 import { Props } from './props';
@@ -56,6 +57,7 @@ import {
   Demo,
   DemoFrame,
   Outline,
+  Projects,
   Teacher,
   Closing,
 } from './styles';
@@ -69,6 +71,7 @@ const SampleEditor = dynamic(() => import('./SampleEditor'), {
 const VIDEO_ID = 'video-section';
 const CODE_ID = 'code-section';
 const ARTICLE_ID = 'article-section';
+const OPEN_SOURCE_ID = 'open-source';
 
 const CATEGORIES = [
   { name: 'Big O', link: 'essential-concepts' },
@@ -98,6 +101,15 @@ const COMPANIES = [
   ['uber', 'Uber'],
   ['lyft', 'Lyft'],
   ['slack', 'Slack'],
+];
+
+// The open-source tools the site itself is made with
+const BUILT_WITH = [
+  ['Next.js', 'https://nextjs.org'],
+  ['React', 'https://react.dev'],
+  ['CodeMirror', 'https://codemirror.net'],
+  ['Hasura', 'https://hasura.io'],
+  ['Postgres', 'https://www.postgresql.org'],
 ];
 
 const TERMINAL_LINES = [
@@ -296,19 +308,6 @@ const HomePage: React.FC<Props> = () => {
                   This is the real editor. Pick a language, write a solution and run it against the
                   lesson's tests.
                 </SectionLead>
-                {runsOnIsobox() && (
-                  <SectionLead>
-                    Your code runs on{' '}
-                    <a href={ISOBOX_URL} target="_blank" rel="noopener noreferrer">
-                      Isobox
-                    </a>
-                    , our{' '}
-                    <a href={ISOBOX_SOURCE_URL} target="_blank" rel="noopener noreferrer">
-                      open-source
-                    </a>{' '}
-                    code runner.
-                  </SectionLead>
-                )}
               </SectionHeader>
               <DemoFrame>
                 <SampleEditor userId="" />
@@ -360,6 +359,57 @@ const HomePage: React.FC<Props> = () => {
                   </TextLink>
                 </Link>
               </ButtonRow>
+            </Container>
+          </Section>
+
+          <Section id={OPEN_SOURCE_ID}>
+            <Container>
+              <SectionHeader>
+                <Eyebrow>Open source</Eyebrow>
+                <SectionTitle>The whole course is open source</SectionTitle>
+                <SectionLead>
+                  Read how any of it works, fix a mistake you find, or run your own copy.
+                </SectionLead>
+              </SectionHeader>
+              <Projects>
+                <li>
+                  <h3>Skilled.dev</h3>
+                  <p>Every lesson, solution and test, and the site you're reading this on.</p>
+                  <TextLink href={site.sourceUrl} target="_blank" rel="noopener noreferrer">
+                    Skilled.dev on GitHub <ArrowRight16 />
+                  </TextLink>
+                </li>
+                {runsOnIsobox() && (
+                  <li>
+                    <h3>
+                      <a href={ISOBOX_URL} target="_blank" rel="noopener noreferrer">
+                        <IsoboxMark size={18} /> Isobox
+                      </a>
+                    </h3>
+                    <p>
+                      Runs your code every time you press Run Code. We built it for Skilled.dev, and
+                      you can use it in your own apps.
+                    </p>
+                    <TextLink href={ISOBOX_SOURCE_URL} target="_blank" rel="noopener noreferrer">
+                      Isobox on GitHub <ArrowRight16 />
+                    </TextLink>
+                  </li>
+                )}
+                <li>
+                  <h3>Built with</h3>
+                  <p>
+                    {BUILT_WITH.map(([name, href], i) => (
+                      <React.Fragment key={name}>
+                        {i > 0 && (i === BUILT_WITH.length - 1 ? ' and ' : ', ')}
+                        <a href={href} target="_blank" rel="noopener noreferrer">
+                          {name}
+                        </a>
+                      </React.Fragment>
+                    ))}
+                    , all open source.
+                  </p>
+                </li>
+              </Projects>
             </Container>
           </Section>
 
