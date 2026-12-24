@@ -1,7 +1,6 @@
 import * as React from 'react';
 import Link from 'next/link';
 import AuthModal from 'components/blocks/Modal/AuthModal';
-import UpgradeModal from 'components/blocks/Modal/UpgradeModal';
 import { LessonStatus, LessonConfidence } from 'utils/constants/lesson';
 import { getHasLessonAccess } from 'utils/client/lesson';
 import { BasePalette } from 'style/theme';
@@ -106,13 +105,10 @@ const ProgressButtons: React.FC<ButtonProps> = ({
   const previousConfidence = (status && status.confidence) || 0;
   const [confidence, setConfidence] = React.useState(previousConfidence);
   const [isAuthModalOpen, setIsAuthModalOpen] = React.useState(false);
-  const [isUpgradeModalOpen, setIsUpgradeModalOpen] = React.useState(false);
   const authCallback = React.useCallback(() => setIsAuthModalOpen(true), []);
-  const upgradeCallback = React.useCallback(() => setIsUpgradeModalOpen(true), []);
-  const hasViewer = !!viewer;
 
   const explanationCallback = useProgressCallback({
-    authCallback: hasViewer ? upgradeCallback : authCallback,
+    authCallback,
     actionCallback: incrementExplanationStep,
     insertLessonStatus,
     loading,
@@ -125,7 +121,7 @@ const ProgressButtons: React.FC<ButtonProps> = ({
     overrideAccessSetting,
   });
   const setCompleteCallback = useProgressCallback({
-    authCallback: hasViewer ? upgradeCallback : authCallback,
+    authCallback,
     actionCallback: setQuestionComplete,
     insertLessonStatus,
     loading,
@@ -246,7 +242,6 @@ const ProgressButtons: React.FC<ButtonProps> = ({
         </div>
       </Wrapper>
       <AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} />
-      <UpgradeModal isOpen={isUpgradeModalOpen} onClose={() => setIsUpgradeModalOpen(false)} />
     </>
   );
 };

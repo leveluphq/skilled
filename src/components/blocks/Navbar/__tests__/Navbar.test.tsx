@@ -1,8 +1,6 @@
 /**
  * Navbar + AuthSection render a different nav for a logged-out viewer, a viewer
- * that is still loading, a signed-in viewer, and an affiliate. Several of those
- * branches are additionally gated on the `IS_FULL_COURSE_FREE` kill switch, so
- * the constant is mocked with a getter and flipped per test.
+ * that is still loading, a signed-in viewer, and an affiliate.
  */
 import * as React from 'react';
 import { render, screen, fireEvent, within } from '@testing-library/react';
@@ -11,17 +9,6 @@ import { RouterContext } from 'next/dist/shared/lib/router-context';
 import { themeMap, ThemeNames } from 'style/theme';
 import { CodingLanguage, codingLanguageList, LanguageName } from 'utils/constants/lesson';
 import CodingLanguageContext from 'components/context/CodingLanguage/CodingLanguageContext';
-
-const mockFlags = { isFullCourseFree: true };
-
-jest.mock('utils/constants/payments', () => {
-  const actual = jest.requireActual('utils/constants/payments');
-  // NOTE: object spread is downlevelled to Object.assign at this TS target, which
-  // would copy the getter's *value*. Define the accessor explicitly instead.
-  return Object.defineProperty({ ...actual, __esModule: true }, 'IS_FULL_COURSE_FREE', {
-    get: () => mockFlags.isFullCourseFree,
-  });
-});
 
 import Navbar from '../Navbar';
 
@@ -74,10 +61,6 @@ const viewer = (overrides: any = {}) => ({
 const linkHrefs = () => screen.queryAllByRole('link').map((el) => el.getAttribute('href'));
 
 const ENV = process.env;
-
-beforeEach(() => {
-  mockFlags.isFullCourseFree = true;
-});
 
 afterEach(() => {
   process.env = ENV;
@@ -185,51 +168,14 @@ describe('Navbar', () => {
     expect(screen.queryByText('Isobox')).not.toBeInTheDocument();
   });
 
-  describe('when the full course is free', () => {
-    it('hides the Pricing nav item and the "Go Pro" upsell from signed-out visitors', () => {
-      renderNavbar({ loading: false });
+  it.each([
+    ['signed-out visitors', {}],
+    ['a signed-in viewer', viewer()],
+  ])('never offers %s anything to buy', (_label, data) => {
+    const { container } = renderNavbar({ loading: false, ...data });
 
-      expect(screen.queryByText('Pricing')).not.toBeInTheDocument();
-      expect(screen.queryByText('Go Pro')).not.toBeInTheDocument();
-    });
-  });
-
-  describe('when the full course is paid', () => {
-    beforeEach(() => {
-      mockFlags.isFullCourseFree = false;
-    });
-
-    it('upsells signed-out visitors with Pricing and "Go Pro"', () => {
-      renderNavbar({ loading: false });
-
-      expect(linkHrefs()).toEqual(
-        expect.arrayContaining(['/pricing?from=pricing_nav', '/pricing?from=go_pro_nav']),
-      );
-      expect(screen.getByText('Go Pro')).toBeInTheDocument();
-    });
-
-    it('drops the upsell for a viewer with an unexpired full course subscription', () => {
-      renderNavbar({
-        loading: false,
-        ...viewer({ fullCourseAccessEndsAt: new Date(Date.now() + 86400000).toISOString() }),
-      });
-
-      expect(screen.queryByText('Go Pro')).not.toBeInTheDocument();
-      expect(screen.queryByText('Pricing')).not.toBeInTheDocument();
-    });
-
-    it('keeps the upsell for a signed-in viewer who never purchased', () => {
-      renderNavbar({ loading: false, ...viewer() });
-
-      expect(screen.getByText('Go Pro')).toBeInTheDocument();
-    });
-
-    it('never upsells while the viewer is still loading', () => {
-      renderNavbar({ loading: true });
-
-      expect(screen.queryByText('Go Pro')).not.toBeInTheDocument();
-      expect(screen.queryByText('Pricing')).not.toBeInTheDocument();
-    });
+    expect(screen.queryByText(/pricing|go pro|upgrade/i)).not.toBeInTheDocument();
+    expect(container.querySelector('a[href*="pricing"]')).toBeNull();
   });
 });
 
@@ -308,26 +254,6 @@ describe('Navbar account menu', () => {
         .getAllByRole('menuitem', { hidden: true })
         .map((el) => el.textContent),
     ).toEqual(['Sign Up / Log In', 'Course', 'Resources', 'Isobox']);
-  });
-
-  it('keeps pricing in the mobile menu when the course is paid', () => {
-    mockFlags.isFullCourseFree = false;
-    renderNavbar({ loading: false });
-    fireEvent.click(screen.getByText('Settings').closest('button')!);
-    const menu = screen.getByRole('menu', { hidden: true });
-    expect(within(menu).getByText('Resources').closest('a')).toHaveAttribute('href', '/learn');
-    expect(within(menu).getByText('Pricing').closest('a')).toHaveAttribute('href', '/pricing');
-  });
-
-  it('keeps an upgrade route for signed-in viewers without access on a paid deployment', () => {
-    mockFlags.isFullCourseFree = false;
-    renderNavbar({ loading: false, ...viewer() });
-    const menu = openAccountMenu('Ada Lovelace');
-    expect(within(menu).getByText('Upgrade to Full Course').closest('a')).toHaveAttribute(
-      'href',
-      '/pricing',
-    );
-    expect(within(menu).getByText('Resources').closest('a')).toHaveAttribute('href', '/learn');
   });
 
   it('opens the auth modal from the mobile menu entry', () => {

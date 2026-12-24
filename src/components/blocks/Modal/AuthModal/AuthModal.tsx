@@ -1,14 +1,13 @@
 import * as React from 'react';
 import Modal from 'components/blocks/Modal';
-import { IS_FULL_COURSE_FREE } from 'utils/constants/payments';
 import CompanyButton from './CompanyButton';
 import { OauthProvider } from 'utils/constants/auth';
-import { AuthModalProps } from '../props';
+import { ModalProps } from '../props';
 
 import { ModalContent } from '../styles';
 import { Header, Disclaimer, Description, ButtonWrapper } from './styles';
 
-const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, product }) => {
+const AuthModal: React.FC<ModalProps> = ({ isOpen, onClose }) => {
   return (
     <Modal
       titleText="Authentication modal"
@@ -19,25 +18,20 @@ const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, product }) => {
     >
       <ModalContent>
         <Header>Sign Up or Log In</Header>
-        {IS_FULL_COURSE_FREE && <Description>Full course access is currently free.</Description>}
-        {IS_FULL_COURSE_FREE && (
-          <Description>Create an account to access the entire course</Description>
-        )}
-        {!IS_FULL_COURSE_FREE && (
-          <Description>Land a job you want and increase your salary 🤑</Description>
-        )}
+        <Description>The whole course is free and open source.</Description>
+        <Description>Create an account to open every lesson and save your progress.</Description>
         <ButtonWrapper>
-          <CompanyButton company={OauthProvider.Github} product={product}>
+          <CompanyButton company={OauthProvider.Github}>
             GitHub
           </CompanyButton>
         </ButtonWrapper>
         <ButtonWrapper>
-          <CompanyButton company={OauthProvider.Google} product={product}>
+          <CompanyButton company={OauthProvider.Google}>
             Google
           </CompanyButton>
         </ButtonWrapper>
         {/* <ButtonWrapper>
-          <CompanyButton company={OauthProvider.Facebook} product={product}>
+          <CompanyButton company={OauthProvider.Facebook}>
             Facebook
           </CompanyButton>
         </ButtonWrapper> */}

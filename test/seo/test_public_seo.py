@@ -136,7 +136,7 @@ class PublicSeoChecks(unittest.TestCase):
             if url.endswith('/sitemap.xml'):
                 body = f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>\n  {base}/\n</loc></url></urlset>'
             elif url.endswith('/robots.txt'):
-                body = f'User-agent: *\nAllow: /\nDisallow: /my\nDisallow: /checkout\nDisallow: /api/\nSitemap: {base}/sitemap.xml\n'
+                body = f'User-agent: *\nAllow: /\nDisallow: /my\nDisallow: /api/\nSitemap: {base}/sitemap.xml\n'
             else:
                 body = '# School\n' + '\n'.join(f'- [Resource]({base}{path})' for path in paths)
             return 200, {'Content-Type': 'text/plain'}, body, url

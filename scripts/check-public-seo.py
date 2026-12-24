@@ -456,7 +456,7 @@ def audit(args):
     videos = json.loads((CONTENT.parent / 'videos/catalog.json').read_text())
     resources.update({f"/watch/{item['slug']}": item for item in videos})
     sections = {'/' + item['section'] for item in catalog}
-    expected = {'/', '/about', '/course', '/pricing', '/privacy', '/terms', '/learn', '/docs', '/watch'} | sections | set(resources) | {'/course/' + lesson['slug'] for lesson in course['lessons']}
+    expected = {'/', '/about', '/course', '/privacy', '/terms', '/learn', '/docs', '/watch'} | sections | set(resources) | {'/course/' + lesson['slug'] for lesson in course['lessons']}
     errors = []
     try:
         status, _, body, _ = fetch(args.base_url + '/sitemap.xml', args.timeout)
@@ -492,7 +492,7 @@ def audit(args):
         mismatches = [path for path in expected if robots.can_fetch('Googlebot', args.canonical_origin + path) == args.expect_noindex]
         if mismatches:
             errors.append({'path': '/robots.txt', 'issues': ['Crawler policy does not match expected indexing'], 'urls': sorted(mismatches)})
-        private_paths = ['/my', '/my/settings', '/checkout', '/api/v1/lessons']
+        private_paths = ['/my', '/my/settings', '/api/v1/lessons']
         exposed = [path for path in private_paths if robots.can_fetch('Googlebot', args.canonical_origin + path)]
         if exposed:
             errors.append({'path': '/robots.txt', 'issues': ['Account or API entry paths are not excluded'], 'urls': exposed})

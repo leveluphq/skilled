@@ -18,7 +18,6 @@ import {
   TemplateTag,
 } from 'services/server/email/transactional';
 import { setAuthToken } from 'utils/server/jwt';
-import { PageRoot } from 'utils/constants/routes';
 import { Users } from 'types/generated/server';
 import { encrypt } from 'services/server/encryption';
 import sanitizeOauthError from 'services/server/auth/sanitizeOauthError';
@@ -156,11 +155,6 @@ const handler = async (
     // `next` originates in the query string of the login link, so it is
     // attacker-controlled and must be constrained to a same-origin path.
     const next = getSafeRedirectPath(storyQuery.next);
-    const product = storyQuery.product;
-
-    if (product) {
-      return redirect(res, 302, `/${PageRoot.Checkout}?product=${product}`);
-    }
 
     return redirect(res, 302, next);
   } catch (error) {

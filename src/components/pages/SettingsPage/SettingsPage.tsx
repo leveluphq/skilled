@@ -1,18 +1,12 @@
 import * as React from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/router';
 import api from 'services/client/api';
-import { IS_FULL_COURSE_FREE, IS_LIFETIME_ACCESS } from 'utils/constants/payments';
-import { SaleType, redirectUrls } from 'utils/constants/payments';
-import { PageRoot } from 'utils/constants/routes';
 import Card from 'components/blocks/Card';
 import PageLayoutDefault from 'components/pages/PageLayout/Default';
 import CompanyMap from 'style/company';
 import { Company } from 'utils/constants/auth';
 import { GetUserSettingsQueryHookResult } from 'types/generated/client';
 import { ErrorObject } from 'utils/constants/http';
-import { isInsideDateRange } from 'utils/client/lesson';
-import getActiveLessonSlug from 'utils/client/getActiveLessonSlug';
 import Sentry from 'utils/shared/sentry';
 import navigateTo from 'utils/client/navigateTo';
 
@@ -23,11 +17,6 @@ import {
   Item,
   AlertItem,
   SecondaryItem,
-  CTAButton,
-  CheckIcon,
-  TimerIcon,
-  ArrowIcon,
-  StyledLink,
   RedeemButtonSmall,
   Input,
   RedeemButton,
@@ -86,7 +75,7 @@ const SettingsPage: React.FC<Props> = ({ data, loading, error }) => {
       try {
         await redeemGiftCardRequest(code);
         setGiftCardCode('');
-        navigateTo(redirectUrls[SaleType.FullCourse].success_url);
+        navigateTo(`${process.env.ROOT_URL}/course?subscribed=true`);
       } catch (error) {
         Sentry.withScope((_scope) => {
           Sentry.captureException(error);
@@ -116,7 +105,6 @@ const SettingsPage: React.FC<Props> = ({ data, loading, error }) => {
     return null;
   }
 
-  const { href } = getActiveLessonSlug(user);
   const registrationSourceName = CompanyMap.name[user.registrationSource as Company];
   const CompanyIcon = CompanyMap.icon[user.registrationSource as Company];
   const hasSentGiftCards = !!user.sentGiftCards && user.sentGiftCards.length > 0;
@@ -127,38 +115,6 @@ const SettingsPage: React.FC<Props> = ({ data, loading, error }) => {
   return (
     <PageContent>
       <h1>Settings</h1>
-      {!IS_FULL_COURSE_FREE && (
-        <Section>
-          <SectionTitle>Membership</SectionTitle>
-          {user.fullCourseAccessEndsAt &&
-          (IS_LIFETIME_ACCESS || isInsideDateRange(user.fullCourseAccessEndsAt)) ? (
-            <Card>
-              <Item>
-                You have full access to the Skilled.dev platform! <CheckIcon />
-              </Item>
-              {!IS_LIFETIME_ACCESS && (
-                <Item>
-                  Access ends: {user.fullCourseAccessEndsAt.split('T')[0]} <TimerIcon />
-                </Item>
-              )}
-              <Item style={{ marginTop: '24px' }}>
-                <Link href={href ? href : `/${PageRoot.Course}`} passHref>
-                  <StyledLink style={{ textDecoration: 'underline' }}>
-                    Continue where you left off <ArrowIcon />
-                  </StyledLink>
-                </Link>
-              </Item>
-            </Card>
-          ) : (
-            <Card>
-              <Item>
-                <span style={{ marginRight: '8px' }}>You don't have a subscription</span>
-                <CTAButton href={`/${PageRoot.Pricing}`}>🔥 Get Full Access</CTAButton>
-              </Item>
-            </Card>
-          )}
-        </Section>
-      )}
       <Section>
         <SectionTitle>User Details</SectionTitle>
         <Card>
@@ -260,11 +216,6 @@ const SettingsPage: React.FC<Props> = ({ data, loading, error }) => {
               onChange={(e) => setGiftCardCode(e.target.value)}
             />
             <RedeemFormActions>
-              {!IS_FULL_COURSE_FREE && (
-                <a href={`/${PageRoot.Pricing}`} style={{ textDecoration: 'underline' }}>
-                  Buy a gift card for yourself or a friend
-                </a>
-              )}
               <RedeemButton type="submit" disabled={isRedeemingGiftCard}>
                 Redeem Gift Card
               </RedeemButton>

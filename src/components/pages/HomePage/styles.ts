@@ -739,23 +739,3 @@ export const Closing = styled.section`
     padding: 96px 0 104px;
   }
 `;
-
-/* Only when the course isn't free: buy a gift card now, start later */
-
-export const GiftCard = styled.div`
-  margin-top: 64px;
-  max-width: 620px;
-
-  ul {
-    margin: 16px 0 24px;
-    padding-left: 20px;
-    line-height: 1.8;
-    color: ${({ theme }) => theme.color.textSecondary};
-  }
-
-  small {
-    display: block;
-    margin-top: 16px;
-    color: ${({ theme }) => theme.color.textLight};
-  }
-`;

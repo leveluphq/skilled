@@ -5,19 +5,13 @@ import { CompanyButtonProps } from './props';
 
 import { CompanyButtonWrapper, CompanyIcon } from './styles';
 
-const CompanyButton: React.FC<CompanyButtonProps> = ({ company, children, product }) => {
+const CompanyButton: React.FC<CompanyButtonProps> = ({ company, children }) => {
   const router = useRouter();
   const next = router.pathname;
   const Icon = companyStyle.icon[company];
 
-  let queryString = `next=${next}`;
-
-  if (product) {
-    queryString += `&product=${product}`;
-  }
-
   return (
-    <CompanyButtonWrapper href={`/api/auth/${company}?${queryString}`} company={company}>
+    <CompanyButtonWrapper href={`/api/auth/${company}?next=${next}`} company={company}>
       <CompanyIcon>
         <Icon />
       </CompanyIcon>

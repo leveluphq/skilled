@@ -6,11 +6,8 @@ import { runsOnIsobox } from 'utils/shared/runner/settings';
 import { ISOBOX_URL } from 'utils/constants/isobox';
 import { PageRoot } from 'utils/constants/routes';
 import getActiveLessonSlug from 'utils/client/getActiveLessonSlug';
-import { getHasSubscription } from 'utils/client/lesson';
-import { IS_FULL_COURSE_FREE } from 'utils/constants/payments';
 import LogoSvg from 'svg/Logo';
 import IsoboxMark from 'svg/IsoboxMark';
-import Banner from './Banner';
 import AuthSection from './AuthSection';
 import { Props } from './props';
 
@@ -28,8 +25,6 @@ import {
   StarButtonText,
   FADE_TIMER_MS,
 } from './styles';
-
-const IS_BANNER_ACTIVE = false;
 
 // How wide the bar must be to have room for Isobox, its last link. The signed-out
 // bar and one with a 12-letter name need about 1,005px, "Continue" 121px more,
@@ -54,7 +49,6 @@ const Navbar: React.FC<Props> = (props) => {
   const { href } = getActiveLessonSlug(viewer);
   const showContinue = Boolean(href && !hideContinue);
   const [handleLoaded, setHandleLoaded] = React.useState(false);
-  const hasSubscription = getHasSubscription(viewer);
 
   React.useEffect(() => {
     if (!isLoadingViewer) {
@@ -87,22 +81,6 @@ const Navbar: React.FC<Props> = (props) => {
               <Link href="/learn" passHref>
                 <NavItem displayMobile onFocus={handleNavbarFocus} onBlur={handleNavbarBlur}>Resources</NavItem>
               </Link>
-              {!hasSubscription && !isLoadingViewer && !IS_FULL_COURSE_FREE && (
-                <HiddenItem show={handleLoaded} isFirstLoad={isFirstLoad}>
-                  <Link href={`/${PageRoot.Pricing}?from=pricing_nav`} passHref>
-                    <NavItem onFocus={handleNavbarFocus} onBlur={handleNavbarBlur}>
-                      Pricing
-                    </NavItem>
-                  </Link>
-                </HiddenItem>
-              )}
-              {/* {!hasSubscription && !isLoadingViewer && !IS_FULL_COURSE_FREE && (
-                <Link href={`/${PageRoot.Course}`} passHref>
-                  <NavItem onFocus={handleNavbarFocus} onBlur={handleNavbarBlur}>
-                    Try a Free Question (add url)
-                  </NavItem>
-                </Link>
-              )} */}
               {showContinue && (
                 <HiddenItem show={handleLoaded} isFirstLoad={isFirstLoad}>
                   <Link href={href!} passHref>
@@ -159,7 +137,6 @@ const Navbar: React.FC<Props> = (props) => {
           </Content>
         </Header>
       </Headroom>
-      {IS_BANNER_ACTIVE && <Banner right={props.right} sidebar={props.sidebar} />}
     </>
   );
 };

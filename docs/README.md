@@ -240,15 +240,12 @@ Every lesson opens without logging in when `OPEN_ALL_LESSONS=true` (the default 
 2. Set the homepage URL to `http://localhost:3000` and the authorization callback URL to `http://localhost:3000/api/auth/github/callback`.
 3. Put its client ID and a new client secret in `.env.local` as `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`, and restart `npm run dev`.
 
-Logging in also needs `JWT_SECRET` and `ENCRYPTION_KEY` (step 2). Google (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`) and Facebook (`FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET`) work the same way; `.env.example` has their steps. Stripe isn't needed: without `STRIPE_SECRET_KEY`, new users simply have no Stripe customer until they buy something.
+Logging in also needs `JWT_SECRET` and `ENCRYPTION_KEY` (step 2). Google (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`) and Facebook (`FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET`) work the same way; `.env.example` has their steps. Stripe isn't needed: the course is free, and nothing in the app is for sale.
 
-Stripe checkout/webhooks, for selling the course:
+Stripe webhooks, only for purchases made when the course was sold:
 
-- `STRIPE_PUBLISHABLE_KEY`
 - `STRIPE_SECRET_KEY`
 - `STRIPE_WEBHOOK_SECRET`
-
-Without them the pricing page says there's nothing for sale.
 
 Code execution on Judge0 instead of Docker (see [6. Run Lesson Code](#6-run-lesson-code)):
 

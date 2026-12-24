@@ -43,18 +43,3 @@ export enum ProductStatus {
   Archived = 'ARCHIVED',
   DELETED = 'DELETED',
 }
-
-export const redirectUrls: Record<SaleType, { success_url: string; cancel_url: string }> = {
-  [SaleType.FullCourse]: {
-    success_url: `${process.env.ROOT_URL}/course?subscribed=true`,
-    cancel_url: `${process.env.ROOT_URL}/pricing?subscribed=false`,
-  },
-  [SaleType.GiftCard]: {
-    success_url: `${process.env.ROOT_URL}/my/settings`,
-    cancel_url: `${process.env.ROOT_URL}/pricing?subscribed=false`,
-  },
-  [SaleType.Cart]: {
-    success_url: `${process.env.ROOT_URL}/course?subscribed=true`,
-    cancel_url: `${process.env.ROOT_URL}/pricing?subscribed=false`,
-  },
-};

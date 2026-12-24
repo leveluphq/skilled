@@ -8,11 +8,5 @@ declare namespace NodeJS {
   }
 }
 
-declare global {
-  interface Window {
-    Stripe?: stripe.Stripe;
-  }
-}
-
 declare module '*.svg';
 

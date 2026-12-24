@@ -2,9 +2,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import AuthModal from 'components/blocks/Modal/AuthModal';
 import Dropdown from 'components/blocks/Dropdown';
-import { IS_FULL_COURSE_FREE } from 'utils/constants/payments';
 import { PageRoot, AccountPaths } from 'utils/constants/routes';
-import { getHasSubscription } from 'utils/client/lesson';
 import { codingLanguageList, LanguageName } from 'utils/constants/lesson';
 import { runnableLanguages, runsOnIsobox } from 'utils/shared/runner/settings';
 import { ISOBOX_URL } from 'utils/constants/isobox';
@@ -15,7 +13,6 @@ import { AuthProps } from './props';
 
 import {
   AuthButton,
-  UpgradeButton,
   HideDesktop,
   HideMobile,
   HiddenItem,
@@ -24,14 +21,7 @@ import {
   DropdownWrapper,
 } from './styles';
 
-const SUBSCRIBED_ITEMS = [
-  { name: 'Course', href: `/${PageRoot.Course}` },
-  { name: 'Resources', href: '/learn' },
-  { name: 'Settings', href: `/${PageRoot.My}/${AccountPaths.Settings}` },
-  { name: 'Logout', href: `/${PageRoot.Logout}`, external: true },
-];
-const UNSUBSCRIBED_ITEMS = [
-  { name: 'Upgrade to Full Course', href: `/${PageRoot.Pricing}` },
+const USER_ITEMS = [
   { name: 'Course', href: `/${PageRoot.Course}` },
   { name: 'Resources', href: '/learn' },
   { name: 'Settings', href: `/${PageRoot.My}/${AccountPaths.Settings}` },
@@ -50,14 +40,12 @@ const AuthSection: React.FC<AuthProps> = ({
   const { language, setLanguage } = useCodingLanguage();
   const [isOpen, setIsOpen] = React.useState(false);
   const viewer = data?.users_by_pk;
-  const hasSubscription = getHasSubscription(viewer);
   const isAffiliate =
     !!viewer && viewer.affiliateStatus === AffiliateStatus.Active && !!viewer.affiliateId;
   const publicDropdownItems = [
     { name: 'Sign Up / Log In', onClick: () => setIsOpen(true) },
     { name: 'Course', href: `/${PageRoot.Course}` },
     { name: 'Resources', href: '/learn' },
-    !IS_FULL_COURSE_FREE ? { name: 'Pricing', href: `/${PageRoot.Pricing}` } : null,
     runsOnIsobox() ? { name: 'Isobox', href: ISOBOX_URL, external: true } : null,
   ].filter(Boolean) as {
     name: string;
@@ -65,7 +53,7 @@ const AuthSection: React.FC<AuthProps> = ({
     external?: boolean;
     onClick?: () => void;
   }[];
-  let userDropdownItems = hasSubscription ? SUBSCRIBED_ITEMS : UNSUBSCRIBED_ITEMS;
+  let userDropdownItems = USER_ITEMS;
 
   if (isAffiliate) {
     userDropdownItems = [
@@ -119,15 +107,6 @@ const AuthSection: React.FC<AuthProps> = ({
 
   return (
     <>
-      {!hasSubscription && !isLoadingViewer && !IS_FULL_COURSE_FREE && (
-        <HiddenItem show={show} isFirstLoad={isFirstLoad}>
-          <Link href={`/${PageRoot.Pricing}?from=go_pro_nav`} passHref>
-            <UpgradeButton onFocus={handleFocus} onBlur={handleBlur}>
-              Go Pro
-            </UpgradeButton>
-          </Link>
-        </HiddenItem>
-      )}
       <HiddenItem show={show} isFirstLoad={isFirstLoad}>
         {isAffiliate && (
           <Link href={`/${PageRoot.My}/${AccountPaths.Affiliate}`} passHref>

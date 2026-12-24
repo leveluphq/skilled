@@ -1,6 +1,5 @@
 import * as React from 'react';
 import AuthModal from 'components/blocks/Modal/AuthModal';
-import UpgradeModal from 'components/blocks/Modal/UpgradeModal';
 import { getHasLessonAccess } from 'utils/client/lesson';
 import { Props } from './props';
 
@@ -15,7 +14,6 @@ const QuestionHiddenSolution: React.FC<Props> = ({
 }) => {
   const [isRevealed, setIsRevealed] = React.useState(isDefaultOpen || false);
   const [isAuthModalOpen, setIsAuthModalOpen] = React.useState(false);
-  const [isUpgradeModalOpen, setIsUpgradeModalOpen] = React.useState(false);
   const viewer = data?.users_by_pk;
   const lesson = data?.lessons[0];
 
@@ -24,8 +22,6 @@ const QuestionHiddenSolution: React.FC<Props> = ({
 
     if (hasLessonAccess) {
       setIsRevealed(true);
-    } else if (!!viewer) {
-      setIsUpgradeModalOpen(true);
     } else {
       setIsAuthModalOpen(true);
     }
@@ -45,7 +41,6 @@ const QuestionHiddenSolution: React.FC<Props> = ({
         {isRevealed ? <>{solution}</> : <Solution>{solution}</Solution>}
       </Wrapper>
       <AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} />
-      <UpgradeModal isOpen={isUpgradeModalOpen} onClose={() => setIsUpgradeModalOpen(false)} />
     </>
   );
 };

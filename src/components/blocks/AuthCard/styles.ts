@@ -70,17 +70,3 @@ export const RegisterButton = styled(RawButton)`
     outline-offset: 2px;
   }
 `;
-
-export const UpgradeButton = styled.a`
-  ${buttonStyles};
-  color: ${({ theme }) => theme.color.textPrimary};
-  background-color: ${rgba(BasePalette.White, 0.08)};
-
-  &:visited {
-    color: ${({ theme }) => theme.color.textPrimary};
-  }
-
-  &:hover {
-    background-color: ${rgba(BasePalette.White, 0.14)};
-  }
-`;

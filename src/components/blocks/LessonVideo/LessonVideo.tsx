@@ -7,7 +7,6 @@ import { videoProps } from 'utils/constants/lesson';
 import ContentLoader from 'react-content-loader';
 import videos from 'content/videos/catalog.json';
 import { chapterPath } from 'utils/shared/videoChapters';
-import { IS_FULL_COURSE_FREE } from 'utils/constants/payments';
 import { TREY_TWITTER, TREY_LINKEDIN, TREY_YOUTUBE } from 'utils/constants/internal';
 import { LogoLinkedin16, LogoTwitter16, LogoYoutube16 } from '@carbon/icons-react';
 import { Props } from './props';
@@ -65,15 +64,8 @@ const DefaultEmptyMessage = ({ slug }: { slug?: string }) => {
     <Link href={`/watch/${slug}`}>
       <a style={{ textDecoration: 'underline' }}>Watch the free lesson video</a>
     </Link>
-  ) : IS_FULL_COURSE_FREE ? (
-    <span>Log in to watch videos</span>
   ) : (
-    <span>
-      This lesson requires a subscription{' >> '}
-      <Link href="/pricing?from=video_required" passHref>
-        <a style={{ textDecoration: 'underline' }}>Upgrade</a>
-      </Link>
-    </span>
+    <span>Log in to watch videos</span>
   );
 };
 

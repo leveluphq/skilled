@@ -1,7 +1,7 @@
 import styled, { css } from 'styled-components';
 import BaseHeadroom from 'react-headroom';
 import { FOCUS_WIDTH } from 'style/theme';
-import { RawButton, rawButtonStyles, ActionButtonLink } from 'style/elements';
+import { RawButton, rawButtonStyles } from 'style/elements';
 import { SIDEBAR_WIDTH } from 'components/blocks/Sidebar/styles';
 import { mobile, tablet, xl } from 'style/breakpoints';
 import {
@@ -225,15 +225,6 @@ export const StarButtonText = styled.span`
     overflow: hidden;
     clip: rect(0 0 0 0);
     white-space: nowrap;
-  }
-`;
-
-export const UpgradeButton = styled(ActionButtonLink)`
-  margin-right: 16px;
-  font-size: ${FONT_SIZE_EM - 0.05}em;
-
-  ${tablet()} {
-    display: none;
   }
 `;
 

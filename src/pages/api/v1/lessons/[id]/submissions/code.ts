@@ -118,9 +118,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
           if (!getHasLessonAccess(lesson, viewer)) {
             return res.status(403).send(
               createErrorObject({
-                message: viewer
-                  ? 'Upgrade to run code for this lesson'
-                  : 'Log in to run code for this lesson',
+                message: 'Log in to run code for this lesson',
                 statusCode: 403,
               }),
             );

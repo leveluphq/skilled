@@ -18,7 +18,6 @@ const publicPaths = () => [
     '/',
     '/about',
     '/course',
-    '/pricing',
     '/privacy',
     '/terms',
     '/learn',
@@ -68,7 +67,7 @@ const videoEntry = (path) => {
 
 const buildRobots = () =>
   site.indexable
-    ? `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /auth/\nDisallow: /my\nDisallow: /friend/\nDisallow: /checkout\nDisallow: /logout\n\nSitemap: ${absoluteUrl(
+    ? `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /auth/\nDisallow: /my\nDisallow: /friend/\nDisallow: /logout\n\nSitemap: ${absoluteUrl(
         '/sitemap.xml',
       )}\n`
     : 'User-agent: *\nDisallow: /\n';

@@ -15,7 +15,7 @@ import { CodingLanguage, codingLanguageList } from 'utils/constants/lesson';
 
 const render = (node: React.ReactNode) => renderToStaticMarkup(node as React.ReactElement);
 
-const UPGRADE_TEXT = '// Upgrade for full course access';
+const LOG_IN_TEXT = '// Log in for free to see this code in the editor';
 
 describe('emptyComponent', () => {
   it('renders nothing', () => {
@@ -34,14 +34,14 @@ describe('emptyComponent', () => {
 
 describe('upgradeCodeFunction', () => {
   it('renders only the upsell comment', () => {
-    expect(render(upgradeCodeFunction(CodingLanguage.Javascript))).toBe(UPGRADE_TEXT);
+    expect(render(upgradeCodeFunction(CodingLanguage.Javascript))).toBe(LOG_IN_TEXT);
   });
 
   it('returns the same placeholder for every supported language', () => {
     const rendered = codingLanguageList.map(language => render(upgradeCodeFunction(language)));
 
     expect(codingLanguageList.length).toBeGreaterThan(1);
-    expect(rendered).toEqual(codingLanguageList.map(() => UPGRADE_TEXT));
+    expect(rendered).toEqual(codingLanguageList.map(() => LOG_IN_TEXT));
   });
 
   it('emits no markup, so nothing can be styled or read out of the locked snippet', () => {
@@ -50,6 +50,6 @@ describe('upgradeCodeFunction', () => {
     // A bare text node: no elements, no attributes, no data-* payload carrying the
     // real solution alongside the placeholder.
     expect(markup).not.toMatch(/</);
-    expect(markup.trim()).toBe(UPGRADE_TEXT);
+    expect(markup.trim()).toBe(LOG_IN_TEXT);
   });
 });

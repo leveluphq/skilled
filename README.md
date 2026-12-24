@@ -7,7 +7,7 @@ It's a full-stack TypeScript app:
 - a Next.js web app, with the lessons written in MDX
 - a Hasura + Postgres backend
 - a code runner that runs learners' code in a throwaway container per run: on your machine in Docker, or on a hosted runner service for a public site
-- optional integrations for OAuth login, Stripe payments, email and error tracking
+- optional integrations for OAuth login, email and error tracking
 
 ## Explore the learning library
 
@@ -63,7 +63,7 @@ With a coding agent, ask it to set up the repo. The steps it needs are in [`.age
 - Hasura GraphQL Engine v2 + Postgres 16 (`hasura/`)
 - Styled Components + MDX content system
 - Lesson code (`src/services/server/runner/`) runs on the code runner ([treyhuffine/isobox](https://github.com/treyhuffine/isobox)): its images in Docker locally, and a hosted runner on the website
-- Optional: OAuth (GitHub, Google, Facebook), Stripe, Brevo (Sendinblue) email, Sentry, Judge0
+- Optional: OAuth (GitHub, Google, Facebook), Brevo (Sendinblue) email, Sentry, Judge0
 
 ## Repo Layout
 

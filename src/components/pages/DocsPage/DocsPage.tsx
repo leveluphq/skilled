@@ -234,7 +234,7 @@ node scripts/course-seed.js apply`}</code>
                     isn&apos;t needed.
                   </li>
                   <li>
-                    Stripe: <code>STRIPE_PUBLISHABLE_KEY</code>, <code>STRIPE_SECRET_KEY</code>,{' '}
+                    Stripe, only for purchases made when the course was sold: <code>STRIPE_SECRET_KEY</code>,{' '}
                     <code>STRIPE_WEBHOOK_SECRET</code>
                   </li>
                   <li>

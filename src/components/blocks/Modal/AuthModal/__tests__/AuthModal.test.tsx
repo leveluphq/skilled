@@ -1,6 +1,6 @@
 /**
  * AuthModal is the only entry point into OAuth. The hrefs it builds are what the
- * user's browser is sent to, so the `next=` / `product=` query it encodes matters:
+ * user's browser is sent to, so the `next=` query it encodes matters:
  * the callback uses it to decide where the user lands after authenticating.
  */
 import * as React from 'react';
@@ -8,15 +8,6 @@ import { render, screen } from '@testing-library/react';
 import { ThemeProvider } from 'styled-components';
 import { RouterContext } from 'next/dist/shared/lib/router-context';
 import { themeMap, ThemeNames } from 'style/theme';
-
-const mockFlags = { isFullCourseFree: true };
-
-jest.mock('utils/constants/payments', () => {
-  const actual = jest.requireActual('utils/constants/payments');
-  return Object.defineProperty({ ...actual, __esModule: true }, 'IS_FULL_COURSE_FREE', {
-    get: () => mockFlags.isFullCourseFree,
-  });
-});
 
 import AuthModal from '../AuthModal';
 
@@ -43,10 +34,6 @@ const renderModal = (props: any = {}, pathname = '/course/[slug]', asPath?: stri
   );
 
 const hrefFor = (label: string) => screen.getByText(label).closest('a')!.getAttribute('href');
-
-beforeEach(() => {
-  mockFlags.isFullCourseFree = true;
-});
 
 describe('AuthModal', () => {
   it('renders nothing when closed', () => {
@@ -79,33 +66,12 @@ describe('AuthModal', () => {
     expect(hrefFor('Google')).toBe('/api/auth/google?next=/course/[slug]');
   });
 
-  it('appends the product when checking out so the purchase survives login', () => {
-    renderModal({ product: 'full_course' }, '/pricing');
-
-    expect(hrefFor('GitHub')).toBe('/api/auth/github?next=/pricing&product=full_course');
-  });
-
-  it('omits the product param entirely when no product is supplied', () => {
-    renderModal({}, '/pricing');
-
-    expect(hrefFor('Google')).toBe('/api/auth/google?next=/pricing');
-  });
-
-  it('shows the free-course copy while the course is free', () => {
+  it('says the course is free and open source', () => {
     renderModal();
 
-    expect(screen.getByText('Full course access is currently free.')).toBeInTheDocument();
-    expect(screen.getByText('Create an account to access the entire course')).toBeInTheDocument();
+    expect(screen.getByText('The whole course is free and open source.')).toBeInTheDocument();
     expect(
-      screen.queryByText('Land a job you want and increase your salary 🤑'),
-    ).not.toBeInTheDocument();
-  });
-
-  it('shows the salary pitch when the course is paid', () => {
-    mockFlags.isFullCourseFree = false;
-    renderModal();
-
-    expect(screen.getByText('Land a job you want and increase your salary 🤑')).toBeInTheDocument();
-    expect(screen.queryByText('Full course access is currently free.')).not.toBeInTheDocument();
+      screen.getByText('Create an account to open every lesson and save your progress.'),
+    ).toBeInTheDocument();
   });
 });

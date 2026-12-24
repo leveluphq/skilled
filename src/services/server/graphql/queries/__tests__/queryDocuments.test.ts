@@ -33,15 +33,12 @@ const SENTINEL = 'sentinel-value-must-not-be-inlined';
  * string that ends up as a GraphQL variable.
  */
 const ARGUMENT_BY_FILE: Record<string, unknown> = {
-  'getActiveProducts.ts': undefined,
   'getAffiliateUserAndClick.ts': { affiliateId: SENTINEL, clickId: SENTINEL },
   'getLessonVideoIdById.ts': { query: { id: SENTINEL } },
   'getViewerById.ts': { query: { id: SENTINEL } },
 };
 
 // Files whose GraphQL operation is deliberately named differently from the file.
-// (getActiveProductById.ts used to send `getActiveProducts`, which also stopped
-// server codegen running.)
 const KNOWN_OPERATION_NAME_MISMATCHES: Record<string, string> = {};
 
 beforeEach(() => {
