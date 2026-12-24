@@ -1,0 +1,792 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+<LanguageTabs>
+
+<LanguagePanel language="python">
+
+```python
+class HashTable:
+    def __init__(self, size):
+        self.size = size
+        self.table = [[] for _ in range(size)]
+
+    def get(self, key):
+        index = self.hash(key)
+        bucket = self.table[index]
+
+        if len(bucket) > 0:
+            for i in range(len(bucket)):
+                k = bucket[i]["key"]
+
+                if k == key:
+                    return bucket[i]["value"]
+
+            return None
+
+        return None
+
+    def insert(self, key, value):
+        index = self.hash(key)
+        bucket = self.table[index]
+
+        for i in range(len(bucket)):
+            if bucket[i]["key"] == key:
+                bucket[i]["value"] = value
+                return
+
+        bucket.append({ "key": key, "value": value })
+
+    def remove(self, key):
+        index = self.hash(key)
+        bucket = self.table[index]
+
+        for i in range(len(bucket)):
+            if bucket[i]["key"] == key:
+                value = bucket[i]["value"]
+                bucket.pop(i)
+
+                return value
+
+        return None
+
+    def hash(self, key):
+        hash = 0
+
+        key = str(key)
+        for i in range(len(key)):
+            hash = (hash + ord(key[i])) % self.size
+
+        return hash
+```
+
+`[[] for _ in range(size)]` makes a separate list for each bucket, and `[[]] * size` would use the same list for all of them. `self.hash` is our method, not Python's built-in `hash()`.
+
+</LanguagePanel>
+
+<LanguagePanel language="java">
+
+```java
+import java.util.*;
+
+class HashTable<V> {
+    // A key-value pair stored in a bucket
+    private class Entry {
+        String key;
+        V value;
+
+        Entry(String key, V value) {
+            this.key = key;
+            this.value = value;
+        }
+    }
+
+    private int size;
+    private List<Entry>[] table;
+
+    public HashTable(int size) {
+        this.size = size;
+        this.table = new List[size];
+    }
+
+    public V get(String key) {
+        int index = hash(key);
+        List<Entry> bucket = table[index];
+
+        if (bucket != null) {
+            for (int i = 0; i < bucket.size(); i++) {
+                if (bucket.get(i).key.equals(key)) {
+                    return bucket.get(i).value;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    public void insert(String key, V value) {
+        int index = hash(key);
+
+        if (table[index] == null) {
+            table[index] = new ArrayList<>();
+        }
+
+        List<Entry> bucket = table[index];
+
+        for (int i = 0; i < bucket.size(); i++) {
+            if (bucket.get(i).key.equals(key)) {
+                bucket.get(i).value = value;
+                return;
+            }
+        }
+
+        bucket.add(new Entry(key, value));
+    }
+
+    public V remove(String key) {
+        int index = hash(key);
+        List<Entry> bucket = table[index];
+
+        if (bucket != null) {
+            for (int i = 0; i < bucket.size(); i++) {
+                if (bucket.get(i).key.equals(key)) {
+                    V value = bucket.get(i).value;
+                    bucket.remove(i);
+
+                    return value;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    public int hash(String key) {
+        int hash = 0;
+
+        for (int i = 0; i < key.length(); i++) {
+            hash = (hash + key.charAt(i)) % size;
+        }
+
+        return hash;
+    }
+}
+```
+
+Compare keys with `equals`, because `==` asks whether they're the same object. `new List[size]` gives a compiler warning, since Java can't create an array of a generic type.
+
+</LanguagePanel>
+
+<LanguagePanel language="cpp">
+
+```cpp
+#include <vector>
+#include <string>
+#include <utility>
+#include <optional>
+
+using namespace std;
+
+class HashTable {
+public:
+    int size;
+    // Each bucket holds the key-value pairs whose keys hash to its index
+    vector<vector<pair<string, int>>> table;
+
+    // Create size empty buckets up front
+    HashTable(int size) : size(size), table(size) {}
+
+    optional<int> get(const string& key) {
+        int index = hash(key);
+        auto& bucket = table[index];
+
+        for (size_t i = 0; i < bucket.size(); i++) {
+            if (bucket[i].first == key) {
+                return bucket[i].second;
+            }
+        }
+
+        return nullopt;
+    }
+
+    void insert(const string& key, int value) {
+        int index = hash(key);
+        auto& bucket = table[index];
+
+        for (size_t i = 0; i < bucket.size(); i++) {
+            if (bucket[i].first == key) {
+                bucket[i].second = value;
+                return;
+            }
+        }
+
+        bucket.push_back({key, value});
+    }
+
+    optional<int> remove(const string& key) {
+        int index = hash(key);
+        auto& bucket = table[index];
+
+        for (size_t i = 0; i < bucket.size(); i++) {
+            if (bucket[i].first == key) {
+                int value = bucket[i].second;
+                bucket.erase(bucket.begin() + i);
+
+                return value;
+            }
+        }
+
+        return nullopt;
+    }
+
+    int hash(const string& key) {
+        int hash = 0;
+
+        for (unsigned char c : key) {
+            hash = (hash + c) % size;
+        }
+
+        return hash;
+    }
+};
+```
+
+`get` and `remove` return an `optional`, so a missing key isn't mistaken for a value of 0. The `unsigned char` in `hash` matters, because a plain `char` can be negative and give you a negative index.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+class HashTable {
+  constructor(size) {
+    this.size = size;
+    this.table = [];
+  }
+
+  get(key) {
+    const index = this.hash(key);
+    const bucket = this.table[index];
+
+    if (bucket) {
+      for (let i = 0; i < bucket.length; i++) {
+        if (bucket[i].key === key) {
+          return bucket[i].value;
+        }
+      }
+    }
+
+    return undefined;
+  }
+
+  insert(key, value) {
+    const index = this.hash(key);
+
+    if (!this.table[index]) {
+      this.table[index] = [];
+    }
+
+    const bucket = this.table[index];
+
+    for (let i = 0; i < bucket.length; i++) {
+      if (bucket[i].key === key) {
+        bucket[i].value = value;
+        return;
+      }
+    }
+
+    bucket.push({ key, value });
+  }
+
+  remove(key) {
+    const index = this.hash(key);
+    const bucket = this.table[index];
+
+    if (bucket) {
+      for (let i = 0; i < bucket.length; i++) {
+        if (bucket[i].key === key) {
+          const value = bucket[i].value;
+          bucket.splice(i, 1);
+
+          return value;
+        }
+      }
+    }
+
+    return undefined;
+  }
+
+  hash(key) {
+    let hash = 0;
+
+    for (let i = 0; i < key.length; i++) {
+      hash = (hash + key.charCodeAt(i)) % this.size;
+    }
+
+    return hash;
+  }
+}
+```
+
+A bucket is only created when a key needs it, so `table[index]` can be `undefined`. Use string keys here: a number has no `length`, so every number would land in bucket 0.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+class HashTable {
+  size: number;
+  table: any[][];
+
+  constructor(size: number) {
+    this.size = size;
+    this.table = [];
+  }
+
+  get(key: string): any | undefined {
+    const index = this.hash(key);
+    const bucket = this.table[index];
+
+    if (bucket) {
+      for (let i = 0; i < bucket.length; i++) {
+        if (bucket[i].key === key) {
+          return bucket[i].value;
+        }
+      }
+    }
+
+    return undefined;
+  }
+
+  insert(key: string, value: any): void {
+    const index = this.hash(key);
+
+    if (!this.table[index]) {
+      this.table[index] = [];
+    }
+
+    const bucket = this.table[index];
+
+    for (let i = 0; i < bucket.length; i++) {
+      if (bucket[i].key === key) {
+        bucket[i].value = value;
+        return;
+      }
+    }
+
+    bucket.push({ key, value });
+  }
+
+  remove(key: string): any {
+    const index = this.hash(key);
+    const bucket = this.table[index];
+
+    if (bucket) {
+      for (let i = 0; i < bucket.length; i++) {
+        if (bucket[i].key === key) {
+          const value = bucket[i].value;
+          bucket.splice(i, 1);
+
+          return value;
+        }
+      }
+    }
+
+    return undefined;
+  }
+
+  hash(key: string): number {
+    let hash = 0;
+
+    for (let i = 0; i < key.length; i++) {
+      hash = (hash + key.charCodeAt(i)) % this.size;
+    }
+
+    return hash;
+  }
+}
+```
+
+`any` lets a value be anything. If you want TypeScript to check the values, make the class `HashTable<V>` and use `V` in its place.
+
+</LanguagePanel>
+
+<LanguagePanel language="csharp">
+
+```csharp
+using System.Collections.Generic;
+
+public class HashTable<TValue> {
+    // A key-value pair stored in a bucket
+    private class Entry {
+        public string key;
+        public TValue value;
+    }
+
+    private readonly int size;
+    private readonly List<Entry>[] table;
+
+    public HashTable(int size) {
+        this.size = size;
+        this.table = new List<Entry>[size];
+    }
+
+    public TValue Get(string key) {
+        int index = Hash(key);
+        List<Entry> bucket = table[index];
+
+        if (bucket != null) {
+            for (int i = 0; i < bucket.Count; i++) {
+                if (bucket[i].key == key) {
+                    return bucket[i].value;
+                }
+            }
+        }
+
+        return default;
+    }
+
+    public void Insert(string key, TValue value) {
+        int index = Hash(key);
+
+        if (table[index] == null) {
+            table[index] = new List<Entry>();
+        }
+
+        List<Entry> bucket = table[index];
+
+        for (int i = 0; i < bucket.Count; i++) {
+            if (bucket[i].key == key) {
+                bucket[i].value = value;
+                return;
+            }
+        }
+
+        bucket.Add(new Entry { key = key, value = value });
+    }
+
+    public TValue Remove(string key) {
+        int index = Hash(key);
+        List<Entry> bucket = table[index];
+
+        if (bucket != null) {
+            for (int i = 0; i < bucket.Count; i++) {
+                if (bucket[i].key == key) {
+                    TValue value = bucket[i].value;
+                    bucket.RemoveAt(i);
+
+                    return value;
+                }
+            }
+        }
+
+        return default;
+    }
+
+    private int Hash(string key) {
+        int hash = 0;
+
+        for (int i = 0; i < key.Length; i++) {
+            hash = (hash + (int)key[i]) % size;
+        }
+
+        return hash;
+    }
+}
+```
+
+`Get` and `Remove` return `default` for a missing key, which is 0 for an `int`. Use `HashTable<int?>` if you need to tell a missing key from a real 0.
+
+</LanguagePanel>
+
+<LanguagePanel language="go">
+
+```go
+import "slices"
+
+// A key-value pair stored in a bucket
+type entry struct {
+	key   string
+	value any
+}
+
+type HashTable struct {
+	size  int
+	table [][]entry
+}
+
+func NewHashTable(size int) *HashTable {
+	return &HashTable{
+		size:  size,
+		table: make([][]entry, size),
+	}
+}
+
+func (ht *HashTable) Get(key string) any {
+	index := ht.Hash(key)
+	bucket := ht.table[index]
+
+	for i := range bucket {
+		if bucket[i].key == key {
+			return bucket[i].value
+		}
+	}
+
+	return nil
+}
+
+func (ht *HashTable) Insert(key string, value any) {
+	index := ht.Hash(key)
+
+	if ht.table[index] == nil {
+		ht.table[index] = []entry{}
+	}
+
+	bucket := ht.table[index]
+
+	for i := range bucket {
+		if bucket[i].key == key {
+			bucket[i].value = value
+			return
+		}
+	}
+
+	ht.table[index] = append(bucket, entry{key, value})
+}
+
+func (ht *HashTable) Remove(key string) any {
+	index := ht.Hash(key)
+	bucket := ht.table[index]
+
+	for i := range bucket {
+		if bucket[i].key == key {
+			value := bucket[i].value
+			ht.table[index] = slices.Delete(bucket, i, i+1)
+
+			return value
+		}
+	}
+
+	return nil
+}
+
+func (ht *HashTable) Hash(key string) int {
+	hash := 0
+
+	for _, char := range key {
+		hash = (hash + int(char)) % ht.size
+	}
+
+	return hash
+}
+```
+
+A value stored as `any` comes back without its type, so write `table.Get("a").(int)` to use it as a number. `Get` returns `nil` for a missing key.
+
+</LanguagePanel>
+
+<LanguagePanel language="kotlin">
+
+```kotlin
+class Entry(val key: String, var value: Int)
+
+class HashTable(val size: Int) {
+    val table = arrayOfNulls<MutableList<Entry>>(size)
+
+    fun get(key: String): Int? {
+        val index = hash(key)
+        val bucket = table[index]
+
+        if (bucket != null) {
+            for (i in 0 until bucket.size) {
+                if (bucket[i].key == key) {
+                    return bucket[i].value
+                }
+            }
+        }
+
+        return null
+    }
+
+    fun insert(key: String, value: Int) {
+        val index = hash(key)
+        var bucket = table[index]
+
+        if (bucket == null) {
+            bucket = mutableListOf()
+            table[index] = bucket
+        }
+
+        for (i in 0 until bucket.size) {
+            if (bucket[i].key == key) {
+                bucket[i].value = value
+                return
+            }
+        }
+
+        bucket.add(Entry(key, value))
+    }
+
+    fun remove(key: String): Int? {
+        val index = hash(key)
+        val bucket = table[index]
+
+        if (bucket != null) {
+            for (i in 0 until bucket.size) {
+                if (bucket[i].key == key) {
+                    val value = bucket[i].value
+                    bucket.removeAt(i)
+
+                    return value
+                }
+            }
+        }
+
+        return null
+    }
+
+    fun hash(key: String): Int {
+        var hash = 0
+
+        for (i in 0 until key.length) {
+            hash = (hash + key[i].code) % size
+        }
+
+        return hash
+    }
+}
+```
+
+`arrayOfNulls` starts every bucket as `null`, and `insert` creates a bucket the first time a key needs it. `get` returns `null` for a missing key.
+
+</LanguagePanel>
+
+<LanguagePanel language="swift">
+
+```swift
+import Foundation
+
+class HashTable {
+    let size: Int
+    var table: [[(key: String, value: Int)]]
+
+    init(_ size: Int) {
+        self.size = size
+        self.table = Array(repeating: [], count: size)
+    }
+
+    func get(_ key: String) -> Int? {
+        let index = hash(key)
+        let bucket = table[index]
+
+        for i in 0..<bucket.count {
+            if bucket[i].key == key {
+                return bucket[i].value
+            }
+        }
+
+        return nil
+    }
+
+    func insert(_ key: String, _ value: Int) {
+        let index = hash(key)
+
+        for i in 0..<table[index].count {
+            if table[index][i].key == key {
+                table[index][i].value = value
+                return
+            }
+        }
+
+        table[index].append((key: key, value: value))
+    }
+
+    func remove(_ key: String) -> Int? {
+        let index = hash(key)
+
+        for i in 0..<table[index].count {
+            if table[index][i].key == key {
+                let value = table[index][i].value
+                table[index].remove(at: i)
+
+                return value
+            }
+        }
+
+        return nil
+    }
+
+    func hash(_ key: String) -> Int {
+        var hash = 0
+
+        // Equal Swift strings must hash to the same bucket.
+        for character in key.precomposedStringWithCanonicalMapping.unicodeScalars {
+            hash = (hash + Int(character.value)) % size
+        }
+
+        return hash
+    }
+}
+```
+
+`let bucket = table[index]` is a copy, which is fine for reading. `insert` and `remove` have to change `table[index]` itself, or the change is lost.
+
+</LanguagePanel>
+
+<LanguagePanel language="rust">
+
+```rust
+struct HashTable {
+    size: usize,
+    table: Vec<Option<Vec<(String, i32)>>>,
+}
+
+impl HashTable {
+    fn new(size: usize) -> Self {
+        HashTable {
+            size,
+            table: vec![None; size],
+        }
+    }
+
+    fn get(&self, key: &str) -> Option<i32> {
+        let index = self.hash(key);
+
+        if let Some(bucket) = &self.table[index] {
+            for (bucket_key, value) in bucket {
+                if bucket_key == key {
+                    return Some(*value);
+                }
+            }
+        }
+
+        None
+    }
+
+    fn insert(&mut self, key: &str, value: i32) {
+        let index = self.hash(key);
+        let bucket = self.table[index].get_or_insert_with(Vec::new);
+
+        for (bucket_key, bucket_value) in bucket.iter_mut() {
+            if bucket_key == key {
+                *bucket_value = value;
+                return;
+            }
+        }
+
+        bucket.push((key.to_string(), value));
+    }
+
+    fn remove(&mut self, key: &str) -> Option<i32> {
+        let index = self.hash(key);
+
+        if let Some(bucket) = &mut self.table[index] {
+            for i in 0..bucket.len() {
+                if bucket[i].0 == key {
+                    let (_, value) = bucket.remove(i);
+
+                    return Some(value);
+                }
+            }
+        }
+
+        None
+    }
+
+    fn hash(&self, key: &str) -> usize {
+        let mut hash = 0;
+
+        for character in key.chars() {
+            hash = (hash + character as usize) % self.size;
+        }
+
+        hash
+    }
+}
+```
+
+`get_or_insert_with` creates the bucket the first time a key needs it. `get` returns an `Option`, so a missing key is `None` and not a 0.
+
+</LanguagePanel>
+
+</LanguageTabs>

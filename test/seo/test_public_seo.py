@@ -25,15 +25,15 @@ class PublicSeoChecks(unittest.TestCase):
         self.assertIn('Duplicate HTML IDs: loader', result['issues'])
 
     def test_reading_sequences_need_same_language_topic_neighbors_in_order(self):
-        resource = next(item for item in seo.READINGS if item['lesson'] == 'implement-an-array')
-        path = '/course/implement-an-array/walkthrough'
+        resource = next(item for item in seo.READINGS if item['lesson'] == 'walk-a-matrix')
+        path = '/course/walk-a-matrix/walkthrough'
         def inspect(links):
             page = seo.Page()
             page.feed('<nav aria-label="Reading sequence">' + ''.join('<a href="' + link + '">Read</a>' for link in links) + '</nav>')
             return seo.inspect_contextual_links(path, page, resource)
-        expected = ['/course/arrays/walkthrough#python', '/course/walk-a-matrix/walkthrough#python']
+        expected = ['/course/implement-an-array#python', '/course/product-array/walkthrough#python']
         self.assertEqual(inspect(expected)['issues'], [])
-        for links in [[], list(reversed(expected)), ['/course/arrays/walkthrough#java', expected[1]], [expected[0], '/course/graphs/walkthrough#python']]:
+        for links in [[], list(reversed(expected)), ['/course/implement-an-array#java', expected[1]], [expected[0], '/course/graphs#python']]:
             self.assertIn('Reading sequence does not follow this language and topic in course order', inspect(links)['issues'])
 
     def test_watch_companions_must_be_in_their_contextual_navigation_not_elsewhere(self):
@@ -42,7 +42,7 @@ class PublicSeoChecks(unittest.TestCase):
             page = seo.Page()
             page.feed(markup)
             return seo.inspect_contextual_links('/watch/debounce', page, resource)
-        links = '<a href="/course/debounce/walkthrough">Debounce</a>'
+        links = '<a href="/course/debounce">Debounce</a>'
         self.assertEqual(inspect('<nav aria-label="Written walkthrough">' + links + '</nav>')['watchReadingLinks'], 1)
         self.assertTrue(inspect(links)['issues'])
         self.assertTrue(inspect('<nav aria-label="Written walkthrough">' + links + '<a href="/course/debounce/java">Java</a></nav>')['issues'])
@@ -53,7 +53,7 @@ class PublicSeoChecks(unittest.TestCase):
             page = seo.Page()
             page.feed(markup)
             return seo.inspect_contextual_links('/interview-prep/python', page, resource)
-        link = '<a href="/course/target-two-sum/python">Two sum</a>'
+        link = '<a href="/course/target-two-sum/walkthrough#python">Two sum</a>'
         self.assertTrue(inspect(link)['issues'])
         self.assertEqual(inspect('<nav aria-label="Course lessons and language walkthroughs">' + link + '</nav>')['resourceReadingLinks'], 1)
 
@@ -126,8 +126,8 @@ class PublicSeoChecks(unittest.TestCase):
         base = 'https://school.example'
         catalog = json.loads((seo.CONTENT / 'catalog.json').read_text())
         paths = [f"/{item['section']}/{item['slug']}" for item in catalog]
-        walkthroughs = json.loads((seo.CONTENT.parent / 'lesson-walkthroughs/catalog.json').read_text())
-        paths += [seo.reading_path(item) for item in walkthroughs]
+        solutions = seo.solutions()
+        paths += [seo.reading_path(item) for item in solutions]
         videos = json.loads((seo.CONTENT.parent / 'videos/catalog.json').read_text())
         paths += [f"/watch/{item['slug']}" for item in videos]
         subjects = [base + path for path in paths if path.startswith('/interview-prep/')]
@@ -150,7 +150,7 @@ class PublicSeoChecks(unittest.TestCase):
             report = seo.audit(args)
         self.assertGreater(report['pagesChecked'], len(catalog))
         self.assertEqual(inspector.call_count, report['expectedPublicPages'])
-        self.assertEqual(report['resourceBodiesVerified'], len(catalog) + len(walkthroughs) + len(videos))
+        self.assertEqual(report['resourceBodiesVerified'], len(catalog) + len(solutions) + len(videos))
         self.assertTrue(any('/interview-prep/python' in url for error in report['errors'] for url in error.get('urls', [])))
         self.assertEqual(report['errors'][0]['issues'], ['Missing current published URLs'])
         self.assertNotIn(base + '/', report['errors'][0]['urls'])
@@ -175,49 +175,52 @@ class PublicSeoChecks(unittest.TestCase):
         page.feed('<iframe title="Debounce" src="https://www.youtube-nocookie.com/embed/Lfdqz7FSS_g?start=0&amp;rel=0"></iframe>')
         self.assertEqual(page.iframes, [{'title': 'Debounce', 'src': 'https://www.youtube-nocookie.com/embed/Lfdqz7FSS_g?start=0&rel=0'}])
 
-    def test_lesson_approach_and_language_links_must_be_in_initial_html(self):
+    def lesson(self, slug, body, **entity):
         base = 'https://school.example'
-        slug = 'target-two-sum'
-        overview = seo.OVERVIEWS[slug]
-        languages = seo.LESSON_LANGUAGES[slug]
-        text = ''.join('<p>' + value + '</p>' for value in [overview['focus'], overview['approach'], overview['cost'], *overview['checks']])
-        reading_links = ['/course/' + slug + '/' + language for language in languages]
-        links = ''.join('<a href="' + link + '">Read lesson</a>' for link in reading_links)
-        entity = {'hasPart': [{'url': base + link} for link in reading_links], '@type': ['WebPage', 'LearningResource'], 'url': base + '/course/' + slug,
-                  'teaches': overview['focus'], 'about': [{'@type': 'ComputerLanguage', 'url': base + '/interview-prep/' + language} for language in languages]}
-        html = ('<head><title>Two Sum</title><meta name="description" content="Pairs">'
-                '<link rel="canonical" href="' + base + '/course/' + slug + '"></head><h1>Two Sum</h1>'
-                '<section aria-label="Approach and test strategy"><details>' + text + '</details></section>' + links +
+        entity = {'@type': ['WebPage', 'LearningResource'], 'url': base + '/course/' + slug,
+                  'about': [{'@type': 'ComputerLanguage', 'url': base + '/interview-prep/' + language}
+                            for language in seo.LESSON_LANGUAGES[slug]], **entity}
+        html = ('<head><title>Lesson</title><meta name="description" content="Lesson">'
+                '<link rel="canonical" href="' + base + '/course/' + slug + '"></head><h1>Lesson</h1>' + body +
                 '<script type="application/ld+json">' + json.dumps(entity) + '</script>')
-        def inspect(body):
-            with patch.object(seo, 'fetch', return_value=(200, {'Content-Type': 'text/html'}, body, base + '/course/' + slug)):
-                return seo.inspect_page('/course/' + slug, base, base, None, 5, False)
-        self.assertEqual(inspect(html)['issues'], [])
-        self.assertTrue(inspect(html)['lessonOverview'])
-        hidden = inspect(html.replace(overview['cost'], 'Sign in to continue'))
-        self.assertIn('Public lesson approach, checks, or cost model absent from initial HTML', hidden['issues'])
-        wrong = inspect(html.replace('/interview-prep/python', '/unpublished/python'))
-        self.assertIn('Lesson subjects or teaches do not match public content', wrong['issues'])
+        with patch.object(seo, 'fetch', return_value=(200, {'Content-Type': 'text/html'}, html, base + '/course/' + slug)):
+            return seo.inspect_page('/course/' + slug, base, base, None, 5, False)
 
-    def test_lessons_require_the_link_to_their_walkthrough(self):
+    def test_a_problem_must_link_its_solution_page(self):
+        link = '/course/target-two-sum/walkthrough'
+        parts = [{'url': 'https://school.example' + link}]
+        self.assertEqual(self.lesson('target-two-sum', '<a href="' + link + '">Solution</a>', hasPart=parts)['issues'], [])
+        issue = 'Missing the link to the solution page or its metadata'
+        self.assertIn(issue, self.lesson('target-two-sum', '', hasPart=parts)['issues'])
+        self.assertIn(issue, self.lesson('target-two-sum', '<a href="' + link + '">Solution</a>')['issues'])
+        self.assertIn('Lesson subjects do not match its languages',
+                      self.lesson('target-two-sum', '', hasPart=parts, about=[])['issues'])
+
+    def test_a_concept_lesson_holds_its_answer_chapter_and_code_in_initial_html(self):
+        folder = seo.CONTENT.parent / 'lesson-walkthroughs/arrays'
+        answer = '<p>' + seo.prose_marker((folder / 'answer.mdx').read_text()) + '</p>'
+        chapter = '<p>' + seo.ending_prose_marker((folder / 'chapter.mdx').read_text()) + '</p>'
+        code = ''.join('<section id="' + language + '"></section>' for language in seo.LESSON_LANGUAGES['arrays'])
+        self.assertEqual(self.lesson('arrays', answer + code + chapter)['issues'], [])
+        for body in [code + chapter, answer + code]:
+            self.assertIn('Lesson answer or chapter is absent from initial HTML', self.lesson('arrays', body)['issues'])
+        self.assertIn('Lesson omits the code for a published language', self.lesson('arrays', answer + chapter)['issues'])
+
+    def test_old_addresses_must_lead_straight_to_the_page_that_replaced_them(self):
         base = 'https://school.example'
-        for slug in ['arrays', 'implement-a-queue', 'debounce']:
-            languages = seo.LESSON_LANGUAGES[slug]
-            readings = ['/course/' + slug + '/walkthrough']
-            entity = {'@type': 'LearningResource', 'url': base + '/course/' + slug,
-                      'about': [{'@type': 'ComputerLanguage', 'url': base + '/interview-prep/' + language} for language in languages],
-                      'hasPart': [{'url': base + link} for link in readings]}
-            html = ('<head><title>Lesson</title><meta name="description" content="Lesson">'
-                    '<link rel="canonical" href="' + base + '/course/' + slug + '"></head><h1>Lesson</h1>' +
-                    ''.join('<a href="' + link + '">Read</a>' for link in readings) +
-                    '<script type="application/ld+json">' + json.dumps(entity) + '</script>')
-            with patch.object(seo, 'fetch', return_value=(200, {'Content-Type': 'text/html'}, html, base + '/course/' + slug)):
-                result = seo.inspect_page('/course/' + slug, base, base, None, 5, False)
-            self.assertEqual(result['issues'], [])
-            self.assertTrue(result['lessonLanguageLinks'])
-            with patch.object(seo, 'fetch', return_value=(200, {'Content-Type': 'text/html'}, html.replace('href="' + readings[-1] + '"', 'href="/missing"'), base + '/course/' + slug)):
-                missing = seo.inspect_page('/course/' + slug, base, base, None, 5, False)
-            self.assertIn('Missing lesson reading links or membership metadata', missing['issues'])
+        def fetch(url, timeout):
+            path = url[len(base):]
+            if path in seo.MOVED:
+                return 200, {}, '', base + seo.MOVED[path]
+            lesson = next(item for item in seo.READINGS if item['lesson'] == path.split('/')[2])
+            return 200, {}, '', base + seo.reading_path(lesson)
+        with patch.object(seo, 'fetch', side_effect=fetch):
+            errors, verified = seo.inspect_moved_pages(base, 5)
+        self.assertEqual(errors, [])
+        self.assertGreater(verified, len(seo.READINGS))
+        with patch.object(seo, 'fetch', return_value=(200, {}, '', base + '/')):
+            errors, verified = seo.inspect_moved_pages(base, 5)
+        self.assertEqual(verified, 0)
 
     def test_cross_page_fragment_checks_handle_encoding_queries_and_legacy_names(self):
         page = seo.Page()

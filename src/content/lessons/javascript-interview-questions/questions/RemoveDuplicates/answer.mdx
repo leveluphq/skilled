@@ -1,0 +1,23 @@
+Put it in a `Set`, which only keeps one of each value, then spread it back into an array.
+It keeps the original order and takes O(n) time.
+
+```javascript
+const unique = [...new Set([3, 1, 3, 2, 1])]; // [3, 1, 2]
+```
+
+A `Set` compares objects by identity, so it won't notice that two objects have the same `id`.
+For that, use a `Map` with the `id` as the key.
+
+```javascript
+const users = [
+  { id: 1, name: 'Jeni' },
+  { id: 2, name: 'Bob' },
+  { id: 1, name: 'Jen' },
+];
+
+const byId = new Map(users.map((user) => [user.id, user]));
+console.log([...byId.values()]);
+// [{ id: 1, name: 'Jen' }, { id: 2, name: 'Bob' }]
+```
+
+This keeps the last object with each `id`. If you want the first one, check `byId.has(user.id)` before you set it.

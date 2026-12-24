@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="recursion" answer={"A recursive function solves a problem by calling itself on a smaller version of it. It needs a base case that answers directly and a step that always moves toward that base case. For factorial, factorial(0) is 1 and factorial(n) is n times factorial(n - 1). Every unfinished call waits on the call stack, so a chain of n calls uses O(n) memory even if you never create an array."} />;
+  return <WatchPage slug="recursion" answer={"Recursion is when a function calls itself to solve a smaller version of the same problem. Every recursive function needs two parts: a **base case**, which returns an answer without calling itself, and a **recursive case**, which calls the function again with an input closer to the base case. Each call waits on the call stack until the call it made returns. If the calls never reach a base case, the stack runs out of room and you get a stack overflow."} />;
 }

@@ -7,12 +7,12 @@ Standard library functions we use in our program are actually stored on the glob
 
 <GlobalFunctions />
 
-If you declare a variable or function at the top-level, it actually becomes a property on the global object.
-
+If you declare a `var` variable or a function at the top level of a regular browser script, it actually becomes a property on the global object.
 
 <GlobalVarFunc />
 
 > Declaring a variable with `let` or `const` does not add it to the global object.
+> Neither does anything you declare at the top level of an ES module or a Node file, since those have their own scope.
 
 We should be careful when adding variables to the global object because it can cause collisions and unexpected bugs that are hard to track down.
 For example, a common issue is two modules that are expecting a different value stored in the same global variable name.

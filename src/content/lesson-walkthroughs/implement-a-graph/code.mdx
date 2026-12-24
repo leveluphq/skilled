@@ -1,0 +1,406 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+<LanguageTabs>
+
+<LanguagePanel language="python">
+
+```python
+class Graph:
+    def __init__(self, undirected = True):
+        self.adjacency_list = {}
+        self.undirected = undirected
+
+    def add_vertex(self, vertex):
+        self.adjacency_list[vertex] = []
+
+    def add_edge(self, source, destination):
+        self.adjacency_list[source].append(destination)
+
+        if self.undirected:
+            self.adjacency_list[destination].append(source)
+
+    def remove_vertex(self, vertex):
+        self.adjacency_list.pop(vertex)
+
+        for node in self.adjacency_list.keys():
+            self.adjacency_list[node] = [v for v in self.adjacency_list[node] if v != vertex]
+```
+
+`add_edge` raises a `KeyError` if you haven't added the vertex. With `defaultdict(list)`, a missing vertex gets its list the first time you use it.
+
+</LanguagePanel>
+
+<LanguagePanel language="java">
+
+```java
+import java.util.*;
+
+class Graph {
+    private Map<String, List<String>> adjacencyList;
+    private boolean undirected;
+
+    // The graph is undirected by default
+    public Graph() {
+        this(true);
+    }
+
+    public Graph(boolean undirected) {
+        this.adjacencyList = new HashMap<>();
+        this.undirected = undirected;
+    }
+
+    public void addVertex(String vertex) {
+        adjacencyList.put(vertex, new ArrayList<>());
+    }
+
+    public void addEdge(String source, String destination) {
+        adjacencyList.get(source).add(destination);
+
+        if (undirected) {
+            adjacencyList.get(destination).add(source);
+        }
+    }
+
+    public void removeVertex(String vertex) {
+        adjacencyList.remove(vertex);
+
+        for (String node : adjacencyList.keySet()) {
+            adjacencyList.get(node).removeIf(v -> v.equals(vertex));
+        }
+    }
+}
+```
+
+`addEdge` throws a `NullPointerException` if you haven't added the vertex. `computeIfAbsent(vertex, key -> new ArrayList<>())` creates the list when it's missing.
+
+</LanguagePanel>
+
+<LanguagePanel language="cpp">
+
+```cpp
+#include <unordered_map>
+#include <vector>
+#include <string>
+#include <algorithm>
+
+using namespace std;
+
+class Graph {
+public:
+    unordered_map<string, vector<string>> adjacencyList;
+    bool undirected;
+
+    Graph(bool undirected = true) : undirected(undirected) {}
+
+    void addVertex(const string& vertex) {
+        adjacencyList[vertex] = {};
+    }
+
+    void addEdge(const string& source, const string& destination) {
+        adjacencyList[source].push_back(destination);
+
+        if (undirected) {
+            adjacencyList[destination].push_back(source);
+        }
+    }
+
+    void removeVertex(const string& vertex) {
+        adjacencyList.erase(vertex);
+
+        for (auto& [node, edges] : adjacencyList) {
+            edges.erase(remove(edges.begin(), edges.end(), vertex), edges.end());
+        }
+    }
+};
+```
+
+`adjacencyList[source]` creates an empty list if the vertex is missing. A typo in a name gives you an extra vertex and no error.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+class Graph {
+  constructor(undirected = true) {
+    this.adjacencyList = {};
+    this.undirected = undirected;
+  }
+
+  addVertex(vertex)  {
+    this.adjacencyList[vertex] = [];
+  }
+
+  addEdge(source, destination) {
+    this.adjacencyList[source].push(destination);
+
+    if (this.undirected) {
+      this.adjacencyList[destination].push(source);
+    }
+  }
+
+  removeVertex(vertex) {
+    delete this.adjacencyList[vertex];
+
+    Object.keys(this.adjacencyList).forEach(node => {
+      this.adjacencyList[node] = this.adjacencyList[node].filter(v => v !== vertex);
+    });
+  }
+}
+```
+
+`addEdge` throws a `TypeError` if you haven't added the vertex. If names can be anything, use a `Map`, because a plain object already has keys such as `constructor`.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+interface AdjacencyList {
+  [node: string]: string[];
+}
+
+class Graph {
+  adjacencyList: AdjacencyList;
+  undirected: boolean;
+
+
+  constructor(undirected: boolean = true) {
+    this.adjacencyList = {};
+    this.undirected = undirected;
+  }
+
+  addVertex(vertex: string): void  {
+    this.adjacencyList[vertex] = [];
+  }
+
+  addEdge(source: string, destination: string): void {
+    this.adjacencyList[source].push(destination);
+
+    if (this.undirected) {
+      this.adjacencyList[destination].push(source);
+    }
+  }
+
+  removeVertex(vertex: string): void {
+    delete this.adjacencyList[vertex];
+
+    Object.keys(this.adjacencyList).forEach(node => {
+      this.adjacencyList[node] = this.adjacencyList[node].filter(v => v !== vertex);
+    });
+  }
+}
+```
+
+The type says every name has a list, even one you never added. The `noUncheckedIndexedAccess` compiler option makes you check first.
+
+</LanguagePanel>
+
+<LanguagePanel language="csharp">
+
+```csharp
+using System.Collections.Generic;
+
+public class Graph {
+    public Dictionary<string, List<string>> adjacencyList;
+    public bool undirected;
+
+    public Graph(bool undirected = true) {
+        this.adjacencyList = new Dictionary<string, List<string>>();
+        this.undirected = undirected;
+    }
+
+    public void AddVertex(string vertex) {
+        this.adjacencyList[vertex] = new List<string>();
+    }
+
+    public void AddEdge(string source, string destination) {
+        this.adjacencyList[source].Add(destination);
+
+        if (this.undirected) {
+            this.adjacencyList[destination].Add(source);
+        }
+    }
+
+    public void RemoveVertex(string vertex) {
+        this.adjacencyList.Remove(vertex);
+
+        foreach (List<string> edges in this.adjacencyList.Values) {
+            edges.RemoveAll(v => v == vertex);
+        }
+    }
+}
+```
+
+`AddEdge` throws a `KeyNotFoundException` if you haven't added the vertex. `TryGetValue` lets you check first.
+
+</LanguagePanel>
+
+<LanguagePanel language="go">
+
+```go
+import "slices"
+
+type Graph struct {
+	adjacencyList map[string][]string
+	undirected    bool
+}
+
+// Go has no default arguments, so pass true for an undirected graph
+func NewGraph(undirected bool) *Graph {
+	return &Graph{
+		adjacencyList: map[string][]string{},
+		undirected:    undirected,
+	}
+}
+
+func (g *Graph) AddVertex(vertex string) {
+	g.adjacencyList[vertex] = []string{}
+}
+
+func (g *Graph) AddEdge(source, destination string) {
+	g.adjacencyList[source] = append(g.adjacencyList[source], destination)
+
+	if g.undirected {
+		g.adjacencyList[destination] = append(g.adjacencyList[destination], source)
+	}
+}
+
+func (g *Graph) RemoveVertex(vertex string) {
+	delete(g.adjacencyList, vertex)
+
+	for node, edges := range g.adjacencyList {
+		g.adjacencyList[node] = slices.DeleteFunc(edges, func(v string) bool {
+			return v == vertex
+		})
+	}
+}
+```
+
+`append` works on a missing key, so `AddEdge` creates the vertex for you. `slices.DeleteFunc` needs Go 1.21 or later.
+
+</LanguagePanel>
+
+<LanguagePanel language="kotlin">
+
+```kotlin
+class Graph(val undirected: Boolean = true) {
+    val adjacencyList = HashMap<String, MutableList<String>>()
+
+    fun addVertex(vertex: String) {
+        adjacencyList[vertex] = mutableListOf()
+    }
+
+    fun addEdge(source: String, destination: String) {
+        adjacencyList.getValue(source).add(destination)
+
+        if (undirected) {
+            adjacencyList.getValue(destination).add(source)
+        }
+    }
+
+    fun removeVertex(vertex: String) {
+        adjacencyList.remove(vertex)
+
+        for (edges in adjacencyList.values) {
+            edges.removeAll { v -> v == vertex }
+        }
+    }
+}
+```
+
+`getValue` throws a `NoSuchElementException` if the vertex is missing. `adjacencyList[source]` would give you `null`.
+
+</LanguagePanel>
+
+<LanguagePanel language="swift">
+
+```swift
+class Graph {
+    var adjacencyList: [String: [String]]
+    let undirected: Bool
+
+    init(undirected: Bool = true) {
+        self.adjacencyList = [:]
+        self.undirected = undirected
+    }
+
+    func addVertex(_ vertex: String) {
+        adjacencyList[vertex] = []
+    }
+
+    func addEdge(_ source: String, _ destination: String) {
+        adjacencyList[source]?.append(destination)
+
+        if undirected {
+            adjacencyList[destination]?.append(source)
+        }
+    }
+
+    func removeVertex(_ vertex: String) {
+        adjacencyList.removeValue(forKey: vertex)
+
+        for node in adjacencyList.keys {
+            adjacencyList[node]?.removeAll { $0 == vertex }
+        }
+    }
+}
+```
+
+`adjacencyList[source]?.append` does nothing if the vertex is missing, so a wrong name gives you no error at all.
+
+</LanguagePanel>
+
+<LanguagePanel language="rust">
+
+```rust
+use std::collections::HashMap;
+
+struct Graph {
+    adjacency_list: HashMap<char, Vec<char>>,
+    undirected: bool,
+}
+
+impl Graph {
+    // Rust has no default arguments, so pass `true` for the usual undirected graph
+    fn new(undirected: bool) -> Self {
+        Graph {
+            adjacency_list: HashMap::new(),
+            undirected,
+        }
+    }
+
+    fn add_vertex(&mut self, vertex: char) {
+        self.adjacency_list.insert(vertex, Vec::new());
+    }
+
+    fn add_edge(&mut self, source: char, destination: char) {
+        self.adjacency_list
+            .entry(source)
+            .or_default()
+            .push(destination);
+
+        if self.undirected {
+            self.adjacency_list
+                .entry(destination)
+                .or_default()
+                .push(source);
+        }
+    }
+
+    fn remove_vertex(&mut self, vertex: char) {
+        self.adjacency_list.remove(&vertex);
+
+        // Keep only the edges that don't point to the removed vertex
+        for edges in self.adjacency_list.values_mut() {
+            edges.retain(|&v| v != vertex);
+        }
+    }
+}
+```
+
+`entry(source).or_default()` creates the list if the vertex is missing. The vertices are `char` here. With `String` you'd clone the names, because each one is stored in several places.
+
+</LanguagePanel>
+
+</LanguageTabs>

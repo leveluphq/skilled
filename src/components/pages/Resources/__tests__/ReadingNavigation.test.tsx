@@ -4,7 +4,7 @@ import {
   lessonWalkthroughs,
   getLessonWalkthrough,
   getWalkthroughNeighbors,
-  walkthroughLanguages,
+  walkthroughPath,
 } from 'content/lesson-walkthroughs';
 import { resources, resourcePath, lessons } from 'content/resources';
 import { LANGUAGE_KEY } from 'utils/client/programmingLanguagePreference';
@@ -22,12 +22,12 @@ afterEach(() => window.localStorage.clear());
 
 it('keeps every reading trail reciprocal, in the same language and topic, and in curriculum order', () => {
   for (const page of lessonWalkthroughs)
-    for (const language of walkthroughLanguages(page)) {
+    for (const language of page.languages) {
       const { previous, next } = getWalkthroughNeighbors(page, language);
       const lesson = lessons.find((item) => item.slug === page.lesson)!;
       for (const neighbor of [previous, next]) {
         if (!neighbor) continue;
-        expect(walkthroughLanguages(neighbor)).toContain(language);
+        expect(neighbor.languages).toContain(language);
         const target = lessons.find((item) => item.slug === neighbor.lesson)!;
         expect(target.category).toBe(lesson.category);
         if (neighbor === next) {
@@ -42,7 +42,7 @@ it('keeps every reading trail reciprocal, in the same language and topic, and in
 });
 
 it('handles topic boundaries, a singleton topic, and unpublished input without inventing destinations', () => {
-  const page = (lesson: string) => getLessonWalkthrough(lesson, 'typescript')!;
+  const page = (lesson: string) => getLessonWalkthrough(lesson)!;
   expect(getWalkthroughNeighbors(page('arrays')).previous).toBeUndefined();
   expect(getWalkthroughNeighbors(page('arrays')).next?.lesson).toBe('implement-an-array');
   expect(getWalkthroughNeighbors(page('best-time-to-buy-and-sell-stock')).next).toBeUndefined();
@@ -66,7 +66,7 @@ it('keeps the reader in their language without changing the saved editor languag
   const nav = screen.getByRole('navigation', { name: 'Reading sequence' });
   expect(nav.querySelector('a[rel="prev"]')).toHaveAttribute(
     'href',
-    '/course/arrays/walkthrough#java',
+    '/course/arrays#java',
   );
   expect(nav.querySelector('a[rel="next"]')).toHaveAttribute(
     'href',
@@ -88,20 +88,14 @@ it('pairs matching reading companions with unchanged course actions on every lan
     });
     for (const slug of resource.lessons) {
       expect(nav.querySelector(`a[href="/course/${slug}"]`)).not.toBeNull();
-      const page = getLessonWalkthrough(slug, resource.language);
-      if (page) {
-        const lesson = lessons.find((item) => item.slug === slug)!;
-        expect(
-          within(nav).getByRole('link', {
-            name: `Read ${lesson.title} in ${programmingLanguageLabel(resource.language!)}`,
-          }),
-        ).toHaveAttribute(
-          'href',
-          page.language
-            ? `/course/${slug}/${resource.language}`
-            : `/course/${slug}/walkthrough#${resource.language}`,
-        );
-      }
+      const page = getLessonWalkthrough(slug)!;
+      const lesson = lessons.find((item) => item.slug === slug)!;
+      const reading = within(nav).queryByRole('link', {
+        name: `Read ${lesson.title} in ${programmingLanguageLabel(resource.language!)}`,
+      });
+      // A concept's card already opens the page that explains it.
+      if (page.kind) expect(reading).toBeNull();
+      else expect(reading).toHaveAttribute('href', walkthroughPath(page, resource.language));
     }
     unmount();
   }

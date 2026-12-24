@@ -3,7 +3,7 @@ import RelatedResources from 'components/blocks/RelatedResources/RelatedResource
 import { useLessonDimensions } from 'components/context/AppState/useAppState';
 import PageWithVideo from 'components/pages/PageLayout/PageWithVideo';
 import NavigateCourseButtons from 'components/blocks/NavigateCourseButtons';
-import StyledMarkdown from 'components/blocks/StyledMarkdown';
+import { LessonAnswer, LessonArticle } from 'components/blocks/LessonReading/LessonReading';
 import TitleSection from 'content/blocks/TitleSection';
 import ActionBar from 'components/blocks/ActionBar';
 import LessonVideo from 'components/blocks/LessonVideo';
@@ -21,11 +21,11 @@ import {
 } from './styles';
 
 interface Props extends ContentProps {
-  Content: React.FC<{ slug: string }>;
+  Content: React.FC<{ slug: string; code?: React.ReactNode }>;
   video: VideoDetails;
 }
 
-const LearningArticleDualView: React.FC<Props> = ({ lesson, Content, video }) => {
+const LearningArticleDualView: React.FC<Props> = ({ lesson, Content, video, reading }) => {
   const { videoWidth, textWidth } = useLessonDimensions();
   const { solutionVideoUrl, hasFetchedVideo } = useFetchSolutionVideo(lesson.id);
 
@@ -45,6 +45,7 @@ const LearningArticleDualView: React.FC<Props> = ({ lesson, Content, video }) =>
               categorySlug={lesson.category.slug}
               description={lesson.description}
             />
+            <LessonAnswer reading={reading} />
             <VisibleMobile>
               <LessonVideo
                 hideTableOfContents
@@ -56,9 +57,7 @@ const LearningArticleDualView: React.FC<Props> = ({ lesson, Content, video }) =>
                 slug={lesson.slug}
               />
             </VisibleMobile>
-            <StyledMarkdown>
-              <Content slug={lesson.slug} />
-            </StyledMarkdown>
+            <LessonArticle slug={lesson.slug} Content={Content} reading={reading} />
             <RelatedResources slug={lesson.slug} />
             <ButtonWrapper>
               <NavigateCourseButtons slug={lesson.slug} displayText />

@@ -8,7 +8,6 @@ import StackShell from './code/StackShell';
 import Peek from './code/Peek';
 import Push from './code/Push';
 import Pop from './code/Pop';
-import StackLinkedList from './code/StackLinkedList';
 import StackArray from './code/StackArray';
 
 <Section>
@@ -19,9 +18,9 @@ This makes a linked list the perfect data structure to implement them.
 > Stacks can also be implemented using a dynamic array, but we will gain a better understanding of how it functions by maintaining the stack ourselves.
 > When you are answering an interview question, you are totally fine to use a dynamic array as stack for simplicity.
 
-Our linked list will be built using `Node` objects that stores `data` and use the `prev` attribute to reference the node behind it in the stack.
+Our linked list will be built using `Node` objects that store `data` and use the `prev` attribute to reference the node behind it in the stack.
 
-We will implement a `peek`, `pop`, and `push` method which operate in <BigO.constant /> time because our stack maintains a <ConceptModal content={<PointersConcept />}>pointer</ConceptModal> that references the `last` item.
+We will implement `peek`, `pop`, and `push` methods which operate in <BigO.constant /> time because our stack maintains a <ConceptModal content={<PointersConcept />}>pointer</ConceptModal> that references the `last` item.
 
 <StackShell />
 
@@ -67,15 +66,14 @@ Popping the last remaining item returns it and sets `last` to <Null />.
 
 <SubsectionHeader>Complete Stack Implementation</SubsectionHeader>
 
-Putting it all together, we have the following implementation. If you want to see it in action, you can use it in this <a href="https://repl.it/@TreyHuffine/Stacks-Implement-JavaScript-LinkedList" target="_blank" rel="noopener noreferrer">REPL</a>.
+Putting it all together, we have the following implementation.
 
-<StackLinkedList />
+{props.code}
 
 ### Stack Built with Array
 
 Stacks can be implemented very simply using a dynamic array.
 Operations at the end of an array all happen in <BigO.constant /> time, so we haven't sacrificed any Big O complexity.
-See the implementation in this <a href="https://repl.it/@TreyHuffine/Stacks-Implement-JavaScript-Array" target="_blank" rel="noopener noreferrer">REPL</a>.
 
 <StackArray />
 

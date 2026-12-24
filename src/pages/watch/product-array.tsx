@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="product-array" answer={"The answer at each position is the product of everything to its left times the product of everything to its right. One pass fills the result with the products on one side, and a second pass in the other direction multiplies in the products on the other side using a single running value. That takes O(n) time and no division, so zeros need no special case."} />;
+  return <WatchPage slug="product-array" answer={"The answer at each position is the product of everything to its left times the product of everything to its right. Fill the result with the products from one side in the first pass. Then go back the other way with a single running product and multiply it in. That takes O(n) time and O(1) extra space, needs no division, and handles zeros without any special code."} />;
 }

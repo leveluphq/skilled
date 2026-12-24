@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="logarithms-and-time-complexity" answer={"A logarithm counts how many times you can divide a number before reaching 1. If each step cuts the remaining input in half, n items need about log₂ n steps. Halving 13 goes 13, 6, 3, 1: three steps. Doubling the input adds only one more step, which is why binary search stays fast on huge lists: a million items take about 20 steps."} />;
+  return <WatchPage slug="logarithms-and-time-complexity" answer={"O(log n) means that doubling the input adds only one more step. It happens when every step throws away a fixed share of what's left, usually half. Binary search is the best-known example: it finds a value in a million sorted items in about 20 steps, and in two million in about 21. An O(n) loop would go from a million steps to two million."} />;
 }

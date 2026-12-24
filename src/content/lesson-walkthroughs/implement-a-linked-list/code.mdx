@@ -1,0 +1,628 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+<LanguageTabs>
+
+<LanguagePanel language="python">
+
+```python
+class DoublyNode:
+    def __init__(self, data):
+        self.data = data
+        self.next = None
+        self.prev = None
+
+class DoublyLinkedList:
+    def __init__(self, data):
+        initial_node = DoublyNode(data)
+
+        self.length = 1
+        self.head = initial_node
+        self.tail = initial_node
+
+    # O(1)
+    def prepend(self, data):
+        prepended_node = DoublyNode(data)
+        previous_head = self.head
+
+        self.head = prepended_node
+        self.head.next = previous_head
+
+        previous_head.prev = self.head
+
+        self.length += 1
+
+        return self.head
+
+    # O(1)
+    def append(self, data):
+        appended_node = DoublyNode(data)
+        previous_tail = self.tail
+
+        self.tail = appended_node
+        self.tail.prev = previous_tail
+
+        previous_tail.next = self.tail
+
+        self.length += 1
+
+        return appended_node
+```
+
+The attributes are public, so you can check your work with `linked_list.tail.prev.data`. In everyday code, `collections.deque` gives you fast adds and removes at both ends.
+
+</LanguagePanel>
+
+<LanguagePanel language="java">
+
+```java
+class DoublyNode<T> {
+    T data;
+    DoublyNode<T> next;
+    DoublyNode<T> prev;
+
+    DoublyNode(T data) {
+        this.data = data;
+        this.next = null;
+        this.prev = null;
+    }
+}
+
+class DoublyLinkedList<T> {
+    private int length;
+    private DoublyNode<T> head;
+    private DoublyNode<T> tail;
+
+    public DoublyLinkedList(T data) {
+        DoublyNode<T> initialNode = new DoublyNode<>(data);
+
+        this.length = 1;
+        this.head = initialNode;
+        this.tail = initialNode;
+    }
+
+    // O(1)
+    public DoublyNode<T> prepend(T data) {
+        DoublyNode<T> prependedNode = new DoublyNode<>(data);
+        DoublyNode<T> previousHead = this.head;
+
+        this.head = prependedNode;
+        this.head.next = previousHead;
+
+        previousHead.prev = this.head;
+
+        this.length++;
+
+        return this.head;
+    }
+
+    // O(1)
+    public DoublyNode<T> append(T data) {
+        DoublyNode<T> appendedNode = new DoublyNode<>(data);
+        DoublyNode<T> previousTail = this.tail;
+
+        this.tail = appendedNode;
+        this.tail.prev = previousTail;
+
+        previousTail.next = this.tail;
+
+        this.length++;
+
+        return appendedNode;
+    }
+}
+```
+
+The class is generic, so `new DoublyLinkedList<>(5)` holds integers and `new DoublyLinkedList<>("a")` holds strings. Java's own `LinkedList` is doubly linked too.
+
+</LanguagePanel>
+
+<LanguagePanel language="cpp">
+
+```cpp
+struct DoublyNode {
+    int data;
+    DoublyNode* next;
+    DoublyNode* prev;
+
+    DoublyNode(int data) : data(data), next(nullptr), prev(nullptr) {}
+};
+
+class DoublyLinkedList {
+public:
+    DoublyLinkedList(const DoublyLinkedList&) = delete;
+    DoublyLinkedList& operator=(const DoublyLinkedList&) = delete;
+    ~DoublyLinkedList() {
+        while (head) { auto node = head; head = head->next; delete node; }
+    }
+
+    int length;
+    DoublyNode* head;
+    DoublyNode* tail;
+
+    DoublyLinkedList(int data) {
+        DoublyNode* initialNode = new DoublyNode(data);
+
+        length = 1;
+        head = initialNode;
+        tail = initialNode;
+    }
+
+    // O(1)
+    DoublyNode* prepend(int data) {
+        DoublyNode* prependedNode = new DoublyNode(data);
+        DoublyNode* previousHead = head;
+
+        head = prependedNode;
+        head->next = previousHead;
+
+        previousHead->prev = head;
+
+        length++;
+
+        return head;
+    }
+
+    // O(1)
+    DoublyNode* append(int data) {
+        DoublyNode* appendedNode = new DoublyNode(data);
+        DoublyNode* previousTail = tail;
+
+        tail = appendedNode;
+        tail->prev = previousTail;
+
+        previousTail->next = tail;
+
+        length++;
+
+        return appendedNode;
+    }
+};
+```
+
+The destructor deletes every node, and copying is turned off, because two lists that share nodes would delete them twice. The standard library's doubly linked list is `std::list`.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+class DoublyNode {
+  constructor(data) {
+    this.data = data;
+    this.next = null;
+    this.prev = null;
+  }
+}
+
+class DoublyLinkedList {
+  constructor(data) {
+    const initialNode = new DoublyNode(data);
+
+    this.length = 1;
+    this.head = initialNode;
+    this.tail = initialNode;
+  }
+
+  // O(1)
+  prepend(data) {
+    const prependedNode = new DoublyNode(data);
+    const previousHead = this.head;
+
+    this.head = prependedNode;
+    this.head.next = previousHead;
+
+    previousHead.prev = this.head;
+
+    this.length++;
+
+    return this.head;
+  }
+
+  // O(1)
+  append(data) {
+    const appendedNode = new DoublyNode(data);
+    const previousTail = this.tail;
+
+    this.tail = appendedNode;
+    this.tail.prev = previousTail;
+
+    previousTail.next = this.tail;
+
+    this.length++;
+
+    return appendedNode;
+  }
+}
+```
+
+JavaScript has no built-in linked list. The constructor always makes the first node, so `prepend` and `append` never have to check for null.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+class DoublyNode {
+  data: any;
+  next: DoublyNode | null;
+  prev: DoublyNode | null;
+
+  constructor(data: any) {
+    this.data = data;
+    this.next = null;
+    this.prev = null;
+  }
+}
+
+class DoublyLinkedList {
+  length: number;
+  head: DoublyNode;
+  tail: DoublyNode;
+
+  constructor(data: any) {
+    const initialNode = new DoublyNode(data);
+
+    this.length = 1;
+    this.head = initialNode;
+    this.tail = initialNode;
+  }
+
+  // O(1)
+  prepend(data: any): DoublyNode {
+    const prependedNode = new DoublyNode(data);
+    const previousHead = this.head;
+
+    this.head = prependedNode;
+    this.head.next = previousHead;
+
+    previousHead.prev = this.head;
+
+    this.length++;
+
+    return this.head;
+  }
+
+  // O(1)
+  append(data: any): DoublyNode {
+    const appendedNode = new DoublyNode(data);
+    const previousTail = this.tail;
+
+    this.tail = appendedNode;
+    this.tail.prev = previousTail;
+
+    previousTail.next = this.tail;
+
+    this.length++;
+
+    return appendedNode;
+  }
+}
+```
+
+`head` and `tail` are never null, because the constructor always makes a node. To allow an empty list, type them as `DoublyNode | null`, and in strict mode the compiler shows you every place that needs a check.
+
+</LanguagePanel>
+
+<LanguagePanel language="csharp">
+
+```csharp
+public class DoublyNode {
+    public int data;
+    public DoublyNode next;
+    public DoublyNode prev;
+
+    public DoublyNode(int data) {
+        this.data = data;
+        this.next = null;
+        this.prev = null;
+    }
+}
+
+public class DoublyLinkedList {
+    public int length;
+    public DoublyNode head;
+    public DoublyNode tail;
+
+    public DoublyLinkedList(int data) {
+        var initialNode = new DoublyNode(data);
+
+        this.length = 1;
+        this.head = initialNode;
+        this.tail = initialNode;
+    }
+
+    // O(1)
+    public DoublyNode Prepend(int data) {
+        var prependedNode = new DoublyNode(data);
+        DoublyNode previousHead = this.head;
+
+        this.head = prependedNode;
+        this.head.next = previousHead;
+
+        previousHead.prev = this.head;
+
+        this.length++;
+
+        return this.head;
+    }
+
+    // O(1)
+    public DoublyNode Append(int data) {
+        var appendedNode = new DoublyNode(data);
+        DoublyNode previousTail = this.tail;
+
+        this.tail = appendedNode;
+        this.tail.prev = previousTail;
+
+        previousTail.next = this.tail;
+
+        this.length++;
+
+        return appendedNode;
+    }
+}
+```
+
+.NET has a doubly linked list built in: `LinkedList<T>`, with `AddFirst` and `AddLast`. If nullable reference types are turned on in your project, declare `next` and `prev` as `DoublyNode?`.
+
+</LanguagePanel>
+
+<LanguagePanel language="go">
+
+```go
+type DoublyNode struct {
+	Data int
+	Next *DoublyNode
+	Prev *DoublyNode
+}
+
+type DoublyLinkedList struct {
+	length int
+	head   *DoublyNode
+	tail   *DoublyNode
+}
+
+func NewDoublyLinkedList(data int) *DoublyLinkedList {
+	initialNode := &DoublyNode{Data: data}
+
+	return &DoublyLinkedList{
+		length: 1,
+		head:   initialNode,
+		tail:   initialNode,
+	}
+}
+
+// O(1)
+func (l *DoublyLinkedList) Prepend(data int) *DoublyNode {
+	prependedNode := &DoublyNode{Data: data}
+	previousHead := l.head
+
+	l.head = prependedNode
+	l.head.Next = previousHead
+
+	previousHead.Prev = l.head
+
+	l.length++
+
+	return l.head
+}
+
+// O(1)
+func (l *DoublyLinkedList) Append(data int) *DoublyNode {
+	appendedNode := &DoublyNode{Data: data}
+	previousTail := l.tail
+
+	l.tail = appendedNode
+	l.tail.Prev = previousTail
+
+	previousTail.Next = l.tail
+
+	l.length++
+
+	return appendedNode
+}
+```
+
+Go has no constructors, so `NewDoublyLinkedList` makes the first node. The standard library's `container/list` is also a doubly linked list.
+
+</LanguagePanel>
+
+<LanguagePanel language="kotlin">
+
+```kotlin
+class DoublyNode(var data: Int) {
+    var next: DoublyNode? = null
+    var prev: DoublyNode? = null
+}
+
+class DoublyLinkedList(data: Int) {
+    var length: Int
+    var head: DoublyNode
+    var tail: DoublyNode
+
+    init {
+        val initialNode = DoublyNode(data)
+
+        length = 1
+        head = initialNode
+        tail = initialNode
+    }
+
+    // O(1)
+    fun prepend(data: Int): DoublyNode {
+        val prependedNode = DoublyNode(data)
+        val previousHead = head
+
+        head = prependedNode
+        head.next = previousHead
+
+        previousHead.prev = head
+
+        length++
+
+        return head
+    }
+
+    // O(1)
+    fun append(data: Int): DoublyNode {
+        val appendedNode = DoublyNode(data)
+        val previousTail = tail
+
+        tail = appendedNode
+        tail.prev = previousTail
+
+        previousTail.next = tail
+
+        length++
+
+        return appendedNode
+    }
+}
+```
+
+`next` and `prev` are `DoublyNode?`, because the nodes at the ends have no neighbor on one side. `head` and `tail` can't be null, because `init` always makes a node.
+
+</LanguagePanel>
+
+<LanguagePanel language="swift">
+
+```swift
+class DoublyNode {
+    var data: Int
+    var next: DoublyNode?
+    // weak, so two neighboring nodes don't keep each other in memory forever
+    weak var prev: DoublyNode?
+
+    init(_ data: Int) {
+        self.data = data
+    }
+}
+
+class DoublyLinkedList {
+    var length: Int
+    var head: DoublyNode
+    var tail: DoublyNode
+
+    init(_ data: Int) {
+        let initialNode = DoublyNode(data)
+
+        length = 1
+        head = initialNode
+        tail = initialNode
+    }
+
+    // O(1)
+    func prepend(_ data: Int) -> DoublyNode {
+        let prependedNode = DoublyNode(data)
+        let previousHead = head
+
+        head = prependedNode
+        head.next = previousHead
+
+        previousHead.prev = head
+
+        length += 1
+
+        return head
+    }
+
+    // O(1)
+    func append(_ data: Int) -> DoublyNode {
+        let appendedNode = DoublyNode(data)
+        let previousTail = tail
+
+        tail = appendedNode
+        tail.prev = previousTail
+
+        previousTail.next = tail
+
+        length += 1
+
+        return appendedNode
+    }
+}
+```
+
+`prev` is `weak`, so two neighbors don't keep each other in memory forever. If you don't need the returned node, write `_ = list.append(9)` to avoid a warning.
+
+</LanguagePanel>
+
+<LanguagePanel language="rust">
+
+```rust
+use std::cell::RefCell;
+use std::rc::{Rc, Weak};
+
+struct DoublyNode {
+    data: i32,
+    next: Option<Rc<RefCell<DoublyNode>>>,
+    // Weak, so that a node and the one before it don't keep each other alive
+    prev: Option<Weak<RefCell<DoublyNode>>>,
+}
+
+impl DoublyNode {
+    fn new(data: i32) -> Self {
+        DoublyNode {
+            data,
+            next: None,
+            prev: None,
+        }
+    }
+}
+
+// The head and tail (and each node's neighbors) point to the same nodes,
+// so the nodes are shared with Rc<RefCell<...>>
+struct DoublyLinkedList {
+    length: usize,
+    head: Rc<RefCell<DoublyNode>>,
+    tail: Rc<RefCell<DoublyNode>>,
+}
+
+impl DoublyLinkedList {
+    fn new(data: i32) -> Self {
+        let initial_node = Rc::new(RefCell::new(DoublyNode::new(data)));
+
+        DoublyLinkedList {
+            length: 1,
+            head: Rc::clone(&initial_node),
+            tail: initial_node,
+        }
+    }
+
+    // O(1)
+    fn prepend(&mut self, data: i32) -> Rc<RefCell<DoublyNode>> {
+        let prepended_node = Rc::new(RefCell::new(DoublyNode::new(data)));
+        let previous_head = Rc::clone(&self.head);
+
+        self.head = prepended_node;
+        self.head.borrow_mut().next = Some(Rc::clone(&previous_head));
+
+        previous_head.borrow_mut().prev = Some(Rc::downgrade(&self.head));
+
+        self.length += 1;
+
+        Rc::clone(&self.head)
+    }
+
+    // O(1)
+    fn append(&mut self, data: i32) -> Rc<RefCell<DoublyNode>> {
+        let appended_node = Rc::new(RefCell::new(DoublyNode::new(data)));
+        let previous_tail = Rc::clone(&self.tail);
+
+        self.tail = Rc::clone(&appended_node);
+        self.tail.borrow_mut().prev = Some(Rc::downgrade(&previous_tail));
+
+        previous_tail.borrow_mut().next = Some(Rc::clone(&self.tail));
+
+        self.length += 1;
+
+        appended_node
+    }
+}
+```
+
+`Rc<RefCell<...>>` lets several places point to one node and still change it. `prev` is a `Weak` pointer, because two nodes that own each other would never be freed.
+
+</LanguagePanel>
+
+</LanguageTabs>

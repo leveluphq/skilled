@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="why-does-javascript-get-its-own-topic" answer={"Front-end and Node.js interviews often test the language as well as algorithms. Expect questions about this, closures, promises, the event loop, and small utilities such as debounce. You also need to know what happens at run time: TypeScript types disappear when the code runs, so data from a form or an API still has to be checked. The example below accepts a score only if it is a finite number from 0 to 100."} />;
+  return <WatchPage slug="why-does-javascript-get-its-own-topic" answer={"For a JavaScript interview, study types and equality, scope and closures, `this`, array methods, prototypes, the event loop, promises, and browser events, in that order. Then practice writing small tools from scratch, such as `debounce`, `map`, and an event emitter. Most jobs also expect you to solve basic data structure problems, so do some of those in JavaScript too. If you've used these topics before, two weeks at an hour a day is enough to review them."} />;
 }

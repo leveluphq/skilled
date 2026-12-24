@@ -13,11 +13,16 @@ It's a full-stack TypeScript app:
 
 The official site is [skilled.dev](https://skilled.dev). Start with the [course](https://skilled.dev/course), [public guides](https://skilled.dev/learn), or [preparation paths for all ten languages](https://skilled.dev/interview-prep).
 
-The public library has 88 resources, including 16 interactive tools: graph and tree traversal, linked-list pointers, sorting comparisons, recursion, dynamic programming, event timing, complexity, quizzes, spaced review, study planning, interview rehearsal, and accessible frontend components. Public articles render without an account or client-side JavaScript. Tools add browser interactions, with explanations available independently of them.
+Everything below is free to read and use without an account:
 
-Normal lessons keep `/course/<lesson>` URLs. Written walkthroughs use `/course/<lesson>/walkthrough`, with a short answer first and the code in each language behind tabs. All 66 published lessons have one: 28 runnable problems, 23 concepts, and seven implementation lessons in ten languages, plus eight JavaScript-focused lessons in JavaScript and TypeScript. Three of the problems have a separate page for each language. The [video library](https://skilled.dev/watch) includes all 65 published recordings, free without an account, with topic browsing, search, chapters, corrections, and a short written answer.
+- **[Visualizers](https://skilled.dev/tools)**: [sorting](https://skilled.dev/tools/sorting-visualizer), [pathfinding](https://skilled.dev/tools/pathfinding-visualizer), [graphs](https://skilled.dev/tools/graph-visualizer), [recursion](https://skilled.dev/tools/recursion-visualizer), [dynamic programming](https://skilled.dev/tools/dynamic-programming-visualizer), [binary search trees, AVL and red-black trees](https://skilled.dev/tools/binary-search-tree-visualizer), [heaps](https://skilled.dev/tools/heap-visualizer), [the JavaScript event loop](https://skilled.dev/tools/javascript-event-loop-visualizer) and more, each with its code beside the drawing.
+- **[LeetCode patterns](https://skilled.dev/patterns)**: 17 patterns, the clue that gives each one away, and a template in Python, Java, C++ and JavaScript.
+- **[DSA interview questions](https://skilled.dev/topics)**: a checklist of more than 160 problems by topic, with a hint for each.
+- **Written solutions** to 28 classic problems, such as [Two Sum](https://skilled.dev/course/target-two-sum/walkthrough) and [Number of Islands](https://skilled.dev/course/count-islands/walkthrough), in Python, Java, C++, JavaScript, TypeScript, C#, Go, Kotlin, Swift and Rust.
+- **[Video lessons](https://skilled.dev/watch)** for the whole course, with chapters.
+- **[Study plans](https://skilled.dev/study-plans)** and **[cheat sheets](https://skilled.dev/reference)**, including one for [each language](https://skilled.dev/interview-prep).
 
-Self-hosted deployments configure their own origin, identity, indexing policy, access rules, runner, and optional analytics. See [Publishing Guides and Tools](./docs/publishing-resources.md) for content generation, checks, structured data, and the anonymous public-site audit.
+Found a mistake, or have a clearer way to explain something? The words are plain MDX files. [Publishing Guides and Tools](./docs/publishing-resources.md) says where they are and how to check a change.
 
 ## Quick Start
 
@@ -53,7 +58,7 @@ With a coding agent, ask it to set up the repo. The steps it needs are in [`.age
 - [Adding a Language](./docs/adding-a-language.md): how the code runner works, and what a new language needs.
 - [The Code Runner](./docs/runner-service.md): how lesson code runs, locally and on the website, on the code runner ([treyhuffine/isobox](https://github.com/treyhuffine/isobox)).
 - [Scripts](./scripts/README.md): the course seed, lesson checks and generators.
-- [Publishing Guides and Tools](./docs/publishing-resources.md): resource content, editorial checks, metadata, and configuring a public deployment or fork.
+- [Publishing Guides and Tools](./docs/publishing-resources.md): where the written pages live, how to change them and check the code in them, and the settings for your own site.
 - [Operating a Public Learning Site](./docs/seo-operations.md): release verification, public access checks, Search Console, learning events, and maintenance.
 
 ## Tech Stack

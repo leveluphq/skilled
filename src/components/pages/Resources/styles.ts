@@ -240,6 +240,7 @@ export const Article = styled.article`
     max-width: 100%;
     border-collapse: collapse;
     width: 100%;
+    margin: 0 0 26px;
     font-size: 14px;
     line-height: 1.65;
   }
@@ -249,6 +250,17 @@ export const Article = styled.article`
     padding: 12px;
     text-align: left;
     vertical-align: top;
+    /* A wide table scrolls. With "anywhere", its columns would shrink and split words. */
+    &,
+    code {
+      overflow-wrap: break-word;
+    }
+  }
+  /* The first column says what the row is about, so it keeps some room on a phone. */
+  @media (max-width: 600px) {
+    td:first-child {
+      min-width: 128px;
+    }
   }
   td:empty {
     height: 32px;
@@ -588,11 +600,46 @@ export const PrintActions = styled(Buttons)`
 export const ErrorText = styled.p`
   color: #ff9e9e;
 `;
-export const Diagram = styled.div`
-  max-width: 100%;
-  overflow-x: auto;
-  margin: 20px 0;
-  svg {
-    min-width: 720px;
+// Below this width the list would sit above the answer.
+export const SideContents = styled(Contents)`
+  @media (max-width: 950px) {
+    display: none;
+  }
+`;
+
+// The question and its answer should be on the first screen, on a phone too.
+export const Opening = styled(Hero)`
+  margin-bottom: 28px;
+  h1 {
+    margin-bottom: 14px;
+  }
+  @media (max-width: 600px) {
+    margin-bottom: 20px;
+    h1 {
+      font-size: 27px;
+    }
+  }
+`;
+/** Kept short, because people come to a tool's page for the tool. */
+export const ToolOpening = styled(Opening)`
+  max-width: none;
+  margin-bottom: 22px;
+  h1 {
+    font-size: 32px;
+    margin-bottom: 8px;
+  }
+  > p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  @media (max-width: 600px) {
+    margin-bottom: 16px;
+    h1 {
+      font-size: 24px;
+    }
+    > p {
+      font-size: 15px;
+    }
   }
 `;

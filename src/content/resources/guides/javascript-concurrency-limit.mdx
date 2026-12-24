@@ -1,82 +1,224 @@
-`Promise.all` collects results from promises; it does not limit how many operations begin. If `urls.map(fetch)` has already started a hundred requests, wrapping the returned promises cannot undo that start. A concurrency limiter needs functions that create work only when a worker claims a slot.
+To limit how many promises run at once in JavaScript, start a fixed number of workers and let each one take the next item as soon as it finishes the last. `Promise.all` can't do this for you, because it only waits for work that has already started. Here is a version you can copy, followed by `p-limit` written from scratch.
 
-The mapper below runs at most limit task factories at once, stores results in input order, and stops starting new work after observing a failure. It waits for already active tasks to settle before rejecting. This makes its lifetime clear: when its returned promise settles, no task that it started is still running. It cannot forcibly cancel an operation that ignores cancellation.
-
-## Choose ordered output and a failure policy
-
-Input order and completion order are separate. Task zero may finish last, but its result still belongs at output index zero. Give every claimed task a unique index and store its result in that slot. An array push on completion would instead return completion order and break callers that match results to their original inputs.
-
-There are several valid failure policies. A fail-fast return can reject immediately while background work continues. An all-settled design can keep starting tasks and report every outcome. This implementation stops new starts after the first observed failure, drains active work, and rejects with that failure. It does not collect partial successes into a nominally complete output array.
+## Limit concurrency without a library
 
 ```javascript
-async function mapWithLimit(tasks, limit, { signal } = {}) {
-  if (!Array.isArray(tasks) || Array.from(tasks).some((task) => typeof task !== 'function'))
-    throw new TypeError('tasks must be an array of factories');
-  if (!Number.isSafeInteger(limit) || limit < 1)
-    throw new RangeError('limit must be a positive safe integer');
-  const output = new Array(tasks.length);
+async function mapLimit(items, limit, fn) {
+  if (!(limit >= 1)) throw new RangeError('limit must be at least 1');
+  const results = new Array(items.length);
   let next = 0;
-  let failed = false;
-  let failure;
-  const fail = (error) => {
-    if (!failed) { failed = true; failure = error; }
-  };
+
   async function worker() {
-    while (!failed) {
-      if (signal?.aborted) {
-        fail(signal.reason === undefined ? new Error('Operation aborted') : signal.reason);
-        break;
-      }
-      if (next === tasks.length) break;
+    while (next < items.length) {
       const index = next++;
       try {
-        output[index] = await tasks[index]({ index, signal });
+        results[index] = await fn(items[index], index);
       } catch (error) {
-        fail(error);
+        next = items.length; // Don't start anything new.
+        throw error;
       }
     }
   }
-  if (signal?.aborted) throw signal.reason === undefined ? new Error('Operation aborted') : signal.reason;
-  await Promise.all(Array.from({ length: Math.min(limit, tasks.length) }, worker));
-  if (failed) throw failure;
-  return output;
+
+  const workers = Array.from({ length: Math.min(limit, items.length) }, worker);
+  await Promise.all(workers);
+  return results;
 }
 ```
 
-## Explain why the index claim is safe
+To load many URLs, five at a time:
 
-Each worker checks and increments `next` synchronously before awaiting its task. JavaScript does not interleave another worker in the middle of that synchronous section on the same event loop. Two workers therefore cannot claim the same index. After the await, a worker repeats the claim only when its previous task has settled.
+```js
+const pages = await mapLimit(urls, 5, async (url) => {
+  const response = await fetch(url);
+  return response.json();
+});
+```
 
-There are at most limit worker functions, and each has at most one active task. That establishes the concurrency bound. A task that internally starts several requests can still exceed a request-level limit; the mapper bounds factories, not hidden suboperations. Place the limiter at the layer corresponding to the resource you intend to control.
+The results come back in the same order as `urls`, no matter which request finished first.
 
-For five tasks and limit two, workers initially claim indexes zero and one. If task one finishes first, its worker claims two while task zero remains active. The pool does not wait for an artificial batch barrier. A pair-by-pair chunked `Promise.all` approach would leave a slot idle until the slowest member of each chunk completed.
+## How it works, step by step
 
-## Drain active work without losing failures
+Think of a bank with two tellers and five customers. Nobody opens a new counter for each person. When a teller is free, the next customer in line walks up. Here the tellers are the workers, and `next` is the number on the "now serving" sign.
 
-Each worker catches its own task failure and records it. That lets the worker promises themselves fulfill, so the outer `Promise.all` waits for every worker to stop. The final throw happens after that drain. A separate Boolean tracks failure because JavaScript permits rejection reasons such as undefined, null, false, or zero.
+In this example the limit is 2. A takes 400 ms, B takes 100, C takes 200, D takes 300 and E takes 100. Each box is 100 ms.
 
-The first observed error wins. A later failure from another active task is still consumed by its worker, preventing an unhandled rejection, but it does not replace the selected error. If the caller needs every failure, return outcome records under a different all-settled contract.
+<Steps title="Five tasks, two at a time" frames={[
+  { text: 'At 0 ms worker 1 takes A and worker 2 takes B. The limit is reached, so C, D and E wait.', rows: [{ label: 'Worker 1', cells: ['A', '', '', '', '', ''], on: [0] }, { label: 'Worker 2', cells: ['B', '', '', '', '', ''], on: [0], indexes: true }], values: { running: 2, waiting: 'C D E' } },
+  { text: 'At 100 ms B is done. Worker 2 takes C right away, without waiting for A.', rows: [{ label: 'Worker 1', cells: ['A', 'A', '', '', '', ''], on: [1] }, { label: 'Worker 2', cells: ['B', 'C', '', '', '', ''], on: [1], done: [0], indexes: true }], values: { running: 2, waiting: 'D E' } },
+  { text: 'At 300 ms C is done, and worker 2 takes D. Worker 1 is still busy with A.', rows: [{ label: 'Worker 1', cells: ['A', 'A', 'A', 'A', '', ''], on: [3] }, { label: 'Worker 2', cells: ['B', 'C', 'C', 'D', '', ''], on: [3], done: [0,1,2], indexes: true }], values: { running: 2, waiting: 'E' } },
+  { text: 'At 400 ms A is done, and worker 1 takes E, the last task.', rows: [{ label: 'Worker 1', cells: ['A', 'A', 'A', 'A', 'E', ''], on: [4], done: [0,1,2,3] }, { label: 'Worker 2', cells: ['B', 'C', 'C', 'D', 'D', ''], on: [4], done: [0,1,2], indexes: true }], values: { running: 2, waiting: 'none' } },
+  { text: 'At 500 ms E is done. Nothing is waiting, so worker 1 stops. D is still running.', rows: [{ label: 'Worker 1', cells: ['A', 'A', 'A', 'A', 'E', ''], done: [0,1,2,3,4] }, { label: 'Worker 2', cells: ['B', 'C', 'C', 'D', 'D', 'D'], on: [5], done: [0,1,2], indexes: true }], values: { running: 1, waiting: 'none' } },
+  { text: 'At 600 ms D is done and worker 2 stops too. Both workers have finished, so mapLimit returns A, B, C, D, E in the original order.', rows: [{ label: 'Worker 1', cells: ['A', 'A', 'A', 'A', 'E', ''], done: [0,1,2,3,4] }, { label: 'Worker 2', cells: ['B', 'C', 'C', 'D', 'D', 'D'], done: [0,1,2,3,4,5], indexes: true }], values: { running: 0, total: '600 ms' } }
+]} />
 
-A worker that fulfills just before another worker's rejection is observed may claim another task. The policy is to stop after an observed failure, not to predict a future rejection. Similarly, a synchronous throw from the first factory can prevent other initial workers from starting anything. Both follow the same shared failure state.
+Two details make this work:
 
-## Use cancellation cooperatively
+- **`const index = next++` can't go wrong.** Two workers never take the same item, because JavaScript runs one piece of code at a time and there is no `await` between reading `next` and changing it.
+- **Each result goes to `results[index]`.** If you used `push`, the results would be in the order the tasks finished.
 
-An already aborted signal rejects before any task starts. Workers check again before each claim and pass the signal into their task. A cooperative task can abort its active request, settle, and let the pool finish draining. If an active task never settles, this mapper also never settles; JavaScript cannot forcibly terminate an arbitrary promise.
+## Why not Promise.all with chunks?
 
-This version does not create its own controller to abort peers on a task failure. That would be another useful policy, but it needs a signal-composition and failure-reason rule. Forwarding an external signal is enough to make the present contract explicit without implying that ordinary promise rejection cancels other operations.
+The version many people write first cuts the list into groups and waits for each group:
 
-See [Promise.all's documented behavior](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all) for the difference between aggregating fulfillment and controlling when work begins. The [retry guide](/guides/javascript-retry-backoff) explains why each repeated attempt also needs a fresh operation factory.
+```javascript
+async function mapChunks(items, size, fn) {
+  const results = [];
+  for (let start = 0; start < items.length; start += size) {
+    const chunk = items.slice(start, start + size);
+    results.push(...(await Promise.all(chunk.map(fn))));
+  }
+  return results;
+}
+```
 
-## Test occupancy rather than elapsed speed
+It keeps to the limit, but each group is as slow as its slowest task. In the example above, C can't start until A is done, so one place sits empty for 300 ms. We timed the same five tasks four ways:
 
-Use manually controlled deferred promises. Record active task count when each factory starts and decrement it when the task settles. Assert that the peak never exceeds the limit. Resolve tasks in reverse or mixed order and confirm that the returned result indexes still match their inputs.
+<table>
+  <thead><tr><th>Approach</th><th>Most running at once</th><th>Total time</th></tr></thead>
+  <tbody>
+    <tr><td>One at a time, `await` in a loop</td><td>1</td><td>About 1,100 ms</td></tr>
+    <tr><td>Chunks of 2</td><td>2</td><td>About 800 ms</td></tr>
+    <tr><td>`mapLimit` with 2 workers</td><td>2</td><td>About 600 ms</td></tr>
+    <tr><td>`Promise.all`, no limit</td><td>5</td><td>About 400 ms</td></tr>
+  </tbody>
+</table>
 
-Reject one task while another remains pending. Check that no further task starts after the failure is observed, and that the mapper stays pending until the other active task settles. Then verify the original rejection reason, including a falsy reason. Also test synchronous factories, synchronous throws, an empty task list, limit one, and a limit larger than the task count.
+Chunks are fine for a short script. If some tasks take much longer than others, use workers.
 
-Validate every factory before starting any task. The initial scan rejects a bad later entry before earlier factories have side effects. `Array.from` also turns sparse holes into explicit undefined entries for validation. Holes are not task factories, so they reject immediately. That boundary belongs in tests alongside numeric limit validation.
+## p-limit from scratch
 
-## Cost and resource limits
+[p-limit](https://github.com/sindresorhus/p-limit) is a popular package for this. It works a little differently. You create a limiter once, then wrap each call in it, and you can use it from different places in your code. That makes it a good interview question.
 
-For n tasks and p workers, scheduling requires O(n) claims, O(n) result storage, and O(p) worker state. The tasks' own time and memory dominate their payload costs. A concurrency limit does not impose a requests-per-second quota, because fast tasks can complete many times within one second. A rate limiter needs a clock and a separate start-rate policy.
+Think of a nightclub with a guard at the door. The guard counts the people inside. If there's room, you go in. If not, you join the line. When someone leaves, the guard lets in the next person.
 
-For an interview follow-up, add progress notifications or an async-iterable input. Progress callbacks need an exception policy, and streaming inputs need backpressure and a bound on queued work. Preserve the same claims about active count, output order, and completion lifetime before adding those features.
+```javascript
+function pLimit(limit) {
+  const waiting = [];
+  let running = 0;
+
+  function startNext() {
+    if (running >= limit || waiting.length === 0) return;
+    running++;
+    const { fn, args, resolve, reject } = waiting.shift();
+    const result = (async () => fn(...args))();
+    result.then(resolve, reject).finally(() => {
+      running--;
+      startNext();
+    });
+  }
+
+  return (fn, ...args) =>
+    new Promise((resolve, reject) => {
+      waiting.push({ fn, args, resolve, reject });
+      startNext();
+    });
+}
+```
+
+Here it runs the same five tasks:
+
+```javascript
+const started = Date.now();
+const task = async (name, ms) => {
+  const time = Math.round((Date.now() - started) / 100) * 100;
+  console.log(`${time} ms: ${name} starts`);
+  await new Promise((resolve) => setTimeout(resolve, ms));
+  return name;
+};
+
+const limit = pLimit(2);
+Promise.all([
+  limit(task, 'A', 400),
+  limit(task, 'B', 100),
+  limit(task, 'C', 200),
+  limit(task, 'D', 300),
+  limit(task, 'E', 100),
+]).then((names) => console.log(names.join(' ')));
+```
+
+Output:
+
+```text
+0 ms: A starts
+0 ms: B starts
+100 ms: C starts
+300 ms: D starts
+400 ms: E starts
+A B C D E
+```
+
+The caller gets a promise right away, even for a task that hasn't started. That is why the line stores `resolve` and `reject` together with the function: they settle that promise later. The small `async` wrapper around `fn` turns an ordinary error into a rejected promise, so one broken task can't stop the line. `Promise.all` is still useful here. It collects the results, while `limit` decides when each task starts.
+
+`waiting.shift()` is slow for a very long line. If you expect tens of thousands of waiting tasks, use a [queue with a front index](/guides/javascript-queue).
+
+## What happens when a task fails
+
+`mapLimit` rejects with the first error and doesn't start anything new. Tasks that are already running carry on, because a promise can't be stopped from outside. If you want to stop them, pass an `AbortController` signal to each `fetch` and abort it when the first one fails.
+
+If you'd rather finish everything and look at the failures afterwards, catch the error inside each task:
+
+```javascript
+function mapLimitSettled(items, limit, fn) {
+  return mapLimit(items, limit, async (item, index) => {
+    try {
+      return { status: 'fulfilled', value: await fn(item, index) };
+    } catch (reason) {
+      return { status: 'rejected', reason };
+    }
+  });
+}
+```
+
+You get the same kind of result as `Promise.allSettled`. To give each task a few more chances first, use [retry with exponential backoff](/guides/javascript-exponential-backoff) inside `fn`.
+
+## Common mistakes
+
+**Starting the work too early.** This doesn't limit anything, because `fetch` runs for every URL before the limiter sees it:
+
+```js
+const promises = urls.map((url) => fetch(url)); // All of them have started.
+await mapLimit(promises, 5, (promise) => promise);
+```
+
+Pass the URLs and a function. The limiter has to be the one that calls it.
+
+**Using a limiter inside itself.** With a limit of 1, the code below never finishes. The outer task holds the only place, and the inner tasks wait for it forever. The same can happen with a higher limit when every place is taken by an outer task. Make a second limiter for the inner work.
+
+```js
+const limit = pLimit(1);
+await limit(() => Promise.all(urls.map((url) => limit(() => fetch(url)))));
+```
+
+**Forgetting that a limit of 0 starts no workers.** Without the check at the top of `mapLimit`, it would return an empty-looking array and hide the bug.
+
+**Confusing concurrency with rate.** "At most 5 at once" isn't "at most 5 per second". If each request takes 50 ms, five workers send about 100 requests per second. If an API gives you a number per second or per minute, you need a rate limiter that watches the clock.
+
+## Questions people ask
+
+### Does Promise.all have a concurrency limit?
+
+No. It starts nothing and limits nothing. It waits for promises that already exist. The guide to [implementing Promise.all](/guides/implement-promise-all) shows why.
+
+### What is a good concurrency limit?
+
+Start with what the other side allows. If an API or database documents a limit, stay under it. If it doesn't, begin around 5, raise it slowly, and stop when the total time no longer drops or errors appear.
+
+### Doesn't the browser limit requests already?
+
+Partly. Browsers commonly open [about six connections](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Connection_management_in_HTTP_1.x) to a server over HTTP/1.1 and make the other requests wait. With HTTP/2 and in Node.js, far more can run at once, so set your own limit.
+
+### Should I use p-limit or p-map?
+
+Use [p-map](https://github.com/sindresorhus/p-map) when you have one list and one function, like `mapLimit` here. Use p-limit when calls come from different places and have to share a limit. For a single list, the function at the top of this page is enough.
+
+### Does this make JavaScript run in parallel?
+
+No. Your own code still runs one piece at a time. What overlaps is the waiting, for the network or a file. A concurrency limit won't speed up heavy calculations. Use Web Workers or Node's worker threads for those.
+
+## What to practice next
+
+- [Implement Promise.all](/guides/implement-promise-all): the same counter and index idea, without a limit.
+- [Retry with exponential backoff](/guides/javascript-exponential-backoff): what to do when a limited task fails.
+- [Build a JavaScript promise](/course/build-a-javascript-promise): how `resolve` and `reject` can be kept for later.
+- [The JavaScript event loop](/guides/javascript-event-loop): why two workers can't take the same item.

@@ -8,7 +8,12 @@ import ContentLoader from 'react-content-loader';
 import videos from 'content/videos/catalog.json';
 import { chapterPath } from 'utils/shared/videoChapters';
 import { TREY_TWITTER, TREY_LINKEDIN, TREY_YOUTUBE } from 'utils/constants/internal';
-import { LogoLinkedin16, LogoTwitter16, LogoYoutube16 } from '@carbon/icons-react';
+import {
+  LogoLinkedin16,
+  LogoTwitter16,
+  LogoYoutube16,
+  PlayFilledAlt32,
+} from '@carbon/icons-react';
 import { Props } from './props';
 
 export interface VideoSegment {
@@ -31,6 +36,8 @@ import {
   VideoTime,
   TimeButton,
   EmptyMessageWrapper,
+  Poster,
+  PublicVideoWrapper,
   ShareContainer,
   CopyButton,
   FollowContainer,
@@ -59,13 +66,30 @@ const remainingSeconds = (time: number) => {
 
 export const toMinutes = (time: number) => `${Math.floor(time / 60)}:${remainingSeconds(time)}`;
 
-const DefaultEmptyMessage = ({ slug }: { slug?: string }) => {
-  return videos.some((video) => video.slug === slug) ? (
-    <Link href={`/watch/${slug}`}>
-      <a style={{ textDecoration: 'underline' }}>Watch the free lesson video</a>
-    </Link>
-  ) : (
-    <span>Log in to watch videos</span>
+/** The free recording on YouTube, for a visitor who isn't logged in. It loads when played. */
+const PublicVideo = ({ video }: { video: typeof videos[number] }) => {
+  const [isPlaying, setIsPlaying] = React.useState(false);
+  return (
+    <PublicVideoWrapper>
+      {isPlaying ? (
+        <iframe
+          title={video.title}
+          src={`https://www.youtube-nocookie.com/embed/${video.videoId}?autoplay=1&rel=0`}
+          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+          allowFullScreen
+          referrerPolicy="strict-origin-when-cross-origin"
+        />
+      ) : (
+        <Poster
+          type="button"
+          aria-label={`Play video: ${video.title}`}
+          style={{ backgroundImage: `url(/images/videos/${video.slug}.jpg)` }}
+          onClick={() => setIsPlaying(true)}
+        >
+          <PlayFilledAlt32 />
+        </Poster>
+      )}
+    </PublicVideoWrapper>
   );
 };
 
@@ -123,9 +147,11 @@ const LessonVideo: React.FC<Props> = ({
       <VideoBox>
         {isLoading ? (
           <Loader uniqueKey={uniqueKey} />
+        ) : !url && publicVideo && emptyMessage === undefined ? (
+          <PublicVideo key={publicVideo.slug} video={publicVideo} />
         ) : !url ? (
           <EmptyMessageWrapper>
-            {emptyMessage === undefined ? <DefaultEmptyMessage slug={slug} /> : emptyMessage}
+            {emptyMessage === undefined ? <span>Log in to watch videos</span> : emptyMessage}
           </EmptyMessageWrapper>
         ) : (
           <VideoWrapper videoWidth={videoWidth} videoHeight={videoHeight}>

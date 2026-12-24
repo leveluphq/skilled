@@ -1,79 +1,310 @@
-A URL shortener stores a destination under a compact public key and redirects a later request to that destination. A useful interview design starts with those two operations and the guarantees they need. Adding a cache, queue, or globally distributed ID service before naming the workload makes the design harder to evaluate.
+A URL shortener does two things. It saves a long URL under a short code, and it redirects anyone who opens that code. Get a unique number for each new link, write it in base 62 to make the code, and store the pair in a database with the code as its key. People open links far more often than they create them, so keep the popular ones in a cache.
 
-Use this worked design as a reasoning exercise. It describes a hypothetical service, not an existing Skilled feature or a production capacity claim. The initial scope is link creation and public redirection. Custom aliases, expiration, analytics, abuse controls, and geographic replication become explicit extensions with their own tradeoffs.
+Most of the interview is about the numbers, how two servers avoid making the same code, and what happens when something breaks.
 
-## Clarify the product contract
+## How a URL shortener works
 
-Ask whether anyone can create a link, whether creation requires an account, and whether links can change destination after creation. Decide whether repeated submissions of one destination should create separate keys. Two users may want distinct links for attribution, ownership, or expiration even when the destination text matches.
+Here are both requests, from start to finish. The letters and numbers after the slash, `21` here, are the short code.
 
-Define the read behavior for an unknown, expired, or disabled key. A public redirect should not reveal administrative information about the owner. Decide whether deleted keys can ever be reused; reuse can send an old bookmark to an unrelated future destination. Keeping a tombstone or never reusing identifiers avoids that particular ambiguity.
+<Steps title="Creating a short link, then opening it" frames={[
+  { text: 'Create: someone sends a long URL to the app. The app checks that it is a real http or https address.', graph: { nodes: { User: [5, 30], App: [40, 30], Cache: [82, 8], DB: [82, 52], IDs: [40, 56] }, edges: [['User', 'App'], ['App', 'Cache'], ['App', 'DB'], ['App', 'IDs']], directed: true, on: ['User', 'App'], off: ['Cache', 'DB', 'IDs'] }, values: { request: 'POST /links' } },
+  { text: 'The app takes the next unused number. This time it is 125.', graph: { nodes: { User: [5, 30], App: [40, 30], Cache: [82, 8], DB: [82, 52], IDs: [40, 56] }, edges: [['User', 'App'], ['App', 'Cache'], ['App', 'DB'], ['App', 'IDs']], directed: true, on: ['App', 'IDs'], off: ['Cache', 'DB'] }, values: { id: 125 } },
+  { text: 'In base 62, the number 125 is written 21. The app saves code 21 with the long URL and waits for the database to confirm it.', graph: { nodes: { User: [5, 30], App: [40, 30], Cache: [82, 8], DB: [82, 52], IDs: [40, 56] }, edges: [['User', 'App'], ['App', 'Cache'], ['App', 'DB'], ['App', 'IDs']], directed: true, on: ['App', 'DB'], off: ['Cache', 'IDs'] }, values: { id: 125, code: '21' } },
+  { text: 'Only now does the app send back the short link. If it answered before the save finished, a crash could leave someone with a link that goes nowhere.', graph: { nodes: { User: [5, 30], App: [40, 30], Cache: [82, 8], DB: [82, 52], IDs: [40, 56] }, edges: [['User', 'App'], ['App', 'Cache'], ['App', 'DB'], ['App', 'IDs']], directed: true, on: ['User', 'App'], done: ['DB'], off: ['Cache', 'IDs'] }, values: { reply: '201, sho.rt/21' } },
+  { text: 'Open: someone clicks the short link. The app looks for code 21 in the cache. Nobody has opened it yet, so it is not there.', graph: { nodes: { User: [5, 30], App: [40, 30], Cache: [82, 8], DB: [82, 52], IDs: [40, 56] }, edges: [['User', 'App'], ['App', 'Cache'], ['App', 'DB'], ['App', 'IDs']], directed: true, on: ['App', 'Cache'], off: ['DB', 'IDs'] }, values: { request: 'GET /21', cache: 'miss' } },
+  { text: 'The app reads code 21 from the database, and puts a copy in the cache for next time.', graph: { nodes: { User: [5, 30], App: [40, 30], Cache: [82, 8], DB: [82, 52], IDs: [40, 56] }, edges: [['User', 'App'], ['App', 'Cache'], ['App', 'DB'], ['App', 'IDs']], directed: true, on: ['App', 'DB'], done: ['Cache'], off: ['IDs'] }, values: { found: 'the long URL' } },
+  { text: 'The app answers with a redirect, and the browser goes to the long URL.', graph: { nodes: { User: [5, 30], App: [40, 30], Cache: [82, 8], DB: [82, 52], IDs: [40, 56] }, edges: [['User', 'App'], ['App', 'Cache'], ['App', 'DB'], ['App', 'IDs']], directed: true, on: ['User', 'App'], done: ['Cache'], off: ['DB', 'IDs'] }, values: { reply: '302' } },
+  { text: 'The next person who opens it is served from the cache. The database is not touched.', graph: { nodes: { User: [5, 30], App: [40, 30], Cache: [82, 8], DB: [82, 52], IDs: [40, 56] }, edges: [['User', 'App'], ['App', 'Cache'], ['App', 'DB'], ['App', 'IDs']], directed: true, on: ['App', 'Cache'], off: ['DB', 'IDs'] }, values: { cache: 'hit', reply: '302' } }
+]} />
 
-Begin with one write endpoint and one read route. Creation validates the destination and stores a mapping. The read route looks up the key, checks its status, and returns a redirect. HTTP versus HTTPS destinations, credential-bearing URLs, and allowed custom schemes need an explicit validation policy before storing arbitrary text as a destination.
+## Requirements
 
-## Choose a record and a uniqueness boundary
+Start by agreeing on what you're building. Suggest a short list and let your interviewer change it.
 
-A mapping can contain a unique key, destination, owner identifier, creation time, optional expiration time, and status. A database uniqueness constraint is the final boundary against duplicate keys, including concurrent requests. Checking for a key and then inserting without such a constraint has a race between those steps.
+**What it does:**
 
-One key strategy encodes a unique numeric ID into a compact alphabet. Another draws random keys and retries on a uniqueness conflict. Random generation makes enumeration less predictable, but requires a collision policy. Encoding a unique integer is deterministic and collision-free under one agreed alphabet and canonical representation, but can reveal sequence information.
+- Turn a long URL into a short one.
+- Send anyone who opens the short one to the long one.
+- Optional: custom names, links that expire, and click counts.
 
-```javascript
-const SHORT_ALPHABET = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
-function encodeShortId(id) {
-  if (typeof id !== 'bigint' || id < 0n) throw new TypeError('Expected a nonnegative bigint');
-  if (id === 0n) return '0';
-  const digits = [];
-  while (id > 0n) {
-    digits.push(SHORT_ALPHABET[Number(id % 62n)]);
-    id /= 62n;
-  }
-  return digits.reverse().join('');
-}
-function decodeShortId(key) {
-  if (typeof key !== 'string' || key.length === 0) throw new TypeError('Expected a key');
-  let id = 0n;
-  for (const character of key) {
-    const digit = SHORT_ALPHABET.indexOf(character);
-    if (digit < 0) throw new TypeError('Invalid key character');
-    id = id * 62n + BigInt(digit);
-  }
-  return id;
+**How well it does it:**
+
+- Redirects are fast, because someone is waiting on a blank page.
+- Links keep working. A broken redirect is worse than being unable to create a link for a minute.
+- A code never points to two different places.
+
+Ask the questions that change the design. How many new links a month? How long do links live? Can the long URL be edited later? Do people need to be logged in? If you don't get an answer, say what you'll assume.
+
+## Estimates
+
+Say your assumptions first, so your interviewer can correct them. Here we'll assume 100 million new links a month, 100 opens for each link, 500 bytes for each saved link, and five years of links.
+
+<table>
+  <thead><tr><th>What</th><th>The arithmetic</th><th>Answer</th></tr></thead>
+  <tbody>
+    <tr><td>Seconds in a month</td><td>30 × 24 × 60 × 60</td><td>2,592,000</td></tr>
+    <tr><td>New links a second</td><td>100,000,000 ÷ 2,592,000</td><td>About 40</td></tr>
+    <tr><td>Redirects a second</td><td>40 × 100</td><td>About 4,000</td></tr>
+    <tr><td>Redirects at the busiest time</td><td>4,000 × 5 (a guess at the peak)</td><td>About 20,000</td></tr>
+    <tr><td>Links after five years</td><td>100 million × 60 months</td><td>6 billion</td></tr>
+    <tr><td>Storage after five years</td><td>6 billion × 500 bytes</td><td>3 TB, before copies and indexes</td></tr>
+    <tr><td>Cache for the 10 million most popular links</td><td>10 million × 500 bytes</td><td>5 GB</td></tr>
+  </tbody>
+</table>
+
+What matters is what the numbers tell you. Forty writes a second is easy for one database. Twenty thousand reads a second is a lot more, but the popular links fit in the memory of one machine. So the design needs a good cache long before it needs many databases.
+
+## API
+
+Two endpoints are enough.
+
+```text
+POST /links
+{ "url": "https://example.com/a/very/long/path" }
+
+201 Created
+{ "code": "21", "short_url": "https://sho.rt/21" }
+```
+
+```text
+GET /21
+
+302 Found
+Location: https://example.com/a/very/long/path
+```
+
+An unknown code returns 404. A link that expired or was taken down returns 410, which means it's gone for good.
+
+## Data model
+
+One table does the job, and `code` is the primary key.
+
+<table>
+  <thead><tr><th>Column</th><th>Example</th><th>Why it's there</th></tr></thead>
+  <tbody>
+    <tr><td>code</td><td>21</td><td>Primary key. Every redirect looks it up</td></tr>
+    <tr><td>url</td><td>https://example.com/a/very/long/path</td><td>Where to send people</td></tr>
+    <tr><td>owner_id</td><td>981</td><td>Who can edit or delete it. Empty if nobody logged in</td></tr>
+    <tr><td>created_at</td><td>2026-12-24</td><td>Useful for cleanup and for finding abuse</td></tr>
+    <tr><td>expires_at</td><td>Empty</td><td>Empty means it never expires</td></tr>
+    <tr><td>disabled</td><td>false</td><td>Turns off a harmful link without reusing its code</td></tr>
+  </tbody>
+</table>
+
+The primary key matters for more than speed. It makes the database refuse a second row with the same code, even when two servers try at the same moment.
+
+SQL or NoSQL both work, because the main query is "find one row by its key". Start with PostgreSQL or MySQL, since the write rate is low. A key-value store such as DynamoDB makes sense when you'd rather not manage splitting the data yourself.
+
+## How to make the short code
+
+This is the part with the most to discuss. There are three common ways.
+
+<table>
+  <thead><tr><th>Approach</th><th>Good</th><th>Bad</th></tr></thead>
+  <tbody>
+    <tr><td>Count up, then convert to base 62</td><td>Never makes the same code twice. Shortest codes</td><td>Codes are easy to guess, and servers have to share the counter</td></tr>
+    <tr><td>Random characters</td><td>Hard to guess. No counter to share</td><td>Can repeat, so you have to check and retry</td></tr>
+    <tr><td>Hash the long URL and keep the first few characters</td><td>The same URL always gives the same code</td><td>Different URLs can collide, and two people can't have separate links to one page</td></tr>
+  </tbody>
+</table>
+
+A good default is the counter. If people shouldn't be able to guess other links, use random codes.
+
+### How long should the code be?
+
+With digits, lowercase and uppercase letters, there are 62 choices for each character.
+
+- 6 characters give 62⁶, which is about 56.8 billion codes.
+- 7 characters give 62⁷, which is about 3.5 trillion codes.
+
+We need 6 billion. With a counter, 6 characters are plenty, because you use every code once. With random codes, 6 characters start to hurt. After five years, 6 of every 57 codes are taken, so about 1 in 9 new codes hits one that's already used. With 7 characters it's about 1 in 590.
+
+### Base 62 code
+
+Base 62 works like the way you already write numbers. Divide by 62, write down the remainder, and repeat with what's left. The remainders come out from last to first.
+
+<Steps title="Turning 1,000,000 into a short code" frames={[
+  { text: 'Our 62 characters are 0 to 9, then a to z, then A to Z. So 10 is written a, 12 is written c, and 61 is written Z.', rows: [{ label: 'value', cells: [0, 9, 10, 12, 35, 36, 61] }, { label: 'written', cells: ['0', '9', 'a', 'c', 'z', 'A', 'Z'] }], values: { id: '1,000,000' } },
+  { text: 'Divide 1,000,000 by 62. That is 16,129 with 2 left over. The last character is 2.', rows: [{ label: 'code', cells: ['', '', '', '2'], on: [3] }], values: { left: '16,129' } },
+  { text: 'Divide 16,129 by 62. That is 260 with 9 left over. Put 9 in front.', rows: [{ label: 'code', cells: ['', '', '9', '2'], on: [2], done: [3] }], values: { left: 260 } },
+  { text: 'Divide 260 by 62. That is 4 with 12 left over, and 12 is written c.', rows: [{ label: 'code', cells: ['', 'c', '9', '2'], on: [1], done: [2, 3] }], values: { left: 4 } },
+  { text: 'Divide 4 by 62. That is 0 with 4 left over. Nothing is left, so the code is 4c92.', rows: [{ label: 'code', cells: ['4', 'c', '9', '2'], on: [0], done: [1, 2, 3] }], values: { left: 0 } }
+]} />
+
+<CodeTabs name="encode">
+
+```python
+class Solution:
+    def encode(self, number: int) -> str:
+        digits = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+        if number == 0:
+            return "0"
+        code = []
+        while number > 0:
+            number, remainder = divmod(number, 62)
+            code.append(digits[remainder])
+        return "".join(reversed(code))
+```
+
+```java
+class Solution {
+    private static final String DIGITS =
+        "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+    public String encode(long number) {
+        if (number == 0) {
+            return "0";
+        }
+        StringBuilder code = new StringBuilder();
+        while (number > 0) {
+            code.append(DIGITS.charAt((int) (number % 62)));
+            number /= 62;
+        }
+        return code.reverse().toString();
+    }
 }
 ```
 
-The encoder is only a representation function. It does not allocate globally unique IDs, authorize reads, or hide sequential values. The decoder accepts leading zeros; a public service requiring canonical keys can compare the decoded value's encoding with the supplied text. A key is a locator, and possession of a guessable key should not substitute for authorization on private data.
+```cpp
+class Solution {
+public:
+    string encode(long long number) {
+        const string digits =
+            "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        if (number == 0) {
+            return "0";
+        }
+        string code;
+        while (number > 0) {
+            code.push_back(digits[number % 62]);
+            number /= 62;
+        }
+        reverse(code.begin(), code.end());
+        return code;
+    }
+};
+```
 
-## Keep the initial architecture small
+```javascript
+function encode(number) {
+  const digits = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  if (number === 0) return '0';
+  let code = '';
+  while (number > 0) {
+    code = digits[number % 62] + code;
+    number = Math.floor(number / 62);
+  }
+  return code;
+}
+```
 
-A stateless application and one durable database can implement the initial contract. Index the unique key so the redirect path can perform a direct lookup. Separate the application's read and write operations in code before adding separate deployed services. Operational separation has a cost and should solve an observed or specified requirement.
+</CodeTabs>
 
-<figure>
-  <img src="/images/algorithms/url-shortener-architecture.svg" alt="A browser calls a stateless app backed by durable key mappings; an optional hot-key cache and async analytics queue extend the design." width="1000" height="480" loading="lazy" />
-  <figcaption>The database holds the authoritative mapping. Add the dashed cache and analytics paths when their workload and failure policies justify them.</figcaption>
-  <p><a href="/images/algorithms/url-shortener-architecture.svg">Open the diagram at full size</a></p>
-</figure>
+You don't need to turn the code back into a number to redirect. The code itself is the key you look up.
 
-Estimate capacity with stated hypothetical inputs. Multiply expected links by average stored record size for a storage estimate, then account for indexes and replication separately. Estimate redirect requests per second independently of link creation requests. A read-heavy ratio can motivate a cache, but a ratio alone does not prove that the database is overloaded.
+### How servers share a counter
 
-For IDs with k encoded digits, the shown conversion loops process k digits. BigInt arithmetic cost also grows with numeric width. In a bounded-ID design, that width is a deliberate system limit. An alphabet size of 62 increases representational capacity with each character, but database allocation and retention rules determine how many keys the service can safely issue.
+If every new link asked one central counter for a number, that counter would be slow and would take everything down when it failed. Give out numbers in blocks instead. Each server asks for 1,000 at a time and uses them from memory.
 
-## Add caching with an invalidation rule
+At 40 new links a second, that's one request for a block every 25 seconds, across all your servers. If a server crashes, the rest of its block is lost. That's fine. You have about 50 billion codes to spare.
 
-A cache can hold popular active mappings. On a cache miss, read the database and populate the cache. Decide whether missing keys should be negatively cached and for how long. Otherwise random-key traffic can repeatedly force database lookups even when popular valid links are served from memory.
+### What if a code is already taken?
 
-Mutable destinations and disabled links require invalidation. A long-lived cached redirect can keep sending users to a destination after an owner changes or disables it. Short cache lifetimes bound staleness but increase database traffic. Explicit invalidation can react faster but needs reliable delivery and recovery from missed events.
+A counter can't repeat, unless someone has already claimed that code as a custom name. Random codes can. Either way, don't look first and save second, because two servers can both look, both see that it's free, and both save. Just save it. If the database says the code exists, make another one and try again.
 
-Browser and intermediary redirect caching is another layer. Selecting a permanent or temporary redirect changes how clients may retain the result. Choose that HTTP behavior from the product's mutability policy, and verify the exact status semantics against the protocol documentation when implementing the service.
+## How redirects stay fast
 
-## Separate analytics from redirect correctness
+**Use a cache in front of the database.** If 90% of redirects find their link in the cache, 4,000 redirects a second become 400 database reads. At the busiest time, 20,000 become 2,000. One database with a copy or two for reads can handle that.
 
-Counting a click should not force the redirect path to wait for an expensive aggregate update if the product tolerates delayed analytics. An event queue can move that work off the critical path. State the delivery and duplication policy: retrying an event may count twice unless aggregation handles repeated identifiers.
+**Cache the misses too.** People and bots try codes that don't exist. Without a cached "not found", each of those reaches the database. Keep it for a short time, such as a minute, in case the code is created later.
 
-The redirect service still needs monitoring for lookup latency, error rate, and unavailable dependencies. Define a failure mode when the analytics path is down. If redirect success is the primary contract, dropping or delaying analytics can be preferable to blocking every user on that secondary system. Do not claim exact counts while also discarding events without acknowledging that policy.
+**Clear the cache when a link changes.** If someone edits or disables a link, delete its cache entry right away. Also give every entry a time limit, so a missed delete fixes itself.
 
-## Review abuse, failure, and regional tradeoffs
+### Should you use a 301 or a 302 redirect?
 
-A public shortening service can distribute harmful destinations. Creation limits, destination review, disable controls, and an appeal process are product requirements alongside lookup performance. If another feature fetches destination previews, server-side request validation needs additional care; redirecting a browser and fetching a URL from your own infrastructure expose different resources.
+Use 302 unless links never change and you don't count clicks. A 301 means "moved permanently", and browsers are [allowed to remember it by default](https://www.rfc-editor.org/rfc/rfc9110.html#name-301-moved-permanently). That saves you traffic, but the next click may never reach your server, so you can't count it, change the link or turn it off. With a 302, browsers ask every time unless you tell them otherwise.
 
-For multiple regions, decide where a newly created mapping becomes visible before returning success. Replication delay can make an immediately shared link fail in another region. Route reads to an authoritative region, replicate synchronously, or accept and document a bounded delay. Each choice affects latency and availability differently.
+## What happens when something fails
 
-Finish a design review by walking a create request, a cache-hit redirect, a miss, an expired key, a uniqueness conflict, and a dependency failure. Use the [interview explanation guide](/guides/explain-your-interview-solution) to connect each decision to a requirement, and the [hash-table topic](/topics/hashtables) to relate direct key lookup to the data structures you already practice.
+<table>
+  <thead><tr><th>What breaks</th><th>What people see</th><th>What you do</th></tr></thead>
+  <tbody>
+    <tr><td>The cache</td><td>Slower redirects</td><td>Read from the database copies. Limit how many reads run at once, or 20,000 a second will take the database down too</td></tr>
+    <tr><td>The main database</td><td>No new links for a short time. Old links still work</td><td>Redirect from the cache and the copies while a copy takes over</td></tr>
+    <tr><td>The number service</td><td>Nothing at first</td><td>Servers keep using their blocks. Ask for the next block before the current one runs out</td></tr>
+    <tr><td>An app server</td><td>One failed request, at most</td><td>Send traffic to the others. App servers store nothing that matters</td></tr>
+    <tr><td>Click counting</td><td>Nothing</td><td>Redirect anyway, and count late or lose a few</td></tr>
+  </tbody>
+</table>
+
+The pattern to point out is that redirects keep working in every row. You decided that at the start, when you said a broken redirect was worse than a failed create.
+
+## Follow-up questions
+
+### How would you count clicks?
+
+Don't update a counter in the database on every redirect. That turns 4,000 reads a second into 4,000 writes. Put a small message on a queue, redirect right away, and let another process add up the counts and save them every few seconds.
+
+<Picture src="/images/algorithms/url-shortener-architecture.svg" alt="A browser sends create and follow requests to the app. The app reads and writes a database of links. A cache of popular links and a queue of click events are drawn with dashed lines as optional parts." width={1000} height={480} caption="The database holds the real links. The cache and the click queue are added when you need them." />
+
+### How would you add custom names?
+
+Save the custom name in the same `code` column. The primary key already stops two people from taking the same one. Block words your site needs, such as `login`, and make custom names at least 8 characters long so they can't match a code you'll generate later.
+
+### How would you stop people from sharing harmful links?
+
+Limit how many links one person or address can create. Check new URLs against a list of known bad sites, and check popular links again later, because a page can change after it's shortened. Turn a bad link off with `disabled`. Never give its code to someone else.
+
+### How would you store more than one database can hold?
+
+Split the rows by code, so each code belongs to one database. Every lookup has the code, so it always knows where to go. Split by a hash of the code. If you split counter codes by range, all the new links land on the last database.
+
+### How would you serve the whole world?
+
+Put app servers, a cache and a read-only copy of the database in each region. New links are saved in one main region. A copy can be a second behind, so a brand-new link might not be found in another region. When that happens, check the main region before you return 404.
+
+## How to spend 45 minutes
+
+<table>
+  <thead><tr><th>Minutes</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td>0 to 5</td><td>Requirements, and what you're leaving out</td></tr>
+    <tr><td>5 to 10</td><td>Estimates, and what they tell you</td></tr>
+    <tr><td>10 to 15</td><td>API and data model</td></tr>
+    <tr><td>15 to 25</td><td>Draw the parts, then walk through a create and a redirect</td></tr>
+    <tr><td>25 to 40</td><td>Go deeper on short codes and caching, or wherever you're asked</td></tr>
+    <tr><td>40 to 45</td><td>What breaks, and what you'd add next</td></tr>
+  </tbody>
+</table>
+
+## Common mistakes
+
+- **Drawing ten boxes before giving a number.** Forty writes a second doesn't need a message queue and four databases.
+- **Hashing the URL and forgetting that hashes collide.** Once you cut a hash down to 7 characters, there's an even chance of a collision after only about 2.2 million links.
+- **Checking if a code is free, then saving it.** Let the primary key decide.
+- **Choosing 301 and promising click counts.** You can't have both.
+- **Skipping what happens when the cache is down.** It carries 90% of the traffic, so say what happens without it.
+
+## Questions people ask
+
+### Is this the same as LeetCode 535?
+
+No. Encode and Decode TinyURL, LeetCode 535, asks for two functions that work in memory. A map and a counter solve it. The system design question is about storage, traffic and failure.
+
+### Should the same long URL always give the same short one?
+
+Usually not. Two people may want to count their own clicks, or set different expiry dates. If you do want it, add an index on the long URL and look it up before you create a new code.
+
+### Do I need to know a specific database?
+
+No. Say what you need from it: look up a row by its key, refuse duplicates, and keep copies. Then name one you know that does those things.
+
+### Why not use a UUID as the code?
+
+It's too long. A UUID is 36 characters as usually written, and the point is a short link.
+
+## What to practice next
+
+- [Design an online judge](/guides/online-judge-system-design) is a good second question, because there the work is slow and dangerous where here it's fast and simple.
+- [Hash tables](/course/hash-tables) explains the lookup that this whole design is built on.
+- [How to explain your thought process](/guides/explain-your-interview-solution) helps with talking through choices like these.

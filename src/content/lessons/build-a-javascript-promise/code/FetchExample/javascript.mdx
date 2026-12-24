@@ -1,5 +1,6 @@
 ```javascript
 fetch('/user/1')
+  .then((response) => response.json())
   .then((user) => {
     /* Do something with the user data after the API returns */
   })

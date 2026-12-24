@@ -1,0 +1,3 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+A debounce waits until calls stop for a set time, then runs your function once. Each call cancels the previous timer with `clearTimeout` and starts a new one with `setTimeout`, so only the last call in a burst gets through. Use it when you only care about the final result, such as searching after someone stops typing.

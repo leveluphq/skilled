@@ -1,74 +1,73 @@
 import * as React from 'react';
+import { renderToString } from 'react-dom/server';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import ThemeProvider from 'components/context/ThemeProvider';
-import { outputQuestions } from 'utils/shared/javascriptOutputQuiz';
+import { outputChoices, outputQuestions, outputTopics } from 'utils/shared/javascriptOutputQuiz';
 import JavaScriptOutputQuiz from '../JavaScriptOutputQuiz';
 
-it('locks checked answers, explains a wrong output, scores a round, and retries only missed snippets', () => {
-  render(
-    <ThemeProvider>
-      <JavaScriptOutputQuiz />
-    </ThemeProvider>,
-  );
-  expect(screen.getByRole('button', { name: 'Check output' })).toBeDisabled();
-  for (const [index, question] of outputQuestions.entries()) {
-    const choice = question.choices.find((item) =>
-      index === 0 ? item.id !== question.answer : item.id === question.answer,
-    )!;
-    expect(screen.getByLabelText('JavaScript snippet')).toHaveTextContent(
-      question.code.replace(/\s+/g, ' '),
-    );
-    const group = screen.getByRole('group', { name: 'What is logged?' });
-    const accessibleName = (name: string) =>
-      name.replace(/\s+/g, ' ') === choice.output.replace(/\s+/g, ' ');
-    fireEvent.click(within(group).getByRole('radio', { name: accessibleName }));
-    fireEvent.click(screen.getByRole('button', { name: 'Check output' }));
-    expect(within(group).getByRole('radio', { name: accessibleName })).toBeDisabled();
-    const feedback = screen.getByRole('region', {
-      name: index === 0 ? 'Trace the execution again.' : 'Correct output.',
-    });
-    expect(feedback).toHaveAttribute('aria-live', 'polite');
-    expect(within(feedback).getByText(question.explanation)).toBeInTheDocument();
-    if (index === 0)
-      expect(within(feedback).getByText('Your choice: ' + choice.reason)).toBeInTheDocument();
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: index + 1 === outputQuestions.length ? 'See results' : 'Next snippet',
-      }),
-    );
-  }
-  expect(screen.getByRole('status')).toHaveTextContent('11 of 12 correct');
-  fireEvent.click(screen.getByRole('button', { name: 'Retry missed snippets' }));
-  expect(screen.getByRole('heading', { name: 'Output question 1 of 1' })).toHaveFocus();
-  const first = outputQuestions[0];
-  const correct = first.choices.find((choice) => choice.id === first.answer)!;
-  fireEvent.click(
-    within(screen.getByRole('group', { name: 'What is logged?' })).getByRole('radio', {
-      name: correct.output,
-    }),
-  );
-  fireEvent.click(screen.getByRole('button', { name: 'Check output' }));
-  fireEvent.click(screen.getByRole('button', { name: 'See results' }));
-  expect(screen.getByRole('status')).toHaveTextContent('1 of 1 correct');
-  expect(screen.queryByRole('button', { name: 'Retry missed snippets' })).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button', { name: 'Start all snippets again' }));
-  expect(screen.getByRole('heading', { name: 'Output question 1 of 12' })).toHaveFocus();
-  expect(screen.getByRole('button', { name: 'Check output' })).toBeDisabled();
+const quiz = (
+  <ThemeProvider>
+    <JavaScriptOutputQuiz />
+  </ThemeProvider>
+);
+const choices = () =>
+  within(screen.getByRole('group', { name: 'What does it print?' })).getAllByRole('button');
+const pick = (question: (typeof outputQuestions)[number], output: string) =>
+  fireEvent.click(choices()[outputChoices(question).indexOf(output)]);
+beforeEach(() => {
+  window.localStorage.clear();
+  window.history.replaceState(null, '', '/tools/javascript-output-questions');
 });
 
-it('keeps the complete snippet and explanation reference readable without completing a round', () => {
-  render(
-    <ThemeProvider>
-      <JavaScriptOutputQuiz />
-    </ThemeProvider>,
-  );
-  const summary = screen.getByText('Read all 12 snippets, outputs, and explanations');
-  const reference = summary.closest('details')!;
-  fireEvent.click(summary);
-  for (const question of outputQuestions) {
-    expect(reference).toHaveTextContent(question.code.replace(/\s+/g, ' '));
-    expect(within(reference).getByText(question.explanation)).toBeInTheDocument();
-    for (const choice of question.choices.filter((item) => item.id !== question.answer))
-      expect(reference).toHaveTextContent(choice.reason);
-  }
+it('explains an answer, scores a round and offers the missed questions again', () => {
+  render(quiz);
+  const topic = outputTopics[0];
+  fireEvent.change(screen.getByLabelText('Topic'), { target: { value: topic.id } });
+  topic.questions.forEach((question, at) => {
+    const item = outputQuestions.find(({ id }) => id === question.id)!;
+    expect(
+      screen.getByRole('heading', { level: 2, name: `Question ${at + 1} of 6` }),
+    ).toBeVisible();
+    pick(item, at === 0 ? item.wrong[0] : item.output);
+    expect(screen.getByText(at === 0 ? 'Not this time.' : 'Correct.')).toBeInTheDocument();
+    choices().forEach((choice) => expect(choice).toBeDisabled());
+    fireEvent.click(
+      screen.getByRole('button', { name: at === 5 ? 'See your score' : 'Next question' }),
+    );
+  });
+  expect(screen.getByRole('status')).toHaveTextContent('You got 5 of 6 right.');
+  fireEvent.click(screen.getByRole('button', { name: 'Try the 1 you missed' }));
+  expect(screen.getByRole('heading', { name: 'Question 1 of 1' })).toBeVisible();
+});
+
+it('filters by level and remembers what was solved', () => {
+  const { unmount } = render(quiz);
+  fireEvent.change(screen.getByLabelText('Level'), { target: { value: 'Hard' } });
+  const hard = outputQuestions.filter(({ level }) => level === 'Hard');
+  expect(screen.getByText(`Question 1 of ${hard.length}`)).toBeInTheDocument();
+  pick(hard[0], hard[0].output);
+  unmount();
+  render(quiz);
+  expect(screen.getByText('You have solved 1 of 60 so far.')).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: "Skip the ones I've solved" }));
+  expect(screen.getByText('Question 1 of 59')).toBeInTheDocument();
+});
+
+it('opens the topic in the address', () => {
+  window.history.replaceState(null, '', '#promises');
+  render(quiz);
+  expect(screen.getByLabelText('Topic')).toHaveValue('promises');
+});
+
+it('has every question with its answer in the first HTML', () => {
+  const page = document.createElement('div');
+  page.innerHTML = renderToString(quiz);
+  expect(page.querySelectorAll('h3')).toHaveLength(outputTopics.length);
+  const answers = Array.from(page.querySelectorAll('details'), (item) => item.textContent);
+  expect(answers).toHaveLength(outputQuestions.length);
+  outputQuestions.forEach(({ code, output, why }, at) => {
+    expect(answers[at]).toContain(code);
+    expect(answers[at]).toContain(output);
+    expect(answers[at]).toContain(why.replace(/`/g, ''));
+  });
 });

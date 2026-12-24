@@ -1,0 +1,205 @@
+Exponential backoff means waiting longer after each failed try, usually twice as long: 100 ms, then 200 ms, then 400 ms. It gives a struggling server time to recover. Add a random amount to each wait, called jitter, so that thousands of clients don't all come back at the same moment.
+
+## Exponential backoff in JavaScript
+
+```javascript
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function retry(task, { retries = 3, baseMs = 100, maxMs = 5000 } = {}) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await task();
+    } catch (error) {
+      if (attempt >= retries) throw error;
+      const longest = Math.min(maxMs, baseMs * 2 ** attempt);
+      await sleep(Math.random() * longest);
+    }
+  }
+}
+```
+
+You pass it a function, and it calls that function until it works or the retries run out:
+
+```javascript
+let calls = 0;
+const flakyTask = async () => {
+  calls++;
+  if (calls < 3) throw new Error('server is busy');
+  return 'saved';
+};
+
+retry(flakyTask).then((result) => console.log(`${result} after ${calls} calls`));
+```
+
+Output:
+
+```text
+saved after 3 calls
+```
+
+Three lines do the work:
+
+- **`baseMs * 2 ** attempt`** doubles the wait each time. `attempt` starts at 0, so the first wait is the base itself.
+- **`Math.min(maxMs, ...)`** stops the wait from growing forever.
+- **`Math.random() * longest`** picks a random wait between 0 and that limit. This is the jitter.
+
+With `retries = 3`, your function is called four times at most: the first try and three more.
+
+## How the waits grow
+
+Here is one client without jitter, so that the pattern is easy to see. The base is 100 ms, and each call fails or succeeds almost at once. Each box is 100 ms.
+
+<Steps title="Four calls with a doubling wait" frames={[
+  { text: 'The first call goes out at 0 ms and fails. The first wait is 100 ms.', rows: [{ label: 'Calls', cells: [1, '', '', '', '', '', '', ''], indexes: true, on: [0] }], values: { 'next wait': '100 ms', 'retries left': 3 } },
+  { text: 'The second call goes out at 100 ms and fails too. The wait doubles to 200 ms.', rows: [{ label: 'Calls', cells: [1, 2, '', '', '', '', '', ''], indexes: true, on: [1] }], values: { 'next wait': '200 ms', 'retries left': 2 } },
+  { text: 'The third call goes out at 300 ms and fails. The wait doubles again to 400 ms.', rows: [{ label: 'Calls', cells: [1, 2, '·', 3, '', '', '', ''], indexes: true, on: [3] }], values: { 'next wait': '400 ms', 'retries left': 1 } },
+  { text: 'The fourth call goes out at 700 ms. By now the server has recovered, so the call succeeds and the retries stop.', rows: [{ label: 'Calls', cells: [1, 2, '·', 3, '·', '·', '·', 4], indexes: true, done: [7] }], values: { 'time spent waiting': '700 ms' } }
+]} />
+
+The formula is `wait = min(max wait, base × 2^attempt)`. With a base of 100 ms and a cap of 5 seconds:
+
+<table>
+  <thead><tr><th>Retry</th><th>Longest wait</th><th>Total so far, at most</th><th>Wait with jitter</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>100 ms</td><td>100 ms</td><td>0 to 100 ms</td></tr>
+    <tr><td>2</td><td>200 ms</td><td>300 ms</td><td>0 to 200 ms</td></tr>
+    <tr><td>3</td><td>400 ms</td><td>700 ms</td><td>0 to 400 ms</td></tr>
+    <tr><td>4</td><td>800 ms</td><td>1.5 seconds</td><td>0 to 800 ms</td></tr>
+    <tr><td>5</td><td>1.6 seconds</td><td>3.1 seconds</td><td>0 to 1.6 seconds</td></tr>
+    <tr><td>6</td><td>3.2 seconds</td><td>6.3 seconds</td><td>0 to 3.2 seconds</td></tr>
+    <tr><td>7</td><td>5 seconds (the cap)</td><td>11.3 seconds</td><td>0 to 5 seconds</td></tr>
+  </tbody>
+</table>
+
+## Why you need jitter
+
+Backoff alone has a problem. When a server goes down, all of its clients fail at the same time. If they all wait exactly 400 ms, they all come back at the same time too, and knock the server over again.
+
+<Steps title="Three clients, without and with jitter" frames={[
+  { text: 'Clients A, B and C all call at the same moment, and the server fails. The base wait is 400 ms, and each box is 100 ms.', rows: [{ label: 'A', cells: ['x', '', '', '', '', '', '', '', '', '', '', '', ''], on: [0] }, { label: 'B', cells: ['x', '', '', '', '', '', '', '', '', '', '', '', ''], on: [0] }, { label: 'C', cells: ['x', '', '', '', '', '', '', '', '', '', '', '', ''], on: [0], indexes: true }], values: { 'calls at once': 3 } },
+  { text: 'Without jitter, all three wait exactly 400 ms. The server gets three calls at once again.', rows: [{ label: 'A', cells: ['x', '', '', '', 'x', '', '', '', '', '', '', '', ''], on: [4] }, { label: 'B', cells: ['x', '', '', '', 'x', '', '', '', '', '', '', '', ''], on: [4] }, { label: 'C', cells: ['x', '', '', '', 'x', '', '', '', '', '', '', '', ''], on: [4], indexes: true }], values: { jitter: 'no', 'calls at once': 3 } },
+  { text: 'They all wait 800 ms and meet again at 1,200 ms. In between, the server had nothing to do.', rows: [{ label: 'A', cells: ['x', '', '', '', 'x', '', '', '', '', '', '', '', 'x'], on: [12] }, { label: 'B', cells: ['x', '', '', '', 'x', '', '', '', '', '', '', '', 'x'], on: [12] }, { label: 'C', cells: ['x', '', '', '', 'x', '', '', '', '', '', '', '', 'x'], on: [12], indexes: true }], values: { jitter: 'no', 'calls at once': 3 } },
+  { text: 'Now with jitter. After the first failure, each client picks its own random wait of up to 400 ms. Here A picks 300, B picks 100 and C picks 200. The server gets one call at a time.', rows: [{ label: 'A', cells: ['x', '', '', 'x', '', '', '', '', '', '', '', '', ''], done: [3] }, { label: 'B', cells: ['x', 'x', '', '', '', '', '', '', '', '', '', '', ''], done: [1] }, { label: 'C', cells: ['x', '', 'x', '', '', '', '', '', '', '', '', '', ''], done: [2], indexes: true }], values: { jitter: 'yes', 'calls at once': 1 } },
+  { text: 'For the second retry, each picks a random wait of up to 800 ms. A picks 500, B picks 300 and C picks 700. The calls stay spread out.', rows: [{ label: 'A', cells: ['x', '', '', 'x', '', '', '', '', 'x', '', '', '', ''], done: [8] }, { label: 'B', cells: ['x', 'x', '', '', 'x', '', '', '', '', '', '', '', ''], done: [4] }, { label: 'C', cells: ['x', '', 'x', '', '', '', '', '', '', 'x', '', '', ''], done: [9], indexes: true }], values: { jitter: 'yes', 'calls at once': 1 } }
+]} />
+
+It matters more with more clients. We simulated 1,000 clients that all fail at once and retry four times, with a base of 100 ms. This is the busiest 10 ms the server sees after the first failure:
+
+<table>
+  <thead><tr><th>Jitter</th><th>Wait</th><th>Calls in the busiest 10 ms</th></tr></thead>
+  <tbody>
+    <tr><td>None</td><td>`longest`</td><td>1,000</td></tr>
+    <tr><td>Equal jitter</td><td>`longest / 2 + random × longest / 2`</td><td>About 220</td></tr>
+    <tr><td>Full jitter</td><td>`random × longest`</td><td>About 150</td></tr>
+  </tbody>
+</table>
+
+The names come from a well-known [AWS article](https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/), which compared them the same way and found that full jitter caused less work than equal jitter. Use full jitter unless you have a reason not to.
+
+## Retry a fetch request
+
+`fetch` has a surprise for retry code: it doesn't reject when the server answers with an error. A 503 response is still a fulfilled promise. If you wrap a plain `fetch` in `retry`, it will only retry network failures.
+
+This version looks at the status code, listens to the server's `Retry-After` header, and can be cancelled:
+
+```javascript
+const TEMPORARY = new Set([408, 429, 500, 502, 503, 504]);
+
+function wait(ms, signal) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(resolve, ms);
+    const stop = () => {
+      clearTimeout(timer);
+      reject(signal.reason);
+    };
+    signal?.addEventListener('abort', stop, { once: true });
+  });
+}
+
+async function fetchWithRetry(url, options = {}, { retries = 3, baseMs = 300, maxMs = 10000 } = {}) {
+  for (let attempt = 0; ; attempt++) {
+    let problem;
+    let serverWait = 0;
+    try {
+      const response = await fetch(url, options);
+      if (!TEMPORARY.has(response.status)) return response;
+      problem = new Error(`HTTP ${response.status}`);
+      serverWait = Number(response.headers.get('retry-after')) * 1000 || 0;
+    } catch (error) {
+      if (options.signal?.aborted) throw error;
+      problem = error;
+    }
+    if (attempt >= retries) throw problem;
+    const longest = Math.min(maxMs, baseMs * 2 ** attempt);
+    await wait(Math.max(serverWait, Math.random() * longest), options.signal);
+  }
+}
+```
+
+We ran it against a small test server:
+
+<table>
+  <thead><tr><th>What the server does</th><th>Calls</th><th>Result</th></tr></thead>
+  <tbody>
+    <tr><td>Answers 503 twice, then 200</td><td>3</td><td>The 200 response</td></tr>
+    <tr><td>Answers 429 with `Retry-After: 1`, then 200</td><td>2</td><td>The 200 response, after waiting 1 second</td></tr>
+    <tr><td>Drops the connection once, then 200</td><td>2</td><td>The 200 response</td></tr>
+    <tr><td>Answers 404</td><td>1</td><td>The 404 response, right away</td></tr>
+    <tr><td>Always answers 500</td><td>4</td><td>Throws `HTTP 500`</td></tr>
+  </tbody>
+</table>
+
+To limit the whole thing, waits included, pass a signal that aborts by itself: `fetchWithRetry(url, { signal: AbortSignal.timeout(8000) })`. To let the user cancel, pass the signal of an `AbortController`.
+
+`Retry-After` can also be a date instead of a number of seconds. This code ignores dates and uses its own wait.
+
+## Which errors should you retry?
+
+Retry when the same request might work a moment later. Give up when it will fail the same way every time.
+
+<table>
+  <thead><tr><th>What happened</th><th>Retry?</th><th>Why</th></tr></thead>
+  <tbody>
+    <tr><td>Network failure or timeout</td><td>Yes</td><td>The connection may come back</td></tr>
+    <tr><td>429 Too Many Requests</td><td>Yes, after `Retry-After`</td><td>You're being asked to slow down</td></tr>
+    <tr><td>502, 503, 504</td><td>Yes</td><td>The server is overloaded or restarting</td></tr>
+    <tr><td>500</td><td>Usually</td><td>It may pass, or it may be a bug that fails every time, so keep the limit low</td></tr>
+    <tr><td>400, 422</td><td>No</td><td>The request itself is wrong</td></tr>
+    <tr><td>401, 403, 404</td><td>No</td><td>Asking again won't change the answer</td></tr>
+  </tbody>
+</table>
+
+Also ask whether it's safe to do the thing twice. If a request times out, you don't know whether the server got it. Reading a page twice is harmless. Charging a card twice is not. `GET`, `PUT` and `DELETE` are meant to be safe to repeat. `POST` isn't, unless the server gives you a way to mark repeats, such as an idempotency key: a unique ID that stays the same for every try, so the server can recognize a request it has already handled.
+
+## Common mistakes
+
+- **Passing a promise instead of a function.** `retry(fetch(url))` has already sent its one request. There is nothing left to repeat. Write `retry(() => fetch(url))`.
+- **No limit.** Without a maximum number of tries, a permanent failure turns into an endless loop.
+- **Retrying at every level.** If three layers of your app each make up to four calls, one click can cause 4 × 4 × 4 = 64 requests. Retry in one place.
+- **Hiding the error.** When the retries run out, throw the last error. Don't return `null` and let the caller guess.
+- **Making the user wait too long.** Someone looking at a spinner won't sit through seven retries. Use a few quick tries for them, and save the long waits for background jobs.
+
+## Questions people ask
+
+### How many times should I retry?
+
+Three to five is a common choice. More important is the total time. Add up the waits in the table above, and check that the person or job on the other end can wait that long.
+
+### What is the difference between linear and exponential backoff?
+
+Linear backoff adds the same amount each time: 100, 200, 300 ms. Exponential backoff multiplies: 100, 200, 400 ms. The exponential version starts just as fast and backs away much sooner when the problem doesn't go away.
+
+### Is there a library for this?
+
+[p-retry](https://github.com/sindresorhus/p-retry) and [exponential-backoff](https://www.npmjs.com/package/exponential-backoff) are two popular ones. Neither adds jitter by default. In p-retry, turn on `randomize`. In exponential-backoff, set `jitter` to `'full'`.
+
+### How do I retry many requests without flooding the server?
+
+Combine this with a [concurrency limit](/guides/javascript-concurrency-limit), so that only a few requests are active at once. Put the retry inside the limited task. A request that is waiting to retry then keeps its place, which slows you down when the server is in trouble.
+
+## What to practice next
+
+- [Limit promise concurrency](/guides/javascript-concurrency-limit): the other half of being polite to a server.
+- [Implement Promise.all](/guides/implement-promise-all): another promise helper that interviewers ask for.
+- [Build a JavaScript promise](/course/build-a-javascript-promise): what `await` is waiting for.
+- [The JavaScript event loop](/guides/javascript-event-loop): why a timer can fire later than you asked.

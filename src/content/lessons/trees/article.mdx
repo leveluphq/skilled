@@ -31,15 +31,11 @@ import cons from './cons';
 
 <Section>
 
-A tree is a data structure made up of connected nodes.
-Each node is simple — it can hold data and can point to child nodes.
-Trees start at a single root node and branches outward where each child node can have its own children.
+An array is linear. It starts at index 0 and lists its items one after another up to the final index.
+A tree starts at the root, but each node can have many children, so there are many paths through it instead of a single one.
+This is why we call a tree a non-linear data structure. It's based on hierarchy instead of a sequence.
 
-By comparison, an array is linear and starts at the 0 index and sequentially lists items up to the final index.
-With a tree, it starts at the root but each node can have many children which creates multiple paths as opposed to a single linear path.
-This is why we call a tree a non-linear data structure and is based on hierarchy instead of a sequence.
-
-The most popular implementation of a tree is a binary tree where each node can have at most two children.
+Each node is simple: it holds some data and points to its child nodes.
 
 </Section>
 
@@ -49,7 +45,7 @@ The most popular implementation of a tree is a binary tree where each node can h
 
 <CheatSheetTables table={<BigOTable {...bigO} />} dataStructure={<SvgSimple fill="none"><SimpleTree /></SvgSimple>} />
 
-> NOTE: Trees can have many implmentations, and the Big O above is just a reference for the basic tree with no assumed structure.
+> NOTE: Trees can have many implementations, and the Big O above is just a reference for the basic tree with no assumed structure.
 > If we instead have a balanced binary search tree, lookup, search, and delete become <BigO.logn />, while an unbalanced one can degrade to <BigO.n /> in the worst case. Space stays <BigO.n />.
 
 <div style={{marginTop: '24px'}}>
@@ -84,7 +80,7 @@ Some common examples of trees include:
   These replies can have additional replies, and this all forms a tree that can have an arbitrarily large number of sibling and child nodes below the root.
 - The DOM is a tree that starts with the `<html>` node, has a child `<head>` and `<body>` nodes,
   and these contain the `div`, `p`, and other tags we use to create web pages.
-- An <a href="https://www.google.com/search?q=org+chart&tbm=isch" target="_blank" rel="noopener noreferrer">org chart</a> in a company starts with the CEO at the root, under him are the executives, the managers report to the executives, and the employees report to the managers.
+- An <a href="https://www.google.com/search?q=org+chart&tbm=isch" target="_blank" rel="noopener noreferrer">org chart</a> in a company starts with the CEO at the root, the executives report to the CEO, the managers report to the executives, and the employees report to the managers.
 
 <Image src="/images/dom-tree.png" credit="The DOM represented as a tree" alt="An HTML document forms a tree with head and body branches and nested element children." width={2176} height={1124} />
 
@@ -119,15 +115,15 @@ Some common terms used with trees are:
 - **Children**: Any node can have children which are just nodes that come directly after it in the tree.
   We access the children through pointers from the parent.
 - **Leaf node**: A node without children. This indicates we have reached the end of a given path.
-- **Level**: Number of nodes a depth is from the root, where the root node is level 0.
-- **Height**: The largest level (furthest from the root).
+- **Level** (or depth): How many edges a node is from the root, where the root node is level 0.
+- **Height**: The largest level in the tree (the node furthest from the root).
 
 <Image src="/images/tree-defined.png" alt="A tree diagram labels its root, internal nodes, leaves, levels, and height." width={2186} height={1086} />
 
-To be a categorized as a tree, the data structure must meet the following constraints:
+To be categorized as a tree, the data structure must meet the following constraints:
 
 - A tree can only have one root node which has no parent
-- Every edge is either directly or indirectly originated from the root
+- You can reach every node by starting at the root and following the edges
 - A node cannot point to itself as a child
 - A node can only have one parent
 - All nodes must be connected
@@ -177,7 +173,7 @@ A binary tree means that any given node can have at most two children.
 ### Complete Binary Tree
 
 A complete tree is one where every level must be filled except optionally the last level.
-If the last level is not full, then it must filled from left to right.
+If the last level is not full, then it must be filled from left to right.
 
 <SvgWrapper stroke="hackyfix">
   <SvgSimple stroke="hackyfix" fill="none">
@@ -217,7 +213,7 @@ This means the tree is ordered.
 The left tree is a BST, and the right tree is just a normal binary tree but does not qualify as a BST.
 
 A BST can be formed with any of the previous types (ie. balanced, full, perfect), but it also must have the additional constraint of being ordered.
-So as an example, we could could have a complete binary search tree.
+So as an example, we could have a complete binary search tree.
 
 BSTs are a very important implementation and appear the most frequently in interviews.
 You can learn more about them in their <Link href={`/${PageRoot.Course}/binary-search-trees`} passHref><a>own module</a></Link>.

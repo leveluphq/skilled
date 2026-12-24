@@ -1,0 +1,112 @@
+Pick a problem and press Play. The table fills in one cell at a time, and arrows show which earlier cells each answer looks at. The formula appears below with the real numbers in it. At the end, the tool walks back through the table to find the solution itself, such as which items go in the bag. Start with the knapsack, then change the weights and values to your own.
+
+If you want to know where a number came from, pick its cell. The tool goes back to the moment it was filled in.
+
+## How a dynamic programming table works
+
+Every cell answers a smaller version of the question. Once a cell is filled, you never work it out again. You just read it.
+
+To build a table like this, answer four questions:
+
+1. **What does one cell mean?** Say it as a full sentence. The line above each table does this.
+2. **Which cells do you know right away?** These are the base cases, and they're filled in at the first step.
+3. **How does a cell use the ones before it?** That's the formula, also called the recurrence.
+4. **Where is the final answer?** Usually it's the last cell. In LIS it's the largest one.
+
+The order matters too. An arrow may only point from a cell that's already filled in, so small problems come first.
+
+## Climbing Stairs visualization
+
+To land on stair 5 you must have come from stair 4 or stair 3. So the ways to reach stair 5 are the ways to reach those two, added together. The first two cells are 1, and every other cell is the sum of the two before it. That's the Fibonacci pattern.
+
+## House Robber visualization
+
+At each house you have two choices. Skip it and keep the best total so far, or rob it and add its money to the best total from two houses back. The arrows show both choices, and blue marks the one that wins.
+
+## Coin Change visualization
+
+What was the last coin you put down? If it was a 4, you had to make the rest first, and that answer is already in the table. Try every coin as the last one, take the smallest result and add 1. An amount that no mix of coins can make shows ∞.
+
+## Unique Paths visualization
+
+You can only step into a square from above or from the left. Add those two numbers. The top row and the left column are all 1, because there's only one straight way to get there.
+
+## 0/1 knapsack visualization
+
+Each row adds one more item, and each column is a bag with a little more room. For every cell, ask whether to take the new item. If you leave it, copy the cell above. If you take it, add its value to the best you could do with the room that's left. That's the arrow that reaches back to the left, and it reaches back by exactly the item's weight.
+
+Both arrows come from the row above. This is what makes sure you use each item only once.
+
+## Longest common subsequence (LCS)
+
+Compare the last letter of each word. If they match, use the letter and go to the diagonal cell, which has the answer before both letters. If they don't, drop one letter or the other and keep the better result, from above or from the left.
+
+## Edit Distance visualization
+
+This is the same grid as LCS with a third choice. Going diagonally replaces a letter, coming from above deletes one, and coming from the left inserts one. Each costs 1. When the letters match, the diagonal is free. `horse` becomes `ros` in 3 edits.
+
+## Longest increasing subsequence (LIS)
+
+A cell here means "the longest run that ends at this number". To fill it, look back at every smaller number and extend the best of those runs. This is the one problem on this page where a cell may need to look at everything before it, so the arrows pile up.
+
+## How to find the solution, not only the number
+
+The last cell of the knapsack tells you the best value is 9. It doesn't tell you what to pack. The walk back does.
+
+Start at the last cell and ask which cell it came from. In the knapsack, if the cell above has the same value, the item isn't in the bag. If it's different, the item is in, so move left by its weight. Then ask again from the new cell. Blue marks the way back, and green marks the cells that add something to the solution.
+
+You need the whole table for this. If you save memory by keeping only one row, you still get the number, but you can't walk back.
+
+## What to try
+
+- **Beat the greedy choice.** In coin change with coins `1, 3, 4` and amount `6`, always taking the biggest coin gives 4 + 1 + 1. The table finds 3 + 3. Stop at amount 6 and look at the three arrows to see why.
+- **Swap the two words in LCS.** `ABCBDAB` and `BDCABA` give BCBA. Swap them and you get BDAB. Both have 4 letters, because there can be more than one longest answer.
+- **Give the bag one more unit of room.** With the first knapsack example, going from 7 to 8 changes the best value from 9 to 11, and a different set of items wins.
+
+## Time and space complexity
+
+The time is the number of cells times the work for each cell.
+
+<table>
+  <thead><tr><th>Problem</th><th>Time</th><th>Space for the table</th><th>Space for the number only</th></tr></thead>
+  <tbody>
+    <tr><td>Climbing stairs</td><td>O(n)</td><td>O(n)</td><td>O(1)</td></tr>
+    <tr><td>House robber</td><td>O(n)</td><td>O(n)</td><td>O(1)</td></tr>
+    <tr><td>Coin change</td><td>O(amount × coins)</td><td>O(amount)</td><td>O(amount)</td></tr>
+    <tr><td>Unique paths</td><td>O(rows × columns)</td><td>O(rows × columns)</td><td>O(columns)</td></tr>
+    <tr><td>0/1 knapsack</td><td>O(items × capacity)</td><td>O(items × capacity)</td><td>O(capacity)</td></tr>
+    <tr><td>LCS and edit distance</td><td>O(m × n)</td><td>O(m × n)</td><td>O(shorter word)</td></tr>
+    <tr><td>LIS</td><td>O(n²)</td><td>O(n)</td><td>O(n)</td></tr>
+  </tbody>
+</table>
+
+LIS can also be solved in O(n log n) with binary search, without this table.
+
+## Questions people ask
+
+### What is the difference between memoization and tabulation?
+
+They save the same answers in a different order. Memoization starts from the big question, calls itself on smaller ones and writes down each answer. Tabulation, which is what you see here, starts from the smallest question and fills a table upward. To watch the memoized version, open the [recursion visualizer with the memo on](/tools/recursion-visualizer#memo). [Bottom-up vs. top-down](/course/bottom-up-vs-top-down) compares the two in code.
+
+### Why does the table have an extra row and column?
+
+They stand for "nothing yet": no items, no room, or an empty word. With them, the first real cell can use the same formula as all the others, and the code needs no special cases. That's also why the code reads `a[i - 1]` for the letter in row `i`.
+
+### How do I come up with the formula?
+
+Look at the last decision. Which coin was last? Was the last item taken or left? What happened to the last letter? List every choice, find the smaller problem each one leaves behind, and combine them. Use `min` or `max` for a best answer and `+` for a count.
+
+### Why not just pick the best option each time?
+
+That's a greedy algorithm, and sometimes it works. The coin example above shows it failing: the biggest coin looks best and leads to a worse total. Dynamic programming checks every choice, so it can't be fooled that way. The [greedy algorithms guide](/patterns/greedy-algorithms) shows how to tell when greedy is safe.
+
+### Which problem should I learn first?
+
+Go from left to right along the buttons. Climbing stairs, house robber and coin change use a single row. Unique paths and the knapsack add a second dimension. LCS and edit distance use the same grid for two words.
+
+## Where to go next
+
+- [Dynamic programming, explained from the start](/course/dynamic-programming) builds a knapsack table by hand.
+- [Climbing stairs with three moves](/course/three-moves/walkthrough), [Coin Change](/course/vending-machine/walkthrough) and [House Robber](/course/steal-packages/walkthrough) have full solutions in ten languages.
+- [Dynamic programming patterns](/patterns/dynamic-programming) shows which table fits which kind of question.
+- [Dynamic programming interview questions](/topics/dynamic-programming) is a list to practice from.

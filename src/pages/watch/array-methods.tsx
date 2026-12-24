@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="array-methods" answer={"Pick the method by the result you need. map returns a new array of the same length. filter returns the items that pass a test. find returns the first item that passes, or undefined. includes, some, and every return true or false. find, some, and every stop as soon as the answer is known. On an empty array, every returns true and some returns false. None of them changes the original array."} />;
+  return <WatchPage slug="array-methods" answer={"To implement `map`, `filter`, or `reduce`, loop over the array and call the callback with the item, its index, and the array. `map` puts every result in a new array, `filter` keeps the items whose callback returns something truthy, and `reduce` passes each result into the next call. To make it a real array method, add it to `Array.prototype` with a regular `function`, where `this` is the array."} />;
 }

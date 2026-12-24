@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="subproblems-and-overlapping-subproblems" answer={"A subproblem is a smaller version of the problem you are solving. Subproblems overlap when the same one is needed more than once. Plain recursive Fibonacci makes 9 calls to find F(4), and many of them repeat, so the work grows exponentially. If the calls overlap, storing each answer pays off. If every call is different, as in factorial, a cache saves nothing within one calculation."} />;
+  return <WatchPage slug="subproblems-and-overlapping-subproblems" answer={"A problem has **overlapping subproblems** when solving it the direct way means solving the same smaller problem more than once. To get the 5th Fibonacci number you need the 4th and the 3rd, and to get the 4th you need the 3rd again. So you save each answer the first time and look it up after that. It's one of two signs that dynamic programming will help. The other is **optimal substructure**, which means the best answer to the whole problem is made of the best answers to its smaller parts."} />;
 }

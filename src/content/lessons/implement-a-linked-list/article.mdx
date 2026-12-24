@@ -9,7 +9,6 @@ import Node from './code/Node';
 import Prepend from './code/Prepend';
 import Append from './code/Append';
 import InsertNode from './code/InsertNode';
-import DoublyLinkedList from './code/DoublyLinkedList';
 import Recursive from './code/Recursive';
 
 <Section>
@@ -22,8 +21,7 @@ so all operations must happen by iterating from the beginning.
 
 When you are given this node as an input, it will already be instantiated and have a value for its `data` and `next`.
 
-Instead of creating a special linked list object, we will write functions that take a head node and performs a `prepend`, `append`, `insert`, and `delete` operation in the same manner as how you will use them in an interview.
-See the final implementation in a <a href="https://repl.it/@TreyHuffine/LinkedLists-Implementation-JavaScript#index.js" target="_blank" rel="noopener noreferrer">REPL</a>.
+Instead of creating a special linked list object, we will write functions that take a head node and perform a `prepend`, `append`, `insert`, and `delete` operation in the same manner as how you will use them in an interview.
 
 </Section>
 
@@ -86,9 +84,7 @@ We will also track the length which is incremented each time a node is added.
 
 Since we're using a wrapper object, it manages the `head` and `tail` for us.
 
-You can interact with this doubly linked list wrapper class in a <a href="https://repl.it/@TreyHuffine/LinkedLists-Doubly-Implementation-JavaScript" target="_blank" rel="noopener noreferrer">REPL</a>.
-
-<DoublyLinkedList />
+{props.code}
 
 Our wrapper now tracks the `head` and `tail` nodes.
 When we `append`/`prepend`, we need to make sure we update our `head` or `tail` and also set the `next` and `prev` correctly.

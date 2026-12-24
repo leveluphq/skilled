@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="reverse-a-linked-list" answer={"Walk the list with two pointers, previous and current. At each node, save the next node, point the current node back at previous, then move both pointers forward. When current reaches the end, previous is the new head. Saving the next node first matters, because the link to it is about to be overwritten. This takes O(n) time and O(1) space."} />;
+  return <WatchPage slug="reverse-a-linked-list" answer={"Walk the list with two pointers, previous and current, starting with previous as null. At each node, save the next node, point the current node back at previous, then move both pointers forward. When current runs off the end, previous is the new head. This takes O(n) time and O(1) extra space. Recursion works too, but it uses O(n) space on the call stack."} />;
 }

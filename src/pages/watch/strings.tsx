@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="strings" answer={"A string is a sequence of characters, and in many languages it cannot be changed after it is created. Adding to a string in a loop can copy everything built so far each time, which adds up to O(n²) work. Collect the pieces in a list or string builder and join them once at the end instead. Also ask what counts as a character: accented letters and emoji can take up more than one unit."} />;
+  return <WatchPage slug="strings" answer={"A string is a list of characters, so most string interview questions are array questions: use two pointers, slide a window, or count the letters in a hash table. The trap is that strings can't be changed in Python, JavaScript, Java, C#, or Go. Adding to one in a loop can copy the whole string every time, which adds up to O(n²). Collect the pieces in an array or a string builder and join them once at the end, which is O(n)."} />;
 }

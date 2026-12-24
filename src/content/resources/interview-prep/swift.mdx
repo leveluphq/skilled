@@ -1,89 +1,353 @@
-Swift interview algorithms need a clear model of value semantics, optional results, and text indexing. An Array and a String support different access patterns. A Dictionary lookup returns an optional even when a stored zero is valid. Copying a collection value preserves its independent behavior without promising that every future mutation costs constant time.
+Swift gives you arrays, dictionaries, sets and sorting for a coding interview, and leaves you to write the queue, the heap and the binary search. Strings are the other surprise, because `s[0]` doesn't compile. Below is a snippet for every tool you're likely to need, with its result in a comment, followed by the ways Swift code crashes in interviews and the [questions to practice](#swift-coding-interview-questions-to-practice).
 
-The examples use the Swift standard library, with no package dependency. They are checked with Swift 6.2. Match the course exercise's provided signature and node types, and confirm which language choices the lesson's editor offers on your deployment.
+LeetCode ran Swift 6.4 in Swift 5 mode [when we checked](https://support.leetcode.com/hc/en-us/articles/360011833974-What-are-the-environments-for-the-programming-languages) in December 2026. It also has Apple's `swift-collections` package, which includes a `Heap` and a `Deque`. An interviewer's editor may have only the standard library, so that's all this page uses.
 
-## Use collection value semantics accurately
+## Swift cheat sheet at a glance
 
-Arrays, dictionaries, and sets are value types. Assigning an array to another variable gives independent collection semantics: changing one array's element should not change the other array's corresponding stored value. Implementations can share backing storage until a mutation requires a copy.
+<table>
+  <thead>
+    <tr><th>You need</th><th>In Swift</th><th>Cost</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>List or stack</td><td>`[Int]` with `append`, `popLast` and `last`</td><td>O(1) amortized</td></tr>
+    <tr><td>Queue</td><td>`[Int]` with an index to the front</td><td>O(1) amortized, while `removeFirst()` is O(n)</td></tr>
+    <tr><td>Counting</td><td>`counts[key, default: 0] += 1`</td><td>O(1) on average</td></tr>
+    <tr><td>Grouping</td><td>`Dictionary(grouping: items, by: ...)`</td><td>O(n) on average</td></tr>
+    <tr><td>Membership</td><td>`Set<Int>` with `insert` and `contains`</td><td>O(1) on average</td></tr>
+    <tr><td>Reading a string by position</td><td>`let letters = Array(s)`</td><td>O(n) once, then O(1)</td></tr>
+    <tr><td>Sorting</td><td>`items.sorted { $0 < $1 }`</td><td>O(n log n)</td></tr>
+    <tr><td>Heap</td><td>[Write the struct below](#a-heap-in-swift)</td><td>O(log n) for push and pop</td></tr>
+  </tbody>
+</table>
 
-If an array contains class instances, those element values are references. Mutating a referenced object's property can therefore be observed through another array containing that same reference. Copying the outer collection does not clone the object graph.
+## Reading input
 
-The [Swift collection guide](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/collectiontypes/) explains the built-in collection model. Include the possibility of copying shared storage when discussing a mutation-heavy algorithm with many saved snapshots; value semantics are a behavior contract, not a promise that every copy and write is free.
+`readLine()` returns one line, or `nil` at the end. With a size and a target on the first line (`4 9`) and the numbers on the second (`2 7 11 15`), that's:
 
-## Return an optional pair and check arithmetic
+```swift stdin
+let first = readLine()!.split(separator: " ").compactMap { Int($0) }
+let target = first[1]
+let nums = readLine()!.split(separator: " ").compactMap { Int($0) }
+print(target, nums) // 9 [2, 7, 11, 15]
+```
 
-Two Sum can return an optional tuple of indexes. A nil result means no pair exists; a tuple whose first index is zero is an ordinary success. The dictionary here stores nonoptional indexes, so optional binding distinguishes presence directly.
+`compactMap` drops anything that isn't a number. If bad input is possible, unwrap each `Int(...)` yourself and decide what to do.
+
+## Arrays
+
+```swift snippet
+var nums = [5, 3, 8]
+nums.append(1)
+let last = nums.removeLast()                  // 1
+let tail = Array(nums[1...])                  // [3, 8]
+let largest = nums.max()                      // Optional(8)
+let sum = nums.reduce(0, +)                   // 16
+let position = nums.firstIndex(of: 3)         // Optional(1)
+let doubled = nums.map { $0 * 2 }             // [10, 6, 16]
+
+var grid = Array(repeating: Array(repeating: 0, count: 3), count: 2)
+grid[0][1] = 7
+print(grid) // [[0, 7, 0], [0, 0, 0]]
+```
+
+Arrays are values, so each row above is its own copy and changing one leaves the other alone. Use `for (i, n) in nums.enumerated()` when you need the index. `max()` gives an optional because the array could be empty.
+
+## Strings and characters
+
+```swift snippet
+let s = "interview"
+let letters = Array(s)
+let first = letters[0]                        // "i"
+let part = String(s.prefix(5))                // "inter"
+let reversed = String(s.reversed())           // "weivretni"
+let key = String("tea".sorted())              // "aet"
+let words = "two words".split(separator: " ").map(String.init) // ["two", "words"]
+let joined = words.joined(separator: "-")     // "two-words"
+let digit = Character("7").wholeNumberValue   // Optional(7)
+
+let bytes = Array("cab".utf8)
+let offset = Int(bytes[0] - 97)               // 2
+```
+
+A Swift `Character` is what a person sees as one letter, and it can take a different number of bytes each time. That's why you can't jump to position 5 directly. Convert to an array once at the top of the function. For lowercase English letters, `Array(s.utf8)` gives you numbers where `a` is 97, which suits a table of 26 counts.
+
+## Dictionaries
+
+```swift snippet
+var counts: [Character: Int] = [:]
+for letter in "banana" {
+    counts[letter, default: 0] += 1
+}
+let a = counts["a"]                           // Optional(3)
+let z = counts["z"] ?? 0                      // 0
+let top = counts.max { $0.value < $1.value }!.key // "a"
+
+let byLength = Dictionary(grouping: ["fig", "kiwi", "pea"], by: { $0.count })
+let threes = byLength[3] ?? []                // ["fig", "pea"]
+```
+
+Every lookup is optional. Use `if let` when a missing key means something different from zero. Setting a key to `nil` removes it.
+
+## Sets
+
+```swift snippet
+struct Cell: Hashable {
+    let row: Int
+    let col: Int
+}
+
+var seen: Set<Cell> = []
+let isNew = seen.insert(Cell(row: 0, col: 1)).inserted   // true
+let isNewAgain = seen.insert(Cell(row: 0, col: 1)).inserted // false
+let shared = Set([1, 2, 3]).intersection([3, 4]) // [3]
+```
+
+A tuple such as `(0, 1)` can't go in a set or be a dictionary key, because tuples aren't `Hashable`. The three-line struct above is the usual answer. An array, `[0, 1]`, works too.
+
+## Stacks and queues
+
+```swift snippet
+var stack = [1, 2]
+stack.append(3)
+let top = stack.popLast()                     // Optional(3)
+
+var queue = [1, 2]
+var front = 0
+queue.append(3)
+let next = queue[front]                       // 1
+front += 1
+let waiting = queue.count - front             // 2
+```
+
+`popLast()` returns `nil` when the array is empty. `removeLast()` crashes. Moving `front` forward replaces `removeFirst()`, which shifts every remaining item.
+
+## A heap in Swift
+
+The comparison you pass in decides the order: less-than puts the smallest on top, greater-than the largest. The parent of index `i` is `(i - 1) / 2`, and its children are `2 * i + 1` and `2 * i + 2`.
+
+```swift snippet
+struct Heap<Element> {
+    private var items: [Element] = []
+    private let comesFirst: (Element, Element) -> Bool
+
+    init(_ comesFirst: @escaping (Element, Element) -> Bool) {
+        self.comesFirst = comesFirst
+    }
+
+    var count: Int { items.count }
+    var top: Element? { items.first }
+
+    mutating func push(_ item: Element) {
+        items.append(item)
+        var child = items.count - 1
+        while child > 0 {
+            let parent = (child - 1) / 2
+            if !comesFirst(items[child], items[parent]) { return }
+            items.swapAt(child, parent)
+            child = parent
+        }
+    }
+
+    mutating func pop() -> Element? {
+        guard let top = items.first else { return nil }
+        items.swapAt(0, items.count - 1)
+        items.removeLast()
+        var parent = 0
+        while true {
+            var best = parent
+            for child in [2 * parent + 1, 2 * parent + 2] where child < items.count {
+                if comesFirst(items[child], items[best]) { best = child }
+            }
+            if best == parent { return top }
+            items.swapAt(parent, best)
+            parent = best
+        }
+    }
+}
+
+var smallest = Heap<Int>(<)
+for n in [5, 1, 4] { smallest.push(n) }
+let least = smallest.pop()                    // Optional(1)
+
+var jobs = Heap<(name: String, cost: Int)> { $0.cost < $1.cost }
+jobs.push((name: "test", cost: 30))
+jobs.push((name: "build", cost: 10))
+let cheapest = jobs.pop()?.name               // Optional("build")
+```
+
+With `swift-collections` you'd write `import HeapModule` or `import Collections` and use `popMin()` and `popMax()`. Ask before you count on it.
+
+## Sorting with a custom order
+
+```swift snippet
+let descending = [5, 3, 8].sorted(by: >)      // [8, 5, 3]
+
+var intervals = [[8, 10], [1, 3], [2, 6]]
+intervals.sort { $0[0] < $1[0] }
+let earliest = intervals[0]                   // [1, 3]
+
+let words = ["pear", "fig", "apple", "kiwi"]
+let ordered = words.sorted {
+    $0.count != $1.count ? $0.count > $1.count : $0 < $1
+}
+print(ordered) // ["apple", "kiwi", "pear", "fig"]
+```
+
+`sort` changes the array and `sorted` returns a new one. The closure answers "does the first come before the second?", so it has to say no when the two are equal. A closure that uses less-than-or-equal breaks that rule. Swift doesn't promise to keep equal items in their original order, so spell out the tie-break.
+
+## Integer limits
+
+```swift snippet
+let biggest = Int.max                         // 9223372036854775807
+let small = Int32.max                         // 2147483647
+let wrapped = Int32.max &+ 1                  // -2147483648
+let result = Int.max.addingReportingOverflow(1)
+print(result.overflow) // true
+let quotient = -7 / 2                         // -3
+let remainder = -7 % 3                        // -1
+let positive = ((-7 % 3) + 3) % 3             // 2
+```
+
+Ordinary `+` and `*` stop the program when the result doesn't fit. `Int` is 64 bits on current Apple devices and on LeetCode's servers, so that's rare, but reversing a number or adding to a starting value of `Int.max` will do it. For a "no answer yet" value, `Int.max / 2` leaves room to add.
+
+## Binary search
+
+There's no built-in one in the standard library. This version finds the smallest number that passes a test, and it covers most binary search questions:
+
+```swift snippet
+func firstTrue(_ start: Int, _ end: Int, _ works: (Int) -> Bool) -> Int {
+    var low = start
+    var high = end
+    while low < high {
+        let middle = low + (high - low) / 2
+        if works(middle) { high = middle } else { low = middle + 1 }
+    }
+    return low
+}
+
+let nums = [1, 3, 3, 5]
+let firstThree = firstTrue(0, nums.count) { nums[$0] >= 3 } // 1
+let missing = firstTrue(0, nums.count) { nums[$0] >= 9 }    // 4
+let root = firstTrue(1, 100) { $0 * $0 >= 50 } // 8
+```
+
+A result equal to `nums.count` means nothing matched.
+
+## Two Sum and BFS in Swift
+
+Two Sum returns an optional tuple, and BFS moves an index through its queue.
 
 ```swift
-func twoSum(_ values: [Int], target: Int) -> (Int, Int)? {
-    var previous: [Int: Int] = [:]
-    for (index, value) in values.enumerated() {
-        let (complement, overflow) = target.subtractingReportingOverflow(value)
-        if !overflow, let earlier = previous[complement] {
-            return (earlier, index)
+func twoSum(_ nums: [Int], target: Int) -> (Int, Int)? {
+    var seen: [Int: Int] = [:]
+    for (i, n) in nums.enumerated() {
+        let (need, overflow) = target.subtractingReportingOverflow(n)
+        if !overflow, let earlier = seen[need] {
+            return (earlier, i)
         }
-        previous[value] = index
+        seen[n] = i
     }
     return nil
 }
 
 func bfsOrder(_ graph: [Int: [Int]], start: Int) -> [Int] {
     var queue = [start]
-    var head = 0
     var seen: Set<Int> = [start]
-    var order: [Int] = []
-    while head < queue.count {
-        let node = queue[head]
-        head += 1
-        order.append(node)
-        for neighbor in graph[node, default: []] {
+    var front = 0
+    while front < queue.count {
+        for neighbor in graph[queue[front], default: []] {
             if seen.insert(neighbor).inserted {
                 queue.append(neighbor)
             }
         }
+        front += 1
     }
-    return order
+    return queue
 }
 ```
 
-A mathematical complement outside Int's range cannot equal any earlier Int input, so that lookup can be skipped safely. The current value is still stored, because a later value may form a valid pair with it. Checking the complement before insertion also prevents one position from matching itself.
+With LeetCode's limits `target - n` always fits, so you can write `if let earlier = seen[target - n]` there. The longer form is for when an interviewer asks what happens at `Int.min`.
 
-The reporting-overflow operation avoids relying on a trapping subtraction or using wrapping arithmetic as though it preserved the mathematical target. Test a case where the first lookup overflows but a later ordinary pair succeeds. The reference test should use checked addition too, so extreme inputs cannot invalidate the test itself.
+## Common Swift mistakes in interviews
 
-## Define dictionary presence and equality
+### Ranges that run backwards
 
-A lookup in `[Key: Value]` returns an optional because a key can be missing. If Value is itself optional, the possible states are more complicated: absent key, present nil payload, and present non-nil payload. Assigning nil through ordinary dictionary subscripting can remove an entry, so choose an explicit representation when those states must remain distinct.
+A range can't end before it starts. With `n` at 0, a loop over `1..<n` crashes before it runs once, while `stride` does nothing:
 
-Set membership and dictionary keys require Hashable values. Their equality should match the problem's vertex or coordinate identity. An immutable value-type coordinate can work naturally. A class used as a key needs an intentional equality and hashing policy, especially if its properties can change.
+```swift snippet
+let n = 0
+var steps = 0
+for _ in stride(from: 1, to: n, by: 1) { steps += 1 }
+print(steps) // 0
 
-For numeric counts, the default-value dictionary subscript can express a missing count as zero. For a cache or search result, default zero may conceal a meaningful absent case. State what one entry means before choosing that convenience operation.
+let countdown = Array((0..<3).reversed())     // [2, 1, 0]
+```
 
-## Use a head index for a short-lived BFS queue
+Handle the empty array first, or use `stride` whenever the end could come before the start.
 
-The queue keeps a moving integer head rather than repeatedly calling removeFirst on an Array. Appending adds new work and incrementing head consumes the oldest entry. The Set insertion reports whether a neighbor was newly discovered, so cycles and shared neighbors do not enqueue duplicates.
+### Slices keep their old indexes
 
-This representation retains the consumed prefix until the function returns. That is O(V) queue storage across the reachable graph. For a long-lived queue, use a compaction policy, a circular buffer, or a suitable deque implementation so old references do not remain indefinitely. A one-shot traversal does not require all of that extra state.
+```swift snippet
+let nums = [5, 3, 8]
+let slice = nums[1...]
+let start = slice.startIndex                  // 1
+let fixed = Array(slice)[0]                   // 3
+```
 
-A missing adjacency key means no outgoing edges. BFS visits reachable vertices in hop layers when edges have equal cost. With bounded integer keys and expected hash operations, traversal work is O(V + E), and visited state plus queue and output use O(V) storage. Priority-based shortest paths need a different frontier order and proof.
+`slice[0]` crashes here, since the slice still starts at 1. Wrap it in `Array(...)`, or pass a range of indexes and keep one array.
 
-## Choose a text unit before indexing
+### Losing changes to a grid
 
-Swift String exposes Character values based on extended grapheme clusters. A displayed character may contain several Unicode scalar values or encoded code units. Integer Array indexes therefore do not transfer directly to String, whose index type reflects its variable-length text representation.
+Function parameters are constants, and arrays are copied when they change. If a recursive helper marks cells as visited, declare the parameter `inout` and call it with `&grid`. If it's a class method, you can store the grid in a property instead.
 
-Converting a String to `[Character]` can make integer-position algorithms clearer, at the cost of allocating a collection. Repeatedly finding a String index from its start can also add traversal work inside an outer loop. Count that work rather than assuming every string offset is an O(1) array access.
+### Force-unwrapping under pressure
 
-The [strings and characters guide](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/stringsandcharacters/) describes these text views. Unicode scalar, UTF-8 byte, and UTF-16 code-unit views support different contracts. An ASCII-only exercise can use a simpler model, while arbitrary user text needs a deliberate segmentation and equality policy.
+`dictionary[key]!` and `node.next!` crash on the one input you didn't think of. `guard let` at the top of a function reads better and shows the interviewer you've handled the empty case.
 
-## Make mutation and recursion visible
+### Mixing up classes and structs
 
-An inout parameter permits mutation of the caller's value through the function call. Use it when the exercise allows in-place changes, and document what the caller receives afterward. Copying a grid for a nonmutating solution changes the memory analysis even if copy-on-write postpones some allocation.
+A list or tree node is a `class`, so two variables can point to the same node. Compare nodes with `===`. A struct is copied when you assign it, and changing the copy does nothing to the original.
 
-A recursive tree function still uses call-stack space. Practice an explicit stack for deep shapes, and define how empty children are represented by the supplied optional node type. Force-unwrapping a child does not establish that it exists; handle the empty case where the recursive contract requires it.
+## Swift coding interview questions to practice
 
-For backtracking, restore the working path after recursion and save completed collection values with the intended independence. If those values contain mutable class instances, decide whether sharing them is allowed rather than assuming the outer value copy duplicates every node.
+These links go to our solutions, already on Swift.
 
-## Test value boundaries and shared elements
+<table>
+  <thead>
+    <tr><th>Question</th><th>LeetCode</th><th>What it practices in Swift</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>[Two Sum](/course/target-two-sum/walkthrough#swift)</td><td>1</td><td>`if let` on a dictionary</td></tr>
+    <tr><td>[Valid Parentheses](/course/valid-brackets/walkthrough#swift)</td><td>20</td><td>`popLast()` and `switch` on characters</td></tr>
+    <tr><td>[Best Time to Buy and Sell Stock](/course/best-time-to-buy-and-sell-stock/walkthrough#swift)</td><td>121</td><td>A running minimum, and an empty array</td></tr>
+    <tr><td>[Group Anagrams](/course/group-permutations-of-palindromes/walkthrough#swift)</td><td>49 (ours adds a palindrome rule)</td><td>`Dictionary(grouping:by:)` with sorted letters</td></tr>
+    <tr><td>[Merge Two Sorted Lists](/course/combine-blockchains/walkthrough#swift)</td><td>21</td><td>Class references and optionals</td></tr>
+    <tr><td>[Maximum Depth of Binary Tree](/course/binary-tree-max-depth/walkthrough#swift)</td><td>104 (ours counts edges)</td><td>`guard let root`</td></tr>
+    <tr><td>[Merge Intervals](/course/interview-scheduler/walkthrough#swift)</td><td>56</td><td>Trailing closures in `sorted`</td></tr>
+    <tr><td>[Number of Islands](/course/count-islands/walkthrough#swift)</td><td>200</td><td>An `inout` grid</td></tr>
+    <tr><td>[Spiral Matrix](/course/walk-a-matrix/walkthrough#swift)</td><td>54</td><td>Ranges that can become empty</td></tr>
+    <tr><td>[House Robber](/course/steal-packages/walkthrough#swift)</td><td>198</td><td>Updating two variables with a tuple</td></tr>
+  </tbody>
+</table>
 
-Check Two Sum on empty input, repeated values, index zero, missing answers, negative values, and Int minimum/maximum cases. Validate distinct in-bounds indexes and a nonoverflowing target sum. For BFS, test cycles, shared neighbors, an isolated start, and a neighbor-only vertex.
+## Questions people ask
 
-Copy a small array, mutate one copy, and verify the other keeps its value. Repeat with an array of class instances to observe the different shared-object behavior. Test text containing an emoji and a combining sequence before claiming what a length or index represents. Then practice [Two Sum](/course/target-two-sum), [BFS](/course/breadth-first-search), and [tree depth](/course/binary-tree-max-depth) with the editor's actual Swift interfaces.
+### Should I use Swift for LeetCode?
+
+Yes, if you're interviewing for iOS or Mac roles, since you'll be judged on how you write it. For a general software role, Swift works too, but you'll be writing a heap by hand where Python or Java candidates import one.
+
+### Does Swift have a priority queue?
+
+Not in the standard library. Apple's open-source [swift-collections](https://github.com/apple/swift-collections) package has a `Heap`. In an interview, offer to write the struct above, or ask whether you may assume one exists.
+
+### What coding questions should I prepare for an iOS interview?
+
+Prepare algorithm problems like the ones above, and practice explaining Swift itself as you go: structs against classes, optionals, closures that capture `self`, and `async`/`await`. For a take-home or live app exercise, rehearse fetching JSON, decoding it with `Codable` and showing it in a list.
+
+### How do I print and test in a live coding round?
+
+Use `print` to look at a value. For a check, write `precondition(steps == 3)`, which stops the program when it's false. `assert` does the same, but it's skipped in optimized builds, so a failing test can go unnoticed there.
+
+## What to do next
+
+Write the heap once with this page open and once without it. Then take Valid Parentheses, Merge Intervals and Number of Islands from the table and test each with an empty input first, because that's where Swift's crashes hide. If you'd like a schedule, the [30-day plan](/study-plans/30-day-coding-interview-plan) lays out four weeks of daily practice.

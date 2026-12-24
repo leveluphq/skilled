@@ -1,0 +1,97 @@
+Press play to watch a window of three numbers slide along an array and keep the best sum. One number comes in on the right, one goes out on the left, and the sum changes by those two. Then try the other six buttons: two more windows that grow and shrink, and four problems where two pointers do the work.
+
+Every problem takes your own input. The chips under the array show what the algorithm remembers at each step, and the code beside it marks the line that is running, in Python or JavaScript.
+
+## Sliding window or two pointers: which one is it?
+
+A sliding window is a stretch of neighbors, and you care about everything inside it. Both ends move to the right.
+
+With two pointers, you usually care only about the values the pointers are on. They often start at the two ends and walk toward each other.
+
+<table>
+  <thead><tr><th>Problem</th><th>Type</th><th>Time</th><th>Extra memory</th><th>With nested loops</th></tr></thead>
+  <tbody>
+    <tr><td>[Max sum of k](#max-sum)</td><td>Window of a fixed size</td><td>O(n)</td><td>O(1)</td><td>O(n · k)</td></tr>
+    <tr><td>[No repeats](#longest-unique)</td><td>Window that grows and shrinks</td><td>O(n)</td><td>O(n)</td><td>O(n²)</td></tr>
+    <tr><td>[Shortest sum](#shortest-sum)</td><td>Window that grows and shrinks</td><td>O(n)</td><td>O(1)</td><td>O(n²)</td></tr>
+    <tr><td>[Pair sum](#pair-sum)</td><td>Pointers from both ends</td><td>O(n)</td><td>O(1)</td><td>O(n²)</td></tr>
+    <tr><td>[Most water](#most-water)</td><td>Pointers from both ends</td><td>O(n)</td><td>O(1)</td><td>O(n²)</td></tr>
+    <tr><td>[Remove duplicates](#remove-duplicates)</td><td>Read and write pointers</td><td>O(n)</td><td>O(1)</td><td>O(n²)</td></tr>
+    <tr><td>[3Sum](#three-sum)</td><td>A loop with two pointers inside</td><td>O(n²)</td><td>What the sort needs</td><td>O(n³)</td></tr>
+  </tbody>
+</table>
+
+## Maximum sum of k numbers in a row
+
+The slow way adds up every group of `k` numbers from scratch. But two groups next to each other share all their numbers except two. So keep the sum, add the number that comes in, and subtract the one that goes out.
+
+In the example, the first three numbers add up to 5. Then 7 comes in and 4 goes out: 5 + 7 - 4 = 8. The best window turns out to be the last one, 5 + 1 + 6 = 12.
+
+## Longest substring without repeating characters
+
+Here the window has no fixed size. It grows on the right, one letter at a time, and a set remembers which letters are inside. When the new letter is already in the set, letters leave on the left until the earlier copy is gone.
+
+Watch the last letter of "abcabdefb". The window holds c, a, b, d, e and f, and then another "b" arrives. Three letters have to leave before it fits: c, a and b. The answer is 6, from "cabdef".
+
+## Shortest run with a sum of at least k
+
+This one turns the idea around. The window grows until the sum is big enough. Then it shrinks from the left for as long as the sum stays big enough, and each size is a new candidate. For 2, 3, 1, 2, 4, 3 and a sum of 7, the answer is two numbers: 4 and 3.
+
+It needs positive numbers. Then taking a number out always makes the sum smaller, so you know when to stop shrinking. With a negative number in the list, taking it out would make the sum bigger, and the window could stop too early.
+
+## Two numbers with a given sum in a sorted array
+
+Start with the smallest and the biggest number. If the sum is too big, the biggest number can't be part of any answer, because it's already paired with the smallest one left. Move the right pointer down. If the sum is too small, the smallest number is out for the same reason, so move the left pointer up.
+
+Each step crosses off one number and every pair it belongs to. In the example, the pair 3 + 11 turns up after 4 of the 28 possible pairs.
+
+## Container with most water
+
+Each number is the height of a wall. The water between two walls is as high as the lower wall, times the distance between them. Start with the two outer walls and always move the pointer at the lower one.
+
+Why the lower one? Every pair that wall could still make is closer together, and the water can't rise above it. So that wall has already had its best result. In the example, the best is 7 × 7 = 49.
+
+## Remove duplicates from a sorted array in place
+
+Both pointers start on the left. `read` looks at every number. `write` marks the next free place and only moves when `read` finds a number that is new. The array is sorted, so "new" just means different from the last one that was kept.
+
+At the end, the first `write` places hold each number once. What comes after them is left over, which is why this function returns a length.
+
+## 3Sum
+
+Sort the numbers and fix the first one. The other two have to add up to the opposite of it, and that is the sorted pair problem again. For -1, 0, 1, 2, -1, -4 there are two groups: -1, -1, 2 and -1, 0, 1.
+
+Look for the step that skips the second -1. Without it, you'd find the same group twice.
+
+## Things to try
+
+1. **Search for a pair that isn't there.** On [Pair sum](#pair-sum), change the sum from 14 to 13. The pointers meet after 7 checks. With `n` numbers there are never more than `n - 1`, because each check crosses one off.
+2. **Make the window start over.** Type `abba` into [No repeats](#longest-unique). The second "b" pushes out both letters on its left, so one new letter can cost more than one step.
+3. **Ask for the impossible.** On [Shortest sum](#shortest-sum), all six numbers add up to 15. Ask for 15 and you get the whole list. Ask for 16 and the window never gets there, so the answer is 0.
+
+## Questions people ask
+
+### Why is a sliding window O(n) with a loop inside a loop?
+
+Count the moves instead of the loops. Each value comes in once and goes out at most once. That's at most 2n moves for the whole run, however they are spread out.
+
+### Does the array have to be sorted?
+
+Not for a sliding window. Sorting would even break it, because the order of the neighbors is the problem. Pair sum, 3Sum and remove duplicates do need sorted numbers. The water problem works on the walls as they are.
+
+### How do I know that a problem needs a sliding window?
+
+Look for a question about neighbors, such as a substring or a subarray, together with a word like longest, shortest or most. Then check that growing the window can only push it one way, for example toward a bigger sum. If the problem asks for two values anywhere in the array, think of two pointers or a hash table.
+
+### Can I solve Two Sum with two pointers?
+
+Yes, if the array is sorted. If it isn't, sorting costs O(n log n) and mixes up the positions, so a hash table is usually better. [Two Sum](/course/target-two-sum/walkthrough) shows that version.
+
+## What to practice next
+
+- [Sliding window pattern](/patterns/sliding-window): templates for each kind of window, and problems to practice.
+- [Two pointers pattern](/patterns/two-pointers): the same for two pointers, with slow and fast pointers as well.
+- [Longest substring without repeating characters](/guides/longest-substring-without-repeating-characters): the full solution in four languages.
+- [Best time to buy and sell stock](/course/best-time-to-buy-and-sell-stock/walkthrough): one pass through an array while you remember the best so far.
+- [Remove the nth node from the end of a list](/course/mirror-delete/walkthrough): two pointers with a fixed gap, on a linked list.
+- [Binary search visualizer](/tools/binary-search-visualizer): two positions that close in on a value from both sides.

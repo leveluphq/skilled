@@ -1,0 +1,39 @@
+{
+  "method": "groupAnagrams",
+  "params": ["string[]"],
+  "returns": "string[][]",
+  "compare": "groups",
+  "cases": [
+    { "args": [["eat", "tea", "tan", "ate", "nat", "bat"]], "expected": [["eat", "tea", "ate"], ["tan", "nat"], ["bat"]] },
+    { "args": [[""]], "expected": [[""]] },
+    { "args": [["a"]], "expected": [["a"]] },
+    { "args": [["", "b", ""]], "expected": [["", ""], ["b"]] },
+    { "args": [["aab", "abb", "aba"]], "expected": [["aab", "aba"], ["abb"]] },
+    { "args": [["ab", "ab", "ba"]], "expected": [["ab", "ab", "ba"]] },
+    { "args": [["abbbbbbbbbbb", "aaaaaaaaaaab", "bbbbbbbbbbba"]], "expected": [["abbbbbbbbbbb", "bbbbbbbbbbba"], ["aaaaaaaaaaab"]] },
+    { "args": [["bdddddddddd", "bbbbbbbbbbc"]], "expected": [["bdddddddddd"], ["bbbbbbbbbbc"]] },
+    { "args": [["zzzzzzzzzz", "zzzzzzzzzzz", "zzzzzzzzzz"]], "expected": [["zzzzzzzzzz", "zzzzzzzzzz"], ["zzzzzzzzzzz"]] },
+    { "args": [["racecar", "acerrac", "aaccerr", "naa", "aan", "todo", "doto", "code", "bob"]], "expected": [["racecar", "acerrac", "aaccerr"], ["naa", "aan"], ["todo", "doto"], ["code"], ["bob"]] }
+  ],
+  "solutions": {
+    "palindrome-check": {
+      "method": "canPermutePalindrome",
+      "params": ["string"],
+      "returns": "bool",
+      "compare": "exact",
+      "cases": [
+        { "args": ["aaccerr"], "expected": true },
+        { "args": ["elevl"], "expected": true },
+        { "args": ["noon"], "expected": true },
+        { "args": ["todo"], "expected": false },
+        { "args": ["code"], "expected": false },
+        { "args": ["naa"], "expected": true },
+        { "args": ["aaa"], "expected": true },
+        { "args": ["aaab"], "expected": false },
+        { "args": ["ab"], "expected": false },
+        { "args": ["a"], "expected": true },
+        { "args": [""], "expected": true }
+      ]
+    }
+  }
+}

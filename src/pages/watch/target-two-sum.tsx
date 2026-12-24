@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="target-two-sum" answer={"Walk the list once and keep a hash map from each number to its position. At each number, look up the target minus that number. If it is in the map, you have a pair. Then store the current number and move on. Checking the map before storing keeps a number from matching itself. Each lookup takes O(1) expected time, so the whole search takes O(n) time and O(n) space instead of comparing every pair."} />;
+  return <WatchPage slug="target-two-sum" answer={"Walk through the list once, keeping a hash map from each number to its position, and at each number look for the one it needs, which is the target minus the current number. If it's in the map, you have a pair, and if it isn't, store the current number and move on. Return the first pair for LeetCode, or collect every pair for the course's version. Either way it takes O(n) time on average and O(n) space."} />;
 }

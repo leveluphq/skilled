@@ -1,0 +1,23 @@
+They are both written `...`, and they do opposite jobs.
+Spread takes the items out of an array or object.
+Rest gathers the leftover items into one.
+
+```javascript
+// Spread: one array becomes separate items
+const nums = [3, 9, 4];
+Math.max(...nums); // 9
+const more = [...nums, 5]; // [3, 9, 4, 5]
+
+// Rest: separate arguments become one array
+function sum(...values) {
+  return values.reduce((total, value) => total + value, 0);
+}
+sum(1, 2, 3); // 6
+
+// Rest also works when you take an object apart
+const { id, ...details } = { id: 1, name: 'Jeni', age: 30 };
+console.log(details); // { name: 'Jeni', age: 30 }
+```
+
+Rest has to come last, because it takes everything that's left.
+Spread makes a shallow copy, so nested objects are still shared.

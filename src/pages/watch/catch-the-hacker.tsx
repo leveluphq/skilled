@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="catch-the-hacker" answer={"Count how often each value appears in a hash map, then return the value with the highest count. Building the counts takes O(n) expected time, and comparing them takes one more pass over the distinct values. The map needs space for each distinct value. The Boyer-Moore majority vote uses less space, but it only works when one value makes up more than half of the list."} />;
+  return <WatchPage slug="catch-the-hacker" answer={"Go through the list once and count each value in a hash map, with the value as the key and its count as what you store. Then return the key with the highest count. This takes O(n) time on average, and O(n) space when every value is different. The well-known Boyer-Moore vote uses less space, but it only works when one value fills more than half of the list."} />;
 }

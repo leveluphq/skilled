@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="sorted-matrix-search" answer={"Start in the bottom-left corner. If that value is larger than the target, the whole row to its right is too large, so move up. If it is smaller, the whole column above it is too small, so move right. Every step removes a row or a column, so a matrix with m rows and n columns takes at most O(m + n) steps and O(1) space. This lesson returns the position, or [-1, -1] if the target is missing."} />;
+  return <WatchPage slug="sorted-matrix-search" answer={"Start in the bottom-left corner. If that value is larger than the target, everything to its right is larger too, so move up. If it's smaller, everything above it is smaller too, so move right. Each step rules out a whole row or column, so a matrix with m rows and n columns takes at most m + n steps. That's O(m + n) time and O(1) space. The course returns the position as `[row, column]`, or `[-1, -1]` if the target isn't there."} />;
 }

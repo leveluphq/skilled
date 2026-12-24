@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="implement-a-linked-list" answer={"Each node stores a value, a link to the next node, and a link to the previous one. The list keeps its first node (head) and last node (tail). To append, link the new node back to the old tail, link the old tail forward to the new node, and make the new node the tail. Prepending is the mirror image at the head. Both take O(1) time, because neither one walks the list."} />;
+  return <WatchPage slug="implement-a-linked-list" answer={"To implement a linked list, write a small node class that holds a value and a `next` pointer. For a doubly linked list, give it a `prev` pointer too. Adding or removing an item only changes the pointers of the nodes on either side of it. A wrapper class that keeps track of the `head` and `tail` can add at either end in O(1), but reaching an item by its index still takes O(n)."} />;
 }

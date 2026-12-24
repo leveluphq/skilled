@@ -1,41 +1,289 @@
-Algorithm analysis gives you a way to compare two correct solutions and explain how they behave as the input grows. Define the input size first, then count the work the code performs and the memory it retains. A label such as O(n) is useful when you can connect it to those actions.
+Time complexity interview questions usually show you a few lines of code and ask how the work grows as the input grows. To answer, count how many times the innermost line runs for an input of size n, then keep only the fastest-growing part. Here are 18 of them with answers, from a single loop to the ones that catch people out. Cover the answer and say yours out loud first.
 
-Start with the [Big O lesson](/course/big-o-time-and-space-complexity). Use the [worked complexity guide](/guides/big-o-time-space-complexity) when you want complete loop, recursion, and memory examples. The [growth explorer](/tools/big-o) provides a visual comparison of the mathematical functions.
+## The answers at a glance
 
-## Separate the input quantities
+<table>
+  <thead><tr><th>What the code does</th><th>Time complexity</th></tr></thead>
+  <tbody>
+    <tr><td>Looks at one item, or does a fixed amount of work</td><td>O(1)</td></tr>
+    <tr><td>Halves what's left each time</td><td>O(log n)</td></tr>
+    <tr><td>Looks at every item a fixed number of times</td><td>O(n)</td></tr>
+    <tr><td>Sorts, or halves inside a loop</td><td>O(n log n)</td></tr>
+    <tr><td>Compares every pair</td><td>O(n²)</td></tr>
+    <tr><td>Tries every subset</td><td>At least O(2ⁿ)</td></tr>
+    <tr><td>Tries every order</td><td>At least O(n!)</td></tr>
+  </tbody>
+</table>
 
-For one array, n can mean the number of entries. For two independent arrays, retain both lengths when both affect the work. For a graph, V vertices and E edges describe different parts of the representation. For text, clarify whether character or key length can change an operation's cost.
+## Loops
 
-A function that scans every entry in two arrays takes O(n + m) work under a fixed-size-value model. A function comparing every entry of one array with every entry of the other can take O(nm). Renaming both sizes n without explanation hides the difference between those workloads.
+The examples are in Python, and the answers are the same in any language.
 
-Also name the case being analyzed. Best-case early return, worst-case full scan, expected hash-table behavior, and amortized array growth are different claims. Keep the qualification with the bound.
+### 1. One loop
 
-## Count total work across loops
+```python
+total = 0
+for num in nums:
+    total += num
+```
 
-Two sequential linear loops add to linear growth. A nested pair loop can do quadratic work. A nested loop that advances a shared boundary only forward may still be linear over the entire run.
+**O(n).** The line inside runs once for each item. The space is O(1), because `total` is one number however long the list is.
 
-Trace how often each entry can cause work. A node queued once differs from a node queued repeatedly before it is marked seen. A cached state solved once differs from a state recomputed whenever its result is zero because the implementation used a truthiness check.
+### 2. Two loops, one after the other
 
-The [sliding-window guide](/patterns/sliding-window) shows a loop whose total boundary movement is linear. The [BFS guide](/guides/bfs-vs-dfs) explains why discovery-time marking prevents duplicate queue entries.
+```python
+for a in first:
+    print(a)
+for b in second:
+    print(b)
+```
 
-## Explain logarithmic progress
+**O(a + b)**, where a and b are the two lengths. They're separate inputs, so don't call both of them n. If both loops went over the same list, it would be 2n steps, which is O(n).
 
-The [logarithms lesson](/course/logarithms-and-time-complexity) connects repeated halving with logarithmic iteration counts. Use the size of the remaining candidate region to justify progress. Each binary-search update should preserve the answer if it exists while reducing the interval.
+### 3. A loop inside a loop
 
-The name of an algorithm does not determine the cost of its implementation. Copying a large slice at every recursive search step adds work beyond a constant-time interval update. Include sorting or other preparation when it is part of the solution.
+```python
+for i in range(len(nums)):
+    for j in range(i + 1, len(nums)):
+        print(nums[i], nums[j])
+```
 
-Compare input sizes in the explorer by doubling n. Linear work doubles, quadratic work grows by a factor of four, and cubic work grows by a factor of eight for the representative functions. The chart does not claim that those work units are actual execution times.
+**O(n²).** The inner loop gets shorter each time, and it's tempting to say it's faster than n². It runs n(n - 1)/2 times in total. For 100 items that's 4,950, and for 200 it's 19,900. Doubling the input makes four times the work, so it's still n².
 
-## Account for memory you cannot see as an array
+### 4. An inner loop with a fixed size
 
-An explicit map, a saved output, copied slices, and recursive call frames all retain memory. A recursive tree traversal may use O(h) active frames for tree height h. A chain-shaped tree can make that height linear.
+```python
+for word in words:
+    for letter in "abcdefghijklmnopqrstuvwxyz":
+        counts[letter] += 1
+```
 
-If an exercise excludes required output from auxiliary space, state that convention. An algorithm returning n values still creates output storage; the convention changes how the answer is reported, not what exists at runtime.
+**O(n).** The inner loop always runs 26 times, whatever the input. Two loops don't always mean n².
 
-Peak live memory also differs from total allocation over a run. Consider which temporary values remain reachable together before summing every object ever created.
+### 5. A loop that halves
 
-## Apply the analysis to a completed solution
+```python
+while n > 1:
+    n = n // 2
+```
 
-Choose [Target Two Sum](/course/target-two-sum) or [Count Islands](/course/count-islands) after studying the concepts. Explain how many times an entry or cell is processed, which collection prevents repeated work, and the maximum size of that collection.
+**O(log n).** A million takes about 20 steps. Any loop that multiplies or divides its counter by a fixed amount is logarithmic.
 
-Then inspect one implementation detail that could change the claim, such as a queue operation or a repeated copy. Use the [reference table](/reference/data-structure-time-complexity) to check the assumption and revise the explanation to match the code.
+### 6. Halving inside a loop
+
+```python
+for i in range(n):
+    step = 1
+    while step < n:
+        step *= 2
+```
+
+**O(n log n).** The outer loop runs n times and the inner one about log n times. They're nested, so multiply.
+
+## The ones that catch people out
+
+### 7. An inner loop that never starts again
+
+```python
+left = total = 0
+for right in range(len(nums)):
+    total += nums[right]
+    while total > limit:
+        total -= nums[left]
+        left += 1
+```
+
+**O(n)**, for numbers that aren't negative and a limit of 0 or more. `left` only moves forward, and it can move n times over the whole run, not n times for each step of the outer loop. So the total is at most 2n. This is a [sliding window](/patterns/sliding-window).
+
+### 8. A search hidden in one word
+
+```python
+for num in nums:
+    if num in seen_list:
+        return True
+    seen_list.append(num)
+```
+
+**O(n²).** `in` on a list checks the items one by one. Make `seen_list` a set, and each check takes O(1) on average, so the whole thing takes O(n).
+
+### 9. Adding to the front
+
+```python
+for num in nums:
+    result.insert(0, num)
+```
+
+**O(n²).** Each insert pushes everything already in the list along by one. Append to the end instead and reverse once, for O(n).
+
+### 10. An inner loop that doubles
+
+```python
+size = 1
+while size < n:
+    for i in range(size):
+        print(i)
+    size *= 2
+```
+
+**O(n)**, though it looks like O(n log n). The inner loop runs 1, then 2, then 4, then 8 times. Those add up to less than 2n, because each number is one more than everything before it put together.
+
+### 11. Stopping at the square root
+
+```python
+i = 2
+while i * i <= n:
+    if n % i == 0:
+        return False
+    i += 1
+```
+
+**O(√n)** at worst. The loop ends when `i` passes the square root of n. For 10,007, which is prime, that's 99 steps.
+
+### 12. Sorting words
+
+```python
+for word in words:
+    groups["".join(sorted(word))].append(word)
+```
+
+**O(n × k log k)** for n words of up to k letters. The log belongs to the length of a word, not to the number of words. Name both sizes before you answer.
+
+## Recursion
+
+For these, multiply the number of calls by the work inside one call. The space is how deep the calls go. [How to calculate time complexity](/guides/how-to-calculate-time-complexity) explains this in more detail.
+
+### 13. One call that takes away 1
+
+```python
+def factorial(n):
+    if n <= 1:
+        return 1
+    return n * factorial(n - 1)
+```
+
+**O(n) time and O(n) space**, counting each multiplication as one step. The space is the call stack, because n calls are all waiting at the deepest point.
+
+### 14. One call that copies the list
+
+```python
+def total(nums):
+    if not nums:
+        return 0
+    return nums[0] + total(nums[1:])
+```
+
+**O(n²).** There are only about n calls, but `nums[1:]` copies the rest of the list each time. Pass an index and it becomes O(n).
+
+### 15. Two calls that take away 1
+
+```python
+def fib(n):
+    if n < 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
+```
+
+**O(2ⁿ) time and O(n) space.** Each call makes up to two more, n levels deep. The exact growth is a little slower, about 1.6 times for each extra n, so O(2ⁿ) is a correct upper limit. The space is only O(n), because one branch finishes before the next one starts. With [memoization](/course/memoization) the time drops to O(n).
+
+### 16. Two calls that halve
+
+```python
+def count(n):
+    if n <= 1:
+        return 1
+    return count(n // 2) + count(n // 2)
+```
+
+**O(n)**. The recursion is only about log n levels deep, which makes O(log n) a tempting answer, but the number of calls doubles at each level: 1, 2, 4, and so on up to about n. The last level has as many calls as all the others together, plus one.
+
+### 17. Merge sort
+
+```python
+def merge_sort(nums):
+    if len(nums) <= 1:
+        return nums
+    middle = len(nums) // 2
+    return merge(merge_sort(nums[:middle]), merge_sort(nums[middle:]))
+```
+
+**O(n log n) time and O(n) space.** This has the same two calls as the last one, but merging takes n steps on every level, and there are log n levels.
+
+### 18. Every order
+
+```python
+def permute(path, used):
+    if len(path) == len(items):
+        result.append(path[:])
+        return
+    for i in range(len(items)):
+        if not used[i]:
+            used[i] = True
+            path.append(items[i])
+            permute(path, used)
+            path.pop()
+            used[i] = False
+```
+
+**O(n × n!).** There are n! orders and each one has n items to copy into the result. No code can list them all in less time than that. When the output is that big, say so first.
+
+## How to answer out loud
+
+Say it in this order and you won't get lost:
+
+1. **Name the input.** "Let n be the number of words and k the longest word."
+2. **Count the main work.** "I look at each word once, and I sort its letters."
+3. **Give the total.** "That's n times k log k."
+4. **Add the space.** "The map holds every word, so the space is O(n times k)."
+5. **Say what you assumed.** "That counts a hash map lookup as O(1), which is true on average."
+
+Give both time and space, even if you were only asked for one.
+
+## Where the first idea is too slow
+
+These course problems are mostly about getting from the first complexity to the second. In each one, find the work the slow version repeats.
+
+<table>
+  <thead><tr><th>Problem</th><th>First idea</th><th>Better</th><th>What removes the work</th></tr></thead>
+  <tbody>
+    <tr><td>[Two Sum](/course/target-two-sum/walkthrough)</td><td>O(n²)</td><td>O(n)</td><td>A hash map in place of a second loop</td></tr>
+    <tr><td>[Best Time to Buy and Sell Stock](/course/best-time-to-buy-and-sell-stock/walkthrough)</td><td>O(n²)</td><td>O(n)</td><td>Remembering the lowest price so far</td></tr>
+    <tr><td>[Product of Array Except Self](/course/product-array/walkthrough)</td><td>O(n²)</td><td>O(n)</td><td>Carrying the product from each side</td></tr>
+    <tr><td>[First Bad Version](/course/first-bad-version/walkthrough)</td><td>O(n)</td><td>O(log n)</td><td>Halving, because the answers change only once</td></tr>
+    <tr><td>[Search a 2D Matrix II](/course/sorted-matrix-search/walkthrough)</td><td>O(m × n)</td><td>O(m + n)</td><td>Starting from a corner, so each step rules out a line</td></tr>
+    <tr><td>[Counting Sort](/course/age-sort/walkthrough)</td><td>O(n log n)</td><td>O(n)</td><td>Ages only go from 0 to 100, so count them</td></tr>
+    <tr><td>[Climbing Stairs](/course/three-moves/walkthrough)</td><td>Exponential</td><td>O(n)</td><td>Saving each answer the first time</td></tr>
+  </tbody>
+</table>
+
+## Questions people ask
+
+### What is the difference between best, average and worst case?
+
+They describe the luckiest input, a typical one, and the unluckiest. Looking for a number in an unsorted list takes one step if it comes first and n if it's missing. Interviewers usually want the worst case, except for hash tables and quicksort, where the average is the figure people quote. Say which one you're giving.
+
+### Why do we drop the constants?
+
+Because Big O describes how the work grows, and constants don't change that. Doubling the input doubles both n and 5n. In real code constants do matter, so two O(n) solutions can run at very different speeds.
+
+### Can an O(n²) algorithm be faster than an O(n) one?
+
+Yes, on small inputs. Many built-in sorts switch to insertion sort, which is O(n²), for short stretches, because it does so little work at each step. Big O tells you which one wins once the input is large enough.
+
+### What does amortized O(1) mean?
+
+Most calls are cheap and a few are expensive, and the average over a long run is O(1). Adding to the end of a dynamic array is the usual example. Now and then it copies everything to a bigger block, but so rarely that the cost spreads out.
+
+### Does the answer you return count toward the space?
+
+Usually people leave it out and call the rest "extra" or "auxiliary" space. There's no single rule, so say which you mean: "O(1) extra space, not counting the output."
+
+### Does the base of the logarithm matter?
+
+No. Changing the base only multiplies by a constant, and Big O ignores constants. That's why people write O(log n) without a base.
+
+## What to practice next
+
+- [The complexity quiz](/tools/big-o-practice-problems) gives you more snippets to judge.
+- [What Big O means](/course/big-o-time-and-space-complexity) starts from the beginning, and [logarithms](/course/logarithms-and-time-complexity) explains log n without the math.
+- [The Big O cheat sheet](/reference/big-o-cheat-sheet) lists every common structure and sort.
+- [The growth chart](/tools/big-o-calculator) shows how far apart these get as n grows.

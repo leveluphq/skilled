@@ -1,0 +1,131 @@
+Pick a function and press Play. Its call tree grows one call at a time, and the call stack beside it shows who is still waiting for an answer. Start with `fib(5)`, then turn on the memo and play it again: 15 calls become 9. To see your own code, choose **Write your own** and paste a JavaScript function.
+
+## How to read a recursion tree
+
+Each box is one call. The top line says what was called, and the second line is what it returned or found. The boxes hanging below it are the calls it made, in order from left to right.
+
+The colors tell you where each call is right now:
+
+- **Yellow** is the call that's running.
+- **Blue** calls are waiting. They asked another call for something and can't go on until it comes back.
+- **Green** calls have returned.
+- **Coral** calls with a dashed edge ask for something an earlier call already worked out. In N-Queens, coral marks the choices that led to no answer.
+
+Go down the left side first. A call finishes everything below its first child before it even starts its second one. That's easy to get wrong when you picture it in your head, so watch for it when you press Play.
+
+## The recursion tree and the call stack
+
+The tree shows every call that was ever made. The stack shows only the calls that haven't finished. If you follow the blue boxes from the top down to the yellow one, you're reading the call stack.
+
+Open Factorial and run `fact(5)`. On the way down nothing gets multiplied, because every call needs the next one first. Six calls pile up. Then `fact(0)` returns 1, and the multiplying happens on the way back: 1 × 1, 2 × 1, 3 × 2, 4 × 6, 5 × 24.
+
+Those two pictures give you the two costs. The number of boxes tells you how much time a function takes. The most calls on the stack at once tells you how much extra memory it needs.
+
+## Fibonacci, climbing stairs and coin change: repeated calls
+
+`fib(5)` makes 15 calls, but only 6 of them are different. Look at how many boxes are coral. The whole tree under `fib(3)` is built twice.
+
+A memo is a place to write down answers. Before a call does any work, it checks whether the answer is already there. Turn it on and the repeated branches shrink to a single box.
+
+<table>
+  <thead><tr><th>Call</th><th>Calls without a memo</th><th>Calls with a memo</th></tr></thead>
+  <tbody>
+    <tr><td>`fib(5)`</td><td>15</td><td>9</td></tr>
+    <tr><td>`fib(7)`</td><td>41</td><td>13</td></tr>
+    <tr><td>`fib(9)`</td><td>109</td><td>17</td></tr>
+    <tr><td>`fib(30)`</td><td>2,692,537</td><td>59</td></tr>
+  </tbody>
+</table>
+
+The tree gets narrower, but it stays just as deep. `fib(5)` still needs 5 calls on the stack. The [memoization lesson](/course/memoization) shows how to add a memo to any function like this.
+
+## Binary search and fast powers: one short branch
+
+These make one call each time, so the tree is a straight line. What matters is how fast the input shrinks. `pow(2, 50)` cuts the power in half at every call and needs only 7 calls. Binary search throws away half of the list each time, so 10 numbers take at most 5 calls, counting the last one that finds nothing left.
+
+## Merge sort and Tower of Hanoi: split in two
+
+Merge sort calls itself on the left half, then on the right half, and merges the two sorted halves on the way back up. The tree is wide but shallow: 7 numbers take 13 calls with only 4 on the stack.
+
+Tower of Hanoi also calls itself twice, but each call takes away just one disk. Every extra disk doubles the work and adds one move. Three disks take 7 moves and five take 31.
+
+## Backtracking visualizer: subsets, permutations and N-Queens
+
+Backtracking tries a choice, explores everything that follows from it, then goes back and tries the next one. The tree is a map of those choices. When a call returns and the yellow box moves back up, that's the backtrack.
+
+Open N-Queens and run `place(4, [])`. Each call puts one more queen on the board, and `[1, 3]` means column 1 in the first row and column 3 in the second. A call with no safe square left is a dead end. Of the 17 calls, two reach a full board. Now try `place(6, [])` and choose **Show the whole tree**. You'll see 153 calls, and only four thin green lines that make it to the bottom.
+
+The [backtracking guide](/patterns/backtracking) has templates for all of these problems.
+
+## Visualize your own recursive function
+
+Choose **Write your own**, paste a function, and write a call to start it. Try this one, which counts the paths through a grid, with `paths(3, 3)`:
+
+```javascript
+function paths(row, col) {
+  if (row === 0 || col === 0) return 1;
+  return paths(row - 1, col) + paths(row, col - 1);
+}
+```
+
+It takes 39 calls, or 19 with the memo. A few things to know:
+
+- Declarations and arrow functions both work, and so does a recursive helper inside another function. You can paste a JavaScript solution from LeetCode as it is, if its input is made of numbers, strings and arrays.
+- Helpers that never call themselves are left out of the tree.
+- Your code runs in your own browser and isn't sent anywhere.
+- We stop at 500 calls, 100 calls deep, or 2 seconds, and show you how far it got. If your code throws an error, you'll see the calls that led to it.
+- The memo assumes that the same arguments always give the same answer. If turning it on changes your result, the tool tells you.
+
+## Three things to try
+
+1. **Cause a stack overflow.** Run `fact(-1)`. It counts away from the base case, so the stack only grows. This is what a missing or wrong base case looks like.
+2. **Guess the next box.** Play `fib(4)` one step at a time with the › button, and say which call comes next before you press it. When you get every one right, try it with `fib(5)`.
+3. **See where a memo doesn't help.** Merge sort has no coral boxes. Its two halves never ask the same question, so there's nothing to reuse.
+
+## How many calls each function makes
+
+<table>
+  <thead><tr><th>Function</th><th>Calls</th><th>Most on the stack</th></tr></thead>
+  <tbody>
+    <tr><td>Factorial of n</td><td>n + 1</td><td>n + 1</td></tr>
+    <tr><td>Reverse a string of n letters</td><td>n + 1</td><td>n + 1</td></tr>
+    <tr><td>Binary search or fast power</td><td>O(log n)</td><td>O(log n)</td></tr>
+    <tr><td>Merge sort of n values</td><td>2n − 1</td><td>O(log n)</td></tr>
+    <tr><td>Fibonacci of n, no memo</td><td>Up to O(2ⁿ)</td><td>n</td></tr>
+    <tr><td>Fibonacci of n, with a memo</td><td>2n − 1</td><td>n</td></tr>
+    <tr><td>Tower of Hanoi, n disks</td><td>2ⁿ − 1</td><td>n</td></tr>
+    <tr><td>Subsets of n letters</td><td>2ⁿ⁺¹ − 1</td><td>n + 1</td></tr>
+    <tr><td>Permutations of n letters</td><td>About 2.7 × n!</td><td>n + 1</td></tr>
+  </tbody>
+</table>
+
+To get the time, multiply the calls by the work that one call does. Merge sort makes only 2n − 1 calls, but merging is extra work, which is why it takes O(n log n). The [time complexity guide](/guides/how-to-calculate-time-complexity) works through more examples.
+
+## Questions people ask
+
+### How do you draw a recursion tree by hand?
+
+Write the first call at the top. Under it, draw one line for each call it makes, and write the new arguments at the end of each line. Repeat until you reach base cases. Then write the returned values from the bottom up. A small input such as `fib(4)` is enough to see the pattern.
+
+### Can I visualize Python recursion here?
+
+Yes, for the examples. Each one shows its Python code beside the tree, with the running line marked, and the calls are the same in both languages. Your own function has to be JavaScript. For your own Python code, [Python Tutor](https://pythontutor.com) steps through it line by line and draws the stack frames.
+
+### Why does recursion cause a stack overflow?
+
+Every waiting call keeps its variables in memory until it returns, and the space for them is limited. If calls never reach a base case, or the input is simply too deep, that space runs out. Python stops you at 1,000 calls deep by default with a `RecursionError`. Chrome and Node throw a `RangeError`, at a depth that depends on how much each call has to keep.
+
+### Which data structure does recursion use?
+
+A stack. The last call made is the first to finish, just like the last plate you put on a pile is the first you take off. That's also why you can rewrite any recursion as a loop with your own stack.
+
+### What's the difference between recursion and backtracking?
+
+Recursion is a function calling itself. Backtracking is one way to use it: make a choice, let the next call explore it, then undo it and try another.
+
+## Where to go next
+
+- [Recursion, explained from the start](/course/recursion) covers base cases and how to write your own.
+- [Sum of Digits](/course/sum-digits/walkthrough) and [Generate All Permutations](/course/generate-all-permutations/walkthrough) are good first problems, with solutions in ten languages.
+- [Recursion interview questions](/topics/recursion) puts the common ones in order.
+- [The dynamic programming visualizer](/tools/dynamic-programming-visualizer) solves the repeated-call problems with a table.

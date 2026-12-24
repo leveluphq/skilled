@@ -1,10 +1,12 @@
 {/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
 
-Find a shortest route from the vertex named `base` to the vertex named `ship` in an unweighted adjacency map. Return the vertex names in route order, including both endpoints. If no route exists, return null rather than an empty route. Every referenced neighbor has an entry in the supplied graph, and the route follows the listed edge directions.
+You are given a graph where every connection counts the same, and you want the path between two nodes that uses the fewest connections. That is what "unweighted" means: no edge is longer or more expensive than another.
+
+In the course, the nodes are satellites and you are routing a signal from `base` to `ship`. The input is a map from each satellite to the ones it connects to, and you return the names in order. For `{ base: ['a', 'b'], a: ['c'], b: ['ship'], c: ['ship'], ship: [] }` the answer is `['base', 'b', 'ship']`. If the ship can't be reached, return null.
 
 ## Short answer
 
-Run a breadth-first search from the start, and record which vertex you came from the first time you reach each one. BFS explores all routes with one edge, then two edges, and so on, so the first time it reaches the target it has used the fewest edges. Follow the recorded vertices back from the target and reverse them to get the path. If the target is never reached, there is no path. It takes O(V + E) time.
+Run a breadth-first search (BFS) from the start, and the first time you reach each node, note which node you came from. BFS looks at everything one edge away, then two edges away, and so on, so it first reaches the target by a shortest path. Follow the notes back from the target and reverse them to get that path. If the search ends without reaching the target, there is no path. It takes O(V + E) time and O(V) space for V nodes and E edges.
 
 <NextSteps />
 
@@ -87,7 +89,7 @@ class Queue:
         return len(self.queue)
 ```
 
-Check the queue’s operations when stating complexity. List front insertion or removal costs linear time; a deque preserves the graph algorithm’s linear bound.
+A `deque` takes items off the front in constant time. `list.pop(0)` moves every other item along, which makes a wide search slow.
 
 </LanguagePanel>
 
@@ -157,7 +159,7 @@ class Solution {
 }
 ```
 
-The FIFO queue and predecessor map separate discovery order from route reconstruction. Missing predecessor values terminate the reversed chain at the start.
+The start is stored with a `null` value, so check `containsKey`. `get` returns `null` both for the start and for a node you haven't seen.
 
 </LanguagePanel>
 
@@ -230,7 +232,7 @@ private:
 };
 ```
 
-The queue processes discovered vertices FIFO. The predecessor map records one incoming edge for each newly visited vertex.
+`satellites[node]` adds an empty list when the key is missing, so a satellite without an entry is safe. `contains` needs C++20. Use `count` before that.
 
 </LanguagePanel>
 
@@ -313,7 +315,7 @@ class Queue {
 }
 ```
 
-The queue implementation is part of the time bound. A head index avoids repeated front insertion or removal as the BFS frontier grows.
+The queue keeps a `head` index because `shift()` can move every waiting item. A plain object already has keys such as `constructor`, so use a `Map` if node names could be anything.
 
 </LanguagePanel>
 
@@ -338,7 +340,7 @@ function pilotRocket(satellites: Satellites): string[] | null {
 
   // Use a hash table to track the node that came
   // prior to the current in our BFS to track the path
-  const previousNodeInPath = {};
+  const previousNodeInPath: PreviousNodeMap = {};
   previousNodeInPath[START_NODE] = null;
 
   // Perform our BFS
@@ -368,10 +370,10 @@ function pilotRocket(satellites: Satellites): string[] | null {
 }
 
 function getShortestPathToShip(previousNodeInPath: PreviousNodeMap): string[] {
-  const pathToShip = [];
+  const pathToShip: string[] = [];
 
   // We start at the final node and work our way backward to the start
-  let node = END_NODE;
+  let node: string | null = END_NODE;
 
   while (node !== null) {
     pathToShip.push(node);
@@ -407,7 +409,7 @@ class Queue {
 }
 ```
 
-The predecessor table distinguishes an undiscovered key from the start’s null predecessor. That distinction also prevents revisiting the start through a cycle.
+`PreviousNodeMap` allows `null` because no node comes before the start. That `null` is also what stops the walk back.
 
 </LanguagePanel>
 
@@ -475,7 +477,7 @@ public class Solution {
 }
 ```
 
-The queue holds pending vertex names. The predecessor dictionary supports reconstructing one shortest route without storing a route per pending item.
+`satellites[node]` throws an exception when the key is missing, so give every satellite an entry, even if its list is empty.
 
 </LanguagePanel>
 
@@ -565,7 +567,7 @@ func (q *Queue) Size() int {
 }
 ```
 
-The queue advances by reslicing its front. The empty-string predecessor marks base, while map membership distinguishes undiscovered vertices.
+Looking up a missing key in a Go map returns an empty string, which is also what the start is stored with. The two-value lookup tells you whether the key is really there.
 
 </LanguagePanel>
 
@@ -632,7 +634,7 @@ class Solution {
 }
 ```
 
-The queue and mutable predecessor map preserve breadth-first discovery. A missing route remains a nullable result rather than an empty successful route.
+`satellites[node].orEmpty()` turns a missing entry into an empty array. `ArrayDeque` here is Kotlin's own class, so it needs no import.
 
 </LanguagePanel>
 
@@ -717,7 +719,7 @@ struct Queue<Element> {
 }
 ```
 
-The queue keeps a front index instead of removing the array’s first element. The start is excluded explicitly when testing predecessor absence.
+Swift has no built-in queue, so this one moves a `front` index instead of calling `removeFirst()`, which shifts every other item. The start has no entry in the dictionary, so the code checks for it by name.
 
 </LanguagePanel>
 
@@ -787,38 +789,457 @@ fn get_shortest_path_to_ship(previous_node_in_path: &HashMap<&str, Option<&str>>
 }
 ```
 
-`VecDeque` provides FIFO operations. Borrowed string keys in the predecessor map refer to the owned graph, and the final route owns its strings.
+The queue and the map borrow the names in `satellites` as `&str`, so the search copies no strings. Only the final path creates new ones.
 
 </LanguagePanel>
 
 </LanguageTabs>
 
-## Explore routes in increasing edge count
+## How to find the shortest path in an unweighted graph
 
-Breadth-first search uses a first-in, first-out queue. Start by enqueuing `base`. When removing a vertex, enqueue each neighbor that has not already been discovered. All vertices one edge from the start are discovered before vertices two edges away, and so on. The first discovery of a vertex therefore uses a shortest route to it.
+The first question you might have is, "how is this a graph when the input is a hash table?" The hash table is an adjacency list, a common way to store a [graph](/course/graphs). Each key is a node, and its value is the list of nodes it connects to.
 
-Keep a predecessor map. Set the start's predecessor to an absence sentinel and record each newly discovered neighbor's predecessor as the current vertex. The map also serves as the discovered set. Record a neighbor before enqueueing it, so several incoming edges cannot add it to the queue repeatedly.
+Here is the larger example from the course:
 
-## Reconstruct one route
+<table>
+  <thead><tr><th>Node</th><th>Connects to</th></tr></thead>
+  <tbody>
+    <tr><td>base</td><td>sat0</td></tr>
+    <tr><td>sat0</td><td>base, sat1, sat3, sat4</td></tr>
+    <tr><td>sat1</td><td>sat0, sat2</td></tr>
+    <tr><td>sat2</td><td>sat1, sat3, sat4</td></tr>
+    <tr><td>sat3</td><td>sat0, sat2, sat4</td></tr>
+    <tr><td>sat4</td><td>sat0, sat2, sat3, sat5</td></tr>
+    <tr><td>sat5</td><td>sat4, ship</td></tr>
+  </tbody>
+</table>
 
-Suppose base connects to a and b, a connects to c, b connects to ship, and c also connects to ship. Breadth-first search discovers a and b at distance one. Processing b discovers ship at distance two, before the route through a and c can improve anything. Its predecessor chain is ship, b, base.
+There are two basic ways to walk through a graph. Depth-first search (DFS) follows one path all the way before it tries another. Breadth-first search (BFS) checks everything one step away, then everything two steps away, and so on.
 
-Follow that chain backward from ship until the start sentinel, collect the names, then reverse the collection. The result is `[base, b, ship]`. Keeping only a visited set would establish reachability but would lose the information needed to return the route. Storing a full route in every queue item is possible, but copies many shared prefixes.
+BFS is the one that finds shortest paths. It can't reach a node in five steps before it has looked at every node you can reach in four. So **the first time BFS reaches a node, it got there by a shortest path.**
 
-## Preserve the shortest-route guarantee
+Imagine 0 is the base and 9 is the ship. BFS checks 1, 2, and 3 first. Then it checks their neighbors, and it gets from 3 to 9. That's two moves. The long ways around, through 7 and 8 or through 4, 5, and 6, never get the chance to win.
 
-The queue processes vertices in nondecreasing distance from base. When a vertex is first discovered from a distance-d predecessor, it gets distance d + 1. Any shorter predecessor would already have been processed and discovered it earlier. The recorded predecessor thus belongs to a shortest route.
+<Picture src="/images/bfsrocket.gif" credit="VisuAlgo" maxWidth={500} alt="An animation of breadth-first search from node 0. Nodes 1, 2 and 3 are marked as one step away, then 4, 7 and 9 as two steps away. Node 9 is reached through 3." width={600} height={390} />
 
-Cycles do not break termination because each vertex is discovered once. A self-loop on base sees the existing start entry and adds nothing. If the queue empties without finding ship, every reachable vertex has been explored, proving that no route exists. Several equal-length routes may exist; adjacency order selects one unless the contract supplies a tie rule.
+### How do you get the path, and not just the distance?
 
-## Inspect the queue implementation's cost
+BFS tells you when you've arrived, but you also need to know how you got there. So leave yourself a note at every node: the node you came from the first time you reached it.
 
-The graph algorithm examines O(V + E) reachable vertices and edges when queue operations take amortized O(1) time. A queue implemented with front insertion or removal on an array can move all its elements on each operation, adding O(V²) work in a wide search. A head index, deque, or linked queue avoids that repeated shifting.
+When you get to the ship, read the notes backward. Which node led to the ship? Which node led to that one? Keep going until you're back at the base, then reverse the list.
 
-The queue and predecessor map use O(V) storage. Reconstructing a route costs time and output space proportional to its length. String-key hashing also depends on identifier lengths. The unweighted assumption matters: breadth-first search minimizes edge count, not a sum of arbitrary fuel costs or travel durations.
+The notes have a second use. If a node already has one, you've been there before, so skip it. That keeps you from going around in circles.
 
-## Test reachability and route validity
+<Steps title="Finding the shortest path from base to ship" frames={[
+  { text: 'Put base in the queue. It has no previous node, because it is where the route starts.', graph: { nodes: { base: [5,30], sat0: [22,40], sat1: [30,8], sat2: [60,8], sat3: [46,27], sat4: [62,46], sat5: [80,36], ship: [96,20] }, edges: [['base','sat0'],['sat0','sat1'],['sat0','sat3'],['sat0','sat4'],['sat1','sat2'],['sat2','sat3'],['sat2','sat4'],['sat3','sat4'],['sat4','sat5'],['sat5','ship']], on: ['base'] }, values: { queue: 'base' } },
+  { text: 'Take base out. Its neighbor sat0 is new, so note that sat0 was reached from base and add it to the queue.', graph: { nodes: { base: [5,30], sat0: [22,40], sat1: [30,8], sat2: [60,8], sat3: [46,27], sat4: [62,46], sat5: [80,36], ship: [96,20] }, edges: [['base','sat0'],['sat0','sat1'],['sat0','sat3'],['sat0','sat4'],['sat1','sat2'],['sat2','sat3'],['sat2','sat4'],['sat3','sat4'],['sat4','sat5'],['sat5','ship']], on: ['base'] }, values: { queue: 'sat0', new: 'sat0 from base' } },
+  { text: 'Take sat0 out. base has been seen already. sat1, sat3, and sat4 are new, and all three were reached from sat0.', graph: { nodes: { base: [5,30], sat0: [22,40], sat1: [30,8], sat2: [60,8], sat3: [46,27], sat4: [62,46], sat5: [80,36], ship: [96,20] }, edges: [['base','sat0'],['sat0','sat1'],['sat0','sat3'],['sat0','sat4'],['sat1','sat2'],['sat2','sat3'],['sat2','sat4'],['sat3','sat4'],['sat4','sat5'],['sat5','ship']], on: ['sat0'], done: ['base'] }, values: { queue: 'sat1, sat3, sat4', new: 'sat1, sat3, sat4 from sat0' } },
+  { text: 'Take sat1 out. Only sat2 is new. It goes to the back of the queue.', graph: { nodes: { base: [5,30], sat0: [22,40], sat1: [30,8], sat2: [60,8], sat3: [46,27], sat4: [62,46], sat5: [80,36], ship: [96,20] }, edges: [['base','sat0'],['sat0','sat1'],['sat0','sat3'],['sat0','sat4'],['sat1','sat2'],['sat2','sat3'],['sat2','sat4'],['sat3','sat4'],['sat4','sat5'],['sat5','ship']], on: ['sat1'], done: ['base','sat0'] }, values: { queue: 'sat3, sat4, sat2', new: 'sat2 from sat1' } },
+  { text: 'Take sat3 out. Its neighbors sat0, sat2, and sat4 have all been seen, so nothing is added. The first way we reached them was at least as short.', graph: { nodes: { base: [5,30], sat0: [22,40], sat1: [30,8], sat2: [60,8], sat3: [46,27], sat4: [62,46], sat5: [80,36], ship: [96,20] }, edges: [['base','sat0'],['sat0','sat1'],['sat0','sat3'],['sat0','sat4'],['sat1','sat2'],['sat2','sat3'],['sat2','sat4'],['sat3','sat4'],['sat4','sat5'],['sat5','ship']], on: ['sat3'], done: ['base','sat0','sat1'] }, values: { queue: 'sat4, sat2' } },
+  { text: 'Take sat4 out. sat5 is new, and it was reached from sat4.', graph: { nodes: { base: [5,30], sat0: [22,40], sat1: [30,8], sat2: [60,8], sat3: [46,27], sat4: [62,46], sat5: [80,36], ship: [96,20] }, edges: [['base','sat0'],['sat0','sat1'],['sat0','sat3'],['sat0','sat4'],['sat1','sat2'],['sat2','sat3'],['sat2','sat4'],['sat3','sat4'],['sat4','sat5'],['sat5','ship']], on: ['sat4'], done: ['base','sat0','sat1','sat3'] }, values: { queue: 'sat2, sat5', new: 'sat5 from sat4' } },
+  { text: 'Take sat2 out. Everything next to it has been seen.', graph: { nodes: { base: [5,30], sat0: [22,40], sat1: [30,8], sat2: [60,8], sat3: [46,27], sat4: [62,46], sat5: [80,36], ship: [96,20] }, edges: [['base','sat0'],['sat0','sat1'],['sat0','sat3'],['sat0','sat4'],['sat1','sat2'],['sat2','sat3'],['sat2','sat4'],['sat3','sat4'],['sat4','sat5'],['sat5','ship']], on: ['sat2'], done: ['base','sat0','sat1','sat3','sat4'] }, values: { queue: 'sat5' } },
+  { text: 'Take sat5 out. The ship is new, and it was reached from sat5.', graph: { nodes: { base: [5,30], sat0: [22,40], sat1: [30,8], sat2: [60,8], sat3: [46,27], sat4: [62,46], sat5: [80,36], ship: [96,20] }, edges: [['base','sat0'],['sat0','sat1'],['sat0','sat3'],['sat0','sat4'],['sat1','sat2'],['sat2','sat3'],['sat2','sat4'],['sat3','sat4'],['sat4','sat5'],['sat5','ship']], on: ['sat5'], done: ['base','sat0','sat1','sat2','sat3','sat4'] }, values: { queue: 'ship', new: 'ship from sat5' } },
+  { text: 'Take the ship out. This is the target, so stop searching and follow the notes back: ship, sat5, sat4, sat0, base.', graph: { nodes: { base: [5,30], sat0: [22,40], sat1: [30,8], sat2: [60,8], sat3: [46,27], sat4: [62,46], sat5: [80,36], ship: [96,20] }, edges: [['base','sat0'],['sat0','sat1'],['sat0','sat3'],['sat0','sat4'],['sat1','sat2'],['sat2','sat3'],['sat2','sat4'],['sat3','sat4'],['sat4','sat5'],['sat5','ship']], on: ['ship'], done: ['base','sat0','sat4','sat5'] }, values: { 'going back': 'ship, sat5, sat4, sat0, base' } },
+  { text: 'Reverse that list. The shortest path is base, sat0, sat4, sat5, ship, with 4 moves.', graph: { nodes: { base: [5,30], sat0: [22,40], sat1: [30,8], sat2: [60,8], sat3: [46,27], sat4: [62,46], sat5: [80,36], ship: [96,20] }, edges: [['base','sat0'],['sat0','sat1'],['sat0','sat3'],['sat0','sat4'],['sat1','sat2'],['sat2','sat3'],['sat2','sat4'],['sat3','sat4'],['sat4','sat5'],['sat5','ship']], done: ['base','sat0','sat4','sat5','ship'] }, values: { path: 'base, sat0, sat4, sat5, ship' } }
+]} />
 
-Test a direct base-to-ship edge, an unreachable ship, a cycle, a self-loop, and a tempting longer route listed before a shorter one. Include branching paths with a shared destination to check discovery-time deduplication. Verify that every adjacent pair in the returned route is an edge and that the endpoints are correct.
+These are the notes at the end. sat4 is connected to sat0, sat2, sat3, and sat5, but its note says sat0, because that's the way BFS reached it first.
 
-For generated checks, compute shortest distances independently and require the returned route length to equal the minimum distance plus one. If exact output order is required, make the shortest route unique or specify the tie behavior. A weighted follow-up needs an algorithm such as Dijkstra's for nonnegative weights; changing the queue order alone without distance relaxation does not establish correctness.
+<table>
+  <thead><tr><th>Node</th><th>Reached from</th></tr></thead>
+  <tbody>
+    <tr><td>base</td><td>nothing, it's the start</td></tr>
+    <tr><td>sat0</td><td>base</td></tr>
+    <tr><td>sat1</td><td>sat0</td></tr>
+    <tr><td>sat3</td><td>sat0</td></tr>
+    <tr><td>sat4</td><td>sat0</td></tr>
+    <tr><td>sat2</td><td>sat1</td></tr>
+    <tr><td>sat5</td><td>sat4</td></tr>
+    <tr><td>ship</td><td>sat5</td></tr>
+  </tbody>
+</table>
+
+## BFS code for any start and end
+
+The course's solution above always goes from `base` to `ship`. This version takes any two nodes. It returns an empty list when there is no path.
+
+<CodeTabs name="path">
+
+```python
+class Solution:
+    def shortest_path(self, graph: Dict[str, List[str]], start: str, end: str) -> List[str]:
+        previous = {start: None}  # Also tells us which nodes we have seen.
+        queue = deque([start])
+        while queue:
+            node = queue.popleft()
+            if node == end:
+                path = []
+                while node is not None:
+                    path.append(node)
+                    node = previous[node]
+                return path[::-1]
+            for neighbor in graph.get(node, []):
+                if neighbor not in previous:
+                    previous[neighbor] = node
+                    queue.append(neighbor)
+        return []
+```
+
+```java
+class Solution {
+    public List<String> shortestPath(Map<String, List<String>> graph, String start, String end) {
+        // Also tells us which nodes we have seen.
+        Map<String, String> previous = new HashMap<>();
+        previous.put(start, null);
+        Queue<String> queue = new ArrayDeque<>();
+        queue.add(start);
+        while (!queue.isEmpty()) {
+            String node = queue.remove();
+            if (node.equals(end)) {
+                List<String> path = new ArrayList<>();
+                while (node != null) {
+                    path.add(node);
+                    node = previous.get(node);
+                }
+                Collections.reverse(path);
+                return path;
+            }
+            for (String neighbor : graph.getOrDefault(node, List.of())) {
+                if (!previous.containsKey(neighbor)) {
+                    previous.put(neighbor, node);
+                    queue.add(neighbor);
+                }
+            }
+        }
+        return new ArrayList<>();
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    vector<string> shortestPath(unordered_map<string, vector<string>>& graph, string start, string end) {
+        // Also tells us which nodes we have seen.
+        unordered_map<string, string> previous;
+        previous[start] = "";
+        queue<string> pending;
+        pending.push(start);
+        while (!pending.empty()) {
+            string node = pending.front();
+            pending.pop();
+            if (node == end) {
+                vector<string> path = {node};
+                while (node != start) {
+                    node = previous[node];
+                    path.push_back(node);
+                }
+                reverse(path.begin(), path.end());
+                return path;
+            }
+            if (!graph.count(node)) {
+                continue;
+            }
+            for (const string& neighbor : graph[node]) {
+                if (!previous.count(neighbor)) {
+                    previous[neighbor] = node;
+                    pending.push(neighbor);
+                }
+            }
+        }
+        return {};
+    }
+};
+```
+
+```javascript
+function shortestPath(graph, start, end) {
+  const previous = new Map([[start, null]]); // Also tells us which nodes we have seen.
+  const queue = [start];
+  // A moving index, because shift() can copy the rest of the array every time.
+  for (let next = 0; next < queue.length; next++) {
+    let node = queue[next];
+    if (node === end) {
+      const path = [];
+      while (node !== null) {
+        path.push(node);
+        node = previous.get(node);
+      }
+      return path.reverse();
+    }
+    for (const neighbor of graph[node] ?? []) {
+      if (!previous.has(neighbor)) {
+        previous.set(neighbor, node);
+        queue.push(neighbor);
+      }
+    }
+  }
+  return [];
+}
+```
+
+</CodeTabs>
+
+You may see solutions that put a whole path in the queue instead of a single node. They're a little shorter to write, but they copy the path every time they add a node. One note per node does the same job with far less memory.
+
+## Shortest distance to every node
+
+Often you only need to know how far away each node is. If the nodes are numbered from 0, you can drop the notes and keep a list of distances. A distance of -1 means "not reached yet", so the list also does the job of marking what you've seen. Any node still at -1 when the queue is empty can't be reached.
+
+<CodeTabs name="distances">
+
+```python
+class Solution:
+    def shortest_distances(self, graph: List[List[int]], start: int) -> List[int]:
+        distance = [-1] * len(graph)
+        distance[start] = 0
+        queue = deque([start])
+        while queue:
+            node = queue.popleft()
+            for neighbor in graph[node]:
+                if distance[neighbor] == -1:
+                    distance[neighbor] = distance[node] + 1
+                    queue.append(neighbor)
+        return distance
+```
+
+```java
+class Solution {
+    public int[] shortestDistances(int[][] graph, int start) {
+        int[] distance = new int[graph.length];
+        Arrays.fill(distance, -1);
+        distance[start] = 0;
+        Queue<Integer> queue = new ArrayDeque<>();
+        queue.add(start);
+        while (!queue.isEmpty()) {
+            int node = queue.remove();
+            for (int neighbor : graph[node]) {
+                if (distance[neighbor] == -1) {
+                    distance[neighbor] = distance[node] + 1;
+                    queue.add(neighbor);
+                }
+            }
+        }
+        return distance;
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    vector<int> shortestDistances(vector<vector<int>>& graph, int start) {
+        vector<int> distance(graph.size(), -1);
+        distance[start] = 0;
+        queue<int> pending;
+        pending.push(start);
+        while (!pending.empty()) {
+            int node = pending.front();
+            pending.pop();
+            for (int neighbor : graph[node]) {
+                if (distance[neighbor] == -1) {
+                    distance[neighbor] = distance[node] + 1;
+                    pending.push(neighbor);
+                }
+            }
+        }
+        return distance;
+    }
+};
+```
+
+```javascript
+function shortestDistances(graph, start) {
+  const distance = new Array(graph.length).fill(-1);
+  distance[start] = 0;
+  const queue = [start];
+  for (let next = 0; next < queue.length; next++) {
+    const node = queue[next];
+    for (const neighbor of graph[node]) {
+      if (distance[neighbor] === -1) {
+        distance[neighbor] = distance[node] + 1;
+        queue.push(neighbor);
+      }
+    }
+  }
+  return distance;
+}
+```
+
+</CodeTabs>
+
+## Shortest path in a grid (LeetCode 1091)
+
+LeetCode asks this question on grids. In Shortest Path in Binary Matrix, you go from the top left to the bottom right through cells marked `0`, moving in any of 8 directions, and return the number of cells on the shortest path, or -1.
+
+A grid is a graph too. Each open cell is a node, and its neighbors are the open cells around it, so you can work them out as you go. The BFS doesn't change.
+
+<CodeTabs name="grid">
+
+```python
+class Solution:
+    def shortestPathBinaryMatrix(self, grid: List[List[int]]) -> int:
+        n = len(grid)
+        if grid[0][0] == 1:
+            return -1
+        grid[0][0] = 1  # Mark a cell as used when it joins the queue.
+        queue = deque([(0, 0, 1)])
+        while queue:
+            row, col, length = queue.popleft()
+            if row == n - 1 and col == n - 1:
+                return length
+            for r in range(row - 1, row + 2):
+                for c in range(col - 1, col + 2):
+                    if 0 <= r < n and 0 <= c < n and grid[r][c] == 0:
+                        grid[r][c] = 1
+                        queue.append((r, c, length + 1))
+        return -1
+```
+
+```java
+class Solution {
+    public int shortestPathBinaryMatrix(int[][] grid) {
+        int n = grid.length;
+        if (grid[0][0] == 1) {
+            return -1;
+        }
+        grid[0][0] = 1; // Mark a cell as used when it joins the queue.
+        Queue<int[]> queue = new ArrayDeque<>();
+        queue.add(new int[] {0, 0, 1});
+        while (!queue.isEmpty()) {
+            int[] cell = queue.remove();
+            if (cell[0] == n - 1 && cell[1] == n - 1) {
+                return cell[2];
+            }
+            for (int r = cell[0] - 1; r <= cell[0] + 1; r++) {
+                for (int c = cell[1] - 1; c <= cell[1] + 1; c++) {
+                    if (r >= 0 && c >= 0 && r < n && c < n && grid[r][c] == 0) {
+                        grid[r][c] = 1;
+                        queue.add(new int[] {r, c, cell[2] + 1});
+                    }
+                }
+            }
+        }
+        return -1;
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    int shortestPathBinaryMatrix(vector<vector<int>>& grid) {
+        int n = grid.size();
+        if (grid[0][0] == 1) {
+            return -1;
+        }
+        grid[0][0] = 1; // Mark a cell as used when it joins the queue.
+        queue<array<int, 3>> pending;
+        pending.push({0, 0, 1});
+        while (!pending.empty()) {
+            auto [row, col, length] = pending.front();
+            pending.pop();
+            if (row == n - 1 && col == n - 1) {
+                return length;
+            }
+            for (int r = row - 1; r <= row + 1; r++) {
+                for (int c = col - 1; c <= col + 1; c++) {
+                    if (r >= 0 && c >= 0 && r < n && c < n && grid[r][c] == 0) {
+                        grid[r][c] = 1;
+                        pending.push({r, c, length + 1});
+                    }
+                }
+            }
+        }
+        return -1;
+    }
+};
+```
+
+```javascript
+function shortestPathBinaryMatrix(grid) {
+  const n = grid.length;
+  if (grid[0][0] === 1) return -1;
+  grid[0][0] = 1; // Mark a cell as used when it joins the queue.
+  const queue = [[0, 0, 1]];
+  for (let next = 0; next < queue.length; next++) {
+    const [row, col, length] = queue[next];
+    if (row === n - 1 && col === n - 1) return length;
+    for (let r = row - 1; r <= row + 1; r++) {
+      for (let c = col - 1; c <= col + 1; c++) {
+        if (grid[r]?.[c] === 0) {
+          grid[r][c] = 1;
+          queue.push([r, c, length + 1]);
+        }
+      }
+    }
+  }
+  return -1;
+}
+```
+
+</CodeTabs>
+
+## Why DFS doesn't find the shortest path
+
+DFS will find a path to the ship, but not always a short one. It takes the first neighbor it sees and keeps going.
+
+In the example above, DFS goes from sat0 to sat1, because sat1 is listed before sat4. From there it continues to sat2, sat3, sat4, sat5, and the ship. That route has 7 moves, and the shortest has 4.
+
+You could make DFS try every path and keep the best one, but the number of paths can grow exponentially. BFS sees each node once. DFS is still the right choice when you only need to know whether a path exists. [BFS vs. DFS](/guides/bfs-vs-dfs) compares the two.
+
+## Time and space complexity
+
+V is the number of nodes (vertices) and E is the number of connections (edges).
+
+<table>
+  <thead><tr><th>Approach</th><th>Time</th><th>Extra space</th><th>Use it when</th></tr></thead>
+  <tbody>
+    <tr><td>BFS</td><td>O(V + E)</td><td>O(V)</td><td>Every edge counts the same</td></tr>
+    <tr><td>DFS over every path</td><td>Exponential at worst</td><td>O(V)</td><td>Never, for this question</td></tr>
+    <tr><td>Dijkstra with a heap</td><td>O((V + E) log V)</td><td>O(V + E)</td><td>Edges have different costs, and none are negative</td></tr>
+  </tbody>
+</table>
+
+BFS takes each node out of the queue at most once and looks at each node's list of neighbors once. Adding those up gives V + E. The queue and the notes each hold at most one entry per node, so the space is O(V). Following the notes back takes at most V more steps.
+
+These times depend on a queue that removes from the front in constant time. Python's `list.pop(0)` moves every other item along, which can turn a wide search into O(V²). Use a `deque`.
+
+## Common mistakes
+
+- **Marking a node when it leaves the queue.** Mark it when you add it. Otherwise several neighbors can add the same node, and a later one can overwrite the note with a longer route.
+- **Not marking the start.** If there's a cycle back to the start, it gets a note of its own, and following the notes back never ends.
+- **Forgetting to reverse the path.** The notes lead from the end to the start.
+- **Failing on a node with no list.** The ship may not be a key in the map at all. Use a lookup with an empty default, such as `graph.get(node, [])`.
+- **Not handling "no path".** If the queue runs out before you reach the target, there is no route. Check what the question wants: null, an empty list, or -1.
+- **Using BFS when edges have costs.** The path with the fewest edges isn't always the cheapest.
+
+## Questions people ask
+
+### Does BFS always give the shortest path?
+
+It does when every edge counts the same. Then the shortest path is the one with the fewest edges, and BFS reaches nodes in exactly that order. If edges have different costs, use Dijkstra's algorithm, or Bellman-Ford if a cost can be negative.
+
+### What is the difference between BFS and Dijkstra?
+
+Dijkstra always takes out the node with the smallest total cost so far, so it needs a priority queue. When every edge costs the same, the oldest node in a plain queue is always the closest one, and you don't need the priority queue. BFS is Dijkstra for that simple case.
+
+### Does it work for directed graphs?
+
+Yes. BFS only follows the edges you list. For an undirected graph, list each edge both ways. If the input is a list of pairs, build the adjacency list first by adding each node to the other's list.
+
+### What if there are several shortest paths?
+
+This code returns one of them. Which one depends on the order of the neighbors. The course promises that there is only one, so its tests can compare the exact answer.
+
+### How do you make it faster on a very large graph?
+
+Search from both ends and stop when the two searches meet. This is called bidirectional BFS. Each side only goes about half the distance, and since a search usually grows with every level, two short searches can visit far fewer nodes than one long one. On a directed graph, the search from the end has to follow the edges backward.
+
+## What to practice next
+
+- [Number of Islands](/course/count-islands/walkthrough) uses the same search on a grid, where DFS works just as well.
+- [Robot in a Grid](/course/robot-maze/walkthrough) asks whether any path exists, not which one is shortest.
+- [Breadth-first search](/course/breadth-first-search) explains the queue from the start.
+- [The graph visualizer](/tools/graph-visualizer) lets you draw a graph and watch BFS and DFS take different routes.
+- [The pathfinding visualizer](/tools/pathfinding-visualizer) races BFS, Dijkstra's algorithm and A* through a maze you draw.

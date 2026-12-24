@@ -28,7 +28,7 @@ function validateCoverage(catalog, course, policy) {
     if (!assigned.has(slug)) throw new Error(`Published lesson has no language policy: ${slug}`);
   const actual = new Set();
   for (const page of catalog)
-    for (const language of page.language ? [page.language] : page.languages) {
+    for (const language of page.languages) {
       const key = `${page.lesson}/${language}`;
       const rule = policy.find((entry) => entry.lesson === page.lesson);
       if (!expected.has(key) || actual.has(key) || (page.kind || 'exercise') !== rule.kind)

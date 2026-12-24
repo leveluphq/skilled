@@ -11,5 +11,5 @@ it('serves the public text map without a session and keeps the map itself out of
   expect(res.getHeader('X-Robots-Tag')).toBe('noindex');
   expect(res.getHeader('X-Content-Type-Options')).toBe('nosniff');
   expect(res._getData()).toContain('/interview-prep/cpp');
-  expect(res._getData()).toContain('/tools/javascript-output-quiz');
+  expect(res._getData()).toContain('/tools/javascript-output-questions');
 });

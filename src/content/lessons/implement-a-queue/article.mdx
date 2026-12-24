@@ -8,7 +8,6 @@ import QueueShell from './code/QueueShell';
 import Peek from './code/Peek';
 import Enqueue from './code/Enqueue';
 import Dequeue from './code/Dequeue';
-import QueueComplete from './code/QueueComplete';
 
 <Section>
 
@@ -19,7 +18,7 @@ This makes a linked list the perfect data structure to implement a queue because
 
 Our linked list will be built using `Node` objects that store `data` and use the `prev` attribute to reference the node behind it in the queue.
 
-We will implement a `peek`, `enqueue`, and `dequeue` methods which operate in <BigO.constant /> time because our queue maintains a <ConceptModal content={<PointersConcept />}>pointer</ConceptModal> that references the `first` and `last` item.
+We will implement `peek`, `enqueue`, and `dequeue` methods which operate in <BigO.constant /> time because our queue maintains a <ConceptModal content={<PointersConcept />}>pointer</ConceptModal> that references the `first` and `last` item.
 
 <QueueShell />
 
@@ -69,8 +68,8 @@ In the case of an empty queue, the `first` pointer will be set to <Null /> autom
 
 <SubsectionHeader>Complete Queue Implementation</SubsectionHeader>
 
-Putting it all together, we have the following implementation. If you want to see it in action, you can use it in this <a href="https://repl.it/@TreyHuffine/Queues-Implement-JavaScript" target="_blank" rel="noopener noreferrer">REPL</a>.
+Putting it all together, we have the following implementation.
 
-<QueueComplete />
+{props.code}
 
 </Section>

@@ -1,35 +1,62 @@
-fn main() {
-    let labels: Vec<String> = ["A","B","C"].iter().map(|s| s.to_string()).collect();
+fn checks() {
+    // Every directed graph on three nodes, against Floyd-Warshall distances.
     for mask in 0_u32..512 {
-        let mut graph: HashMap<String,Vec<String>>=HashMap::new();
-        let mut distance=[[99_usize;3];3];
-        for i in 0..3 { distance[i][i]=0;for j in 0..3 {
-            if mask & (1 << (i*3+j)) != 0 {
-                graph.entry(labels[i].clone()).or_default().push(labels[j].clone());
-                distance[i][j]=distance[i][j].min(1);
-            }
-        }}
-        for k in 0..3 { for i in 0..3 { for j in 0..3 {
-            distance[i][j]=distance[i][j].min(distance[i][k]+distance[k][j]);
-        }}}
-        for i in 0..3 { for j in 0..3 {
-            let result=shortest_path(&graph,&labels[i],&labels[j]);
-            if distance[i][j]==99 { assert!(result.is_none()); }
-            else {
-                let route=result.unwrap();assert_eq!(route.len()-1,distance[i][j]);
-                assert_eq!(route.first().copied(),Some(labels[i].as_str()));
-                assert_eq!(route.last().copied(),Some(labels[j].as_str()));
-                for pair in route.windows(2) {
-                    assert!(graph.get(pair[0]).unwrap().iter().any(|neighbor| neighbor==pair[1]));
+        let mut graph = vec![Vec::new(); 3];
+        let mut distance = [[99_usize; 3]; 3];
+        for from in 0..3 {
+            distance[from][from] = 0;
+            for to in 0..3 {
+                if mask & (1 << (from * 3 + to)) != 0 {
+                    graph[from].push(to);
+                    distance[from][to] = distance[from][to].min(1);
                 }
             }
-        }}
+        }
+        for k in 0..3 {
+            for i in 0..3 {
+                for j in 0..3 {
+                    distance[i][j] = distance[i][j].min(distance[i][k] + distance[k][j]);
+                }
+            }
+        }
+        for start in 0..3 {
+            let order = bfs(&graph, start);
+            assert!(order.windows(2).all(|pair| distance[start][pair[0]] <= distance[start][pair[1]]));
+            let (mut seen, mut recursive) = (vec![false; 3], Vec::new());
+            dfs_recursive(&graph, start, &mut seen, &mut recursive);
+            assert_eq!(dfs(&graph, start), recursive);
+            for target in 0..3 {
+                let reached = distance[start][target] < 99;
+                assert_eq!(order.contains(&target), reached);
+                assert_eq!(recursive.contains(&target), reached);
+                match shortest_path(&graph, start, target) {
+                    None => assert!(!reached),
+                    Some(path) => {
+                        assert_eq!(path.len() - 1, distance[start][target]);
+                        assert_eq!((path[0], path[path.len() - 1]), (start, target));
+                        assert!(path.windows(2).all(|pair| graph[pair[0]].contains(&pair[1])));
+                    }
+                }
+            }
+        }
     }
-    let mut graph=HashMap::new();graph.insert("A".to_string(),vec!["D".to_string(),"D".to_string()]);
-    let start=String::from("A");let route=shortest_path(&graph,&start,"D").unwrap();
-    assert_eq!(route,vec!["A","D"]);
-    assert_eq!(route[0].as_ptr(),start.as_ptr());
-    assert_eq!(route[1].as_ptr(),graph["A"][0].as_ptr());
-    assert_eq!(shortest_path(&HashMap::new(),"X","X"),Some(vec!["X"]));
-    assert!(shortest_path(&HashMap::new(),"X","Y").is_none());
+
+    let names = HashMap::from([
+        ("a".to_string(), vec!["b".to_string(), "c".to_string()]),
+        ("b".to_string(), vec!["a".to_string(), "d".to_string()]),
+    ]);
+    assert_eq!(bfs_names(&names, "a"), ["a", "b", "c", "d"]);
+    assert_eq!(bfs_names(&names, "missing"), ["missing"]);
+
+    let grid = |rows: &[&str]| rows.iter().map(|row| row.chars().collect()).collect::<Vec<Vec<char>>>();
+    assert_eq!(num_islands(grid(&["1100", "0101", "0001"])), 2);
+    assert_eq!(num_islands(grid(&["101", "010", "101"])), 5);
+    assert_eq!(num_islands(grid(&["111", "101", "111"])), 1);
+    assert_eq!(num_islands(grid(&["0"])), 0);
+
+    let nodes: Vec<_> = (0..3).map(|id| Rc::new(RefCell::new(Node { id, neighbors: Vec::new() }))).collect();
+    for (from, to) in [(0, 0), (0, 1), (1, 2), (2, 0)] {
+        nodes[from].borrow_mut().neighbors.push(Rc::clone(&nodes[to]));
+    }
+    assert_eq!(bfs_nodes(&nodes[0]), [0, 1, 2]);
 }

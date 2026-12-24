@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="pointers" answer={"A pointer, or reference, tells you where a value lives instead of holding the value itself. Two variables can refer to the same object, so a change made through one shows up through the other. Assigning a new object to one variable only moves that variable, and the other still refers to the original. Most linked-list and tree bugs come from mixing up those two actions."} />;
+  return <WatchPage slug="pointers" answer={"A **pointer** is a variable that holds the memory address of another value, so following it takes you to that value. It can be null, and you can point it at something else later. A **reference** in C++ is a second name for a variable that already exists, so it can't be null and can't be switched to another variable. In Java, Python and JavaScript, a variable for an object holds a reference to it, which is why two variables can share one object."} />;
 }

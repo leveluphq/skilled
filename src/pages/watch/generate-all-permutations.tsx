@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="generate-all-permutations" answer={"Choose each character in turn as the first one, generate every permutation of the characters that are left, and put the chosen character in front of each result. An empty string has one permutation: the empty string. A string of n characters has n! permutations, so writing them all takes O(n × n!) time. Repeated letters produce repeated results unless you remove duplicates."} />;
+  return <WatchPage slug="generate-all-permutations" answer={"Choose each letter in turn to go first, find every permutation of the letters that are left, and put the chosen letter in front of each one. Stop when one letter or none is left, since that has only one arrangement. A string of n letters has n! permutations, so even writing them out takes O(n × n!) time. Repeated letters give repeated results unless you skip them."} />;
 }

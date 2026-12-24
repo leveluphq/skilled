@@ -1,0 +1,84 @@
+Read a snippet, decide what it prints, and pick an answer. You find out why straight away, and you can change the code and run it to check your idea. If an interview is close, set the level to Easy and do one topic at a time, then come back for the hard ones. The full list above has every question with its answer, if you'd rather read.
+
+## How to solve JavaScript output questions
+
+Don't try to see the answer in one look. Go through the code three times, and write the output down as you go.
+
+1. **Find the declarations.** Which names exist before the first line runs? A `var` starts as `undefined`. A function declaration is ready to use. A `let`, `const` or `class` throws if anything touches it early.
+2. **Run the normal code from top to bottom.** Keep a note of each variable's value. When you meet a `setTimeout` or a `then`, don't run its callback. Put it in a list of things that are waiting.
+3. **Empty the lists.** Run every waiting promise callback first, in order. Then run one timer, and check the promise list again.
+
+Here is a snippet that needs all three. Work it out before you read on.
+
+```javascript
+console.log(typeof total);
+var total = 1;
+setTimeout(() => console.log(total), 0);
+Promise.resolve().then(() => (total += 10));
+total += 1;
+console.log(total);
+```
+
+<Steps title="Working out the output, one line at a time" frames={[
+  { text: 'Before the first line runs, total already exists because it is a var. Its value is undefined.', rows: [{ label: 'Promise callbacks', cells: ['none'], off: [0] }, { label: 'Timers', cells: ['none'], off: [0] }, { label: 'Output', cells: ['nothing yet'], off: [0] }], values: { total: 'undefined' } },
+  { text: 'The first line prints undefined, because typeof an undefined value is the text undefined.', rows: [{ label: 'Promise callbacks', cells: ['none'], off: [0] }, { label: 'Timers', cells: ['none'], off: [0] }, { label: 'Output', cells: ['undefined'], on: [0] }], values: { total: 'undefined' } },
+  { text: 'total becomes 1. The timer callback has to wait, even with a delay of 0.', rows: [{ label: 'Promise callbacks', cells: ['none'], off: [0] }, { label: 'Timers', cells: ['log total'], on: [0] }, { label: 'Output', cells: ['undefined'], done: [0] }], values: { total: 1 } },
+  { text: 'The promise is already resolved, but its callback waits too. Nothing has been added to total yet.', rows: [{ label: 'Promise callbacks', cells: ['add 10'], on: [0] }, { label: 'Timers', cells: ['log total'] }, { label: 'Output', cells: ['undefined'], done: [0] }], values: { total: 1 } },
+  { text: 'The last two lines are normal code. total goes up to 2, and 2 is printed.', rows: [{ label: 'Promise callbacks', cells: ['add 10'] }, { label: 'Timers', cells: ['log total'] }, { label: 'Output', cells: ['undefined', 2], on: [1], done: [0] }], values: { total: 2 } },
+  { text: 'The normal code is done, so the promise callback runs before the timer. total is now 12.', rows: [{ label: 'Promise callbacks', cells: ['add 10'], done: [0] }, { label: 'Timers', cells: ['log total'] }, { label: 'Output', cells: ['undefined', 2], done: [0, 1] }], values: { total: 12 } },
+  { text: 'The timer runs last. It reads total now, not when it was set up, so it prints 12.', rows: [{ label: 'Promise callbacks', cells: ['none'], off: [0] }, { label: 'Timers', cells: ['log total'], done: [0] }, { label: 'Output', cells: ['undefined', 2, 12], on: [2], done: [0, 1] }], values: { total: 12 } },
+]} />
+
+The output is `undefined`, `2` and `12`.
+
+## Rules that answer most output questions
+
+<table>
+  <thead><tr><th>When you see</th><th>Remember</th></tr></thead>
+  <tbody>
+    <tr><td>A name used above its line</td><td>`var` gives `undefined`. `let`, `const` and `class` throw a ReferenceError.</td></tr>
+    <tr><td>A function created in a loop</td><td>With `let`, each turn has its own variable. With `var`, they all share one.</td></tr>
+    <tr><td>`this`</td><td>Look at the call, not at where the function was written. Arrow functions are the exception.</td></tr>
+    <tr><td>`+` with mixed types</td><td>One string is enough to turn it into joining text.</td></tr>
+    <tr><td>`==`</td><td>Types are converted first. `null` equals only `null` and `undefined`.</td></tr>
+    <tr><td>A copy made with spread</td><td>Only the first level is new. Nested objects are shared.</td></tr>
+    <tr><td>`then`, `await` or `setTimeout`</td><td>Normal code first, then promise callbacks, then one timer.</td></tr>
+  </tbody>
+</table>
+
+## Three changes worth trying
+
+Answer the question first, then press "Change it and run it".
+
+- **setTimeout in a loop with var.** Change `var` to `let` and run it. Then keep `var` and give each timer a different delay. The delays don't help, because the variable is still shared.
+- **A promise inside a timer.** Add `await null` or a second `then` and see where the new line lands. Then add a third timer.
+- **Changing a frozen object.** Put `'use strict';` on the first line. The write that was silently ignored now throws.
+
+## Questions people ask
+
+### What are output-based questions in JavaScript?
+
+The interviewer shows you a few lines of code and asks what they print, and then why. They check whether you know how the language behaves when nobody is running it for you. Hoisting, closures, `this`, type conversion and the order of promises come up again and again, because each has a rule that surprises people.
+
+### How should I answer one in an interview?
+
+Say the output, then the rule, in that order: "It prints 3 three times, because all three callbacks share one `var`." If you aren't sure, talk through the lines out loud. A careful trace with one slip is better than a lucky guess you can't explain. Expect "how would you fix it?" next.
+
+### Why does my browser show something different?
+
+Mostly it doesn't, but there are three reasons it can. The browser console formats arrays and objects its own way. It also prints an extra `undefined` after your code, which is the result of the last line and not part of the output. And if you paste a snippet into a module, it runs in strict mode, which changes the questions about `this`, undeclared names and frozen objects.
+
+### Is this quiz multiple choice?
+
+Yes. Each question has four choices, and the wrong ones are the answers people usually give. For a harder version, cover the choices and write the output down first.
+
+### Do I need to memorize these answers?
+
+No. Interviewers change the names and the numbers. Learn the rule behind each answer, then check that you can explain it without the code in front of you.
+
+## What to practice next
+
+- See the promise and timer queues move in the [event loop visualizer](/tools/javascript-event-loop-visualizer), then read [the event loop explained](/guides/javascript-event-loop).
+- Read up on the topic you missed most: [closures](/guides/javascript-closures), [equality](/guides/javascript-equality), [prototypes](/guides/javascript-prototypes) or [deep and shallow copies](/guides/javascript-deep-clone).
+- Repair two broken callbacks yourself in [Fix 'this'](/course/fix-this).
+- Go through the wider list of [JavaScript interview questions](/course/javascript-interview-questions), or write code for the [JavaScript coding questions](/topics/javascript).

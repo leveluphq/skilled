@@ -1,0 +1,110 @@
+Type a number and press Insert to watch it climb, or press Remove top to take the smallest value out. The tree and the array are the same heap, so the same colors move in both. Try Remove top a few times first: the values come out in sorted order, although the array never looks sorted.
+
+## How a heap fits in an array
+
+A heap is a binary tree with two rules. In a min heap, no child is smaller than its parent, so the smallest value is always at the top. And there are no gaps: every level is full before the next one starts, and the last level fills up from the left.
+
+Because there are no gaps, you don't need nodes and pointers. Read the tree row by row and write it into an array. Then a little arithmetic takes you from any index `i` to its family.
+
+<table>
+  <thead><tr><th>To find</th><th>Formula</th><th>For index 4</th></tr></thead>
+  <tbody>
+    <tr><td>Parent</td><td><code>(i - 1) / 2</code>, rounded down</td><td>1</td></tr>
+    <tr><td>Left child</td><td><code>2 * i + 1</code></td><td>9</td></tr>
+    <tr><td>Right child</td><td><code>2 * i + 2</code></td><td>10</td></tr>
+  </tbody>
+</table>
+
+Press any number in the tree or the array, and the tool works these out for it.
+
+## Insert into a heap (sift up)
+
+Put the new value in the first free spot, at the end of the array. Then compare it with its parent. In a min heap, swap them if the new value is smaller, and keep going until it isn't, or until it reaches the top.
+
+It only ever meets the values on its way up, one for each level. The rest of the heap isn't touched.
+
+## Remove the top (sift down)
+
+The top is the value you want, but taking it out leaves a hole. Fill it with the last value of the array, so the tree has no gap, and let that value sink. At each step, compare it with the smaller of its two children, and swap if that child is smaller.
+
+It has to be the smaller child. The one that moves up becomes the parent of the other, so it can't be bigger than it.
+
+## Heapify: turn an array into a heap
+
+Heapify takes numbers in any order and makes them a heap in place. Start at the last value that has a child, at index `n / 2 - 1` with the division rounded down, and let it sink. Then do the same for each index before it, back to the top. By the time you reach a value, both parts below it are heaps already.
+
+**Heapify takes O(n) time**, which surprises people, because sinking one value can take O(log n). But half of the values are at the bottom and don't sink at all. A quarter can sink one level at most, an eighth two levels, and so on. Added up, that's fewer than n swaps.
+
+## Change a value in a heap
+
+Press a number in the array to choose it, type a new value and press Change. If the value gets smaller in a min heap, it can only have to move up. If it gets bigger, it can only have to move down. You may see the first one called decrease-key. Some versions of Dijkstra's shortest path algorithm use it.
+
+## Min heap vs max heap
+
+They're the same structure with the comparison turned around. A max heap keeps the biggest value at the top, and no child is bigger than its parent. Switch between the two and look at the code: only the signs between two values change. The index formulas stay as they are.
+
+## Priority queue
+
+A priority queue is a queue where the most important item leaves first, no matter when it came in. A heap is the usual way to build one: Insert adds an item, and Remove top gives you the next one. Most languages have one ready.
+
+<table>
+  <thead><tr><th>Language</th><th>What to use</th><th>At the top</th></tr></thead>
+  <tbody>
+    <tr><td>Python</td><td><code>heapq</code></td><td>The smallest. Python 3.14 added <code>heappush_max</code> and <code>heappop_max</code> for a max heap.</td></tr>
+    <tr><td>Java</td><td><code>PriorityQueue</code></td><td>The smallest. Pass a <a href="/guides/java-priority-queue">comparator</a> to change that.</td></tr>
+    <tr><td>C++</td><td><code>std::priority_queue</code></td><td>The biggest. Use <code>std::greater</code> for the smallest.</td></tr>
+    <tr><td>JavaScript</td><td>Nothing built in</td><td>Write a small one yourself. The code beside the drawing is all you need.</td></tr>
+  </tbody>
+</table>
+
+## What to try
+
+1. **Race heapify against inserting.** In the min heap, press 15 down to 1. Heapify needs 11 swaps. Now press Insert one at a time with the same numbers: that takes 34. Both numbers are the most that fifteen values can ever need.
+2. **Look for the second smallest.** Press Random a few times and find the second smallest value. It's always at index 1 or 2, because only the top can be above it. The third smallest can already be a level lower.
+3. **Sort with a heap.** Keep pressing Remove top until the heap is empty, and read the row of values taken out. That's the idea behind heap sort, which you can [watch in the sorting visualizer](/tools/sorting-visualizer#heap).
+
+## Heap time complexity
+
+<table>
+  <thead><tr><th>Operation</th><th>Time</th><th>Why</th></tr></thead>
+  <tbody>
+    <tr><td>Look at the top</td><td>O(1)</td><td>It's at index 0</td></tr>
+    <tr><td>Insert</td><td>O(log n)</td><td>It climbs one level at a time</td></tr>
+    <tr><td>Remove the top</td><td>O(log n)</td><td>The last value sinks one level at a time</td></tr>
+    <tr><td>Change a value at a known index</td><td>O(log n)</td><td>It climbs or sinks</td></tr>
+    <tr><td>Heapify n values</td><td>O(n)</td><td>Most values hardly move</td></tr>
+    <tr><td>Find any other value</td><td>O(n)</td><td>The heap doesn't say which side it's on</td></tr>
+  </tbody>
+</table>
+
+A heap of n values takes O(n) space, and all of the operations work inside the array.
+
+## Questions people ask
+
+### Is a heap sorted?
+
+No. Each value is in order with its parent and its children, but two values on different sides of the tree can be in either order. You get sorted values by removing the top again and again.
+
+### What is the difference between a heap and a binary search tree?
+
+A [binary search tree](/tools/binary-search-tree-visualizer) puts smaller values on the left and bigger ones on the right, so it can find any value. A heap only orders parents and children, so all it can find quickly is the top. In return it's simpler, fits in a plain array, and never gets out of balance.
+
+### What is the difference between a heap and a priority queue?
+
+A priority queue is the job: always hand out the most important item. A heap is one way to do that job. A sorted list would do it too, but adding an item to it takes O(n).
+
+### Why do some books use 2i and 2i + 1 for the children?
+
+They start counting at index 1. Then the parent is at `i / 2`, rounded down. The tree is the same, and only the arithmetic moves by one. Code that counts from 0 needs the formulas on this page.
+
+### Is this the same heap as heap memory?
+
+No. The heap where a program keeps its objects is an area of memory. It only shares the name.
+
+## Where to go next
+
+- [Heaps and priority queues](/patterns/heaps-and-priority-queues) shows how to spot heap problems, with solutions such as the K largest values.
+- [Sorting algorithms](/course/sorting) compares heap sort with the others.
+- [Python collections](/reference/python-collections) has a short `heapq` reference.
+- [Merge two sorted lists](/course/combine-blockchains/walkthrough) grows into merging many lists, which is a job for a heap.
+- [Draw your own binary tree](/tools/binary-tree-visualizer) and check whether it's complete.

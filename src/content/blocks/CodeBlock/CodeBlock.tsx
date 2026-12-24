@@ -1,48 +1,22 @@
 import * as React from 'react';
-import { CodeSnippetGenerator, CodingLanguage } from 'utils/constants/lesson';
+import { CodeSnippetGenerator } from 'utils/constants/lesson';
 import { Container } from 'style/elements';
 import useCodingLanguage from 'components/hooks/useCodingLanguage';
-// import LanguageSelect from 'components/blocks/LanguageSelect';
-
-import {
-  // LanguageSelector,
-  CodeWrapper,
-} from './styles';
+import { CodeWrapper } from './styles';
 
 interface Props {
   code: CodeSnippetGenerator;
-  getLanguageUsed: (language: CodingLanguage) => CodingLanguage;
 }
 
+/**
+ * Code in the language chosen for the page. The page we send holds the JavaScript
+ * version, so search engines and people without scripts can read it too.
+ */
 const CodeBlock: React.FC<Props> = ({ code }) => {
   const { language } = useCodingLanguage();
-  const [isMounted, setIsMounted] = React.useState(false);
-
-  React.useEffect(() => {
-    setIsMounted(true);
-  }, []);
-
-  if (!isMounted) {
-    return (
-      <Container>
-        <CodeWrapper>
-          <pre className="language-javascript">
-            <code className="language-javascript">&nbsp;</code>
-          </pre>
-        </CodeWrapper>
-      </Container>
-    );
-  }
-
-  // const languageUsed = getLanguageUsed(language);
   return (
     <Container>
-      <CodeWrapper>
-        {code(language)}
-        {/* <LanguageSelector>
-          <LanguageSelect />
-        </LanguageSelector> */}
-      </CodeWrapper>
+      <CodeWrapper>{code(language)}</CodeWrapper>
     </Container>
   );
 };

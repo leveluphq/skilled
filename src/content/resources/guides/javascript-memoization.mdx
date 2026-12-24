@@ -1,85 +1,256 @@
-Memoization reuses a function result for a repeated call under a declared key policy. The key must include every input that can affect the result. Arguments alone are insufficient for a method whose result depends on its receiver, and a cached result can become stale if a referenced object changes. The implementation is small only after those choices are explicit.
-
-This synchronous memoizer keys calls by receiver identity and the complete ordered argument list. A trie of Maps avoids serializing arbitrary values into text. It caches falsy results and undefined, leaves synchronous exceptions uncached, and exposes a clear method. Object arguments are compared by identity, not by deep equality or a snapshot of their fields.
-
-## Use one map edge per argument
-
-The trie starts at a root node. The first edge represents the receiver, and each subsequent edge represents an argument in order. The terminal node stores whether a result exists and the result itself. Calls with `[1, 2]` and `[2, 1]` follow different paths, and calls with one argument and two arguments stop at different nodes.
+To memoize a function in JavaScript, wrap it in another function that keeps a cache. The wrapper turns the arguments into a key and looks the key up. If the answer is there, it returns it. If not, it runs the original function, saves the result and returns that. Calling it again with the same arguments then costs one lookup.
 
 ```javascript
 function memoize(fn) {
-  if (typeof fn !== 'function') throw new TypeError('Expected a function');
-  const node = () => ({ children: new Map(), hasValue: false, value: undefined });
-  let root = node();
-  function memoized(...args) {
-    let current = root;
-    for (const key of [this, ...args]) {
-      if (!current.children.has(key)) current.children.set(key, node());
-      current = current.children.get(key);
-    }
-    if (current.hasValue) return current.value;
+  const cache = new Map();
+
+  return function (...args) {
+    const key = JSON.stringify(args);
+    if (cache.has(key)) return cache.get(key);
+
     const result = fn.apply(this, args);
-    current.value = result;
-    current.hasValue = true;
+    cache.set(key, result);
     return result;
-  }
-  memoized.clear = () => { root = node(); };
-  return memoized;
+  };
 }
+
+let runs = 0;
+const square = memoize((n) => {
+  runs += 1;
+  return n * n;
+});
+
+console.log(square(4)); // 16
+console.log(square(4)); // 16
+console.log(runs); // 1
 ```
 
-## Separate presence from a truthy value
+The function ran once for two calls. This version is right for numbers, strings and plain data, and it's enough to solve [LeetCode 2623, Memoize](https://leetcode.com/problems/memoize/). The sections below cover what to change for other kinds of arguments.
 
-A function can legitimately return zero, false, an empty string, null, or undefined. Looking up a cached result with a truthiness test would run the function again for all those values. The explicit `hasValue` flag records successful completion independently of what value was returned.
+## How the memoize function works
 
-The flag is set only after the original function returns. A synchronous throw therefore leaves the terminal node without a result, and a later identical call tries again. A partially created trie path can remain, but it does not count as a cached result. Clearing replaces the root so the whole previous trie can become collectible when no other references retain it.
+`memoize` runs once. It creates the cache and returns the wrapper. The wrapper is what you call from then on, and it can still reach the cache because of a [closure](/guides/javascript-closures). Each memoized function gets its own cache.
 
-For a function that increments a counter and returns undefined, two identical calls should increment the counter only once. After clear, the next call should increment it again. That test establishes both the presence rule and the invalidation behavior without relying on an expensive sample function.
+<Steps title="Four calls to a memoized square function" frames={[
+  { text: 'square(4) turns its arguments into the key [4]. The cache is empty, so run the original function and store 16.', rows: [{ label: 'call', cells: ['square(4)'], on: [0] }, { label: 'cache', cells: ['[4] : 16'], on: [0] }], values: { runs: 1 } },
+  { text: 'square(5) has a different key. It is not in the cache, so run the function again and store 25.', rows: [{ label: 'call', cells: ['square(5)'], on: [0] }, { label: 'cache', cells: ['[4] : 16', '[5] : 25'], on: [1] }], values: { runs: 2 } },
+  { text: 'square(4) again. The key is there, so return 16 without running the function.', rows: [{ label: 'call', cells: ['square(4)'], on: [0] }, { label: 'cache', cells: ['[4] : 16', '[5] : 25'], done: [0] }], values: { runs: 2 } },
+  { text: 'square("4") passes a string. JSON keeps the quotes, so its key is different from the number 4 and it gets its own entry.', rows: [{ label: 'call', cells: ['square("4")'], on: [0] }, { label: 'cache', cells: ['[4] : 16', '[5] : 25', '["4"] : 16'], on: [2] }], values: { runs: 3 } }
+]} />
 
-## Explain Map equality and object identity
+Check the cache with `has`, and don't write `if (cache.get(key))`. A cached 0, `false`, empty string or `undefined` would look like a miss, and the function would run every time.
 
-Map uses SameValueZero key equality. NaN matches NaN, and positive and negative zero share a key. If the function distinguishes those zeros with Object.is or reciprocal arithmetic, this cache policy is too coarse. A key-normalization rule can represent negative zero with a dedicated sentinel when the application needs that distinction.
+## Memoize a recursive function
 
-Two separately allocated objects with equal fields are different keys. The same object is the same key even after one of its fields changes. A pure-looking function such as `record => record.score * 2` can therefore return a stale result after record.score changes. Use immutable objects, include a version value, invalidate explicitly, or choose a different cache boundary.
+Fibonacci is the classic example because the plain version solves the same small problems over and over. In this picture of `fib(7)`, every blue node is a value that has already been worked out somewhere to its left.
 
-JSON serialization does not solve arbitrary argument identity. It can lose distinctions, reject cycles, invoke serialization hooks, and equate separate objects with similar encodings. A textual key is appropriate when the application's input is deliberately a canonical serializable value. It should be a chosen contract, not an accidental shortcut.
+<Picture src="/images/memofib.png" alt="The tree of calls made by fib(7). Only the calls down the left side are new. Repeated calls, including the whole right half of the tree, are blue." width={1804} height={1182} credit="VisuAlgo" />
 
-## Include receiver-dependent state
-
-If a method reads this.factor, calls with two different receivers may produce different results for the same explicit arguments. This trie includes the receiver as its first key. Calling a detached function and calling it as a property can therefore occupy separate cache entries.
-
-The receiver itself may be mutable. Including its identity does not notice changes to this.factor. As with mutable object arguments, the caller must make a purity or invalidation promise. Binding the function can stabilize its receiver identity, but binding does not freeze the receiver's state or make an impure function safe to cache forever.
-
-## Treat promise caching as a separate policy
-
-The synchronous memoizer can store a promise object as an ordinary result. That deduplicates repeated calls while the promise is pending, but it also keeps a rejected promise indefinitely. Whether failure should be cached is an application decision. A temporary network failure usually needs different treatment from a stable negative lookup.
-
-A focused asynchronous memoizer below supports one argument and keys it by identity. It shares a pending call and removes a rejection so a later call can retry. It deliberately does not include a dynamic receiver; use it with a function whose result depends only on that argument and stable external configuration.
+With memoization, a blue node returns straight away and everything under it is skipped.
 
 ```javascript
-function memoizeAsyncOne(fn) {
-  if (typeof fn !== 'function') throw new TypeError('Expected a function');
-  const cache = new Map();
-  function memoized(key) {
-    if (cache.has(key)) return cache.get(key);
-    const pending = Promise.resolve().then(() => fn(key));
-    cache.set(key, pending);
-    pending.catch(() => {
-      if (cache.get(key) === pending) cache.delete(key);
-    });
-    return pending;
-  }
-  memoized.clear = () => cache.clear();
-  return memoized;
-}
+let calls = 0;
+const fib = memoize((n) => {
+  calls += 1;
+  return n < 2 ? n : fib(n - 1) + fib(n - 2);
+});
+
+console.log(fib(30)); // 832040
+console.log(calls); // 31
 ```
 
-The identity check before deletion prevents an older rejected call from deleting a newer entry created after clear. The scheduled call also converts a synchronous throw into a promise rejection. It does not abort active work when clearing; it removes only the cache's references and future lookup behavior.
+Without the cache, `fib(30)` makes 2,692,537 calls. With it, 31.
 
-## Bound retention and test invalidation
+The recursive calls have to go to the memoized `fib`. This version doesn't do that:
 
-Maps retain their keys and values. An unbounded cache over many distinct object arguments can retain large graphs. A WeakMap can help with object-key lifetimes, but primitive keys, eviction order, and mixed argument tries need additional design. A maximum-size cache or time-to-live policy is often easier to operate, provided its semantics are explicit.
+```javascript
+let slowCalls = 0;
+function slowFib(n) {
+  slowCalls += 1;
+  return n < 2 ? n : slowFib(n - 1) + slowFib(n - 2);
+}
 
-A cache hit with a arguments still traverses a + 1 trie edges, including the receiver. Lookup is therefore O(a) expected Map operations, rather than a universal O(1) call. The cache stores argument prefixes shared by previously observed calls and their completed results. Expiration needs a clock policy: expiring from request start, settlement, or last access gives different lifetimes for slow promises. When adding eviction, preserve the pending-promise identity check so an older completion cannot change the state of a newer entry.
+const wrapped = memoize(slowFib);
+wrapped(30);
 
-Test argument order, arity, object identity, receiver identity, falsy results, undefined, NaN, and the stated zero policy. Confirm that synchronous exceptions are retried. For the asynchronous version, assert that concurrent identical calls return the same promise, a rejection is evicted, and an old rejected promise cannot remove a newer cached one. Use the [retry guide](/guides/javascript-retry-backoff) when repeated failures need a budget rather than an implicit loop around a cached rejection.
+console.log(slowCalls); // 2692537
+```
+
+Only the outer call goes through the cache. Inside, `slowFib` keeps calling itself. [The memoization lesson](/course/memoization) takes this idea into dynamic programming.
+
+## Choose the cache key
+
+A wrong key gives wrong answers, so this is the part worth thinking about. `JSON.stringify` turns some different values into the same text:
+
+```javascript
+const isUndefined = memoize((value) => value === undefined);
+
+console.log(isUndefined(undefined)); // true
+console.log(isUndefined(null)); // true
+```
+
+The second answer should be `false`. Both calls had the key `[null]`, so the second one got the first one's result.
+
+<table>
+  <thead><tr><th>Arguments</th><th>What `JSON.stringify(args)` does</th></tr></thead>
+  <tbody>
+    <tr><td>Numbers, strings, booleans, plain arrays</td><td>Works. `1` and `'1'` get different keys.</td></tr>
+    <tr><td>`undefined`, `null`, `NaN`, `Infinity`, functions, symbols</td><td>All become `[null]`, so they share an answer</td></tr>
+    <tr><td>Any `Map`, `Set` or `RegExp`</td><td>All become `[{}]`, so they share an answer</td></tr>
+    <tr><td>`{ a: 1, b: 2 }` and `{ b: 2, a: 1 }`</td><td>Different keys. The answer is right, but the work is done twice.</td></tr>
+    <tr><td>`BigInt`, or an object that contains itself</td><td>Throws a `TypeError`</td></tr>
+  </tbody>
+</table>
+
+If one of these can reach your function, pick another key:
+
+- **One simple argument:** use the argument itself, `cache.get(arg)`. It's the fastest, and a `Map` tells `undefined`, `null` and `NaN` apart.
+- **An object with an ID:** use the ID. Many libraries let you pass a function for this, such as `(user) => user.id`.
+- **Anything else:** compare each argument the way `===` does, which the next version does.
+
+### Memoize by reference
+
+This handles any number of arguments of any type. It uses one `Map` per argument, nested inside each other. The first argument leads to a map of second arguments, and so on. The result sits at the end of the path, under a symbol that no argument can match.
+
+```javascript
+function memoizeByReference(fn) {
+  const root = new Map();
+  const RESULT = Symbol('result');
+
+  return function (...args) {
+    let node = root;
+    for (const arg of args) {
+      if (!node.has(arg)) node.set(arg, new Map());
+      node = node.get(arg);
+    }
+    if (!node.has(RESULT)) node.set(RESULT, fn.apply(this, args));
+    return node.get(RESULT);
+  };
+}
+
+let fullNameRuns = 0;
+const fullName = memoizeByReference((user) => {
+  fullNameRuns += 1;
+  return `${user.first} ${user.last}`;
+});
+
+const ada = { first: 'Ada', last: 'Lovelace' };
+fullName(ada);
+fullName(ada);
+console.log(fullNameRuns); // 1
+
+fullName({ first: 'Ada', last: 'Lovelace' });
+console.log(fullNameRuns); // 2
+```
+
+The last call passed a new object with the same contents, and that counts as a different argument. This is what [LeetCode 2630, Memoize II](https://leetcode.com/problems/memoize-ii/), asks for. It also means that if you change `ada.last`, you still get the old name back, so use it with objects you don't modify.
+
+If the function takes exactly one object, use a `WeakMap` as the cache. It lets JavaScript free an entry once nothing else uses that object.
+
+## Memoize an async function
+
+Store the promise, not the value it resolves to. Two calls that arrive close together then share one request. If the request fails, remove it from the cache, or every later call gets the same old error.
+
+```javascript
+function memoizeAsync(fn) {
+  const cache = new Map();
+
+  return (id) => {
+    if (cache.has(id)) return cache.get(id);
+
+    const promise = fn(id).catch((error) => {
+      cache.delete(id);
+      throw error;
+    });
+    cache.set(id, promise);
+    return promise;
+  };
+}
+
+let requests = 0;
+const loadUser = memoizeAsync(async (id) => {
+  requests += 1;
+  if (requests === 1) throw new Error('network down');
+  return { id, name: 'Ada' };
+});
+
+const failed = await loadUser(7).catch((error) => error.message);
+console.log(failed); // network down
+
+const [first, second] = await Promise.all([loadUser(7), loadUser(7)]);
+console.log(first === second); // true
+console.log(requests); // 2
+```
+
+The first request failed and was forgotten. The next two calls shared the second request. This cache never expires, so add a time limit if the data on the server can change.
+
+## Limit the cache size
+
+A `Map` keeps everything you put in it. If the arguments keep changing, the cache keeps growing. A simple fix is to remove the entry that has gone unused the longest. A `Map` remembers the order in which keys were added, so moving a key to the end each time it's used leaves the oldest one at the front.
+
+```javascript
+function memoizeRecent(fn, limit) {
+  const cache = new Map();
+
+  return (key) => {
+    const known = cache.has(key);
+    const value = known ? cache.get(key) : fn(key);
+
+    cache.delete(key);
+    cache.set(key, value);
+    if (cache.size > limit) cache.delete(cache.keys().next().value);
+    return value;
+  };
+}
+
+const worked = [];
+const double = memoizeRecent((n) => {
+  worked.push(n);
+  return n * 2;
+}, 2);
+
+double(1);
+double(2);
+double(1);
+double(3);
+double(1);
+double(2);
+console.log(worked); // [ 1, 2, 3, 2 ]
+```
+
+With room for two results, adding 3 pushed out 2, because 1 had been used more recently. This is an LRU cache, short for least recently used. Building one is [LeetCode 146](https://leetcode.com/problems/lru-cache/).
+
+## When not to memoize
+
+- **The function isn't pure.** It has to give the same output for the same input and change nothing else. Don't memoize something that reads the clock, a random number or a variable that changes.
+- **The function is cheap.** A million calls to `a + b` took about 4 ms in Node 24. The memoized version took about 80 ms, because building the key costs more than adding.
+- **Arguments rarely repeat.** You pay for the memory and never get a hit.
+- **The function is a method that reads `this`.** The key doesn't include `this`, so two objects would share answers.
+- **Callers change the result.** Everyone gets the same object back. If one caller pushes to a cached array, the next caller sees the extra item.
+
+Also make sure you call `memoize` once, outside the code that uses it. If you call it inside a loop or a request handler, you get a new empty cache each time.
+
+## Questions people ask
+
+### What is the difference between memoization and caching?
+
+Caching means keeping any result so you don't have to fetch or compute it again, such as a web page or a database query. Memoization is caching the return value of a function, using its arguments as the key.
+
+### Is React's useMemo the same as a memoize function?
+
+It's a smaller version of it. `useMemo` belongs to one component and reuses only the result from the last render, as long as the dependencies are the same. A `memoize` function remembers every set of arguments, and works outside React.
+
+### Does lodash memoize handle several arguments?
+
+Not by default. `_.memoize` uses only the first argument as the key, so after `add(1, 2)`, a memoized `add(1, 5)` returns 3. Pass a second function that builds a key from all the arguments: `_.memoize(add, (...args) => JSON.stringify(args))`.
+
+### What is the time and space complexity?
+
+A repeated call costs the time to build the key and look it up. With `JSON.stringify`, that grows with the size of the arguments. The cache takes space for every different set of arguments you've used. For `fib(n)`, that turns exponential time into O(n) time and O(n) space.
+
+## What to practice next
+
+- [Climbing stairs](/course/three-moves/walkthrough), [coin change](/course/vending-machine/walkthrough) and [house robber](/course/steal-packages/walkthrough) are all solved by memoizing a recursive function.
+- [Top-down vs. bottom-up](/course/bottom-up-vs-top-down) compares memoization with filling in a table.
+- [The recursion visualizer](/tools/recursion-visualizer#memo) shows which calls a memo skips.
+- [Currying](/guides/javascript-currying) and [debounce](/course/debounce) are two more functions that wrap a function.

@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="binary-tree-max-depth" answer={"Keep a stack of pairs: a node and its depth. Start with the root at depth 0. Pop a pair, update the largest depth seen, and push the node's children one level deeper. This lesson counts edges, so a single node has depth 0 and an empty tree has depth -1. If your problem counts nodes instead, as LeetCode does, add 1. It takes O(n) time."} />;
+  return <WatchPage slug="binary-tree-max-depth" answer={"The depth of a tree is 1 plus the depth of its deeper side, so a short recursive function solves it. An empty tree returns 0 if you count nodes, as LeetCode does, or -1 if you count edges, as this course does. You can also use a loop: keep a stack of nodes with their depths and remember the largest depth you see. Both take O(n) time, and O(h) space for a tree of height h."} />;
 }

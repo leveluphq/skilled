@@ -1,10 +1,12 @@
 {/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
 
-Return the sum of the decimal digits of a nonnegative integer. For 4096, the result is 4 + 0 + 9 + 6 = 19. Zero returns zero. The solution extracts the last digit and recurses on the remaining prefix, giving a small example of how a recursive return value combines with work from the current call.
+You are given a whole number that isn't negative. Add up its digits. For 123 the answer is 6, because 1 + 2 + 3 = 6. For 5510 it's 11, and for 0 it's 0.
+
+There is one rule: you can't convert the number to a string or any other type. That means you have to get the digits out with arithmetic, and recursion is a neat way to do it.
 
 ## Short answer
 
-The last digit of a whole number is the remainder after dividing by 10, and integer division by 10 removes it. So the sum of digits is the last digit plus the sum of digits of the rest, and the sum for 0 is 0. For 123 that is 3 + 2 + 1 = 6. There is one call per digit, so a number with d digits takes O(d) time and O(d) stack space.
+The last digit of a number is `n % 10`, and dividing by 10 and rounding down removes it. So the sum of the digits is the last digit plus the sum of the digits of what's left. Stop when the number is 0 and return 0. For 123 that's 3 + 2 + 1 = 6. A number with d digits takes O(d) time, and O(d) space for the calls that are waiting. A loop does the same work in O(1) space.
 
 <NextSteps />
 
@@ -33,7 +35,7 @@ def sum_digits(number):
 	return ones_place_value + sum_of_remaining_items
 ```
 
-Integer floor division removes the final digit. Python’s unbounded integers allow wider inputs, but recursion depth still grows with their digit count.
+Use `//` and not `/`, which gives a decimal. Python stops at about 1,000 nested calls, so a number with 1,000 digits needs a loop.
 
 </LanguagePanel>
 
@@ -62,7 +64,7 @@ class Solution {
 }
 ```
 
-Integer division by ten truncates nonnegative input as required. The zero base case stops before another recursive call.
+Dividing two `int` values drops the remainder. An `int` holds at most 2,147,483,647, so use `long` for anything larger.
 
 </LanguagePanel>
 
@@ -92,7 +94,7 @@ public:
 };
 ```
 
-The `%` remainder supplies one digit, and integer division supplies the prefix. The nonnegative precondition avoids signed-remainder ambiguity.
+Dividing two `int` values drops the remainder. Use `long long` for numbers that don't fit in an `int`.
 
 </LanguagePanel>
 
@@ -119,7 +121,7 @@ const sumDigits = (number) => {
 }
 ```
 
-`Math.floor(number / 10)` removes the final digit. Ordinary division alone would leave fractions and break the nonnegative-integer recurrence.
+`123 / 10` is 12.3 in JavaScript, so `Math.floor` is needed to drop the decimal part.
 
 </LanguagePanel>
 
@@ -146,7 +148,7 @@ const sumDigits = (number: number): number => {
 }
 ```
 
-The number annotation permits fractions, so the lesson’s integer precondition still matters. The explicit floor makes each recursive argument smaller.
+The type `number` includes decimals, so the compiler won't warn you if you leave out `Math.floor`.
 
 </LanguagePanel>
 
@@ -175,7 +177,7 @@ public class Solution {
 }
 ```
 
-The integer parameter keeps division integral. Add the current remainder to the returned suffix sum rather than overwriting either contribution.
+Dividing two `int` values drops the remainder, so no rounding is needed. Use `long` for larger numbers.
 
 </LanguagePanel>
 
@@ -200,7 +202,7 @@ func sumDigits(number int) int {
 }
 ```
 
-Integer division and remainder provide the two recurrence terms. The recursive result combines with the current digit after the call returns.
+Dividing two `int` values drops the remainder, so no rounding is needed. An `int` is 64 bits on most machines today, so it holds up to 19 digits.
 
 </LanguagePanel>
 
@@ -229,7 +231,7 @@ class Solution {
 }
 ```
 
-Int division removes one decimal digit for nonnegative input. The zero return is both the stopping rule and additive identity.
+Dividing two `Int` values drops the remainder. Use `Long` for numbers above 2,147,483,647.
 
 </LanguagePanel>
 
@@ -258,7 +260,7 @@ class Solution {
 }
 ```
 
-Swift Int division gives the remaining prefix directly. Negative-number extensions need a deliberate magnitude policy before using the recurrence.
+The `_` before `n` means you call this as `sumDigits(123)`, with no label. Dividing two `Int` values drops the remainder.
 
 </LanguagePanel>
 
@@ -287,38 +289,318 @@ impl Solution {
 }
 ```
 
-The associated function calls itself through `Solution`. Its i32 input bounds recursion depth, while the zero case closes the recurrence.
+This function has no `self`, so it calls itself as `Self::sum_digits`. An `i32` holds at most 2,147,483,647, so use `u64` for larger numbers.
 
 </LanguagePanel>
 
 </LanguageTabs>
 
-## Split off one decimal digit
+## How to solve Sum of Digits with recursion
 
-For a nonnegative integer x, `x % 10` is its final decimal digit. Integer division by ten removes that digit. In languages where ordinary division produces a fraction, apply an explicit floor or use the integer-division operator. The quotient must be a smaller whole number for the recursion to make progress.
+The first challenge is to separate the digits. You can't loop over a number the way you loop over an array.
 
-The recurrence is `sum(x) = x % 10 + sum(floor(x / 10))`, with `sum(0) = 0`. Each call contributes one digit. Internal zero digits contribute zero, but still disappear from the quotient on the next step. They must not cause an early return for the entire number.
+Look at what a number is made of:
 
-## Trace calls and returns separately
+```text
+6321 = 6000 + 300 + 20 + 1
+```
 
-Calling the function on 4096 extracts 6 and asks for the sum of 409. That call extracts 9 and asks for 40. Next comes 0 with remainder 4, then 4 with remainder 0. The zero input returns immediately. The pending calls then return 4, 4, 13, and finally 19.
+The 1 is already in the ones place, so you can add it right away. The 2 is in the tens place, so divide 20 by 10. The 3 needs two divisions by 10, and the 6 needs three. Every digit can be moved to the ones place by dividing by 10 enough times.
 
-The forward call sequence shows that the problem gets smaller. The return sequence shows how the complete answer is rebuilt. Returning only the recursive result would discard the current digit. Returning only the last digit would stop after the first extraction. Write both pieces of the recurrence before translating it into code.
+To read the digit in the ones place, use `% 10`. The `%` operator gives you the remainder after a division, and the remainder after dividing by 10 is always the last digit:
 
-## Choose a base case that terminates
+```text
+6321 % 10 = 1
+ 632 % 10 = 2
+  63 % 10 = 3
+   6 % 10 = 6
+```
 
-The zero case has no remaining digits to process, so its contribution is zero. Every positive nonnegative integer becomes zero after finitely many integer divisions by ten. This establishes termination. The digit decomposition also establishes correctness: the recurrence adds the final digit to the correct sum of all earlier digits.
+To remove the last digit, divide by 10 and drop the decimal part: 6321 becomes 632. In Java, C++ and most typed languages, dividing two integers already does that. In Python use `//`, and in JavaScript use `Math.floor(n / 10)`.
 
-Negative input is outside this lesson's contract. Remainder signs and division rounding differ across languages, so extending the same expression blindly can produce a negative result or an unexpected recursion path. A generalized function should define whether it sums the magnitude's digits, and handle the minimum signed integer without overflowing when taking its absolute value.
+Now look at the problem again. The sum of the digits of 6321 is 1 plus the sum of the digits of 632. The second part is the same question with a smaller number, which is what recursion is for:
 
-## Count digits rather than numeric magnitude
+```text
+sumDigits(n) = n % 10 + sumDigits(n / 10)
+```
 
-For d decimal digits, the function takes O(d) arithmetic steps and O(d) recursive frames. For positive x, d grows as O(log x), but expressing the bound in digits also handles zero cleanly. Bounded machine integers cap d at a small constant; the digit-based explanation still describes the algorithm more usefully.
+You also need to know when to stop. After the last digit is removed, the number is 0. There is nothing left to add, so return 0. This is the **base case**, and every recursive function needs one.
 
-An iterative version keeps a running sum, repeatedly adds the remainder, and replaces the number with its quotient until it reaches zero. It uses O(1) auxiliary state. A string-based solution is another useful reference, but it allocates or traverses a decimal representation and should state that representation cost.
+<Steps title="sumDigits(6321), call by call" frames={[
+  { text: 'The last digit of 6321 is 1. This call has to wait for the sum of 632 before it can add its 1.', rows: [{ label: 'Calls', cells: ['1 + sum(632)'], on: [0] }], values: { n: 6321, 'last digit': 1 } },
+  { text: 'The last digit of 632 is 2. This call waits for the sum of 63.', rows: [{ label: 'Calls', cells: ['1 + sum(632)', '2 + sum(63)'], on: [1] }], values: { n: 632, 'last digit': 2 } },
+  { text: 'The last digit of 63 is 3. This call waits for the sum of 6.', rows: [{ label: 'Calls', cells: ['1 + sum(632)', '2 + sum(63)', '3 + sum(6)'], on: [2] }], values: { n: 63, 'last digit': 3 } },
+  { text: 'The last digit of 6 is 6. This call waits for the sum of 0.', rows: [{ label: 'Calls', cells: ['1 + sum(632)', '2 + sum(63)', '3 + sum(6)', '6 + sum(0)'], on: [3] }], values: { n: 6, 'last digit': 6 } },
+  { text: 'The number is 0, so there are no digits left. This is the base case, and it returns 0 without calling again.', rows: [{ label: 'Calls', cells: ['1 + sum(632)', '2 + sum(63)', '3 + sum(6)', '6 + sum(0)', '0'], on: [4] }], values: { n: 0, returns: 0 } },
+  { text: 'Now the waiting calls finish, starting with the newest. 6 + 0 is 6, so this call returns 6.', rows: [{ label: 'Calls', cells: ['1 + sum(632)', '2 + sum(63)', '3 + sum(6)', '6 + 0'], on: [3] }], values: { n: 6, returns: 6 } },
+  { text: '3 + 6 is 9, so this call returns 9.', rows: [{ label: 'Calls', cells: ['1 + sum(632)', '2 + sum(63)', '3 + 6'], on: [2] }], values: { n: 63, returns: 9 } },
+  { text: '2 + 9 is 11, so this call returns 11.', rows: [{ label: 'Calls', cells: ['1 + sum(632)', '2 + 9'], on: [1] }], values: { n: 632, returns: 11 } },
+  { text: '1 + 11 is 12, so the first call returns 12. That is the sum of the digits of 6321.', rows: [{ label: 'Calls', cells: ['1 + 11'], done: [0] }], values: { n: 6321, returns: 12 } }
+]} />
 
-## Test extraction and reconstruction
+## Short recursive version
 
-Use 0, every single digit, a power of ten, repeated nines, and numbers with internal zeros. For 1000, the result is one, and for 9090 it is eighteen. These expose implementations that stop at the first zero digit or accidentally count the number of digits instead of their values.
+Once you're comfortable with the idea, the whole function is a base case and one line.
 
-Compare many inputs with a string-based oracle that sums their decimal characters. As a follow-up, use an arbitrary base b: take remainder b and integer-divide by b at each step. The base must exceed one. Summing digits repeatedly until one digit remains is a different task, often called a digital root, and requires an additional rule beyond this single traversal.
+<CodeTabs name="short-recursion">
+
+```python
+class Solution:
+    def sumDigits(self, n: int) -> int:
+        if n == 0:
+            return 0
+        return n % 10 + self.sumDigits(n // 10)
+```
+
+```java
+class Solution {
+    public int sumDigits(int n) {
+        if (n == 0) {
+            return 0;
+        }
+        return n % 10 + sumDigits(n / 10);
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    int sumDigits(int n) {
+        if (n == 0) {
+            return 0;
+        }
+        return n % 10 + sumDigits(n / 10);
+    }
+};
+```
+
+```javascript
+function sumDigits(n) {
+  if (n === 0) return 0;
+  return (n % 10) + sumDigits(Math.floor(n / 10));
+}
+```
+
+</CodeTabs>
+
+You will also see `if (n < 10) return n` as the base case. It gives the same answers and saves one call, because a single digit is its own sum.
+
+## Sum of digits with a loop
+
+A `while` loop uses the same two steps. Add the last digit to a total, remove it, and repeat until the number is 0. There are no waiting calls, so it uses a fixed amount of memory.
+
+<CodeTabs name="loop">
+
+```python
+class Solution:
+    def sumDigits(self, n: int) -> int:
+        total = 0
+        while n > 0:
+            total += n % 10
+            n //= 10
+        return total
+```
+
+```java
+class Solution {
+    public int sumDigits(int n) {
+        int total = 0;
+        while (n > 0) {
+            total += n % 10;
+            n /= 10;
+        }
+        return total;
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    int sumDigits(int n) {
+        int total = 0;
+        while (n > 0) {
+            total += n % 10;
+            n /= 10;
+        }
+        return total;
+    }
+};
+```
+
+```javascript
+function sumDigits(n) {
+  let total = 0;
+  while (n > 0) {
+    total += n % 10;
+    n = Math.floor(n / 10);
+  }
+  return total;
+}
+```
+
+</CodeTabs>
+
+## Sum of digits by converting to a string
+
+This breaks the rule in this problem, but it's a common way to do it in everyday code. Turn the number into text, then turn each character back into a digit.
+
+<CodeTabs name="string">
+
+```python
+class Solution:
+    def sumDigits(self, n: int) -> int:
+        return sum(int(digit) for digit in str(n))
+```
+
+```java
+class Solution {
+    public int sumDigits(int n) {
+        int total = 0;
+        for (char digit : String.valueOf(n).toCharArray()) {
+            total += digit - '0';
+        }
+        return total;
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    int sumDigits(int n) {
+        int total = 0;
+        for (char digit : to_string(n)) {
+            total += digit - '0';
+        }
+        return total;
+    }
+};
+```
+
+```javascript
+function sumDigits(n) {
+  let total = 0;
+  for (const digit of String(n)) total += Number(digit);
+  return total;
+}
+```
+
+</CodeTabs>
+
+In Java and C++, a `char` holds a character code. The code for `'7'` is 55, so subtract `'0'`, which is 48, to get the digit 7.
+
+## Add digits until one is left (LeetCode 258)
+
+A common follow-up asks you to keep going. The digits of 6321 add up to 12, and 1 + 2 = 3, so the answer is 3. This final digit is called the digital root.
+
+You could call `sumDigits` again and again until the result is below 10. There's also a shortcut that needs no loop:
+
+<CodeTabs name="add-digits">
+
+```python
+class Solution:
+    def addDigits(self, num: int) -> int:
+        if num == 0:
+            return 0
+        return 1 + (num - 1) % 9
+```
+
+```java
+class Solution {
+    public int addDigits(int num) {
+        if (num == 0) {
+            return 0;
+        }
+        return 1 + (num - 1) % 9;
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    int addDigits(int num) {
+        if (num == 0) {
+            return 0;
+        }
+        return 1 + (num - 1) % 9;
+    }
+};
+```
+
+```javascript
+function addDigits(num) {
+  if (num === 0) return 0;
+  return 1 + ((num - 1) % 9);
+}
+```
+
+</CodeTabs>
+
+It works because 10, 100 and 1000 are each one more than a multiple of 9. So replacing 300 with 3 takes away a multiple of 9, and the remainder after dividing by 9 never changes, no matter how many times you add the digits. Subtracting 1 first and adding it back makes multiples of 9 give 9 instead of 0.
+
+## Time and space complexity
+
+Call the number of digits d.
+
+<table>
+  <thead><tr><th>Approach</th><th>Time</th><th>Extra space</th><th>Use it when</th></tr></thead>
+  <tbody>
+    <tr><td>Recursion</td><td>O(d)</td><td>O(d) call stack</td><td>You're asked for recursion, or you're learning it</td></tr>
+    <tr><td>Loop</td><td>O(d)</td><td>O(1)</td><td>You can choose, and you want the least memory</td></tr>
+    <tr><td>String</td><td>O(d)</td><td>O(d) for the text</td><td>Converting is allowed and short code matters most</td></tr>
+    <tr><td>Digital root formula</td><td>O(1)</td><td>O(1)</td><td>You need the single digit from LeetCode 258</td></tr>
+  </tbody>
+</table>
+
+There is one call for each digit, plus one for the base case. Each call waits on the call stack until the calls after it finish, so recursion needs space for all of them.
+
+The size of the number itself matters much less than you'd expect. The largest 64-bit number, 18,446,744,073,709,551,615, has only 20 digits.
+
+You may also see this written as O(log n), where n is the number itself. Both are right. A number n has about log₁₀(n) digits, so making n ten times larger adds just one more call.
+
+## Common mistakes
+
+- **Leaving out the base case.** Without it, the function keeps calling itself with 0 until the program crashes.
+- **Dividing without rounding down.** In Python and JavaScript, `/` gives 12.3 for 123 / 10. The function then adds up fractions and returns about 6.67 for 123.
+- **Stopping at a 0 in the middle.** Check whether the whole number is 0, not whether the last digit is. If you stop when `n % 10` is 0, then 50201 gives 1 when it should give 8.
+- **Forgetting to add the current digit.** `return sumDigits(n / 10)` throws away every digit and always returns 0.
+- **Using a very large number in JavaScript.** Whole numbers above 9,007,199,254,740,991 can't all be stored exactly, so the last digits may be wrong before you start. Use a `BigInt`, with `n % 10n`, `n / 10n` and `0n` in the base case.
+
+## Questions people ask
+
+### Is it better to use recursion or a loop?
+
+The loop uses less memory and can't run out of call stack, so it's the safer choice in real code. Recursion is worth learning here because each step is so small. With ordinary integers the stack is never a problem, since there are 20 digits at most. Python has no limit on the size of an integer, and it stops at about 1,000 nested calls, so a number with 1,000 digits needs the loop.
+
+### How do I write sum of digits with recursion in C?
+
+It's the same function without the class:
+
+```c
+int sum_digits(int n) {
+    if (n == 0) {
+        return 0;
+    }
+    return n % 10 + sum_digits(n / 10);
+}
+```
+
+Use `long long` or `unsigned long long` for `n` if the number doesn't fit in an `int`.
+
+### What happens with negative numbers?
+
+It depends on the language. In C, C++, Java, C#, Go, Kotlin, Swift and Rust, the remainder keeps the minus sign, so -123 gives -6. In Python, and in JavaScript with `Math.floor`, rounding down turns -1 into -1 again, so the recursive version never reaches 0 and runs out of call stack. Take the absolute value first if you want 6.
+
+### How do I add the digits in another base?
+
+Replace 10 with the base. For binary, `n % 2` reads the last bit and `n / 2` removes it, so the sum tells you how many 1 bits the number has. LeetCode 1837, Sum of Digits in Base K, is this problem with any base from 2 to 10.
+
+## What to practice next
+
+- [Recursion](/course/recursion) explains base cases and the call stack from the start.
+- [Maximum Depth of a Binary Tree](/course/binary-tree-max-depth/walkthrough) is the next step up, where each call combines two smaller answers.
+- [Permutations](/course/generate-all-permutations/walkthrough) uses recursion to try every choice.
+- [The recursion visualizer](/tools/recursion-visualizer) shows the call stack grow and shrink one step at a time.

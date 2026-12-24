@@ -1,0 +1,52 @@
+{
+  "method": "hasExitPath",
+  "pythonNames": { "hasExitPath": "has_exit_path" },
+  "params": ["int[][]"],
+  "returns": "bool",
+  "cases": [
+    { "args": [[]], "expected": false },
+    { "args": [[[]]], "expected": false },
+    { "args": [[[2]]], "expected": true },
+    { "args": [[[0]]], "expected": false },
+    { "args": [[[1, 2]]], "expected": false },
+    { "args": [[[1, 0], [0, 2]]], "expected": false },
+    { "args": [[[0, 0, 1], [1, 0, 2]]], "expected": true },
+    { "args": [[[0, 0, 0, 0], [0, 0, 1, 0], [1, 1, 0, 2]]], "expected": true },
+    { "args": [[[0, 0, 0], [0, 0, 1], [0, 0, 1], [1, 0, 2]]], "expected": true },
+    { "args": [[[0, 0, 0, 0], [1, 0, 0, 1], [2, 1, 0, 0]]], "expected": false },
+    { "args": [[[0, 0, 0, 1, 1, 1], [1, 0, 0, 0, 0, 1], [1, 0, 1, 0, 0, 1], [1, 0, 0, 0, 1, 1], [1, 0, 0, 0, 2, 1], [1, 1, 0, 1, 1, 1]]], "expected": true },
+    { "args": [[[0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 1, 1], [0, 0, 0, 0, 1, 2]]], "expected": false },
+    { "args": [[[0, 1, 0, 2], [0, 1, 0, 1], [0, 0, 0, 1]]], "expected": false },
+    { "args": [[[0, 0, 0, 2]]], "expected": true },
+    { "args": [[[0], [0], [2]]], "expected": true },
+    { "args": [[[0], [1], [2]]], "expected": false },
+    { "args": [[[0, 1, 1, 0, 0], [0, 1, 1, 1, 0], [0, 0, 0, 0, 0], [1, 1, 0, 1, 0], [0, 0, 2, 1, 0], [0, 0, 0, 1, 0]]], "expected": true }
+  ],
+  "solutions": {
+    "path": {
+      "method": "pathWithObstacles",
+      "returns": "int[][]",
+      "cases": [
+        { "args": [[[0, 0, 0], [0, 1, 0], [0, 0, 0]]], "expected": [[0, 0], [1, 0], [2, 0], [2, 1], [2, 2]] },
+        { "args": [[[0]]], "expected": [[0, 0]] },
+        { "args": [[[1]]], "expected": [] },
+        { "args": [[[0, 1]]], "expected": [] },
+        { "args": [[[0, 1], [1, 0]]], "expected": [] },
+        { "args": [[[0, 0, 0], [0, 0, 1], [1, 0, 0]]], "expected": [[0, 0], [1, 0], [1, 1], [2, 1], [2, 2]] },
+        { "args": [[[0, 0, 0, 0], [0, 0, 1, 0], [1, 1, 0, 0]]], "expected": [[0, 0], [0, 1], [0, 2], [0, 3], [1, 3], [2, 3]] }
+      ]
+    },
+    "count-paths": {
+      "method": "uniquePathsWithObstacles",
+      "returns": "int",
+      "cases": [
+        { "args": [[[0, 0, 0], [0, 1, 0], [0, 0, 0]]], "expected": 2 },
+        { "args": [[[0, 1], [0, 0]]], "expected": 1 },
+        { "args": [[[1]]], "expected": 0 },
+        { "args": [[[0]]], "expected": 1 },
+        { "args": [[[0, 0], [0, 1]]], "expected": 0 },
+        { "args": [[[0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0]]], "expected": 252 }
+      ]
+    }
+  }
+}

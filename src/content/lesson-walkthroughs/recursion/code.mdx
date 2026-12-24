@@ -1,0 +1,147 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+## Recursive factorial in 10 languages
+
+<LanguageTabs>
+
+<LanguagePanel language="python">
+
+```python
+def factorial(n: int) -> int:
+    if n == 0:
+        return 1
+    return n * factorial(n - 1)
+```
+
+Python's integers don't overflow, so `factorial(100)` is exact. The limit is depth: at about 1,000 nested calls, Python raises `RecursionError`.
+
+</LanguagePanel>
+
+<LanguagePanel language="java">
+
+```java
+import java.util.*;
+
+class FactorialExample {
+static int factorial(int n) {
+    if (n == 0) return 1;
+    return n * factorial(n - 1);
+}
+}
+```
+
+An `int` can hold up to 12!. From `factorial(13)` on, the result overflows without an error, so use `long` (up to 20!) or `BigInteger`.
+
+</LanguagePanel>
+
+<LanguagePanel language="cpp">
+
+```cpp
+int factorial(int n) {
+    if (n == 0) return 1;
+    return n * factorial(n - 1);
+}
+```
+
+A 32-bit `int` can hold up to 12!. Going past that is undefined behavior in C++, so use `long long`, which is good up to 20!.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function factorial(n) {
+    if (n === 0)
+        return 1;
+    return n * factorial(n - 1);
+}
+```
+
+Results are exact up to `factorial(18)`. After that they pass `Number.MAX_SAFE_INTEGER`, so use `BigInt`. A negative number never reaches 0, and in Chrome and Node.js it ends in `RangeError: Maximum call stack size exceeded`.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function factorial(n: number): number {
+  if (n === 0) return 1;
+  return n * factorial(n - 1);
+}
+```
+
+The `number` type also allows -1 and 2.5. Neither one ever equals 0 on the way down, so both would recurse until the stack overflows. Check the input first.
+
+</LanguagePanel>
+
+<LanguagePanel language="csharp">
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+public static class FactorialExample {
+public static int Factorial(int n) {
+    if (n == 0) return 1;
+    return n * Factorial(n - 1);
+}
+}
+```
+
+An `int` can hold up to 12!. C# wraps around without an error by default, so use `long`, `BigInteger`, or a `checked` block for larger inputs.
+
+</LanguagePanel>
+
+<LanguagePanel language="go">
+
+```go
+func Factorial(n int) int {
+    if n == 0 { return 1 }
+    return n * Factorial(n-1)
+}
+```
+
+Go grows the stack as it's needed, so recursion can go much deeper than in most languages. Every waiting call still takes memory.
+
+</LanguagePanel>
+
+<LanguagePanel language="kotlin">
+
+```kotlin
+fun factorial(n: Int): Int {
+    if (n == 0) return 1
+    return n * factorial(n - 1)
+}
+```
+
+An `Int` can hold up to 12!. Kotlin can turn a function marked `tailrec` into a loop, but not this one, because it still has to multiply after the recursive call returns.
+
+</LanguagePanel>
+
+<LanguagePanel language="swift">
+
+```swift
+func factorial(_ n: Int) -> Int {
+    if n == 0 { return 1 }
+    return n * factorial(n - 1)
+}
+```
+
+Swift stops the program when a number overflows, so `factorial(21)` crashes instead of returning a wrong answer. `Int` is 64 bits on Macs and iPhones, which is enough for 20!.
+
+</LanguagePanel>
+
+<LanguagePanel language="rust">
+
+```rust
+fn factorial(n: i32) -> i32 {
+    if n == 0 { return 1; }
+    n * factorial(n - 1)
+}
+```
+
+An `i32` can hold up to 12!. Past that, a debug build panics and a release build wraps around by default. Use `u64` to get to 20!.
+
+</LanguagePanel>
+
+</LanguageTabs>

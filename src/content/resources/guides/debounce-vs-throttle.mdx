@@ -1,125 +1,271 @@
-A search box receives a key event every time someone types. If the user enters `graph`, five requests can leave the browser before the user has finished the word. A scroll handler has a different problem: events may keep arriving for several seconds, and the interface still needs periodic updates during the gesture.
+Debounce waits until the events stop, then runs your function once. Throttle runs your function at a steady rate while the events keep coming. Use debounce when only the final value matters, such as the text in a search box. Use throttle when you need updates along the way, such as the scroll position.
 
-Debounce waits for a quiet interval. Throttle limits the frequency of calls while activity continues. The difference is easiest to understand by writing down the input times and deciding which output times the application needs. Try that with the [event timeline](/tools/debounce-throttle), then use the implementations below to connect the behavior to code.
+<table>
+  <thead><tr><th></th><th>Debounce</th><th>Throttle</th></tr></thead>
+  <tbody>
+    <tr><td>When your function runs</td><td>Once, after the events have stopped for the whole wait</td><td>At most once per wait, for as long as events arrive</td></tr>
+    <tr><td>While events keep coming</td><td>It doesn't run at all</td><td>It keeps running at a steady rate</td></tr>
+    <tr><td>Five quick keypresses, 300 ms wait</td><td>1 call</td><td>3 calls</td></tr>
+    <tr><td>What it's good for</td><td>Search boxes, autosave, checking a form field</td><td>Scrolling, dragging, progress updates</td></tr>
+    <tr><td>A wait to start with</td><td>300 ms for typing</td><td>100 ms for scrolling</td></tr>
+  </tbody>
+</table>
 
-## Choose the behavior before writing the wrapper
+## Debounce vs. throttle, step by step
 
-For a trailing debounce with a 250 ms wait, events at 0, 80, and 160 ms produce one callback at 410 ms. Each event replaces the previous deadline. A new event at 600 ms starts another quiet interval and produces a callback at 850 ms if nothing follows it.
+Someone types "shoes" into a search box, with a short pause after "sho". Debounce and throttle both get the same five keypresses and the same 300 ms wait. Each box is 100 ms, and a check mark means your function ran.
 
-For a leading throttle with a 250 ms wait, the event at 0 ms can run immediately. Events at 80 and 160 ms fall inside the same cooldown and are ignored when trailing calls are disabled. An event at 600 ms can run immediately because the cooldown has expired.
+<Steps title="Typing the word shoes with a 300 ms wait" frames={[
+  { text: 'At 0 ms the user types s. Throttle runs right away with "s" and starts a 300 ms wait. Debounce runs nothing. It starts a timer that will end at 300 ms.', grid: { cells: [['x 100 ms',0,1,2,3,4,5,6,7,8],['keypress','s','','','','','','','',''],['debounce','·','','','','','','','',''],['throttle','✓','','','','','','','','']], on: [[1,1]], done: [[3,1]] }, values: { 'debounce timer ends at': '300 ms', 'throttle can run again at': '300 ms' } },
+  { text: 'At 100 ms the user types h. Debounce throws its timer away and starts a new one, which will end at 400 ms. Throttle is still waiting, so it only remembers the newest text, "sh".', grid: { cells: [['x 100 ms',0,1,2,3,4,5,6,7,8],['keypress','s','h','','','','','','',''],['debounce','·','·','','','','','','',''],['throttle','✓','·','','','','','','','']], on: [[1,2]], done: [[3,1]] }, values: { 'debounce timer ends at': '400 ms', 'throttle can run again at': '300 ms' } },
+  { text: 'At 200 ms the user types o. The debounce timer starts over again and will now end at 500 ms. Throttle remembers "sho".', grid: { cells: [['x 100 ms',0,1,2,3,4,5,6,7,8],['keypress','s','h','o','','','','','',''],['debounce','·','·','·','','','','','',''],['throttle','✓','·','·','','','','','','']], on: [[1,3]], done: [[3,1]] }, values: { 'debounce timer ends at': '500 ms', 'throttle can run again at': '300 ms' } },
+  { text: 'At 300 ms the throttle wait is over. It runs with the newest text it saved, "sho", and starts another 300 ms wait. Debounce is still counting down.', grid: { cells: [['x 100 ms',0,1,2,3,4,5,6,7,8],['keypress','s','h','o','','','','','',''],['debounce','·','·','·','·','','','','',''],['throttle','✓','·','·','✓','','','','','']], done: [[3,1],[3,4]] }, values: { 'debounce timer ends at': '500 ms', 'throttle can run again at': '600 ms' } },
+  { text: 'At 400 ms the user types e, just before the debounce timer would have ended. Debounce starts over and will now end at 700 ms. Throttle remembers "shoe".', grid: { cells: [['x 100 ms',0,1,2,3,4,5,6,7,8],['keypress','s','h','o','','e','','','',''],['debounce','·','·','·','·','·','','','',''],['throttle','✓','·','·','✓','·','','','','']], on: [[1,5]], done: [[3,1],[3,4]] }, values: { 'debounce timer ends at': '700 ms', 'throttle can run again at': '600 ms' } },
+  { text: 'At 500 ms the user types the last s. Debounce starts over once more and will end at 800 ms. Throttle remembers "shoes".', grid: { cells: [['x 100 ms',0,1,2,3,4,5,6,7,8],['keypress','s','h','o','','e','s','','',''],['debounce','·','·','·','·','·','·','','',''],['throttle','✓','·','·','✓','·','·','','','']], on: [[1,6]], done: [[3,1],[3,4]] }, values: { 'debounce timer ends at': '800 ms', 'throttle can run again at': '600 ms' } },
+  { text: 'At 600 ms throttle runs for the third time, now with "shoes".', grid: { cells: [['x 100 ms',0,1,2,3,4,5,6,7,8],['keypress','s','h','o','','e','s','','',''],['debounce','·','·','·','·','·','·','·','',''],['throttle','✓','·','·','✓','·','·','✓','','']], done: [[3,1],[3,4],[3,7]] }, values: { 'debounce timer ends at': '800 ms' } },
+  { text: 'At 800 ms there has been no keypress for 300 ms, so debounce finally runs, once, with "shoes". Five keypresses led to one debounced call and three throttled calls.', grid: { cells: [['x 100 ms',0,1,2,3,4,5,6,7,8],['keypress','s','h','o','','e','s','','',''],['debounce','·','·','·','·','·','·','·','·','✓'],['throttle','✓','·','·','✓','·','·','✓','','']], done: [[2,9],[3,1],[3,4],[3,7]] }, values: { 'debounce calls': 1, 'throttle calls': 3 } }
+]} />
 
-A useful contract specifies more than the word “throttle.” Decide whether the first event runs immediately, whether the latest suppressed event runs at the end of a window, and whether arguments and `this` must survive the wrapper. Also decide what should happen when a component unmounts or a pending request becomes irrelevant.
+Without either one, you'd send five search requests. Debounce sends the only one the user cares about. Throttle sends three, and two of them are for words nobody was looking for, which is why search boxes use debounce.
 
-A trailing debounce fits typeahead requests, validation after typing, and work that depends on the settled value. A throttle fits progress reporting or repeated work that should continue during a long interaction. A debounce can postpone work indefinitely while events keep arriving; that consequence matters for an autosave design.
+To try your own timing, use the [debounce and throttle visualizer](/tools/debounce-throttle-visualizer). Type, move the pointer or press a button, and see when each one runs on the same timeline.
 
-## Build a trailing debounce
+## Debounce and throttle code in JavaScript
 
-The wrapper needs one timer identifier and the latest arguments and receiver. Each call cancels the old timer and schedules a new one. Keeping the pending invocation outside the timer callback also makes cancellation and flushing explicit.
+Both functions take your function and return a new one that you call instead.
+
+Debounce keeps one timer. Every call cancels the old timer and starts a new one, so your function only runs when a timer gets to finish.
 
 ```javascript
 function debounce(fn, wait) {
-  if (typeof fn !== 'function') throw new TypeError('Expected a function');
-  if (!Number.isFinite(wait) || wait < 0 || wait > 2147483647)
-    throw new RangeError('wait must fit the timer range');
-  let timer = null;
-  let latestArgs = null;
-  let latestReceiver;
-
-  function invoke() {
-    const args = latestArgs;
-    const receiver = latestReceiver;
-    latestArgs = null;
-    latestReceiver = undefined;
-    if (args !== null) return fn.apply(receiver, args);
-  }
-
-  function debounced(...args) {
-    latestArgs = args;
-    latestReceiver = this;
+  let timer;
+  return function (...args) {
     clearTimeout(timer);
-    timer = setTimeout(() => {
-      timer = null;
-      invoke();
-    }, wait);
-  }
-
-  debounced.cancel = function () {
-    clearTimeout(timer);
-    timer = null;
-    latestArgs = null;
-    latestReceiver = undefined;
+    timer = setTimeout(() => fn.apply(this, args), wait);
   };
-
-  debounced.flush = function () {
-    if (timer === null) return;
-    clearTimeout(timer);
-    timer = null;
-    return invoke();
-  };
-
-  return debounced;
 }
 ```
 
-The outer wrapper is a regular function so its caller can supply a receiver. The pending state retains that receiver and the current arguments until invocation. An arrow used as the outer wrapper would capture `this` from where the wrapper was created, which is a different contract.
-
-Setting `timer` to null and releasing the old pending arguments before invoking `fn` also leaves a sensible state if the callback calls the debounced function again. The newly scheduled timer and arguments belong to that new call. Flushing returns the immediate callback result; flushing without pending work returns undefined and does not repeat an earlier callback.
-
-Create the wrapper once for the period in which calls should be combined. Calling `debounce(search, 250)` separately inside every key handler creates independent timers, so no call can cancel another call's timer. In a component, keep the function stable with the lifecycle mechanism appropriate to the framework, and cancel pending work when it is no longer needed.
-
-The wrapper does not return the eventual result of `fn`. Its synchronous return value is undefined. Returning a promise to every caller would require a separate policy: should all callers receive the final result, should superseded calls reject, or should each call have a different result? Explain that policy before extending the implementation.
-
-## Build a leading throttle
-
-A leading-only throttle is a good first implementation because its contract has no pending trailing callback. Track the earliest time at which another call is allowed.
+Throttle also keeps one timer, but new calls never restart it. They only replace the saved arguments. When the timer ends, throttle runs again with the newest ones.
 
 ```javascript
-function throttleLeading(fn, wait, now = () => performance.now()) {
-  let nextAllowed = -Infinity;
+function throttle(fn, wait) {
+  let timer = null;
+  let latest = null;
 
-  return function (...args) {
-    const time = now();
-    if (time < nextAllowed) return;
-    nextAllowed = time + wait;
-    return fn.apply(this, args);
+  return function run(...args) {
+    if (timer !== null) {
+      latest = { self: this, args };
+      return;
+    }
+    fn.apply(this, args);
+    timer = setTimeout(() => {
+      timer = null;
+      if (latest !== null) {
+        const { self, args: saved } = latest;
+        latest = null;
+        run.apply(self, saved);
+      }
+    }, wait);
   };
 }
 ```
 
-The optional clock makes the function straightforward to test. With a fake `now`, calls at 0, 80, 160, and 600 ms should invoke `fn` at 0 and 600. `performance.now()` is a monotonic elapsed-time clock, which suits comparisons between events in the same page.
+Here are the five keypresses from the drawing, sent to both:
 
-This implementation intentionally drops calls during the cooldown. If the final scroll position or input value must eventually be processed, add trailing behavior or choose a different wrapper. A leading-only throttle that drops the last update can leave a display showing an older value after the user stops.
+```javascript
+const started = Date.now();
+const show = (name) => (text) => {
+  const ms = Math.round((Date.now() - started) / 100) * 100;
+  console.log(`${ms} ms: ${name} ran with "${text}"`);
+};
 
-## What leading and trailing options mean
+const debounced = debounce(show('debounce'), 300);
+const throttled = throttle(show('throttle'), 300);
 
-Leading behavior handles the first event in a new burst or available window. Trailing behavior handles the most recent pending event after the relevant waiting period. For debounce, each event moves the quiet-period deadline. For throttle, intervening events should not keep pushing the next permitted callback into the future, or continuous activity would turn it into a debounce.
+const keypresses = [[0, 's'], [100, 'sh'], [200, 'sho'], [400, 'shoe'], [500, 'shoes']];
+for (const [ms, text] of keypresses) {
+  setTimeout(() => {
+    debounced(text);
+    throttled(text);
+  }, ms);
+}
+```
 
-When both edges are enabled, a single event should usually produce one callback. A second event inside the window gives the wrapper a pending update to deliver later. Without that distinction, a naive implementation calls the function twice even though the input only changed once.
+Output:
 
-For example, use events at 0, 80, 160, 600, and 680 ms with a 250 ms wait in the [visualizer](/tools/debounce-throttle). Enable both edges. Compare the callback timestamps and the input timestamp each callback receives. Then change to the single-event preset. The outputs should tell you whether your interpretation of trailing behavior matches the wrapper's documented contract.
+```text
+0 ms: throttle ran with "s"
+300 ms: throttle ran with "sho"
+600 ms: throttle ran with "shoes"
+800 ms: debounce ran with "shoes"
+```
 
-Libraries can differ in their treatment of boundary events and maximum wait. State those details when comparing an implementation with a library. There is no benefit in arguing about the name of a function while silently using different contracts.
+The [debounce lesson](/course/debounce) and the [throttle lesson](/course/throttle) build each function from nothing and explain every line. Both are common interview questions.
 
-## Cancellation, flushing, and stale requests
+## When to use debounce and when to use throttle
 
-Cancellation discards pending work. Flushing executes pending work immediately. They solve different lifecycle problems. Closing a search panel might cancel its pending query. A save action might flush the pending update before navigating away.
+Ask yourself one question: if the user never stopped, would you still want updates? If yes, use throttle. If no, use debounce.
 
-A cancel method should clear the timer and release any references retained only for the pending call. A flush method needs access to the latest arguments and receiver outside the timer callback. It should clear the timer before invoking the callback, then ensure the callback cannot be invoked again by that old timer.
+<table>
+  <thead><tr><th>Job</th><th>Use</th><th>Why</th></tr></thead>
+  <tbody>
+    <tr><td>Search suggestions</td><td>Debounce</td><td>Only the text they stop on is worth a request</td></tr>
+    <tr><td>Checking whether a username is taken</td><td>Debounce</td><td>A half-typed name gives a useless answer</td></tr>
+    <tr><td>Autosaving a draft</td><td>Debounce with a maximum wait</td><td>Save after a pause, but don't let nonstop typing put off the save forever</td></tr>
+    <tr><td>Redrawing a chart after a window resize</td><td>Debounce</td><td>Only the final size matters</td></tr>
+    <tr><td>Rearranging the page during a resize</td><td>Throttle</td><td>The user is watching it change</td></tr>
+    <tr><td>Reading progress or scroll position</td><td>Throttle</td><td>The bar has to move while they scroll</td></tr>
+    <tr><td>Dragging or drawing</td><td>Throttle to once per frame, with `requestAnimationFrame`</td><td>The screen can't show more than one update per frame</td></tr>
+    <tr><td>Double clicks on a Submit button</td><td>Neither</td><td>Disable the button until the request finishes</td></tr>
+  </tbody>
+</table>
 
-Debouncing requests also does not guarantee that responses arrive in order. Suppose a request for `gra` starts, then the debounced request for `graph` starts later. The first response can arrive last. Use an abort mechanism or an explicit request/version check before applying a response to the interface. Reducing request frequency and deciding whether a response is still relevant are separate pieces of the implementation.
+## Debounce can wait forever
 
-## Test the timing contract
+A debounced function doesn't run while events keep arriving. Someone who types for a minute without a 300 ms break gets nothing for a minute.
 
-Use a fake clock instead of waiting real milliseconds in a unit test. Advance to just before a deadline and assert that no callback has happened. Advance to the deadline and assert the callback's arguments. Then exercise the next window.
+<Picture src="/images/debounce-block.gif" alt="Someone types the letters b to p into a debounced text box without a break. The text below the box stays at the letter a the whole time, and changes to the full text only after the typing stops." width={1442} height={294} caption="The bold text is the debounced value. It doesn't move until the typing stops." />
 
-Cover an empty stream, one event, a burst, continuous activity, a long pause, and a call exactly on a boundary. Verify `this`, the final arguments, cancellation, and a callback that invokes the wrapper again. If both edges are configurable, test all four combinations, including both disabled.
+That's right for search and wrong for autosave. Lodash solves it with a `maxWait` option, which runs the function after that long even if the events haven't stopped.
 
-A deterministic model must choose an order when a timer and an input event have the same timestamp. The visualizer runs due timers first. Real browser scheduling can run callbacks later when other work occupies the main thread; elapsed-time arithmetic does not make timers exact. MDN's [setTimeout reference](https://developer.mozilla.org/en-US/docs/Web/API/Window/setTimeout) describes those scheduling limits.
+## Leading and trailing calls
 
-## Explain the solution in an interview
+A leading call runs on the first event. A trailing call runs at the end of the wait, with the last event. Two libraries can both have a `throttle` and still behave differently, because each one chooses which of these calls to make.
 
-Begin with one input trace and the output you intend to produce. Name the state the wrapper retains, then show how each event changes that state. For debounce, that state is a pending deadline and the latest call. For throttle, it includes the next permitted execution time and, when needed, a pending trailing call.
+We ran the same five keypresses through Lodash 4 with a 300 ms wait. Times are rounded to 100 ms.
 
-The wrapper uses constant additional state, assuming the callback's arguments are treated as a single retained call. Actual memory still depends on the objects those arguments reference. Timer callbacks and the wrapped function have their own execution costs.
+<table>
+  <thead><tr><th>Lodash call</th><th>When it ran, in ms</th><th>What it means</th></tr></thead>
+  <tbody>
+    <tr><td>`debounce(fn, 300)`</td><td>800 (shoes)</td><td>Trailing only. This is the default.</td></tr>
+    <tr><td>`debounce(fn, 300, { leading: true })`</td><td>0 (s), 800 (shoes)</td><td>Reacts right away, then again at the end</td></tr>
+    <tr><td>`debounce(fn, 300, { maxWait: 400 })`</td><td>400 (shoe), 800 (shoes)</td><td>Never waits more than 400 ms</td></tr>
+    <tr><td>`throttle(fn, 300)`</td><td>0 (s), 300 (sho), 700 (shoes)</td><td>Leading and trailing. This is the default.</td></tr>
+    <tr><td>`throttle(fn, 300, { trailing: false })`</td><td>0 (s), 400 (shoe)</td><td>The last value, "shoes", is lost</td></tr>
+  </tbody>
+</table>
 
-After implementing the small version, discuss cancellation and leading/trailing behavior as extensions. Use the [debounce lesson](/course/debounce) and [throttle lesson](/course/throttle) to practice writing each function without looking at the code, then test the timestamp trace you started with.
+The last row is the one to remember. Many short throttle examples online only have the leading call. If the user stops scrolling in the middle of a wait, your page is left showing an old position.
+
+## Debounce and throttle in React
+
+The usual bug is creating the debounced function inside the component:
+
+```jsx
+function Search() {
+  const [text, setText] = useState('');
+  // Wrong: every render makes a new function with its own timer.
+  const search = debounce(sendRequest, 300);
+
+  return (
+    <input
+      value={text}
+      onChange={(event) => {
+        setText(event.target.value);
+        search(event.target.value);
+      }}
+    />
+  );
+}
+```
+
+Each keypress renders the component again, which makes a new `search` with a new timer. No call can cancel the one before it. When we ran it with the five keypresses, it sent five requests, each 300 ms late.
+
+The simplest fix is to debounce the value. An effect starts a timer when the value changes, and its cleanup cancels the old timer:
+
+```jsx
+function useDebouncedValue(value, wait) {
+  const [settled, setSettled] = useState(value);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(value), wait);
+    return () => clearTimeout(timer);
+  }, [value, wait]);
+
+  return settled;
+}
+
+function Search() {
+  const [text, setText] = useState('');
+  const [results, setResults] = useState([]);
+  const query = useDebouncedValue(text, 300);
+
+  useEffect(() => {
+    if (!query) return;
+    const controller = new AbortController();
+    fetch(`/api/search?q=${encodeURIComponent(query)}`, { signal: controller.signal })
+      .then((response) => response.json())
+      .then(setResults)
+      .catch((error) => {
+        if (error.name !== 'AbortError') console.error(error);
+      });
+    return () => controller.abort();
+  }, [query]);
+
+  // Render the input and the results.
+}
+```
+
+The same five keypresses now send one request, for "shoes". The cleanup also cancels the timer and the request when the component goes away.
+
+For scrolling, create the throttled function once, inside the effect that adds the listener:
+
+```jsx
+import throttle from 'lodash/throttle';
+
+function useScrollY(wait = 100) {
+  const [y, setY] = useState(0);
+
+  useEffect(() => {
+    const onScroll = throttle(() => setY(window.scrollY), wait);
+    window.addEventListener('scroll', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      onScroll.cancel();
+    };
+  }, [wait]);
+
+  return y;
+}
+```
+
+React's `useDeferredValue` looks similar but solves a different problem. It keeps typing smooth while a slow list renders. The [React documentation](https://react.dev/reference/react/useDeferredValue) says that it doesn't prevent extra network requests on its own, so you still need debounce for those.
+
+## Common mistakes
+
+- **Calling `debounce` inside the event handler.** `onkeyup = () => debounce(search, 300)()` makes a new timer on every key. Create the debounced function once and pass that to the listener.
+- **Losing the last event.** A throttle without a trailing call can leave the page showing an old value.
+- **Expecting debounce to put responses in order.** It sends fewer requests, but a slow response for "sho" can still arrive after the one for "shoes" and replace it. Cancel the older request, as the React example does.
+- **Forgetting to cancel.** If the search panel closes while a timer is running, your function still runs. Clear the timer when the panel goes away.
+- **Picking a long wait for a search box.** The user waits for the debounce and then for the server. Start near 300 ms and try it on yourself.
+
+## Questions people ask
+
+### Is debounce or throttle better for search?
+
+Debounce, in most cases. The user cares about the results for what they finished typing. Throttle makes sense if your search is fast and local and you want the list to change as they type.
+
+### What is the difference between debounce, throttle and a delay?
+
+A plain `setTimeout` delay makes every call late, but it doesn't remove any. The five keypresses above would still run your function five times, at 300, 400, 500, 700 and 800 ms. Debounce and throttle both reduce the number of calls.
+
+### Should I use requestAnimationFrame instead of throttle?
+
+Use it when the work is drawing something, such as moving an element with the pointer. It runs your code once before the next frame, which is as often as the user can see. For network requests or saving data, that is still far too often, so use throttle or debounce with a longer wait.
+
+### Is throttle just debounce with a maximum wait?
+
+In Lodash, yes. Its `throttle` calls `debounce` with `maxWait` set to the same number as the wait, and turns on the leading call. Try to explain why that works, because it shows that you understand both.
+
+### Do debounce and throttle work the same in RxJS and Swift?
+
+The ideas are the same and the defaults are not. In RxJS, `debounceTime(300)` matches the debounce here. `throttleTime(300)` only makes the leading call unless you turn on `trailing`, so by default it can lose the last value. In Swift, Combine has `debounce` and `throttle`, and throttle's `latest` argument decides whether you get the newest value or the first one.
+
+## What to practice next
+
+- [Debounce](/course/debounce): write it from an empty editor, then add a `cancel` method.
+- [Throttle](/course/throttle): the harder of the two, because the last event must not be lost.
+- [The debounce and throttle visualizer](/tools/debounce-throttle-visualizer): guess when each call will run, then check.
+- [JavaScript closures explained](/guides/javascript-closures): how both functions remember their timer between calls.
+- [The JavaScript event loop](/guides/javascript-event-loop): why a 300 ms timer can run late.

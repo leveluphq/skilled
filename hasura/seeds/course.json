@@ -122,8 +122,8 @@
       "difficulty": "EASY",
       "introductionVideoUrl": null,
       "solutionVideoUrl": "https://youtu.be/xUpDFl3yf_4",
-      "metaTitle": "Arrays: operations, storage, and interview patterns",
-      "metaDescription": "Understand array indexing, insertion, iteration, and resizing, then practice the invariants used in array and matrix interview problems.",
+      "metaTitle": "Array Data Structure: How It Works, vs. Linked List",
+      "metaDescription": "How arrays store items, why reading by index is O(1) and inserting is O(n), how they compare with linked lists, and the mistakes to avoid.",
       "description": ""
     },
     {
@@ -138,8 +138,8 @@
       "difficulty": "EASY",
       "introductionVideoUrl": null,
       "solutionVideoUrl": "https://youtu.be/iDoi0GsMo_k",
-      "metaTitle": "Implement an array data structure",
-      "metaDescription": "Build an array abstraction and reason about indexed access, insertion, removal, capacity, and the costs of moving existing elements.",
+      "metaTitle": "Dynamic Array Implementation in Python, Java, C++ and JS",
+      "metaDescription": "Build a dynamic array from scratch: get, push, pop, insert and remove, how it doubles when full, and why push is O(1) on average.",
       "description": ""
     },
     {
@@ -234,8 +234,8 @@
       "difficulty": "EASY",
       "introductionVideoUrl": null,
       "solutionVideoUrl": "https://youtu.be/i8ddXRQh2_k",
-      "metaTitle": "Big O notation: time and space complexity",
-      "metaDescription": "Analyze how interview solutions grow with input size. Compare loops, recursion, auxiliary memory, and common complexity classes.",
+      "metaTitle": "Big O Notation Explained Simply, With Examples",
+      "metaDescription": "What Big O means in plain words, with examples of O(1), O(log n), O(n), O(n log n) and O(n²), a growth table, and one problem solved three ways.",
       "description": ""
     },
     {
@@ -250,8 +250,8 @@
       "difficulty": null,
       "introductionVideoUrl": null,
       "solutionVideoUrl": "https://youtu.be/GFarqMYWiL0",
-      "metaTitle": "Hash tables: lookups, collisions, and frequency counts",
-      "metaDescription": "Learn how hashing maps keys to storage, why collisions matter, and how maps and sets support common interview optimizations.",
+      "metaTitle": "Hash Table Explained: Collisions, Load Factor, vs. Hash Map",
+      "metaDescription": "How a hash table finds any key in O(1) on average, what happens when two keys collide, what the load factor is, and hash map vs. hash table.",
       "description": ""
     },
     {
@@ -266,8 +266,8 @@
       "difficulty": null,
       "introductionVideoUrl": null,
       "solutionVideoUrl": "https://youtu.be/fYcUZ7pRapw",
-      "metaTitle": "Implement a hash table and handle collisions",
-      "metaDescription": "Build a hash-table implementation, store and retrieve key/value pairs, and examine how collisions affect correctness and performance.",
+      "metaTitle": "Implement a Hash Table in Python, Java, C++ and JavaScript",
+      "metaDescription": "Build a hash table from scratch with a hash function, buckets and collisions. Then make it grow, try linear probing, and solve LeetCode 706.",
       "description": ""
     },
     {
@@ -314,8 +314,8 @@
       "difficulty": "EASY",
       "introductionVideoUrl": null,
       "solutionVideoUrl": "https://youtu.be/YpRF6E7yRUo",
-      "metaTitle": "Strings for interviews: representation and operations",
-      "metaDescription": "Study string traversal, character representation, immutability, and construction costs before practicing text interview problems.",
+      "metaTitle": "String Manipulation Interview Questions and Techniques",
+      "metaDescription": "The techniques behind string interview questions, with tested code for four of them, plus why strings are immutable and when to use a string builder.",
       "description": ""
     },
     {
@@ -330,8 +330,8 @@
       "difficulty": "EASY",
       "introductionVideoUrl": null,
       "solutionVideoUrl": "https://youtu.be/jQW7a5Aopw4",
-      "metaTitle": "Palindromes, permutations, and anagrams explained",
-      "metaDescription": "Distinguish palindrome order, permutation arrangements, and anagram frequency counts, then choose the state each text problem needs.",
+      "metaTitle": "Palindrome vs. Anagram vs. Permutation, With Code",
+      "metaDescription": "What sets palindromes, anagrams and permutations apart, how to check each one in O(n), and how to solve palindrome permutation.",
       "description": ""
     },
     {
@@ -362,8 +362,8 @@
       "difficulty": "EASY",
       "introductionVideoUrl": null,
       "solutionVideoUrl": "https://youtu.be/GiOnuhnzcus",
-      "metaTitle": "Recursion: base cases, call stacks, and return values",
-      "metaDescription": "Trace recursive execution, define a smaller subproblem, and connect base cases and return values to a clear correctness argument.",
+      "metaTitle": "Recursion Explained: Base Case, Call Stack, and Examples",
+      "metaDescription": "Learn how recursion works, how to write a recursive function, and when to use a loop instead. Includes a call stack drawing and code in 10 languages.",
       "description": ""
     },
     {
@@ -410,8 +410,8 @@
       "difficulty": null,
       "introductionVideoUrl": null,
       "solutionVideoUrl": "https://youtu.be/g90J77q39Lg",
-      "metaTitle": "Logarithms and logarithmic time complexity",
-      "metaDescription": "Understand why repeated halving produces logarithmic work and apply that reasoning to search intervals and recursive algorithms.",
+      "metaTitle": "What Is O(log n)? Logarithmic Time Complexity Explained",
+      "metaDescription": "O(log n) means doubling the input adds one step. See why, with a step-by-step drawing, code examples, and O(log n) vs. O(n).",
       "description": ""
     },
     {
@@ -426,8 +426,8 @@
       "difficulty": null,
       "introductionVideoUrl": null,
       "solutionVideoUrl": "https://youtu.be/JmddS11ct-U",
-      "metaTitle": "Binary search: sorted input and interval invariants",
-      "metaDescription": "Search sorted data by narrowing a candidate interval. Practice boundaries, midpoint updates, and the conditions that guarantee progress.",
+      "metaTitle": "Binary Search Algorithm: Steps, Code and Time Complexity",
+      "metaDescription": "Learn binary search one step at a time, with iterative and recursive code in Python, Java, C++ and more, its O(log n) time, and the bugs to avoid.",
       "description": ""
     },
     {
@@ -442,8 +442,8 @@
       "difficulty": null,
       "introductionVideoUrl": null,
       "solutionVideoUrl": "https://youtu.be/-xrv_TNg3jE",
-      "metaTitle": "Sorting algorithms and interview tradeoffs",
-      "metaDescription": "Compare sorting approaches, runtime assumptions, and the ways sorted order changes an interview problem’s available solutions.",
+      "metaTitle": "Sorting Algorithms: Code, Comparison and Time Complexity",
+      "metaDescription": "Compare bubble, insertion, selection, merge, quick, heap and counting sort by time, space and stability, with code and the ones to know for interviews.",
       "description": ""
     },
     {
@@ -538,8 +538,8 @@
       "difficulty": null,
       "introductionVideoUrl": null,
       "solutionVideoUrl": "https://youtu.be/SqAOcT8Mqq4",
-      "metaTitle": "Linked lists: nodes, links, and traversal",
-      "metaDescription": "Understand linked-list structure, traversal costs, and the pointer relationships behind insertion, deletion, and reversal.",
+      "metaTitle": "Linked List: Singly vs. Doubly, and Linked List vs. Array",
+      "metaDescription": "What a linked list is, how singly and doubly linked lists differ, when to use one over an array, and the pointer tricks that solve interview problems.",
       "description": ""
     },
     {
@@ -554,8 +554,8 @@
       "difficulty": null,
       "introductionVideoUrl": null,
       "solutionVideoUrl": "https://youtu.be/Rj1xrmqU8MU",
-      "metaTitle": "Pointers and references in linked structures",
-      "metaDescription": "Reason about references, node identity, and reachability so pointer updates do not lose the remainder of a list or tree.",
+      "metaTitle": "Pointers vs. References: What They Are and How They Differ",
+      "metaDescription": "What a pointer is, how pointers and references differ in C++, and what pass by value means in Python, Java, JavaScript, Go and more, with diagrams.",
       "description": ""
     },
     {
@@ -570,8 +570,8 @@
       "difficulty": null,
       "introductionVideoUrl": null,
       "solutionVideoUrl": "https://youtu.be/RA1MKZktbdk",
-      "metaTitle": "Implement a linked list",
-      "metaDescription": "Build linked nodes and list operations, maintain head and tail relationships, and test empty and single-node structures.",
+      "metaTitle": "Doubly Linked List Implementation in Python, Java and C++",
+      "metaDescription": "Build a singly and a doubly linked list from scratch: prepend, append, insert and delete, with diagrams and tested code in Python, Java, C++, C and more.",
       "description": ""
     },
     {
@@ -634,8 +634,8 @@
       "difficulty": null,
       "introductionVideoUrl": null,
       "solutionVideoUrl": "https://youtu.be/ZtqJS086k8s",
-      "metaTitle": "Queues: first-in-first-out processing",
-      "metaDescription": "Learn queue operations, implementation choices, and the role of first-in-first-out order in breadth-first traversal and scheduling.",
+      "metaTitle": "Queue Data Structure: FIFO, Stack vs. Queue, and Code",
+      "metaDescription": "How a queue works, the difference between a stack and a queue, deques and priority queues, and how to use a queue in Python, Java, C++ and JavaScript.",
       "description": ""
     },
     {
@@ -650,8 +650,8 @@
       "difficulty": null,
       "introductionVideoUrl": null,
       "solutionVideoUrl": "https://youtu.be/_2_Oq6ImKjc",
-      "metaTitle": "Stacks: last-in-first-out processing",
-      "metaDescription": "Learn stack operations and use last-in-first-out state for nested structures, traversal, and interview problem solving.",
+      "metaTitle": "Stack Data Structure: LIFO, Uses, Examples and Code",
+      "metaDescription": "How a stack works, what it's used for, how the call stack relates to it, and how to push, pop and peek in Python, Java, C++, JavaScript and more.",
       "description": ""
     },
     {
@@ -666,8 +666,8 @@
       "difficulty": null,
       "introductionVideoUrl": null,
       "solutionVideoUrl": "https://youtu.be/QjdLVXwil5Y",
-      "metaTitle": "Implement a queue data structure",
-      "metaDescription": "Implement enqueue and dequeue behavior while maintaining first-in-first-out order and handling empty-queue transitions.",
+      "metaTitle": "Implement Queue Using Linked List, Array and Two Stacks",
+      "metaDescription": "Build a queue with a linked list, a circular array and two stacks. Each one has a step-by-step drawing and tested code in Python, Java, C++ and JavaScript.",
       "description": ""
     },
     {
@@ -682,8 +682,8 @@
       "difficulty": null,
       "introductionVideoUrl": null,
       "solutionVideoUrl": "https://youtu.be/EgQrR3JDSR8",
-      "metaTitle": "Implement a stack data structure",
-      "metaDescription": "Implement push, pop, and peek, maintain the top of the stack, and reason about operation costs and empty-state behavior.",
+      "metaTitle": "Implement Stack Using Linked List, Array and Queues",
+      "metaDescription": "Build a stack with a linked list, an array and a queue, with step-by-step drawings and tested code for push, pop and peek in Python, Java, C++ and more.",
       "description": ""
     },
     {
@@ -730,8 +730,8 @@
       "difficulty": null,
       "introductionVideoUrl": null,
       "solutionVideoUrl": "https://youtu.be/B8UFytYHmfE",
-      "metaTitle": "Trees: structure, height, and recursive reasoning",
-      "metaDescription": "Learn tree terminology and recursive structure, then prepare for traversal, depth, ancestor, and binary-search-tree exercises.",
+      "metaTitle": "Binary Tree Data Structure: Types, Height, and Examples",
+      "metaDescription": "What a binary tree is, the terms you need, height vs. depth, and full, complete, perfect and balanced trees, with drawings and code in 10 languages.",
       "description": ""
     },
     {
@@ -746,8 +746,8 @@
       "difficulty": null,
       "introductionVideoUrl": null,
       "solutionVideoUrl": "https://youtu.be/Mv6yUsfxC0Y",
-      "metaTitle": "Binary tree traversal: inorder, preorder, and postorder",
-      "metaDescription": "Compare traversal orders by changing when each node is processed. Trace recursive calls and distinguish traversal from search-tree ordering.",
+      "metaTitle": "Tree Traversal: Inorder, Preorder, Postorder, Level Order",
+      "metaDescription": "Inorder, preorder, postorder and level order traversal on one tree, with when to use each, plus recursive and iterative code in Python, Java, C++ and JS.",
       "description": ""
     },
     {
@@ -762,8 +762,8 @@
       "difficulty": null,
       "introductionVideoUrl": null,
       "solutionVideoUrl": "https://youtu.be/9AaRyMxR7ts",
-      "metaTitle": "Binary search trees: ordering and search",
-      "metaDescription": "Understand the ordering rules that guide binary-search-tree operations and how tree height affects search performance.",
+      "metaTitle": "Binary Search Tree (BST): How It Works and Time Complexity",
+      "metaDescription": "How a binary search tree stays in order, how it differs from a binary tree, its time complexity, and why balance matters, with drawings and code.",
       "description": ""
     },
     {
@@ -778,8 +778,8 @@
       "difficulty": null,
       "introductionVideoUrl": null,
       "solutionVideoUrl": "https://youtu.be/8pqbtjSDbPs",
-      "metaTitle": "Implement a binary search tree",
-      "metaDescription": "Build a binary search tree, preserve its ordering contract during updates, and test search paths and empty-tree behavior.",
+      "metaTitle": "Implement a Binary Search Tree: Insert, Search, Delete",
+      "metaDescription": "Build a binary search tree step by step: insert and search in 10 languages, then delete in Python, Java, C++ and JavaScript, with every case drawn.",
       "description": ""
     },
     {
@@ -842,8 +842,8 @@
       "difficulty": null,
       "introductionVideoUrl": null,
       "solutionVideoUrl": "https://youtu.be/GlIGLOs98KE",
-      "metaTitle": "Graphs: representations, traversal, and interview problems",
-      "metaDescription": "Model relationships with graph nodes and edges, compare representations, and prepare for reachability and traversal exercises.",
+      "metaTitle": "Graph Data Structure: Types and Adjacency List vs. Matrix",
+      "metaDescription": "What a graph is, directed, weighted and cyclic graphs, and how an adjacency list compares with an adjacency matrix, with drawings and code.",
       "description": ""
     },
     {
@@ -858,8 +858,8 @@
       "difficulty": null,
       "introductionVideoUrl": null,
       "solutionVideoUrl": "https://youtu.be/qBpl_YD25OM",
-      "metaTitle": "Depth-first search: visited state and active paths",
-      "metaDescription": "Traverse a graph by following branches, track visited nodes to handle cycles, and reason about recursive or explicit stack state.",
+      "metaTitle": "Depth-First Search (DFS): Recursive and Iterative Code",
+      "metaDescription": "How depth-first search works, step by step with the stack drawn, recursive and iterative code, cycle detection, and time and space complexity.",
       "description": ""
     },
     {
@@ -874,8 +874,8 @@
       "difficulty": null,
       "introductionVideoUrl": null,
       "solutionVideoUrl": "https://youtu.be/b7NpwKZ-DWU",
-      "metaTitle": "Breadth-first search: queues and shortest unweighted paths",
-      "metaDescription": "Traverse by distance with a queue, avoid duplicate discoveries, and reconstruct shortest paths when edges have equal cost.",
+      "metaTitle": "Breadth-First Search (BFS): Algorithm, Code, Shortest Path",
+      "metaDescription": "How breadth-first search works, step by step with the queue drawn, code in 10 languages, level by level and shortest path versions, and complexity.",
       "description": ""
     },
     {
@@ -890,8 +890,8 @@
       "difficulty": null,
       "introductionVideoUrl": null,
       "solutionVideoUrl": "https://youtu.be/-y_Rcr_OH0o",
-      "metaTitle": "Implement a graph data structure",
-      "metaDescription": "Represent vertices and edges, maintain neighbor relationships, and prepare a graph structure for traversal and reachability queries.",
+      "metaTitle": "Adjacency List Implementation: Graph Class in 10 Languages",
+      "metaDescription": "Build a graph with an adjacency list: add vertices and edges, remove a vertex, and compare it with a matrix. Code in Python, Java, C++ and 7 more.",
       "description": ""
     },
     {
@@ -954,8 +954,8 @@
       "difficulty": null,
       "introductionVideoUrl": null,
       "solutionVideoUrl": "https://youtu.be/riUmCX1l7hQ",
-      "metaTitle": "Subproblems and overlapping subproblems",
-      "metaDescription": "Identify repeated smaller decisions and define state precisely before using caching or a dynamic-programming table.",
+      "metaTitle": "Overlapping Subproblems and Optimal Substructure Explained",
+      "metaDescription": "What overlapping subproblems and optimal substructure mean, how to spot them, and why they lead to dynamic programming. With drawings and code.",
       "description": ""
     },
     {
@@ -970,8 +970,8 @@
       "difficulty": null,
       "introductionVideoUrl": null,
       "solutionVideoUrl": "https://youtu.be/ofnkyu9hp0o",
-      "metaTitle": "Memoization: cache repeated subproblem results",
-      "metaDescription": "Turn repeated recursive work into reusable results. Choose complete cache keys and distinguish missing results from valid zero values.",
+      "metaTitle": "Memoization Explained, With Python, Java, and C++ Examples",
+      "metaDescription": "Memoization saves a function's result so the same input is only worked out once. See it step by step, with code, costs, and how it differs from caching.",
       "description": ""
     },
     {
@@ -986,8 +986,8 @@
       "difficulty": null,
       "introductionVideoUrl": null,
       "solutionVideoUrl": "https://youtu.be/JqSy95Rua6c",
-      "metaTitle": "Top-down vs. bottom-up dynamic programming",
-      "metaDescription": "Compare memoized recursion with tabulation, choose a valid evaluation order, and reason about stack and table storage.",
+      "metaTitle": "Top-Down vs. Bottom-Up Dynamic Programming, With Code",
+      "metaDescription": "Memoization vs. tabulation on the same problem: how each one works, time and space, which to use in an interview, and how to turn one into the other.",
       "description": ""
     },
     {
@@ -1002,8 +1002,8 @@
       "difficulty": null,
       "introductionVideoUrl": null,
       "solutionVideoUrl": "https://youtu.be/Sy5ooYEG-_Q",
-      "metaTitle": "Dynamic programming: states, transitions, and subproblems",
-      "metaDescription": "Develop a recurrence, identify repeated states, and connect memoization and tabulation to interview problem-solving strategies.",
+      "metaTitle": "Dynamic Programming Explained, With Examples and Code",
+      "metaDescription": "Learn dynamic programming in plain English: five steps to solve a problem, coin change and knapsack worked through, and code in 10 languages.",
       "description": ""
     },
     {
@@ -1082,8 +1082,8 @@
       "difficulty": null,
       "introductionVideoUrl": null,
       "solutionVideoUrl": "https://youtu.be/XQWW3tqdIRw",
-      "metaTitle": "Why JavaScript interview preparation needs language practice",
-      "metaDescription": "Connect general algorithm skills with JavaScript-specific behavior, browser programming, and practical utility implementations.",
+      "metaTitle": "JavaScript Interview Topics: What to Study, in Order",
+      "metaDescription": "What to study for a JavaScript interview, in order: closures, this, promises, the event loop, debounce, and more. With a two-week plan.",
       "description": ""
     },
     {
@@ -1114,8 +1114,8 @@
       "difficulty": null,
       "introductionVideoUrl": null,
       "solutionVideoUrl": null,
-      "metaTitle": "JavaScript interview questions and language concepts",
-      "metaDescription": "Practice explaining JavaScript behavior and implementation choices alongside algorithm exercises and practical coding questions.",
+      "metaTitle": "JavaScript Interview Questions and Answers (63 With Code)",
+      "metaDescription": "63 JavaScript interview questions with short answers and code: closures, this, types, async, the DOM, and objects. Plus output and coding questions.",
       "description": ""
     },
     {
@@ -1130,8 +1130,8 @@
       "difficulty": "EASY",
       "introductionVideoUrl": null,
       "solutionVideoUrl": "https://youtu.be/npP9VGKT4og",
-      "metaTitle": "JavaScript this binding: fix the receiver",
-      "metaDescription": "Trace JavaScript receivers and callback invocation so you can explain and repair unexpected this values in interview code.",
+      "metaTitle": "JavaScript this Keyword Explained: Lost this, bind, call",
+      "metaDescription": "How JavaScript decides what this is, why it gets lost in callbacks, and how to fix it. With arrow functions, bind, call, apply, and interview questions.",
       "description": ""
     },
     {
@@ -1146,8 +1146,8 @@
       "difficulty": "EASY",
       "introductionVideoUrl": null,
       "solutionVideoUrl": "https://youtu.be/dSUwqXYjur8",
-      "metaTitle": "Implement JavaScript array methods",
-      "metaDescription": "Practice array-method behavior, callback arguments, iteration, and edge cases by implementing familiar JavaScript operations.",
+      "metaTitle": "Implement map, filter, and reduce in JavaScript (Polyfills)",
+      "metaDescription": "Write your own map, filter, and reduce in JavaScript, step by step. Plus exercises, an array methods cheat sheet, and the mistakes to avoid.",
       "description": ""
     },
     {
@@ -1162,8 +1162,8 @@
       "difficulty": null,
       "introductionVideoUrl": null,
       "solutionVideoUrl": "https://youtu.be/K0C2yHIZi4g",
-      "metaTitle": "Build a JavaScript Promise implementation",
-      "metaDescription": "Explore asynchronous state, fulfillment, rejection, and chaining by building a teaching implementation of promise behavior.",
+      "metaTitle": "Implement a Promise in JavaScript From Scratch (Polyfill)",
+      "metaDescription": "Build a JavaScript promise step by step, from a simple version to a full polyfill with then, catch, and finally that passes the Promises/A+ tests.",
       "description": ""
     },
     {
@@ -1178,8 +1178,8 @@
       "difficulty": null,
       "introductionVideoUrl": null,
       "solutionVideoUrl": "https://youtu.be/RvSUx98ciQU",
-      "metaTitle": "Build a JavaScript pub-sub and event emitter",
-      "metaDescription": "Implement event subscription and publication, track listeners, and connect the pattern to event-driven JavaScript applications.",
+      "metaTitle": "Event Emitter and Pub-Sub in JavaScript, From Scratch",
+      "metaDescription": "Build a pub-sub and an event emitter in JavaScript with on, off, once, and emit. See the unsubscribe bug drawn step by step, and when to use each.",
       "description": ""
     },
     {
@@ -1194,8 +1194,8 @@
       "difficulty": null,
       "introductionVideoUrl": null,
       "solutionVideoUrl": "https://youtu.be/Lfdqz7FSS_g",
-      "metaTitle": "Debounce in JavaScript: implementation and timing",
-      "metaDescription": "Implement a debounce that waits for activity to settle. Trace timers, preserve arguments and this, and compare it with throttling.",
+      "metaTitle": "Debounce in JavaScript: Implementation, Options, and React",
+      "metaDescription": "Write a debounce function in JavaScript, see its timer step by step, then add leading, trailing, and cancel. With React hooks and common mistakes.",
       "description": ""
     },
     {
@@ -1210,8 +1210,8 @@
       "difficulty": null,
       "introductionVideoUrl": null,
       "solutionVideoUrl": "https://youtu.be/TNULAvIXh5M",
-      "metaTitle": "Throttle in JavaScript: implementation and timing",
-      "metaDescription": "Limit callback frequency during repeated events. Explain cooldown windows, trailing updates, and how throttling differs from debounce.",
+      "metaTitle": "Throttle in JavaScript: Leading and Trailing, With Code",
+      "metaDescription": "Write a throttle function in JavaScript that never loses the last call. With a step-by-step trace, leading and trailing options, and React.",
       "description": ""
     },
     {

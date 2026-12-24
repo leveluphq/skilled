@@ -1,4 +1,17 @@
+import * as React from 'react';
 import { GetLessonBySlugQuery, GetLessonBySlugWithViewerQuery } from 'types/generated/client';
+
+type ArticlePart = React.ComponentType<{ components?: Record<string, React.ElementType> }>;
+
+/** What a concept lesson shows around its article (see composeWalkthroughs.js). */
+export interface LessonReading {
+  /** concept, implementation or javascript */
+  kind: string;
+  languages: string[];
+  Answer: ArticlePart;
+  Code: ArticlePart;
+  Chapter: ArticlePart;
+}
 
 export interface ContentProps {
   slug: string;
@@ -9,6 +22,7 @@ export interface ContentProps {
   toggleCodeEditor: () => void;
   isCodeEditorOpen: boolean;
   isFetchingUserLessonDetails: boolean;
+  reading?: LessonReading;
 }
 
 export interface ExplanationProps {

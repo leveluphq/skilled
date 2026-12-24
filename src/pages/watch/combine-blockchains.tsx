@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="combine-blockchains" answer={"Compare the first remaining node of each list, attach the smaller one to the result, and move forward in the list it came from. When one list runs out, attach the rest of the other list in one step, because it is already sorted. Relinking the existing nodes takes O(n + m) time and constant extra space."} />;
+  return <WatchPage slug="combine-blockchains" answer={"Compare the front nodes of the two lists, attach the smaller one to the end of the result, and move forward in the list it came from. When one list runs out, attach what is left of the other in one step, because it is already sorted. This changes the links between existing nodes, so it takes O(n + m) time and O(1) extra space."} />;
 }

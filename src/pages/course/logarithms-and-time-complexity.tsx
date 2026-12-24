@@ -8,9 +8,15 @@ import { GetStaticProps, InferGetStaticPropsType, NextPage } from 'next';
 import getLessonBySlug from 'services/server/graphql/queries/getLessonBySlug';
 import LessonPageContainer from 'components/pages/LessonPage';
 import withApollo from 'utils/client/withApollo';
-import Component from 'content/lessons/logarithms-and-time-complexity';
+import { ContentProps } from 'content/props';
+import Lesson from 'content/lessons/logarithms-and-time-complexity';
+import Answer from 'content/lesson-walkthroughs/logarithms-and-time-complexity/answer.mdx';
+import Code from 'content/lesson-walkthroughs/logarithms-and-time-complexity/code.mdx';
+import Chapter from 'content/lesson-walkthroughs/logarithms-and-time-complexity/chapter.mdx';
 
 const SLUG = 'logarithms-and-time-complexity'
+const reading = { kind: 'concept', languages: ["python","java","cpp","javascript","typescript","csharp","go","kotlin","swift","rust"], Answer, Code, Chapter };
+const Component: React.FC<ContentProps> = (props) => <Lesson {...props} reading={reading} />;
 
 export const getStaticProps: GetStaticProps = async function () {
   const lesson = await getLessonBySlug(SLUG);

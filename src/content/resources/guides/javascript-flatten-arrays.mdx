@@ -1,70 +1,209 @@
-Flattening a nested array means emitting its values in left-to-right order while replacing nested arrays with their contents. Before choosing recursion or a stack, decide how to treat sparse holes, repeated references, cycles, depth limits, and non-array iterables. Those choices determine whether an implementation matches a familiar array method or defines a smaller custom utility.
-
-The function below fully flattens nested arrays, skips missing own numeric indexes, preserves explicit undefined values, and treats every non-array value as a leaf. It uses an explicit stack so ordinary nesting depth does not consume JavaScript call frames. A cycle along the current nesting path rejects; shared arrays on separate branches are expanded each time.
-
-## Keep an index beside every active array
-
-A stack frame contains one array and the next index to visit within it. Inspect the top frame. If its index has reached the array length, remove that frame. Otherwise advance its index and either emit the value or push a new frame for a nested array.
-
-Saving the parent frame's index means traversal resumes immediately after the child array. The stack therefore reproduces a recursive left-to-right walk without repeatedly reversing arrays or inserting at the front of a work list. It also avoids the argument-count limits that can appear when a large result is expanded into a function call with spread syntax.
+To flatten a nested array in JavaScript, call `array.flat(Infinity)`. It returns a new array with every level of nesting removed, in the same left-to-right order. Without an argument, `flat()` removes only one level. If you've been asked to do it without `flat()`, loop over the items and call your function again whenever an item is itself an array.
 
 ```javascript
-function flattenArrays(input) {
-  if (!Array.isArray(input)) throw new TypeError('Expected an array');
-  const output = [];
-  const frames = [{ array: input, index: 0 }];
-  const active = new Set([input]);
-  while (frames.length) {
-    const frame = frames[frames.length - 1];
-    if (frame.index >= frame.array.length) {
-      active.delete(frame.array);
-      frames.pop();
-      continue;
-    }
-    const index = frame.index++;
-    if (!Object.prototype.hasOwnProperty.call(frame.array, index)) continue;
-    const value = frame.array[index];
-    if (!Array.isArray(value)) { output.push(value); continue; }
-    if (active.has(value)) throw new TypeError('Cyclic nested array');
-    active.add(value);
-    frames.push({ array: value, index: 0 });
-  }
-  return output;
-}
+const nested = [1, [2, [3, [4]]], 5];
+
+console.log(nested.flat()); // [ 1, 2, [ 3, [ 4 ] ], 5 ]
+console.log(nested.flat(2)); // [ 1, 2, 3, [ 4 ], 5 ]
+console.log(nested.flat(Infinity)); // [ 1, 2, 3, 4, 5 ]
 ```
 
-## Trace entry and return points
+`flat()` doesn't change the original array. To transform each item and flatten the results by one level, use `flatMap`:
 
-For `[1, [2, [], [3]], 4]`, the outer frame emits 1 and pauses at its second entry. A child frame emits 2. The empty array contributes no values and is popped immediately. The next child emits 3. Once that child and its parent finish, the original outer frame resumes and emits 4.
+```javascript
+const orders = [
+  { id: 1, items: ['pen', 'ink'] },
+  { id: 2, items: ['paper'] },
+];
 
-The result is `[1, 2, 3, 4]`. A simple stack of values can also work if nested entries are pushed in reverse order. Forgetting that reversal produces the wrong order. Frame-based traversal instead leaves every input array in its original order and advances through its indexes naturally.
+console.log(orders.flatMap((order) => order.items)); // [ 'pen', 'ink', 'paper' ]
+```
 
-## Distinguish holes from undefined
+## Flatten an array without flat()
 
-An array hole has no own property at an index, while an explicit undefined element does. In `[ , undefined, [ , 2]]`, the function emits `[undefined, 2]`. Testing `value === undefined` would drop both cases and lose an explicitly supplied value.
+Think about how you'd do this by hand. You'd read the list from left to right and write each number down. When you came to a list inside the list, you'd do exactly the same thing with that one, then carry on where you stopped.
 
-This utility checks own indexes. It ignores numeric properties inherited through an array's prototype and ignores extra named properties on the array. That is a stated boundary of this function, rather than a promise to reproduce every abstract operation of the native flat method. Getters at own numeric indexes still execute when their values are read, so the intended input is stable, trusted array data.
+That is recursion with a `for` loop, and it's the version to write first in an interview:
 
-Strings, sets, maps, and objects remain leaf values. The function does not flatten every iterable. Expanding strings as iterables would turn words into characters, while recursively expanding arbitrary iterables could consume an infinite sequence. An iterable-flattening API needs a separate termination and text policy.
+```javascript
+function flatten(array, result = []) {
+  for (const item of array) {
+    if (Array.isArray(item)) {
+      flatten(item, result);
+    } else {
+      result.push(item);
+    }
+  }
+  return result;
+}
 
-## Detect a cycle on the active path
+console.log(flatten([1, [2, [3]], 4])); // [ 1, 2, 3, 4 ]
+```
 
-Suppose `shared = [1, 2]` and input is `[shared, shared]`. The expected result is `[1, 2, 1, 2]`. When the first shared frame finishes, it leaves the active set. The second occurrence can therefore enter and expand normally.
+Every call adds to the same `result`, so nothing has to be copied or joined afterward.
 
-For `a = []; a.push(a)`, the array is already active when traversal tries to enter it again. That is a cycle and the function rejects. A global set that never removes completed arrays would incorrectly reject the repeated shared example. A [graph clone](/guides/javascript-deep-clone) has another requirement: it reuses a copied object for aliases. Flattening intentionally emits the repeated branch's values again.
+<Steps title="Flattening [1, [2, [3]], 4] with recursion" frames={[
+  { text: 'Start with the outer array. The first item is 1. It is not an array, so add it to the result.', rows: [{ label: 'outer', cells: [1, '[2, [3]]', 4], on: [0] }, { label: 'result', cells: [1] }] },
+  { text: 'The next item is an array. Call flatten on it. The outer loop waits here until that call returns.', rows: [{ label: 'outer', cells: [1, '[2, [3]]', 4], on: [1], done: [0] }, { label: 'inner', cells: [2, '[3]'] }, { label: 'result', cells: [1] }] },
+  { text: 'In the inner array, 2 is not an array, so add it.', rows: [{ label: 'outer', cells: [1, '[2, [3]]', 4], on: [1], done: [0] }, { label: 'inner', cells: [2, '[3]'], on: [0] }, { label: 'result', cells: [1, 2] }] },
+  { text: 'The next item is another array, so call flatten again. Two calls are now waiting. The new call adds 3 and returns.', rows: [{ label: 'outer', cells: [1, '[2, [3]]', 4], on: [1], done: [0] }, { label: 'inner', cells: [2, '[3]'], on: [1], done: [0] }, { label: 'deepest', cells: [3], on: [0] }, { label: 'result', cells: [1, 2, 3] }] },
+  { text: 'The inner array has no more items, so that call returns as well. The outer loop carries on from where it stopped and adds 4.', rows: [{ label: 'outer', cells: [1, '[2, [3]]', 4], on: [2], done: [0, 1] }, { label: 'result', cells: [1, 2, 3, 4] }] }
+]} />
 
-## Compare recursion with an explicit stack
+## Flatten an array using reduce
 
-A recursive version is a useful first explanation because its code closely follows the nested shape. It can also overflow the call stack on deeply nested input. The explicit stack moves that depth into ordinary heap storage, where the process still has a finite memory limit. Avoid describing it as supporting unlimited depth or unlimited output.
+This is the short version you'll often see. It joins each item, or each flattened item, onto the result so far.
 
-Let L be the number of visited numeric positions across all expanded occurrences and D the maximum nesting depth. Traversal takes O(L) work, stores O(D) frames and active identities, and returns O(m) leaf values. Shared branches count each time they are expanded. A compact graph with repeated references can therefore produce output much larger than the number of distinct arrays.
+```javascript
+const flattenWithReduce = (array) =>
+  array.reduce((flat, item) => {
+    return flat.concat(Array.isArray(item) ? flattenWithReduce(item) : item);
+  }, []);
 
-For example, start with `[1]` and repeatedly make a new array containing the previous array twice. After ten such layers, there are only eleven distinct arrays, but flattening emits 1,024 ones. The repeated references are acyclic and valid under this contract. If a service accepts externally supplied structures, an output-size budget may be necessary even when nesting depth looks small. A maximum-depth check alone would not bound this expansion. A bounded variant should reject before appending beyond its agreed output limit, and tests should confirm that it leaves the original graph untouched on that failure.
+console.log(flattenWithReduce([1, [2, [3]], 4])); // [ 1, 2, 3, 4 ]
+```
 
-## Test behavior before adding a depth parameter
+It's correct, but `concat` builds a whole new array on every step, so the work grows with the square of the input. On an array of 50,000 pairs, this version took about 3 seconds in Node 24. The loop above took about a millisecond. Mention that if you write this one in an interview.
 
-Use an empty array, several empty nested arrays, a single leaf, mixed primitives, explicit undefined, sparse holes, and object leaves whose identity should be retained. Check that the original arrays remain unchanged. Build a deeply nested chain to confirm the implementation does not rely on recursive function calls.
+## Flatten an array without recursion
 
-Test both a self-cycle and a cycle involving several arrays. Then test repeated acyclic references to ensure cycle detection has not become duplicate suppression. For ordinary dense acyclic inputs, compare the result with native `flat(Infinity)`, while keeping the inherited-index difference outside that comparison contract.
+Each recursive call remembers a place to come back to. We can keep that list ourselves with a [stack](/course/stacks), where the last item in is the first one out. Take an item off the end. If it's an array, put its contents back on the stack. If it isn't, it belongs in the result.
 
-A depth-limited variant should emit a nested array itself once the remaining flattening depth reaches zero. It then needs to define whether an unexpanded cyclic array is acceptable as a leaf. A lazy generator can stream leaves rather than retain the whole output, but callers must consume it to observe later errors. Add those features only after the current ordering, hole, and cycle behavior is covered by tests.
+```javascript
+function flattenWithStack(array) {
+  const stack = [...array];
+  const result = [];
+
+  while (stack.length > 0) {
+    const item = stack.pop();
+    if (Array.isArray(item)) {
+      for (const child of item) stack.push(child);
+    } else {
+      result.push(item);
+    }
+  }
+  return result.reverse();
+}
+
+console.log(flattenWithStack([1, [2, [3]], 4])); // [ 1, 2, 3, 4 ]
+```
+
+Taking items from the end means we collect them last to first, so the result is reversed once at the finish. Working from the front with `shift()` and `unshift()` would keep the order, but [shift is slow on a large array](/guides/javascript-queue).
+
+<Steps title="Flattening [1, [2, [3]], 4] with a stack" frames={[
+  { text: 'Put the items of the array on the stack. The end of the row is the top of the stack.', rows: [{ label: 'stack', cells: [1, '[2, [3]]', 4] }, { label: 'result', cells: [] }] },
+  { text: 'Pop 4. It is not an array, so it goes in the result.', rows: [{ label: 'stack', cells: [1, '[2, [3]]'] }, { label: 'result', cells: [4], on: [0] }] },
+  { text: 'Pop the array [2, [3]] and push its two items back on the stack.', rows: [{ label: 'stack', cells: [1, 2, '[3]'], on: [1, 2] }, { label: 'result', cells: [4] }] },
+  { text: 'Pop [3], which is also an array, and push its one item back.', rows: [{ label: 'stack', cells: [1, 2, 3], on: [2] }, { label: 'result', cells: [4] }] },
+  { text: 'Pop 3, then 2, then 1. None of them is an array, so they all go in the result.', rows: [{ label: 'stack', cells: [] }, { label: 'result', cells: [4, 3, 2, 1], on: [1, 2, 3] }] },
+  { text: 'The stack is empty. Reverse the result to get the original order.', rows: [{ label: 'result', cells: [1, 2, 3, 4], done: [0, 1, 2, 3] }] }
+]} />
+
+## Flatten to a given depth
+
+This is how `flat(depth)` works, and it's [LeetCode 2625, Flatten Deeply Nested Array](https://leetcode.com/problems/flatten-deeply-nested-array/), which doesn't let you use `flat`. Pass the depth along and lower it by 1 each time you go into an array. At 0, keep nested arrays as they are.
+
+```javascript
+function flattenToDepth(array, depth = 1, result = []) {
+  for (const item of array) {
+    if (Array.isArray(item) && depth > 0) {
+      flattenToDepth(item, depth - 1, result);
+    } else {
+      result.push(item);
+    }
+  }
+  return result;
+}
+
+console.log(flattenToDepth(nested, 0)); // [ 1, [ 2, [ 3, [Array] ] ], 5 ]
+console.log(flattenToDepth(nested, 1)); // [ 1, 2, [ 3, [ 4 ] ], 5 ]
+console.log(flattenToDepth(nested, Infinity)); // [ 1, 2, 3, 4, 5 ]
+```
+
+Node prints `[Array]` when nesting gets too deep to show. The 4 is still in there.
+
+## Which method to use
+
+<table>
+  <thead><tr><th>Method</th><th>Time</th><th>10,000 levels deep, Node 24</th><th>Use it when</th></tr></thead>
+  <tbody>
+    <tr><td>`flat(Infinity)`</td><td>O(n)</td><td>`RangeError`</td><td>You're writing real code</td></tr>
+    <tr><td>Recursion with a loop</td><td>O(n)</td><td>`RangeError`</td><td>You're asked to write it yourself</td></tr>
+    <tr><td>`reduce` and `concat`</td><td>O(n²) at worst</td><td>`RangeError`</td><td>The array is small and you want one expression</td></tr>
+    <tr><td>Your own stack</td><td>O(n)</td><td>Works</td><td>You're asked to avoid recursion, or the nesting is very deep</td></tr>
+  </tbody>
+</table>
+
+Here n counts every item at every level, including the nested arrays themselves. All four need O(n) space for the result. The recursive ones also use one call stack frame per level of nesting, which is what runs out on very deep input.
+
+## Common mistakes
+
+- **Expecting `flat()` to remove every level.** Its default depth is 1.
+- **Turning the array into a string.** `array.toString().split(',')` looks clever, but it splits any string that contains a comma, turns every number into text, and turns `null` and `undefined` into empty strings.
+- **Checking `typeof item === 'object'`.** That is also true for `null`, dates and plain objects. Use `Array.isArray(item)`.
+- **Forgetting to reverse the stack version.** Without it, the values come out last to first.
+- **Spreading a huge array into a call.** `result.push(...items)` and `[].concat(...items)` pass every item as an argument. In Node 24 that threw a `RangeError` somewhere above 120,000 items. A loop has no such limit.
+- **Emptying the input.** A loop that calls `array.shift()` or `array.pop()` on the caller's array leaves them with nothing. Copy it first.
+
+## Questions people ask
+
+### Does flat() remove empty items?
+
+It removes holes, which are positions that were never set, so `[1, , 3].flat()` gives `[1, 3]`. It keeps `undefined`, `null` and empty strings. The `for...of` loops above treat a hole as `undefined` and keep it. To drop empty values too, add `.filter((item) => item != null)`.
+
+### How do I flatten an array of objects?
+
+Use `flatMap` when each object holds one list, as in the orders example at the top. When the nesting can go to any depth, such as comments with replies, call the function again inside `flatMap`:
+
+```javascript
+const comments = [
+  { id: 1, replies: [{ id: 2, replies: [{ id: 3, replies: [] }] }] },
+  { id: 4, replies: [] },
+];
+
+function commentIds(list) {
+  return list.flatMap((comment) => [comment.id, ...commentIds(comment.replies)]);
+}
+
+console.log(commentIds(comments)); // [ 1, 2, 3, 4 ]
+```
+
+### How do I write a polyfill for flat()?
+
+A polyfill adds a built-in method to an engine that doesn't have it. Take the depth version above and make it skip holes, since the real `flat()` does. `forEach` skips them for you.
+
+```javascript
+function flat(array, depth = 1, result = []) {
+  array.forEach((item) => {
+    if (Array.isArray(item) && depth > 0) flat(item, depth - 1, result);
+    else result.push(item);
+  });
+  return result;
+}
+
+if (!Array.prototype.flat) {
+  Array.prototype.flat = function (depth) {
+    return flat(this, depth);
+  };
+}
+
+console.log(flat([1, , [2, , [3]]])); // [ 1, 2, [ 3 ] ]
+```
+
+Check that the method is missing before you add it, so you never replace the engine's faster version.
+
+### What does an interviewer ask after the first version?
+
+Common follow-ups are a depth limit, a version without recursion, and the time and space complexity. Another is an array that contains itself. `flat(Infinity)` throws a `RangeError` on one, and so does the recursive version, because there is no bottom to reach.
+
+### Does flat() work on strings, Sets or Maps?
+
+No. It only opens up arrays. `['ab', ['cd']].flat()` gives `['ab', 'cd']`, and a `Set` inside the array stays a `Set`.
+
+## What to practice next
+
+- [Deep clone an object](/guides/javascript-deep-clone) uses the same recursion, and adds a map to handle loops.
+- [Sum of digits](/course/sum-digits/walkthrough) is a good first recursion problem if this one felt hard.
+- [Generate all permutations](/course/generate-all-permutations/walkthrough) is a harder one.
+- [The recursion visualizer](/tools/recursion-visualizer) shows calls going on and coming off the call stack.
+- [JavaScript array methods](/course/array-methods) has you write `map`, `filter`, `find` and others with plain loops.

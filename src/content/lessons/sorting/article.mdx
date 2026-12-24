@@ -98,8 +98,8 @@ It will take up to <BigO.n /> passes over the input data structure to get it ent
 Average & Worst Time: <BigO.nlogn /> | Space: <BigO.n />
 
 Merge sort is <BigO.nlogn />, and it is viewed as one of the "good" sorting algorithms.
-Merge sort repeatedly divides the arrays in half until you reach just two elements.
-It then sorts these elements and begins merging the arrays back together and sorts them at each merge.
+Merge sort repeatedly divides the array in half until each piece has just one element.
+It then merges the pieces back together two at a time, and puts the elements in order at each merge.
 
 <Image src="/images/merge-sort.gif" maxWidth="400px" alt="Merge sort divides values into smaller sequences and merges sorted sequences back together." width={283} height={283} />
 
@@ -110,7 +110,8 @@ Average Time: <BigO.nlogn />, Worst Time: <BigO.n2 /> | Space: <BigO.logn />
 Quick sort is a "good" sorting algorithm because it operates at <BigO.nlogn />.
 However, in the worst case it can be <BigO.n2 /> when the partition element is repeatedly the smallest or largest item (like an already sorted array that always uses the first item as the partition element), but this is often assumed to occur very rarely.
 
-Quick sort works by picking a random element and items are swapped it based on whether they are larger or smaller than the partition element.
+Quick sort works by picking a partition element, usually at random, and swapping the other items based on whether they are larger or smaller than it.
+Then it does the same thing to the items on each side.
 
 <Image src="/images/quick-sort.gif" maxWidth="400px" alt="Quicksort partitions values around a pivot and sorts the resulting regions." width={600} height={417} />
 

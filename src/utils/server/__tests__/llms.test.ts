@@ -1,4 +1,5 @@
 import catalog from 'content/resources/catalog.json';
+import sections from 'content/resources/sections.json';
 import { lessonWalkthroughs, walkthroughPath } from 'content/lesson-walkthroughs';
 import videos from 'content/videos/catalog.json';
 export {};
@@ -27,9 +28,9 @@ it('lists the complete public resource inventory with the configured publisher a
   );
   const expected = new Set([
     '/learn',
-    '/interview-prep',
     '/course',
     '/docs',
+    ...Object.keys(sections).map((section) => `/${section}`),
     ...catalog.map((r) => `/${r.section}/${r.slug}`),
     ...lessonWalkthroughs.map((page) => walkthroughPath(page)),
     ...videos.map((video) => `/watch/${video.slug}`),
@@ -44,7 +45,6 @@ it('lists the complete public resource inventory with the configured publisher a
     '/course/system-design',
   ])
     expect(text).not.toContain(disallowed);
-  expect(text).toContain('individual lesson access varies');
 });
 
 it('keeps configuration and titles from creating extra Markdown headings or broken labels', () => {

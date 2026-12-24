@@ -1,0 +1,80 @@
+Read a card, say your answer out loud, and then check it. If you knew it, the card comes back after a longer wait. If you forgot it, it comes back in 10 minutes. There are 83 cards in four decks. Start with **Patterns** if you're preparing for LeetCode problems, or download the cards and use them in Anki.
+
+## What's in the four decks
+
+<table>
+  <thead><tr><th>Deck</th><th>Front</th><th>Back</th></tr></thead>
+  <tbody>
+    <tr><td>Patterns (26 cards)</td><td>What a problem asks for</td><td>The pattern to use, how it works and its cost</td></tr>
+    <tr><td>Big O (21 cards)</td><td>An operation, such as removing the smallest item of a heap</td><td>Its time or memory, and why</td></tr>
+    <tr><td>Code templates (18 cards)</td><td>Something to write, such as BFS or union-find</td><td>Short code in Python, Java, C++ and JavaScript</td></tr>
+    <tr><td>Edge cases and traps (18 cards)</td><td>A bug or a surprising line of code</td><td>What goes wrong and how to fix it</td></tr>
+  </tbody>
+</table>
+
+The cards don't ask you to remember the solution of one LeetCode problem. A solution you learned by heart helps when you get that exact problem. A pattern, a cost or a template helps with many.
+
+## How spaced repetition works here
+
+Each time you know a card, the wait gets longer. When you forget it, it goes back to the beginning.
+
+<table>
+  <thead><tr><th>Times in a row you knew it</th><th>The card comes back in</th></tr></thead>
+  <tbody>
+    <tr><td>0 (you forgot it)</td><td>10 minutes</td></tr>
+    <tr><td>1</td><td>1 day</td></tr>
+    <tr><td>2</td><td>3 days</td></tr>
+    <tr><td>3</td><td>7 days</td></tr>
+    <tr><td>4</td><td>14 days</td></tr>
+    <tr><td>5 or more</td><td>30 days</td></tr>
+  </tbody>
+</table>
+
+So the cards you know well take almost none of your time, and the ones you forget keep coming back. Be strict with yourself. If you had to look at the answer to remember it, press **Forgot it**.
+
+## How to get these flashcards into Anki
+
+[Anki](https://apps.ankiweb.net) is a free flashcard program with its own review schedule.
+
+1. Choose a deck above, or **All decks**.
+2. For the code templates, choose your language on any card with code. The file uses that language.
+3. Press the download button. You get a text file.
+4. In Anki on a computer, choose **File**, then **Import**, and open the file.
+
+The cards land in a deck called Skilled.dev, with a smaller deck inside it for each of ours. You can import the file again later. Anki compares the front of each card, so you won't get the same card twice.
+
+## How to study with the cards
+
+- **Say the whole answer before you look.** For a pattern, that's its name, how it works and its Big O. "Something with two pointers" doesn't count.
+- **Write the templates.** Open an empty editor and type the code. Then compare it with the card. Reading code and nodding is easy, and it doesn't show you what you forgot.
+- **Do a few each day.** Ten new cards a day take you through all of them in nine days. The old ones come back in between.
+- **Solve problems as well.** Cards help you remember what you've understood. You get that understanding from solving a problem and getting stuck. After a pattern card, open the link on it and solve one problem.
+
+## Questions people ask
+
+### Do flashcards help with coding interviews?
+
+They help with the parts you have to remember: what a heap costs, how a binary search ends, which words point to a sliding window. They don't teach you to solve a new problem. Use them for ten minutes a day next to the problems you solve.
+
+### Should I make an Anki card for every LeetCode problem?
+
+You can, but keep the card small. Put the problem in one sentence on the front, and the idea in one or two sentences on the back. A full solution on the back is hard to check and quick to forget. A card about the mistake you made is often the most useful one.
+
+### Where are my reviews saved?
+
+In this browser, on this device. You don't need an account, and we don't see your reviews. If you clear the browser's data or use another device, you start again. You can see or delete your dates under **Your review dates**.
+
+### I reviewed cards here before. Are they still there?
+
+Yes. The 12 cards that used to be on this page are now in the decks Patterns and Edge cases and traps, and they keep the dates you had.
+
+### Can I change the cards?
+
+In Anki, yes. Edit them, delete the ones you already know, and add your own. If you find a mistake or want to add a card for everyone, Skilled.dev is open source, and the [cards are on GitHub](https://github.com/leveluphq/skilled/blob/main/src/utils/shared/flashcards.ts).
+
+## Where to go next
+
+- [LeetCode patterns quiz](/tools/leetcode-patterns-quiz): 42 problems, and you choose the pattern.
+- [Big O practice problems](/tools/big-o-practice-problems): 42 pieces of code, and you find the time complexity.
+- [Study plan builder](/tools/coding-interview-study-plan-generator): decide what to solve on which day.
+- [Coding interview cheat sheet](/reference/coding-interview-cheat-sheet): the steps, patterns and costs on one page to print.

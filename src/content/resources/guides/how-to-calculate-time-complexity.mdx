@@ -1,0 +1,538 @@
+To calculate time complexity, count how many times the busiest line of your code runs as the input grows, then keep only the part that grows fastest. One loop over n items is O(n), a loop inside a loop is usually O(n²), and cutting the input in half on every pass is O(log n). For a recursive function, count the calls and multiply by the work in each one.
+
+<table>
+  <thead><tr><th>What the code does</th><th>Time</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td>No loop that depends on n</td><td>O(1)</td><td>Read `nums[5]`, look up a key in a hash map</td></tr>
+    <tr><td>Halves what is left on every pass</td><td>O(log n)</td><td>Binary search</td></tr>
+    <tr><td>One loop over n</td><td>O(n)</td><td>Find the largest value</td></tr>
+    <tr><td>One loop, then another</td><td>O(n)</td><td>Count the items, then check the counts</td></tr>
+    <tr><td>Sorts the input</td><td>O(n log n)</td><td>`sorted(nums)` or `Arrays.sort(nums)`</td></tr>
+    <tr><td>A loop over n inside a loop over n</td><td>O(n²)</td><td>Compare every pair</td></tr>
+    <tr><td>A loop over m inside a loop over n</td><td>O(n × m)</td><td>Visit every cell of a grid</td></tr>
+    <tr><td>Makes a yes or no choice for each item</td><td>O(2ⁿ)</td><td>Try every subset</td></tr>
+    <tr><td>Tries every order</td><td>O(n!)</td><td>Count every permutation</td></tr>
+  </tbody>
+</table>
+
+If the letters and symbols are new to you, start with [what Big O means](/course/big-o-time-and-space-complexity) and come back.
+
+## How to calculate time complexity step by step
+
+You don't need to count every instruction. Four steps get you the answer for almost any interview question.
+
+1. **Name the size of each input.** Usually n is the length of the array. If there are two inputs, use two letters.
+2. **Think of the worst case.** What input makes the code do the most work?
+3. **Count the work.** Find the line that runs the most and work out how many times it runs.
+4. **Simplify.** Keep the fastest-growing part and drop the numbers in front of it.
+
+Let's use them on a real function. Does this array contain a duplicate?
+
+<CodeTabs name="duplicate-loops">
+
+```python
+def contains_duplicate(nums):
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            if nums[i] == nums[j]:
+                return True
+    return False
+```
+
+```java
+class Solution {
+    public boolean containsDuplicate(int[] nums) {
+        for (int i = 0; i < nums.length; i++) {
+            for (int j = i + 1; j < nums.length; j++) {
+                if (nums[i] == nums[j]) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    bool containsDuplicate(vector<int>& nums) {
+        for (size_t i = 0; i < nums.size(); i++) {
+            for (size_t j = i + 1; j < nums.size(); j++) {
+                if (nums[i] == nums[j]) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+};
+```
+
+```javascript
+function containsDuplicate(nums) {
+  for (let i = 0; i < nums.length; i++) {
+    for (let j = i + 1; j < nums.length; j++) {
+      if (nums[i] === nums[j]) return true;
+    }
+  }
+  return false;
+}
+```
+
+</CodeTabs>
+
+**Name the input.** n is the length of `nums`.
+
+**Worst case.** If the first two items match, the function stops at once. The most work happens when there is no duplicate, because then it checks every pair.
+
+**Count the work.** The busiest line is the comparison. Try it with four items first.
+
+<Steps title="Counting the comparisons for 4 items" frames={[
+  { text: 'i is at 0. The inner loop compares 3 with each item to its right. That is 3 comparisons.', rows: [{ label: 'nums', cells: [3,8,5,1], indexes: true, pointers: { i: 0 }, on: [1,2,3], done: [0] }], values: { 'this pass': 3, total: 3 } },
+  { text: 'i moves to 1. Only 2 items are left to its right, so the inner loop makes 2 comparisons.', rows: [{ label: 'nums', cells: [3,8,5,1], indexes: true, pointers: { i: 1 }, on: [2,3], done: [1], off: [0] }], values: { 'this pass': 2, total: 5 } },
+  { text: 'i moves to 2. One item is left, so there is 1 comparison.', rows: [{ label: 'nums', cells: [3,8,5,1], indexes: true, pointers: { i: 2 }, on: [3], done: [2], off: [0,1] }], values: { 'this pass': 1, total: 6 } },
+  { text: 'i reaches the last item. Nothing is to its right, so the inner loop doesn\'t run. The total is 3 + 2 + 1 = 6.', rows: [{ label: 'nums', cells: [3,8,5,1], indexes: true, pointers: { i: 3 }, done: [3], off: [0,1,2] }], values: { 'this pass': 0, total: 6 } }
+]} />
+
+For n items the total is (n - 1) + (n - 2) + ... + 1, which adds up to n(n - 1) / 2. For 4 items that is 6. For 1,000 items it is 499,500.
+
+**Simplify.** n(n - 1) / 2 is the same as n²/2 - n/2. Drop the smaller part, n/2, and the ½ in front of n². The answer is **O(n²)**.
+
+### Why you can drop the smaller parts
+
+At n = 1,000, n² is 1,000,000 and n is 1,000. Adding n changes the total by 0.1%, and by less as n grows. The number in front doesn't matter either, because it never changes the shape of the curve. Even 100n is smaller than n² once n passes 100.
+
+<Picture src="/images/big-o-simple.png" alt="Three lines on a graph of operations against input size. O(1) stays flat, O(n) climbs steadily, and O(n²) shoots up and leaves the other two far below." width={691} height={654} maxWidth={420} />
+
+## A faster version, and what it costs
+
+Remember the numbers you have already seen, and one pass is enough.
+
+<CodeTabs name="duplicate-set">
+
+```python
+def contains_duplicate(nums):
+    seen = set()
+    for num in nums:
+        if num in seen:
+            return True
+        seen.add(num)
+    return False
+```
+
+```java
+class Solution {
+    public boolean containsDuplicate(int[] nums) {
+        Set<Integer> seen = new HashSet<>();
+        for (int num : nums) {
+            // add returns false when the number was already there.
+            if (!seen.add(num)) {
+                return true;
+            }
+        }
+        return false;
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    bool containsDuplicate(vector<int>& nums) {
+        unordered_set<int> seen;
+        for (int num : nums) {
+            // second is false when the number was already there.
+            if (!seen.insert(num).second) {
+                return true;
+            }
+        }
+        return false;
+    }
+};
+```
+
+```javascript
+function containsDuplicate(nums) {
+  const seen = new Set();
+  for (const num of nums) {
+    if (seen.has(num)) return true;
+    seen.add(num);
+  }
+  return false;
+}
+```
+
+</CodeTabs>
+
+The loop runs n times. Looking in a set and adding to it both take O(1) on average, so the time is **O(n)**. The cost is memory: the set can hold all n numbers, so it needs O(n) extra space where the first version needed O(1).
+
+## Time complexity of nested loops
+
+Two loops, one inside the other, are often O(n²), but not always. Count how many times the inside runs in total.
+
+<table>
+  <thead><tr><th>Outer loop</th><th>Inner loop</th><th>Total work</th><th>Time</th></tr></thead>
+  <tbody>
+    <tr><td>n items</td><td>n items</td><td>n × n</td><td>O(n²)</td></tr>
+    <tr><td>n items</td><td>Items after the current one</td><td>n(n - 1) / 2</td><td>O(n²)</td></tr>
+    <tr><td>n items</td><td>m items of another input</td><td>n × m</td><td>O(n × m)</td></tr>
+    <tr><td>n items</td><td>26 letters</td><td>26n</td><td>O(n)</td></tr>
+    <tr><td>n items</td><td>`j` doubles until it reaches n</td><td>n × log n</td><td>O(n log n)</td></tr>
+    <tr><td>`i` doubles until it reaches n</td><td>`i` items</td><td>1 + 2 + 4 + ..., less than 2n</td><td>O(n)</td></tr>
+    <tr><td>`right` moves over n items</td><td>`left` moves forward and never back</td><td>At most 2n moves</td><td>O(n)</td></tr>
+  </tbody>
+</table>
+
+The last row is a [sliding window](/patterns/sliding-window). It looks like O(n²) because there is a `while` inside a `for`. But `left` can only move forward n times in the whole run, not n times per pass.
+
+Loops that come one after the other are added, not multiplied. A loop over n and then a loop over m is O(n + m). Keep both letters unless you know one input is always bigger.
+
+## Time complexity of binary search
+
+When a loop throws away half of what's left on every pass, ask how many times you can halve n before nothing remains.
+
+<CodeTabs name="binary-search">
+
+```python
+def search(nums, target):
+    low, high = 0, len(nums) - 1
+    while low <= high:
+        middle = (low + high) // 2
+        if nums[middle] == target:
+            return middle
+        if nums[middle] < target:
+            low = middle + 1
+        else:
+            high = middle - 1
+    return -1
+```
+
+```java
+class Solution {
+    public int search(int[] nums, int target) {
+        int low = 0;
+        int high = nums.length - 1;
+        while (low <= high) {
+            int middle = low + (high - low) / 2;
+            if (nums[middle] == target) {
+                return middle;
+            }
+            if (nums[middle] < target) {
+                low = middle + 1;
+            } else {
+                high = middle - 1;
+            }
+        }
+        return -1;
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    int search(vector<int>& nums, int target) {
+        int low = 0;
+        int high = (int)nums.size() - 1;
+        while (low <= high) {
+            int middle = low + (high - low) / 2;
+            if (nums[middle] == target) {
+                return middle;
+            }
+            if (nums[middle] < target) {
+                low = middle + 1;
+            } else {
+                high = middle - 1;
+            }
+        }
+        return -1;
+    }
+};
+```
+
+```javascript
+function search(nums, target) {
+  let low = 0;
+  let high = nums.length - 1;
+  while (low <= high) {
+    const middle = Math.floor((low + high) / 2);
+    if (nums[middle] === target) return middle;
+    if (nums[middle] < target) low = middle + 1;
+    else high = middle - 1;
+  }
+  return -1;
+}
+```
+
+</CodeTabs>
+
+A million items take at most 20 passes. Two million take 21. Doubling the input adds a single pass, and that is what **O(log n)** feels like. The same goes for any loop where the counter doubles or halves, such as `i *= 2` or `n //= 2`.
+
+## How to calculate the time complexity of a recursive function
+
+Ask two questions:
+
+1. How many calls are there in total?
+2. How much work does each call do, not counting the calls it makes?
+
+Multiply the two. If calls do different amounts of work, add them up level by level. Drawing the calls as a tree makes both easy to see.
+
+### Two calls each time: Fibonacci
+
+<CodeTabs name="fibonacci">
+
+```python
+def fib(n):
+    if n < 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
+```
+
+```java
+class Solution {
+    public int fib(int n) {
+        if (n < 2) {
+            return n;
+        }
+        return fib(n - 1) + fib(n - 2);
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    int fib(int n) {
+        if (n < 2) {
+            return n;
+        }
+        return fib(n - 1) + fib(n - 2);
+    }
+};
+```
+
+```javascript
+function fib(n) {
+  if (n < 2) return n;
+  return fib(n - 1) + fib(n - 2);
+}
+```
+
+</CodeTabs>
+
+<Steps title="Every call made by fib(4)" frames={[
+  { text: 'fib(4) needs fib(3) and fib(2), so one call turns into two more.', tree: { nodes: ['4','3','2'], on: [0] }, values: { 'calls so far': 3 } },
+  { text: 'fib(3) calls fib(2) and fib(1). fib(2) calls fib(1) and fib(0).', tree: { nodes: ['4','3','2','2','1','1','0'], on: [1,2], done: [0] }, values: { 'calls so far': 7 } },
+  { text: 'The fib(2) inside fib(3) makes two calls of its own. Every branch now ends in fib(1) or fib(0), which return right away. That is 9 calls.', tree: { nodes: ['4','3','2','2','1','1','0','1','0'], on: [3], done: [0,1,2] }, values: { 'calls in total': 9 } },
+  { text: 'fib(2) was worked out twice, once for fib(4) and once for fib(3). With a bigger n, most of the calls are repeats like this.', tree: { nodes: ['4','3','2','2','1','1','0','1','0'], on: [2,3] }, values: { 'calls in total': 9 } }
+]} />
+
+Each call does a constant amount of work, so the time depends only on the number of calls. There are up to n levels, and each level can have twice as many calls as the one above it. That gives **O(2ⁿ)**. `fib(30)` makes 2,692,537 calls.
+
+O(2ⁿ) is the usual answer. It is a little high, because the right side of the tree is shorter than the left. The number of calls really grows by about 1.618 times for each step in n.
+
+### Save each answer: Fibonacci with memoization
+
+Store each result the first time you work it out.
+
+<CodeTabs name="fibonacci-memo">
+
+```python
+def fib(n):
+    memo = {}
+
+    def solve(k):
+        if k < 2:
+            return k
+        if k not in memo:
+            memo[k] = solve(k - 1) + solve(k - 2)
+        return memo[k]
+
+    return solve(n)
+```
+
+```java
+class Solution {
+    private final Map<Integer, Integer> memo = new HashMap<>();
+
+    public int fib(int n) {
+        if (n < 2) {
+            return n;
+        }
+        if (!memo.containsKey(n)) {
+            memo.put(n, fib(n - 1) + fib(n - 2));
+        }
+        return memo.get(n);
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    int fib(int n) {
+        if (n < 2) {
+            return n;
+        }
+        if (!memo.count(n)) {
+            int answer = fib(n - 1) + fib(n - 2);
+            memo[n] = answer;
+        }
+        return memo[n];
+    }
+
+private:
+    unordered_map<int, int> memo;
+};
+```
+
+```javascript
+function fib(n) {
+  const memo = new Map();
+
+  function solve(k) {
+    if (k < 2) return k;
+    if (!memo.has(k)) memo.set(k, solve(k - 1) + solve(k - 2));
+    return memo.get(k);
+  }
+
+  return solve(n);
+}
+```
+
+</CodeTabs>
+
+Now each value from 2 to n is worked out once, and every repeat is a lookup. That is n values with constant work each, so the time is **O(n)**. The same rule works for any [memoized solution](/course/memoization): multiply the number of different inputs by the work for one input.
+
+### Split in half: merge sort
+
+Merge sort splits the array in two, sorts each half, then merges the halves with one loop.
+
+<Steps title="Merge sort on 8 items, level by level" frames={[
+  { text: 'The first call has all 8 items. Merging its two halves takes about 8 steps.', tree: { nodes: [8], on: [0] }, values: { 'work on this level': '8' } },
+  { text: 'It makes two calls with 4 items each. Together they merge 8 items.', tree: { nodes: [8,4,4], on: [1,2], done: [0] }, values: { 'work on this level': '4 + 4 = 8' } },
+  { text: 'The next level has four calls with 2 items each. That is 8 again.', tree: { nodes: [8,4,4,2,2,2,2], on: [3,4,5,6], done: [0,1,2] }, values: { 'work on this level': '2 + 2 + 2 + 2 = 8' } },
+  { text: 'At the bottom are 8 calls with 1 item, and nothing left to sort. We halved 8 three times, so there are 3 levels of merging with 8 steps each.', tree: { nodes: [8,4,4,2,2,2,2,1,1,1,1,1,1,1,1], on: [7,8,9,10,11,12,13,14], done: [0,1,2,3,4,5,6] }, values: { total: '3 × 8 = 24' } }
+]} />
+
+Every level does n work, and there are log n levels because that is how many times you can halve n. The time is **O(n log n)**.
+
+### Common shapes of recursion
+
+<table>
+  <thead><tr><th>Each call makes</th><th>And does</th><th>Time</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td>One call on n - 1</td><td>Constant work</td><td>O(n)</td><td>Factorial</td></tr>
+    <tr><td>One call on n - 1</td><td>A loop or a copy of n items</td><td>O(n²)</td><td>Summing a list with `nums[1:]`</td></tr>
+    <tr><td>One call on half</td><td>Constant work</td><td>O(log n)</td><td>Recursive binary search</td></tr>
+    <tr><td>Two calls on half each</td><td>Constant work</td><td>O(n)</td><td>Visiting every node of a balanced tree</td></tr>
+    <tr><td>Two calls on half each</td><td>A loop over n</td><td>O(n log n)</td><td>Merge sort</td></tr>
+    <tr><td>Two calls on n - 1</td><td>Constant work</td><td>O(2ⁿ)</td><td>Counting subsets</td></tr>
+  </tbody>
+</table>
+
+For a tree or a graph, skip the formula. You visit each node once, so a tree with n nodes takes O(n) and a graph takes [O(V + E)](/guides/bfs-vs-dfs).
+
+## Hidden loops in Python and Java
+
+A single line can hide a whole loop. These are the ones that catch people out.
+
+<table>
+  <thead><tr><th>Python</th><th>Java</th><th>Time</th></tr></thead>
+  <tbody>
+    <tr><td>`x in my_list`</td><td>`list.contains(x)`</td><td>O(n)</td></tr>
+    <tr><td>`x in my_set`</td><td>`hashSet.contains(x)`</td><td>O(1) on average</td></tr>
+    <tr><td>`my_list.pop(0)`, `my_list.insert(0, x)`</td><td>`arrayList.remove(0)`, `arrayList.add(0, x)`</td><td>O(n)</td></tr>
+    <tr><td>`my_list.pop()`</td><td>`arrayList.remove(arrayList.size() - 1)`</td><td>O(1)</td></tr>
+    <tr><td>`nums[1:]`</td><td>`Arrays.copyOfRange(nums, 1, n)`</td><td>O(n)</td></tr>
+    <tr><td>`text[i:j]`</td><td>`text.substring(i, j)`</td><td>O(length of the piece)</td></tr>
+    <tr><td>`sorted(nums)`, `nums.sort()`</td><td>`Arrays.sort(nums)`</td><td>O(n log n)</td></tr>
+    <tr><td>`min(nums)`, `max(nums)`, `sum(nums)`</td><td>`Collections.max(list)`</td><td>O(n)</td></tr>
+  </tbody>
+</table>
+
+Put any O(n) line inside a loop over n and the total is O(n²). Here is an O(n²) function that looks like a single loop:
+
+```python
+def print_endings(items):
+    for i in range(len(items)):
+        print(items[i:])
+```
+
+Building a string with `+=` in a loop is the classic case in Java, because each `+=` copies everything so far. Use a `StringBuilder`. In Python, collect the pieces in a list and call `"".join(pieces)`.
+
+## How to calculate space complexity
+
+Count the extra memory your code holds at its busiest moment. The input doesn't count. There are two things to look for:
+
+- **Data you create.** A set or an array that can grow to n items is O(n). A few variables are O(1).
+- **Waiting recursive calls.** Each call takes space on the call stack until it returns. Count how deep the calls go, not how many there are.
+
+That second point explains why naive Fibonacci makes O(2ⁿ) calls but only needs O(n) space. It finishes one branch before it starts the next, so at most n calls are waiting at once.
+
+<table>
+  <thead><tr><th>Function on this page</th><th>Time</th><th>Extra space</th></tr></thead>
+  <tbody>
+    <tr><td>Duplicate, two loops</td><td>O(n²)</td><td>O(1)</td></tr>
+    <tr><td>Duplicate, with a set</td><td>O(n) on average</td><td>O(n)</td></tr>
+    <tr><td>Binary search</td><td>O(log n)</td><td>O(1)</td></tr>
+    <tr><td>Fibonacci, plain recursion</td><td>O(2ⁿ)</td><td>O(n)</td></tr>
+    <tr><td>Fibonacci, with memoization</td><td>O(n)</td><td>O(n)</td></tr>
+    <tr><td>Merge sort</td><td>O(n log n)</td><td>O(n)</td></tr>
+  </tbody>
+</table>
+
+## How to check your answer
+
+Run the code with n items, then with 2n, and compare. Use sizes big enough that a run takes at least a few hundredths of a second.
+
+<table>
+  <thead><tr><th>When n doubles, the time</th><th>It is probably</th></tr></thead>
+  <tbody>
+    <tr><td>Hardly changes</td><td>O(1) or O(log n)</td></tr>
+    <tr><td>Doubles, or a little more</td><td>O(n) or O(n log n)</td></tr>
+    <tr><td>Goes up 4 times</td><td>O(n²)</td></tr>
+    <tr><td>Goes up 8 times</td><td>O(n³)</td></tr>
+    <tr><td>Never finishes</td><td>O(2ⁿ) or O(n!)</td></tr>
+  </tbody>
+</table>
+
+## Common mistakes
+
+- **Counting loops without counting passes.** Two nested loops can be O(n), and one loop with a slice inside can be O(n²).
+- **Using n for everything.** If the function takes two arrays, O(n + m) and O(n × m) say something that O(n) and O(n²) don't.
+- **Forgetting the sort.** A single loop after `nums.sort()` is O(n log n), because sorting costs more than the loop.
+- **Calling recursion O(1) space.** The waiting calls use memory even if you never create an array.
+- **Adding when you should multiply.** Loops side by side are added. Loops inside each other are multiplied.
+
+## Questions people ask
+
+### How do you find the time complexity of a while loop?
+
+Look at what changes on each pass. If the counter moves by a fixed amount, such as `i += 1` or `i += 5`, it is O(n). If it doubles or halves, it is O(log n). If two pointers move toward each other one step at a time, it is O(n).
+
+### Is O(2n) the same as O(n)?
+
+Yes, because you drop the number in front. O(2ⁿ) is a completely different thing. There, n is in the exponent, and each extra item doubles the work.
+
+### Should I give the worst case or the average case?
+
+Give the worst case unless you say otherwise. The usual exception is a hash map: people say O(1) because that is the average, and the worst case is O(n). Say "O(1) on average" and you are right either way.
+
+### What is amortized time?
+
+It is the average cost per operation over a long run of them. Adding to the end of a dynamic array is almost always one step. Once in a while the array is full and everything has to be copied to a bigger one. The array doubles or grows by some fraction each time, so copies get rarer as it grows, and n appends still take O(n) in total. We call each append O(1) amortized.
+
+### How do I explain time complexity in an interview?
+
+Say what n is, what you counted, and the result: "n is the length of the array. We visit each number once and each set lookup is O(1) on average, so it's O(n) time. The set can hold every number, so it's O(n) space."
+
+## What to practice next
+
+- [Time complexity practice](/tools/big-o-practice-problems) gives you short pieces of code and checks your answer.
+- [The Big O explorer](/tools/big-o-calculator) shows how fast each one grows as you change n.
+- [The recursion visualizer](/tools/recursion-visualizer) shows calls waiting on the stack.
+- [The Big O cheat sheet](/reference/big-o-cheat-sheet) lists the cost of every common data structure operation.
+- [Logarithms and time complexity](/course/logarithms-and-time-complexity) goes deeper into O(log n).

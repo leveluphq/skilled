@@ -1,0 +1,173 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+## Bottom-up Fibonacci table in 10 languages
+
+<LanguageTabs>
+
+<LanguagePanel language="python">
+
+```python
+def fib_table(n: int) -> list[int]:
+    table = [0]
+    if n >= 1:
+        table.append(1)
+    for index in range(2, n + 1):
+        table.append(table[index - 1] + table[index - 2])
+    return table
+```
+
+The end of a `range` isn't included, so it has to be `n + 1`. With `range(2, n)` the last entry would be missing.
+
+</LanguagePanel>
+
+<LanguagePanel language="java">
+
+```java
+import java.util.*;
+
+class FibTableExample {
+static List<Integer> fibTable(int n) {
+    List<Integer> table = new ArrayList<>();
+    table.add(0);
+    if (n >= 1) table.add(1);
+    for (int index = 2; index <= n; index++) table.add(table.get(index - 1) + table.get(index - 2));
+    return table;
+}
+}
+```
+
+`int[] table = new int[n + 1]` is shorter and faster than a list. If you use it, only set `table[1]` when `n` is at least 1, or `n = 0` will crash.
+
+</LanguagePanel>
+
+<LanguagePanel language="cpp">
+
+```cpp
+#include <vector>
+
+std::vector<int> fibTable(int n) {
+    std::vector<int> table{0};
+    if (n >= 1) table.push_back(1);
+    for (int index = 2; index <= n; ++index) table.push_back(table[index - 1] + table[index - 2]);
+    return table;
+}
+```
+
+An `int` can hold Fibonacci numbers up to `n = 46`. Use `long long` to get to 92.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function fibTable(n) {
+    const table = [0];
+    if (n >= 1)
+        table.push(1);
+    for (let index = 2; index <= n; index++)
+        table.push(table[index - 1] + table[index - 2]);
+    return table;
+}
+```
+
+Results are exact up to `n = 78`. After that, use `BigInt`.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function fibTable(n: number): number[] {
+  const table = [0];
+  if (n >= 1) table.push(1);
+  for (let index = 2; index <= n; index++) table.push(table[index - 1] + table[index - 2]);
+  return table;
+}
+```
+
+TypeScript works out that `[0]` is a `number[]`. If your project turns on `noUncheckedIndexedAccess`, reading `table[index - 1]` gives `number | undefined`, so you'll need a check.
+
+</LanguagePanel>
+
+<LanguagePanel language="csharp">
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+public static class FibTableExample {
+public static List<int> FibTable(int n) {
+    var table = new List<int> { 0 };
+    if (n >= 1) table.Add(1);
+    for (int index = 2; index <= n; index++) table.Add(table[index - 1] + table[index - 2]);
+    return table;
+}
+}
+```
+
+`new int[n + 1]` also works, since every entry starts at 0. Only set `table[1]` when `n` is at least 1.
+
+</LanguagePanel>
+
+<LanguagePanel language="go">
+
+```go
+func FibTable(n int) []int {
+    table := []int{0}
+    if n >= 1 { table = append(table, 1) }
+    for index := 2; index <= n; index++ { table = append(table, table[index-1]+table[index-2]) }
+    return table
+}
+```
+
+`append` can move the slice to a bigger array, so always keep what it returns. You know the size here, so `make([]int, n+1)` works too.
+
+</LanguagePanel>
+
+<LanguagePanel language="kotlin">
+
+```kotlin
+fun fibTable(n: Int): List<Int> {
+    val table = mutableListOf(0)
+    if (n >= 1) table.add(1)
+    for (index in 2..n) table.add(table[index - 1] + table[index - 2])
+    return table
+}
+```
+
+`2..n` is empty when `n` is 0 or 1, so the loop doesn't run and you don't need a special case.
+
+</LanguagePanel>
+
+<LanguagePanel language="swift">
+
+```swift
+func fibTable(_ n: Int) -> [Int] {
+    var table = [0]
+    if n >= 1 { table.append(1) }
+    var index = 2
+    while index <= n { table.append(table[index - 1] + table[index - 2]); index += 1 }
+    return table
+}
+```
+
+The loop is a `while` because `2...n` crashes when `n` is below 2.
+
+</LanguagePanel>
+
+<LanguagePanel language="rust">
+
+```rust
+fn fib_table(n: i32) -> Vec<i32> {
+    let mut table = vec![0];
+    if n >= 1 { table.push(1); }
+    for index in 2..=n as usize { table.push(table[index - 1] + table[index - 2]); }
+    table
+}
+```
+
+`2..=n as usize` is empty when `n` is 0 or 1, so the loop doesn't run. The two reads are copied before `push` changes the vector, so the borrow checker accepts it.
+
+</LanguagePanel>
+
+</LanguageTabs>

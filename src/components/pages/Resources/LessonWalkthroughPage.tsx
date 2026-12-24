@@ -8,31 +8,29 @@ import videos from 'content/videos/catalog.json';
 import {
   LessonWalkthrough,
   codingLanguage,
-  getLessonWalkthroughs,
-  walkthroughLanguages,
   walkthroughPath,
 } from 'content/lesson-walkthroughs';
 import { LanguageName, codingLanguageList } from 'utils/constants/lesson';
 import { rememberLanguage } from 'utils/client/programmingLanguagePreference';
 import { learningEvent } from 'utils/client/learningEvents';
 import { runnableLanguages } from 'utils/shared/runner/settings';
-import { programmingLanguageLabel, programmingLanguageSubject } from 'utils/shared/programmingLanguages';
+import { programmingLanguageSubject } from 'utils/shared/programmingLanguages';
 import { absoluteUrl, site } from 'utils/shared/site';
-import { headingId } from 'utils/shared/headings';
 import { leetcodeName } from 'utils/shared/lessonNames';
 import { LanguageChoice, LanguagePanel, LanguageTabs, useLanguageChoice } from './LanguageTabs';
+import articleComponents from './articleComponents';
 import Layout from './Layout';
 import ReadingTrail from './ReadingTrail';
 import VideoLink from './VideoLink';
 import {
   Article,
   Breadcrumbs,
-  Contents,
   Eyebrow,
-  Hero,
   Metadata,
+  Opening,
   ReadingLayout,
   Section,
+  SideContents,
 } from './styles';
 
 const Actions = styled.div`
@@ -69,79 +67,7 @@ const Actions = styled.div`
     gap: 12px;
   }
 `;
-const Languages = styled.nav`
-  margin: 0 0 32px;
-  p {
-    font-size: 14px;
-    margin-bottom: 12px;
-  }
-  ul {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 10px;
-    padding: 0;
-    list-style: none;
-  }
-  a {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    border: 1px solid ${({ theme }) => theme.color.border};
-    padding: 9px 16px;
-    border-radius: 5px;
-    font-size: 14px;
-    text-decoration: none;
-  }
-  @media (max-width: 600px) {
-    ul {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  a[aria-current='page'] {
-    border-color: ${({ theme }) => theme.color.brand};
-    font-weight: 700;
-  }
-  a:hover {
-    text-decoration: none;
-    border-color: ${({ theme }) => theme.color.brand};
-  }
-`;
-
-// Below this width the list would sit above the answer.
-const SideContents = styled(Contents)`
-  @media (max-width: 950px) {
-    display: none;
-  }
-`;
-
-// The question and its answer should be on the first screen, on a phone too.
-const Opening = styled(Hero)`
-  margin-bottom: 28px;
-  h1 {
-    margin-bottom: 14px;
-  }
-  @media (max-width: 600px) {
-    margin-bottom: 20px;
-    h1 {
-      font-size: 27px;
-    }
-  }
-`;
-
-const headingText = (node: React.ReactNode): string =>
-  React.Children.toArray(node)
-    .map((child) =>
-      React.isValidElement(child) ? headingText(child.props.children) : String(child),
-    )
-    .join('');
-const components = {
-  h2: ({ children }: { children?: React.ReactNode }) => (
-    <h2 id={headingId(headingText(children))}>{children}</h2>
-  ),
-  LanguageTabs,
-  LanguagePanel,
-};
+const components = { ...articleComponents, LanguageTabs, LanguagePanel };
 
 interface Props {
   walkthrough: LessonWalkthrough;
@@ -151,46 +77,31 @@ interface Props {
 
 const LessonWalkthroughPage: React.FC<Props> = ({ walkthrough, headings, minutes, children }) => {
   const lesson = lessons.find((item) => item.slug === walkthrough.lesson)!;
-  const languages = walkthroughLanguages(walkthrough);
+  const { languages } = walkthrough;
   const choice = useLanguageChoice(languages);
   const language = codingLanguage(choice.selected);
   const label = LanguageName[language];
-  // A page written for one language is about that language; the others hold them all.
-  const only = walkthrough.language ? label : null;
-  const crumb = only ? `${only} walkthrough` : 'Walkthrough';
   const path = walkthroughPath(walkthrough);
   const url = absoluteUrl(path);
   const exercise = `/course/${lesson.slug}`;
-  const isExercise = !walkthrough.kind;
-  const canRun = isExercise && runnableLanguages([language]).length > 0;
+  const canRun = runnableLanguages([language]).length > 0;
   const hasVideo = videos.some((video) => video.slug === lesson.slug);
   const practice = (
     <Link href={exercise}>
       <a
         onClick={() => {
-          if (isExercise) learningEvent('practice_open', path, exercise);
+          learningEvent('practice_open', path, exercise);
           if (canRun) rememberLanguage(language);
         }}
       >
-        {!isExercise
-          ? 'Open the course lesson'
-          : canRun
-          ? `Practice in ${label}`
-          : 'Open the exercise'}
+        {canRun ? `Practice in ${label}` : 'Open the exercise'}
       </a>
     </Link>
   );
   const nextSteps = (
     <>
-      <Actions>
-        {practice}
-        {only && (
-          <Link href={`/interview-prep/${walkthrough.language}`}>
-            <a>{only} preparation guide</a>
-          </Link>
-        )}
-      </Actions>
-      {isExercise && !canRun && (
+      <Actions>{practice}</Actions>
+      {!canRun && (
         <p style={{ fontSize: 15 }}>
           The online editor runs{' '}
           {runnableLanguages(codingLanguageList)
@@ -227,16 +138,9 @@ const LessonWalkthroughPage: React.FC<Props> = ({ walkthrough, headings, minutes
             headline: walkthrough.title,
             description: walkthrough.description,
             inLanguage: 'en',
-            learningResourceType:
-              walkthrough.kind === 'concept'
-                ? 'Concept lesson'
-                : walkthrough.kind === 'implementation'
-                ? 'Implementation tutorial'
-                : 'Worked example',
+            learningResourceType: 'Worked example',
             isAccessibleForFree: true,
-            about: only
-              ? programmingLanguageSubject(walkthrough.language)
-              : languages.map((item) => programmingLanguageSubject(item)),
+            about: languages.map((item) => programmingLanguageSubject(item)),
             isPartOf: { '@id': `${absoluteUrl(exercise)}#lesson` },
             author: { '@type': 'Organization', name: site.name, url: absoluteUrl('/') },
             publisher: { '@id': `${site.origin}/#publisher` },
@@ -248,7 +152,7 @@ const LessonWalkthroughPage: React.FC<Props> = ({ walkthrough, headings, minutes
             itemListElement: [
               { '@type': 'ListItem', position: 1, name: 'Course', item: absoluteUrl('/course') },
               { '@type': 'ListItem', position: 2, name: lesson.title, item: absoluteUrl(exercise) },
-              { '@type': 'ListItem', position: 3, name: crumb, item: url },
+              { '@type': 'ListItem', position: 3, name: 'Solution', item: url },
             ],
           },
         ]}
@@ -265,7 +169,7 @@ const LessonWalkthroughPage: React.FC<Props> = ({ walkthrough, headings, minutes
               <a>{lesson.title}</a>
             </Link>
           </li>
-          <li aria-current="page">{crumb}</li>
+          <li aria-current="page">Solution</li>
         </ol>
       </Breadcrumbs>
       <Opening>
@@ -277,24 +181,7 @@ const LessonWalkthroughPage: React.FC<Props> = ({ walkthrough, headings, minutes
             <a>Trey Huffine’s coding interview course</a>
           </Link>
         </Metadata>
-        {only && nextSteps}
       </Opening>
-      {only && (
-        <Languages aria-label="Walkthrough programming language">
-          <p>Read this solution in another language:</p>
-          <ul>
-            {getLessonWalkthroughs(lesson.slug).map((page) => (
-              <li key={page.language}>
-                <Link href={walkthroughPath(page)}>
-                  <a aria-current={page.language === walkthrough.language ? 'page' : undefined}>
-                    {programmingLanguageLabel(page.language!)}
-                  </a>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </Languages>
-      )}
       <ReadingLayout>
         <Article>
           <LanguageChoice.Provider value={choice}>
@@ -318,12 +205,8 @@ const LessonWalkthroughPage: React.FC<Props> = ({ walkthrough, headings, minutes
         </SideContents>
       </ReadingLayout>
       <Section>
-        <h2>{isExercise ? 'Now solve it yourself' : 'Take the lesson'}</h2>
-        <p>
-          {isExercise
-            ? 'Write your own version in the course editor and run it against the tests.'
-            : 'The course lesson explains this topic from the start and keeps your place in the course.'}
-        </p>
+        <h2>Now solve it yourself</h2>
+        <p>Write your own version in the course editor and run it against the tests.</p>
         <Actions>{practice}</Actions>
       </Section>
       <ReadingTrail page={walkthrough} language={choice.selected} />

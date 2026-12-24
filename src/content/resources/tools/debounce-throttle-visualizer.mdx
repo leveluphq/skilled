@@ -1,0 +1,87 @@
+Type a few words in the box, stop for a moment, then type again. Three rows share one clock: every key press, the moments a debounced function runs, and the moments a throttled function runs. For the clearest difference, open [Move](#move) and circle around the pad. The green T keeps following you, and the blue D only jumps when you stop.
+
+## How to read the timeline
+
+- A **yellow line** is an event: a key press, a move or a press of the button.
+- A **gray bar** is a timer that is running.
+- A **green dot** is your function running. The text next to the row's name shows the value it got last.
+- A **hollow dot** is a call that is planned. Watch the one in the debounce row while you type: every key press pushes it further away.
+
+The clock stops when nothing is running, so a long pause isn't drawn. **Replay** plays your own events again. The wait and the checkboxes can change after the fact, and both rows are worked out again for the same events.
+
+## Debounce: wait until the events stop
+
+A debounced function has one timer, and every event starts it again. The function only runs when the timer reaches the end, which means that nothing happened for the whole wait.
+
+In the example that the page opens with, someone types "binary", stops, and types " search". That's 13 key presses. With a wait of 400 ms, the debounced function runs twice: at 1,040 ms with "binary" and at 2,690 ms with "binary search". Each run is 400 ms after the last key press of its burst.
+
+## Throttle: run at a steady rate
+
+A throttled function also has one timer, but events never touch it. The first event runs the function and starts the timer. Everything that arrives before the timer ends is held back, and only the newest value is kept. When the time is up, the function runs with that value and the timer starts again.
+
+The same 13 key presses give six throttled runs. The first three get "b", "bin" and "binary", at 0, 400 and 800 ms. The last one gets the full "binary search". While someone is typing, a run comes every 400 ms.
+
+## How the wait changes the number of calls
+
+These are the runs for the same 13 key presses, with the checkboxes as they are when the page opens. Drag the **Wait** slider to see each one.
+
+<table>
+  <thead><tr><th>Wait</th><th>Debounce</th><th>Throttle</th><th>What happens</th></tr></thead>
+  <tbody>
+    <tr><td>100 ms</td><td>13 runs</td><td>13 runs</td><td>The keys are more than 100 ms apart, so nothing is left out</td></tr>
+    <tr><td>200 ms</td><td>2 runs</td><td>10 runs</td><td>Debounce sees two bursts</td></tr>
+    <tr><td>400 ms</td><td>2 runs</td><td>6 runs</td><td>Throttle slows down, debounce doesn't change</td></tr>
+    <tr><td>1,000 ms</td><td>1 run</td><td>4 runs</td><td>The pause between the words is now shorter than the wait</td></tr>
+  </tbody>
+</table>
+
+A debounce that is shorter than the gap between two events does nothing except make every call late. A debounce that is too long joins things that were meant to be separate.
+
+## Leading and trailing calls
+
+A **leading** call runs on the first event, before any waiting. A **trailing** call runs at the end of the wait, with the newest value. Debounce usually makes only the trailing call, and throttle usually makes both. The checkboxes on each row let you change that.
+
+- **Debounce with leading only** reacts to the first event and ignores the rest of the burst, so a double click counts once.
+- **Debounce with both** reacts at once and again after the last event.
+- **Throttle with leading only** can miss the end. Turn off its trailing call in the example: it runs four times, and the last value is "binary sea".
+
+## Things to try
+
+1. **Never stop.** Type for a few seconds without a pause. The debounced function doesn't run at all, and the throttled one keeps going. That's why autosave needs a [longest wait](/guides/debounce-vs-throttle#debounce-can-wait-forever) as well.
+2. **Press fast, then slowly.** Open [Press](#press) and press five times quickly, then five times with a pause of a second each time. With slow presses, both functions run for every one.
+3. **Count the moves.** The [Move](#move) example has 80 events. At 400 ms, the debounced function runs twice and the throttled one runs eight times. Then make your own and compare.
+
+## Debounce and throttle in JavaScript
+
+The code under the timeline is complete, and it does what the timeline shows. The difference is in the function that each one returns. `debounce` calls `clearTimeout` on every event. `throttle` checks whether a timer is already running and leaves it alone.
+
+Both keep their timer in a variable outside the function they return, so one timer is shared by all the calls. The [debounce vs. throttle guide](/guides/debounce-vs-throttle) builds both up from simpler versions, and shows how to use them in React without making a new timer on every render.
+
+## Questions people ask
+
+### Should I use debounce or throttle?
+
+Ask whether you'd still want updates if the events never stopped. If yes, throttle: scrolling, dragging, a progress bar. If no, debounce: search suggestions, checking a form field. The guide has a [table of common jobs](/guides/debounce-vs-throttle#when-to-use-debounce-and-when-to-use-throttle).
+
+### How long should the wait be?
+
+Start with about 300 ms for typing and 100 ms for scrolling, then try it. Type in the box at 300 ms and again at 1,000 ms, and you'll feel how late the second one is.
+
+### Why does my throttled function run after I stop?
+
+That is the trailing call. It hands over the last value, so the page doesn't keep showing an old one. If you only care about the start, turn it off.
+
+### If both checkboxes are on, does one event run the function twice?
+
+No. A single event gives one leading call. The trailing call only comes when another event arrived during the wait.
+
+### Is this how Lodash does it?
+
+With the default settings, yes. Lodash's `debounce` makes the trailing call and its `throttle` makes both, like the two rows here. Its throttle can behave a little differently when you turn off the leading call.
+
+## What to practice next
+
+- [Debounce](/course/debounce): write the function yourself, starting from an empty editor.
+- [Throttle](/course/throttle): the same for throttle, where keeping the last value is the hard part.
+- [JavaScript event loop visualizer](/tools/javascript-event-loop-visualizer): see where a timer waits, and why it can run late.
+- [Search autocomplete in a frontend interview](/guides/autocomplete-system-design): an interview problem where debounce is one part of the answer.

@@ -69,7 +69,7 @@ it('describes every interactive resource as a free WebApplication within its pag
 });
 
 it('keeps article metadata distinct and does not describe an absent tool as an application', () => {
-  for (const id of ['patterns/tries', 'tools/javascript-output-quiz']) {
+  for (const id of ['patterns/tries', 'tools/javascript-output-questions']) {
     const { container, unmount } = render(
       <ResourcePage resourceId={id} headings={[]} minutes={1}>
         Explanation

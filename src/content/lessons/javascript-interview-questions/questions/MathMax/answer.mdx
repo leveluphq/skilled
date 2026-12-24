@@ -23,3 +23,6 @@ It will pass an array as individual items to a function.
 `Math.max` is also a static method which means it is called without instantiating an object and does not require access to `this`, so we pass `null` as the first argument.
 
 <Apply />
+
+Both versions pass every number as a separate argument, so a very large array (hundreds of thousands of items) can throw a `RangeError`.
+A loop or `arr.reduce((max, num) => Math.max(max, num), -Infinity)` works at any size.

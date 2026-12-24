@@ -1,0 +1,169 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+## An O(n²) example in 10 languages
+
+<LanguageTabs>
+
+<LanguagePanel language="python">
+
+```python
+def suffix_copies(values: list[int]) -> list[list[int]]:
+    suffixes = []
+    for index in range(len(values)):
+        suffixes.append(values[index:])
+    return suffixes
+```
+
+`values[index:]` copies every item from `index` to the end. That's the hidden second loop.
+
+</LanguagePanel>
+
+<LanguagePanel language="java">
+
+```java
+import java.util.*;
+
+class SuffixCopiesExample {
+static List<List<Integer>> suffixCopies(List<Integer> values) {
+    List<List<Integer>> suffixes = new ArrayList<>();
+    for (int index = 0; index < values.size(); index++) {
+        suffixes.add(new ArrayList<>(values.subList(index, values.size())));
+    }
+    return suffixes;
+}
+}
+```
+
+`subList` doesn't copy anything. It's a view of the original list. The `new ArrayList<>(...)` around it is what copies the items.
+
+</LanguagePanel>
+
+<LanguagePanel language="cpp">
+
+```cpp
+#include <vector>
+
+std::vector<std::vector<int>> suffixCopies(const std::vector<int>& values) {
+    std::vector<std::vector<int>> suffixes;
+    for (std::size_t index = 0; index < values.size(); ++index) {
+        suffixes.emplace_back(values.begin() + index, values.end());
+    }
+    return suffixes;
+}
+```
+
+Passing two iterators to `emplace_back` builds a new vector from that range, which copies every item in it.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function suffixCopies(values) {
+    const suffixes = [];
+    for (let index = 0; index < values.length; index++) {
+        suffixes.push(values.slice(index));
+    }
+    return suffixes;
+}
+```
+
+`slice` copies every item from `index` to the end. That's the hidden second loop. The `push` is only O(1) on average.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function suffixCopies(values: readonly number[]): number[][] {
+  const suffixes: number[][] = [];
+  for (let index = 0; index < values.length; index++) {
+    suffixes.push(values.slice(index));
+  }
+  return suffixes;
+}
+```
+
+`slice` returns a new array every time, so the copying is what makes this O(n²). It's allowed on a `readonly` array because it doesn't change it.
+
+</LanguagePanel>
+
+<LanguagePanel language="csharp">
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+public static class SuffixCopiesExample {
+public static List<List<int>> SuffixCopies(List<int> values) {
+    var suffixes = new List<List<int>>();
+    for (int index = 0; index < values.Count; index++) {
+        suffixes.Add(values.GetRange(index, values.Count - index));
+    }
+    return suffixes;
+}
+}
+```
+
+`GetRange` copies the items into a new list. That's the hidden second loop.
+
+</LanguagePanel>
+
+<LanguagePanel language="go">
+
+```go
+func SuffixCopies(values []int) [][]int {
+    suffixes := make([][]int, 0, len(values))
+    for index := range values {
+        suffix := append([]int{}, values[index:]...)
+        suffixes = append(suffixes, suffix)
+    }
+    return suffixes
+}
+```
+
+`values[index:]` on its own is O(1), because it points at the same memory. `append([]int{}, ...)` is what copies the items.
+
+</LanguagePanel>
+
+<LanguagePanel language="kotlin">
+
+```kotlin
+fun suffixCopies(values: List<Int>): List<List<Int>> {
+    val suffixes = mutableListOf<List<Int>>()
+    for (index in values.indices) suffixes.add(values.subList(index, values.size).toList())
+    return suffixes
+}
+```
+
+`subList` is a view of the original list and costs O(1). `toList()` is what copies the items.
+
+</LanguagePanel>
+
+<LanguagePanel language="swift">
+
+```swift
+func suffixCopies(_ values: [Int]) -> [[Int]] {
+    var suffixes: [[Int]] = []
+    for index in values.indices { suffixes.append(Array(values[index...])) }
+    return suffixes
+}
+```
+
+`values[index...]` shares memory with the original array and costs O(1). `Array(...)` is what copies the items.
+
+</LanguagePanel>
+
+<LanguagePanel language="rust">
+
+```rust
+fn suffix_copies(values: &[i32]) -> Vec<Vec<i32>> {
+    (0..values.len()).map(|index| values[index..].to_vec()).collect()
+}
+```
+
+`values[index..]` only points into the original data, which is O(1). `to_vec()` is what copies the items.
+
+</LanguagePanel>
+
+</LanguageTabs>

@@ -37,7 +37,10 @@ const publicPaths = () => [
     path: `/${resource.section}/${resource.slug}`,
     updated: resource.updated,
   })),
-  ...walkthroughs.map((page) => ({ path: walkthroughPath(page), updated: '' })),
+  // A concept's page is its lesson, which is already listed.
+  ...walkthroughs
+    .filter((page) => !page.kind)
+    .map((page) => ({ path: walkthroughPath(page), updated: '' })),
   ...videos.map((video) => ({ path: `/watch/${video.slug}`, updated: '' })),
 ];
 

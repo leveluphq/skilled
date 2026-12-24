@@ -1,0 +1,265 @@
+`lower_bound(x)` finds the first element that is **greater than or equal to** `x`. `upper_bound(x)` finds the first element that is **greater than** `x`. They only give different answers when `x` is in the data: `lower_bound` points at the first copy of it, and `upper_bound` points just past the last copy. The data must be sorted, and both return `end()` when nothing fits.
+
+```cpp
+#include <algorithm>
+#include <iostream>
+#include <vector>
+using namespace std;
+
+vector<int> v = {1, 3, 3, 3, 5, 8};
+
+auto low = lower_bound(v.begin(), v.end(), 3);
+auto high = upper_bound(v.begin(), v.end(), 3);
+
+cout << low - v.begin() << "\n";   // 1
+cout << high - v.begin() << "\n";  // 4
+cout << high - low << "\n";        // 3
+```
+
+Everything below the first four lines goes inside `main`. Both functions return an iterator, which is a position. Subtract `v.begin()` to get an index, and use `*low` to read the value. The last line counts the 3s.
+
+<table>
+  <thead><tr><th>Search for</th><th>`lower_bound` index</th><th>`upper_bound` index</th><th>Why</th></tr></thead>
+  <tbody>
+    <tr><td>3</td><td>1</td><td>4</td><td>The 3s are at indexes 1, 2 and 3</td></tr>
+    <tr><td>5</td><td>4</td><td>5</td><td>There is one 5</td></tr>
+    <tr><td>4</td><td>4</td><td>4</td><td>There is no 4. Both point at the 5</td></tr>
+    <tr><td>0</td><td>0</td><td>0</td><td>Everything is greater than 0</td></tr>
+    <tr><td>9</td><td>6, which is `end()`</td><td>6, which is `end()`</td><td>Nothing is 9 or more</td></tr>
+  </tbody>
+</table>
+
+The table uses the same vector, `{1, 3, 3, 3, 5, 8}`.
+
+## How lower_bound works
+
+It is a binary search that doesn't stop when it finds a match. It keeps going left, in case there is an earlier one.
+
+<Steps title="lower_bound for 3" frames={[
+  { text: 'The answer can be any index from 0 to 6, where 6 means end. Look at the middle, index 3.', rows: [{ cells: [1,3,3,3,5,8,'end'], indexes: true, pointers: { low: 0, middle: 3, high: 6 }, on: [3] }] },
+  { text: 'That value is 3, which is not less than 3. It could be the answer, but there may be an earlier 3, so keep it and look to the left.', rows: [{ cells: [1,3,3,3,5,8,'end'], indexes: true, pointers: { low: 0, high: 3 }, off: [4,5,6], on: [3] }] },
+  { text: 'The new middle is index 1, which is also 3. Keep it and look left again.', rows: [{ cells: [1,3,3,3,5,8,'end'], indexes: true, pointers: { low: 0, middle: 1, high: 3 }, off: [4,5,6], on: [1] }] },
+  { text: 'The new middle is index 0. Its value, 1, is less than 3, so the answer must be to the right of it.', rows: [{ cells: [1,3,3,3,5,8,'end'], indexes: true, pointers: { low: 0, middle: 0, high: 1 }, off: [2,3,4,5,6], on: [0] }] },
+  { text: 'low and high have met at index 1. That is the first 3.', rows: [{ cells: [1,3,3,3,5,8,'end'], indexes: true, pointers: { low: 1, high: 1 }, off: [0,2,3,4,5,6], done: [1] }] }
+]} />
+
+Step through the same search on your own numbers in the [binary search visualizer](/tools/binary-search-visualizer#first).
+
+If an interviewer asks you to write it yourself, this is the whole thing. The two functions differ by one comparison.
+
+```cpp
+int lowerBound(const vector<int>& nums, int target) {
+    int low = 0;
+    int high = nums.size();
+    while (low < high) {
+        int middle = low + (high - low) / 2;
+        if (nums[middle] < target) {
+            low = middle + 1;
+        } else {
+            high = middle;
+        }
+    }
+    return low;
+}
+
+int upperBound(const vector<int>& nums, int target) {
+    int low = 0;
+    int high = nums.size();
+    while (low < high) {
+        int middle = low + (high - low) / 2;
+        if (nums[middle] <= target) {
+            low = middle + 1;
+        } else {
+            high = middle;
+        }
+    }
+    return low;
+}
+```
+
+## What to call for each question
+
+Most uses are one of these. `v` is a sorted vector.
+
+<table>
+  <thead><tr><th>You want</th><th>Use</th><th>Check first</th></tr></thead>
+  <tbody>
+    <tr><td>First element `>= x`</td><td>`lower_bound`</td><td>It isn't `end()`</td></tr>
+    <tr><td>First element `> x`</td><td>`upper_bound`</td><td>It isn't `end()`</td></tr>
+    <tr><td>Last element `< x`</td><td>One before `lower_bound`</td><td>It isn't `begin()`</td></tr>
+    <tr><td>Last element `<= x`</td><td>One before `upper_bound`</td><td>It isn't `begin()`</td></tr>
+    <tr><td>How many times `x` appears</td><td>`upper_bound - lower_bound`</td><td>Nothing</td></tr>
+    <tr><td>How many are less than `x`</td><td>`lower_bound - v.begin()`</td><td>Nothing</td></tr>
+    <tr><td>Is `x` there?</td><td>`binary_search`</td><td>Nothing</td></tr>
+    <tr><td>Where to insert `x` and stay sorted</td><td>Either one</td><td>Nothing</td></tr>
+  </tbody>
+</table>
+
+The "one before" rows need care. If the bound is `begin()`, nothing comes before it, and stepping back is undefined behavior.
+
+```cpp
+#include <iterator>
+#include <optional>
+
+optional<int> lastAtMost(const vector<int>& nums, int x) {
+    auto it = upper_bound(nums.begin(), nums.end(), x);
+    if (it == nums.begin()) {
+        return nullopt;
+    }
+    return *prev(it);
+}
+```
+
+LeetCode 34, Find First and Last Position of Element in Sorted Array, is both functions together:
+
+```cpp
+vector<int> searchRange(vector<int>& nums, int target) {
+    auto first = lower_bound(nums.begin(), nums.end(), target);
+    if (first == nums.end() || *first != target) {
+        return {-1, -1};
+    }
+    auto last = upper_bound(first, nums.end(), target);
+    return {int(first - nums.begin()), int(last - nums.begin()) - 1};
+}
+```
+
+## Custom comparator
+
+You need a comparator when the vector isn't in plain ascending order, or when it holds structs and you're searching by one field. The part that trips people up is that the two functions pass their arguments **in opposite orders**:
+
+- `lower_bound` calls `comp(element, value)`
+- `upper_bound` calls `comp(value, element)`
+
+In both, return `true` when the first argument should come before the second.
+
+```cpp
+struct Event {
+    int start;
+    string name;
+};
+```
+
+```cpp
+#include <string>
+
+vector<Event> events = {{1, "wake"}, {5, "standup"}, {5, "coffee"}, {9, "lunch"}};
+
+auto from = lower_bound(events.begin(), events.end(), 5,
+    [](const Event& event, int start) { return event.start < start; });
+auto to = upper_bound(events.begin(), events.end(), 5,
+    [](int start, const Event& event) { return start < event.start; });
+
+cout << from->name << "\n";  // standup
+cout << to->name << "\n";    // lunch
+cout << to - from << "\n";   // 2
+```
+
+The vector must already be sorted by the field you search on. Here that is `start`.
+
+### The C++20 way
+
+`ranges::lower_bound` takes a projection, which says which field to compare. There is no lambda to get backwards.
+
+```cpp
+vector<Event> agenda = {{1, "wake"}, {5, "standup"}, {9, "lunch"}};
+auto next = ranges::lower_bound(agenda, 6, {}, &Event::start);
+cout << next->name << "\n";  // lunch
+```
+
+### Searching a vector sorted from high to low
+
+Pass the same comparator you sorted with. With `greater<int>()`, "before" means "larger", so `lower_bound` finds the first element that is less than or equal to `x`.
+
+```cpp
+#include <functional>
+
+vector<int> scores = {90, 80, 80, 60};
+auto place = lower_bound(scores.begin(), scores.end(), 85, greater<int>());
+cout << *place << "\n";                   // 80
+cout << place - scores.begin() << "\n";  // 1
+```
+
+## lower_bound on a set or map
+
+A `set` and a `map` have their own `lower_bound` and `upper_bound`. Use those: `s.lower_bound(x)`, not `lower_bound(s.begin(), s.end(), x)`. Both give the same answer, but the general version has to walk through the set one element at a time, so it takes O(n) steps where the set's own version takes O(log n).
+
+```cpp
+#include <map>
+#include <set>
+
+set<int> seats = {2, 5, 9};
+cout << *seats.lower_bound(5) << "\n";  // 5
+cout << *seats.upper_bound(5) << "\n";  // 9
+```
+
+On a map, both search by key and give you a key and value pair. A common question is "what was the latest value at or before this time?", which is the last key that is less than or equal to `x`:
+
+```cpp
+map<int, string> prices = {{1, "$10"}, {5, "$12"}, {9, "$15"}};
+
+auto after = prices.upper_bound(7);
+if (after != prices.begin()) {
+    auto latest = prev(after);
+    cout << latest->first << " " << latest->second << "\n";  // 5 $12
+}
+cout << (prices.lower_bound(10) == prices.end()) << "\n";  // 1
+```
+
+This is the core of LeetCode 981, Time Based Key-Value Store.
+
+You can't subtract set or map iterators, so `s.upper_bound(x) - s.begin()` doesn't compile. An `unordered_set` or `unordered_map` has no `lower_bound` at all, because its elements have no order.
+
+A set with its own comparator uses it in `lower_bound` too. In a `set<int, greater<int>>`, `lower_bound(x)` finds the largest element that is less than or equal to `x`.
+
+## Time complexity
+
+<table>
+  <thead><tr><th>Call</th><th>Time</th></tr></thead>
+  <tbody>
+    <tr><td>`lower_bound(v.begin(), v.end(), x)` on a vector, array or deque</td><td>O(log n)</td></tr>
+    <tr><td>`s.lower_bound(x)` on a set or map</td><td>O(log n)</td></tr>
+    <tr><td>`lower_bound(s.begin(), s.end(), x)` on a set or map</td><td>O(log n) comparisons, but O(n) steps</td></tr>
+    <tr><td>Sorting first, if the data isn't sorted</td><td>O(n log n)</td></tr>
+  </tbody>
+</table>
+
+If you only need to search an unsorted vector once, a plain loop is cheaper than sorting it.
+
+## Common mistakes
+
+- **Reading `*it` without checking for `end()`.** When everything is smaller than `x`, there is no element to read, and doing it anyway is undefined behavior.
+- **Assuming the result equals `x`.** `lower_bound` returns the next larger element when `x` is missing. Check `it != v.end() && *it == x`.
+- **Searching unsorted data.** It compiles and returns something, and the answer is wrong.
+- **Using `<=` in a comparator.** Return `true` only when the first argument must come strictly before the second. With `<=`, `lower_bound` skips past the matches and behaves like `upper_bound`.
+- **Searching with a different order from the one you sorted by.** If you sorted with `greater<int>()`, search with `greater<int>()`.
+- **Thinking `lower_bound` means the largest element below `x`.** Both functions look upward. For the largest element below `x`, step back one from `lower_bound`.
+
+## Questions people ask
+
+### What does lower_bound return if the element is not found?
+
+It returns the position of the first larger element, which is where `x` would go. If there isn't one, it returns `end()`. It never returns -1 or a null pointer.
+
+### What is the difference between lower_bound and binary_search?
+
+`binary_search` only answers yes or no. `lower_bound` tells you where. If you need the position, call `lower_bound` and check the value. Calling both does the search twice.
+
+### What does equal_range do?
+
+It returns both bounds at once as a pair. `auto [first, last] = equal_range(v.begin(), v.end(), x);` gives you every copy of `x`.
+
+### Does lower_bound work on arrays?
+
+Yes. Pass pointers: `lower_bound(nums, nums + n, x) - nums` gives the index.
+
+### What are lower_bound and upper_bound called in Python and Java?
+
+In Python they are `bisect_left` and `bisect_right`. Java has no version for arrays that is safe with duplicates, because `Arrays.binarySearch` may return any of the copies. For a `TreeMap`, `ceilingKey(x)` is the first key `>= x` and `higherKey(x)` is the first key `> x`.
+
+## What to practice next
+
+- [First Bad Version](/course/first-bad-version/walkthrough) is `lower_bound` on a yes or no question. Write it by hand.
+- [Binary search patterns](/patterns/binary-search) covers the same loop for other kinds of problems.
+- [Search in Rotated Sorted Array](/course/shifted-search/walkthrough) is binary search on data that is only partly sorted.
+- [Merge Intervals](/course/interview-scheduler/walkthrough) works with sorted start times like the ones above.
+- [The C++ interview guide](/interview-prep/cpp) covers the rest of the standard library you'll need.

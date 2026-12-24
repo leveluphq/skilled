@@ -1,31 +1,261 @@
-Python lets you express many interview algorithms with little syntax, but a short expression can still hide repeated work, a copied list, or an unhandled input case. Prepare by choosing the right collection and explaining what your implementation does with it.
+For a Python coding interview you need about ten tools: lists, strings, `dict`, `Counter`, `set`, `deque`, `heapq`, `sorted` with a key, `bisect` and `float("inf")`. Each one is below as a short snippet you can run, with the result in a comment. After that come the Python mistakes that break good ideas, and [the questions to practice](#python-coding-interview-questions-to-practice).
 
-This guide focuses on data structures and problem-solving habits you can reproduce in an interview. It uses standard Python syntax and library tools. Confirm the available Python version and any environment restrictions before relying on a package or an API that the editor may not provide.
+The code runs on Python 3.9 and later. LeetCode's `Python3` option was Python 3.14 [when we checked](https://support.leetcode.com/hc/en-us/articles/360011833974-What-are-the-environments-for-the-programming-languages) in December 2026, with most of the standard library already imported. Anywhere else, run `import sys; print(sys.version)` before you start.
 
-## Choose lists, dictionaries, and sets deliberately
+## Python cheat sheet at a glance
 
-Use a list for indexed sequences and stack operations at the end. Use a dictionary when a key needs an associated value, such as a count, an earlier index, or a cached answer. Use a set when membership alone is enough.
+<table>
+  <thead>
+    <tr><th>You need to</th><th>Use</th><th>Cost</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Count things</td><td>`Counter(items)`</td><td>O(n)</td></tr>
+    <tr><td>Group things</td><td>`defaultdict(list)`</td><td>O(1) on average per item</td></tr>
+    <tr><td>Ask "have I seen this?"</td><td>`x in seen`, where `seen` is a `set`</td><td>O(1) on average, but O(n) if it's a list</td></tr>
+    <tr><td>Use a stack</td><td>a list, with `append` and `pop`</td><td>O(1) amortized</td></tr>
+    <tr><td>Use a queue</td><td>`deque`, with `append` and `popleft`</td><td>O(1)</td></tr>
+    <tr><td>Keep taking the smallest</td><td>`heapq.heappush` and `heapq.heappop`</td><td>O(log n) each</td></tr>
+    <tr><td>Sort by your own rule</td><td>`sorted(items, key=...)`</td><td>O(n log n)</td></tr>
+    <tr><td>Find a place in a sorted list</td><td>`bisect_left(nums, x)`</td><td>O(log n)</td></tr>
+    <tr><td>Remember a recursive function's answers</td><td>`@cache` above the function</td><td>O(1) on average per lookup</td></tr>
+  </tbody>
+</table>
 
-Dictionary and set keys must be hashable. A tuple can be a convenient coordinate key when its contents are hashable; a mutable list cannot serve as the same kind of key. A coordinate tuple also makes the row/column relationship explicit when tracking grid visits.
+## Reading input
 
-For map-based Two Sum, check for a complement before storing the current index. That order prevents a single entry from matching itself.
+LeetCode calls your function with the arguments ready to use. Other sites hand you a blank program and send the test through standard input. Read all of it once, then split it up. Here the first line is `4 9` (how many numbers, and the target) and the second is `2 7 11 15`:
 
-```python
-def two_sum(values, target):
-    previous = {}
-    for index, value in enumerate(values):
-        complement = target - value
-        if complement in previous:
-            return [previous[complement], index]
-        previous[value] = index
-    return None
+```python stdin
+import sys
+
+lines = sys.stdin.read().splitlines()
+size, target = map(int, lines[0].split())
+nums = list(map(int, lines[1].split()))
+print(nums, target)  # [2, 7, 11, 15] 9
 ```
 
-For `[3, 3]` and target 6, the second entry finds the first. For `[3]`, the function returns None. Explain the expected hash-table operation model when stating O(n) time, and include the O(n) additional dictionary storage.
+For a grid of characters, `[list(line) for line in lines]` gives you rows you can change.
 
-## Use a queue with suitable end operations
+## Lists
 
-A breadth-first search repeatedly removes the next item from the front. Removing index zero from a list requires moving later entries in the usual list model. `collections.deque` supplies end operations suited to queue behavior; see the [Python collections documentation](https://docs.python.org/3/library/collections.html#collections.deque).
+```python
+nums = [5, 3, 8]
+nums.append(1)
+nums.pop()                               # 1
+nums[-1]                                 # 8
+nums[1:]                                 # [3, 8]
+nums[::-1]                               # [8, 3, 5]
+[n * n for n in nums if n > 3]           # [25, 64]
+list(enumerate(nums))                    # [(0, 5), (1, 3), (2, 8)]
+list(zip(nums, nums[1:]))                # [(5, 3), (3, 8)]
+
+rows, cols = 2, 3
+grid = [[0] * cols for _ in range(rows)]  # [[0, 0, 0], [0, 0, 0]]
+```
+
+A slice makes a new list, so `nums[1:]` costs time and memory for everything it copies. Inside a recursive function, pass an index instead.
+
+## Strings
+
+```python
+s = "interview"
+s[0], s[-1]                     # ('i', 'w')
+s[:5]                           # 'inter'
+s[::-1]                         # 'weivretni'
+"".join(sorted("tea"))          # 'aet'
+" two  words ".split()          # ['two', 'words']
+ord("c") - ord("a")             # 2
+chr(ord("a") + 2)               # 'c'
+"a1".isalnum(), "7".isdigit()   # (True, True)
+
+letters = list(s)
+letters[0] = "I"
+"".join(letters)                # 'Interview'
+```
+
+You can't change a string in place, so turn it into a list, edit the list and join it. When you build a long answer piece by piece, collect the pieces in a list and call `"".join(pieces)` once at the end.
+
+## Dictionaries and counting
+
+```python
+from collections import Counter, defaultdict
+
+ages = {"ann": 31}
+ages["bob"] = 28
+"bob" in ages              # True
+ages.get("cat", 0)         # 0
+
+counts = Counter("banana")
+counts["a"]                # 3
+counts["z"]                # 0
+counts.most_common(1)      # [('a', 3)]
+
+groups = defaultdict(list)
+for word in ["eat", "tea", "tan"]:
+    groups["".join(sorted(word))].append(word)
+dict(groups)               # {'aet': ['eat', 'tea'], 'ant': ['tan']}
+```
+
+Looking up a missing key in a plain `dict` raises `KeyError`. A `Counter` answers 0. A `defaultdict` creates the key when you look it up with brackets, so check with `in` if you only want to know whether it's there. The [Python collections cheat sheet](/reference/python-collections) goes further into all three.
+
+## Sets
+
+```python
+seen = set()
+seen.add((0, 1))
+(0, 1) in seen             # True
+
+a, b = {1, 2, 3}, {3, 4}
+a & b                      # {3}
+a | b                      # {1, 2, 3, 4}
+a - b                      # {1, 2}
+```
+
+`{}` is an empty dictionary, so write `set()` for an empty set. Anything you put in a set or use as a dictionary key has to be hashable. Numbers, strings and tuples of those are fine. A list raises `TypeError`, which is why grid positions are stored as `(row, col)` tuples.
+
+## Stacks and queues
+
+```python
+from collections import deque
+
+stack = [1, 2]
+stack.append(3)
+stack[-1]                  # 3
+stack.pop()                # 3
+
+queue = deque([1, 2])
+queue.append(3)
+queue[0]                   # 1
+queue.popleft()            # 1
+```
+
+`stack.pop()` on an empty list raises `IndexError`, so test `if stack` first. An empty list, dict, set or deque counts as false.
+
+## Heaps
+
+`heapq` works on an ordinary list and always keeps the smallest item at index 0.
+
+```python
+import heapq
+
+heap = [5, 1, 4]
+heapq.heapify(heap)
+heapq.heappush(heap, 2)
+heapq.heappop(heap)              # 1
+heap[0]                          # 2
+
+largest_first = [-n for n in [5, 1, 4]]
+heapq.heapify(largest_first)
+-heapq.heappop(largest_first)    # 5
+
+tasks = [(2, "test"), (1, "build")]
+heapq.heapify(tasks)
+heapq.heappop(tasks)             # (1, 'build')
+
+heapq.nlargest(2, [5, 1, 4])     # [5, 4]
+```
+
+Storing negative numbers is the usual way to get the largest first, and it works on every version. Python 3.14 added real max-heap functions, such as `heapq.heappush_max` and `heapq.heappop_max` ([docs](https://docs.python.org/3/library/heapq.html)). Ask before you rely on them.
+
+## Sorting with a custom order
+
+The `key` function turns each item into the thing to compare. Return a tuple to break ties, and put a minus sign on a number to sort it from high to low.
+
+```python
+words = ["pear", "fig", "apple", "kiwi"]
+sorted(words, key=len)                     # ['fig', 'pear', 'kiwi', 'apple']
+sorted(words, key=lambda w: (-len(w), w))  # ['apple', 'kiwi', 'pear', 'fig']
+
+intervals = [[8, 10], [1, 3], [2, 6]]
+intervals.sort(key=lambda pair: pair[0])
+intervals                                  # [[1, 3], [2, 6], [8, 10]]
+```
+
+Python's sort is stable: `pear` stays ahead of `kiwi` in the first example because it came first. Sometimes the rule needs both items at once, as in Largest Number (LeetCode 179), where `3` goes before `30` because `330` beats `303`. Use `cmp_to_key` for that:
+
+```python
+from functools import cmp_to_key
+
+def compare(a, b):
+    if a + b == b + a:
+        return 0
+    return -1 if a + b > b + a else 1
+
+"".join(sorted(["30", "3", "34"], key=cmp_to_key(compare)))  # '34330'
+```
+
+## Integers and infinity
+
+Python integers never overflow, so there's no maximum to worry about. Division is where people slip.
+
+```python
+2 ** 100                  # 1267650600228229401496703205376
+-7 // 2                   # -4 (rounds down)
+int(-7 / 2)               # -3 (rounds toward zero)
+-7 % 3                    # 2
+divmod(17, 5)             # (3, 2)
+min(float("inf"), 12)     # 12
+```
+
+Java, C++ and JavaScript give -1 for `-7 % 3`. If a problem was written with those languages in mind and says to "truncate toward zero", `//` is wrong for negative numbers. If a problem says the answer has to fit in 32 bits, check it yourself with `-2**31 <= x <= 2**31 - 1`.
+
+## Binary search
+
+```python
+from bisect import bisect_left, bisect_right
+
+nums = [1, 3, 3, 5]
+bisect_left(nums, 3)       # 1
+bisect_right(nums, 3)      # 3
+bisect_left(nums, 4)       # 3
+
+def first_true(low, high, works):
+    while low < high:
+        middle = (low + high) // 2
+        if works(middle):
+            high = middle
+        else:
+            low = middle + 1
+    return low
+
+first_true(1, 100, lambda n: n * n >= 50)  # 8
+```
+
+`bisect_left` tells you where a value would go, even when it isn't there. Check `i < len(nums) and nums[i] == x` before you say you found it. Know the loop too, because many questions search over answers instead of a list. The [binary search template](/patterns/binary-search) explains why this version doesn't go off by one.
+
+## Caching a recursive function
+
+```python
+from functools import cache
+
+@cache
+def ways(steps):
+    if steps < 2:
+        return 1
+    return ways(steps - 1) + ways(steps - 2)
+
+ways(50)                   # 20365011074
+```
+
+Without `@cache` this makes over 40 billion calls. With it, each step count is worked out once. The arguments must be hashable, so pass indexes or tuples and leave the list outside the function.
+
+## Two answers to know by heart
+
+Two Sum shows the dictionary pattern behind many array questions: while you walk through the list, ask whether you've already seen what you need.
+
+```python
+def two_sum(nums, target):
+    seen = {}
+    for i, n in enumerate(nums):
+        if target - n in seen:
+            return [seen[target - n], i]
+        seen[n] = i
+    return None
+
+two_sum([3, 3], 6)         # [0, 1]
+```
+
+Breadth-first search uses the queue. Add a node to `seen` when you put it in the queue. If you wait until you take it out, the same node can be queued several times.
 
 ```python
 from collections import deque
@@ -42,56 +272,119 @@ def bfs_order(graph, start):
                 seen.add(neighbor)
                 queue.append(neighbor)
     return order
+
+bfs_order({"A": ["B", "C"], "B": ["D"], "C": ["D"]}, "A")  # ['A', 'B', 'C', 'D']
 ```
 
-Marking on insertion prevents the same neighbor from being queued by several parents. The returned order includes only nodes reachable from start. A missing key is treated here as a node with no outgoing edges; validate that contract if your exercise requires all vertices to be listed explicitly.
+## Common Python mistakes in interviews
 
-Practice queue state in the [graph visualizer](/tools/graph-traversal), then write the Python version without looking at the example. The representation changes across languages, while the discovery invariant remains the same.
+### Building a grid with repeated rows
 
-## Understand slicing and comprehensions
+`[[0] * 3] * 2` looks like two rows. It's one row that appears twice.
 
-A list slice creates another list containing references to the selected elements. It can be a readable choice, but the copying work and storage belong in the complexity analysis. Recursive code that passes progressively smaller slices has different costs from code that passes index boundaries into the same list.
+<Steps title="Why one write changes two rows" frames={[
+  { text: 'The inner part, [0] * 3, makes one list of three zeros.', rows: [{ label: 'the list', cells: [0, 0, 0] }] },
+  { text: 'Multiplying the outer list by 2 repeats the reference. grid[0] and grid[1] are now two names for the same list.', rows: [{ label: 'grid[0]', cells: [0, 0, 0] }, { label: 'grid[1]', cells: [0, 0, 0] }] },
+  { text: 'grid[0][1] = 7 writes to that one list, so the 7 shows up in both rows.', rows: [{ label: 'grid[0]', cells: [0, 7, 0], on: [1] }, { label: 'grid[1]', cells: [0, 7, 0], on: [1] }] },
+  { text: 'With [[0] * 3 for _ in range(2)], the inner part runs once per row. Each row is its own list, and the same write changes one row.', rows: [{ label: 'grid[0]', cells: [0, 7, 0], on: [1] }, { label: 'grid[1]', cells: [0, 0, 0] }] }
+]} />
 
-A list comprehension materializes its result. A generator expression produces values as it is consumed, which can reduce retained intermediate storage for a suitable caller. It does not remove the work required to produce those values.
+### Saving a list you're still changing
 
-Beware nested initialization that repeats a reference. `[[0] * columns] * rows` repeats the same inner list. Editing one apparent row affects the others. A row-by-row comprehension creates separate row lists. This matters in visited grids and dynamic-programming tables, where shared rows can produce convincing but incorrect results.
+In backtracking, `result.append(path)` stores the same list every time, and by the end every answer is empty. Write `result.append(path[:])` to store a copy.
 
-## Make heap entries comparable
+### Treating 0 as missing
 
-Python's `heapq` provides min-heap operations on a list. For priority-based work, make the ordering of entries explicit. A tuple such as `(priority, sequence_number, item)` can use a unique sequence number to break priority ties before comparison reaches an item that has no ordering relation.
+`if memo.get(key):` skips a stored answer of 0, `False` or an empty list. Write `if key in memo:`.
 
-For ordinary integer priorities, one way to model a maximum priority is to negate it before pushing into a min-heap. State that representation and convert back when reading the result. If a newer environment provides a direct API you want to use, verify it rather than assuming the interview editor matches your machine.
+### Changing an outer variable from an inner function
 
-A heap is useful when repeatedly choosing the next minimum or retaining a bounded top-k set. Sorting the whole collection may be simpler when all results are needed once. Compare the number of operations and the required output before choosing the structure.
+LeetCode answers often put a helper inside the main function. Assigning to an outer variable there creates a new local one, and you get `UnboundLocalError` as soon as you write `count += 1`. Declare it `nonlocal`:
 
-## Separate a recursion limit from an algorithmic bound
+```python
+def count_leaves(tree):
+    count = 0
 
-A recursive tree traversal can be correct and still fail on a sufficiently deep input because the runtime call stack is finite. Practice an explicit-stack traversal for chain-shaped trees and large graphs. Raising a recursion limit is an environment change, not proof that stack usage is safe.
+    def walk(node):
+        nonlocal count
+        if not node:
+            count += 1
+        for child in node:
+            walk(child)
 
-For recursive reasoning, define what each call returns and when it stops. Maximum depth can return zero for an empty tree and one plus the larger child depth for a node. A recursive graph search also needs visited state to avoid cycling.
+    walk(tree)
+    return count
 
-When using a cache, keep its lifetime aligned with the input. A cached function that closes over mutable data can return stale answers if that data changes while keys remain the same. For a small interview solution, a cache created inside the top-level call is often easier to reason about.
+count_leaves([[], [[], []]])  # 3
+```
 
-## Account for Python's numeric and text behavior
+You only need `nonlocal` to reassign a name. Calling `result.append(...)` on an outer list works without it.
 
-Python integers support values beyond a fixed machine-word range, but arithmetic on arbitrarily large integers is not constant work. Most introductory complexity explanations use a bounded numeric model. Say when that assumption matters for a problem producing very large counts.
+### Slow operations that look cheap
 
-A Python string is immutable. Building larger strings repeatedly can have costs beyond a single character assignment model. Collecting fragments and joining them is a useful construction strategy, especially when you can determine the pieces independently.
+`nums.pop(0)`, `nums.insert(0, x)` and `x in nums` all walk through the list, so each one is O(n). Inside a loop they turn O(n) into O(n²). Use a `deque` or a `set`.
 
-String indices operate on Unicode code points, which are not always complete user-perceived characters. If an exercise promises lowercase English letters, that constraint simplifies the character model. If it accepts general user text, clarify normalization and segmentation requirements before building frequency keys.
+### Ties in a heap
 
-## Test absence and valid zero results
+If two entries have the same priority, Python compares whatever comes next in the tuple. A tree node or a dictionary can't be compared, so you get `TypeError`. Put a unique number in between: `(priority, i, node)`.
 
-Use membership tests when a dictionary may store a valid zero, false, empty collection, or None. The expression `if memo.get(state)` treats several valid results as absent. That can break a cache's performance or change a function's behavior.
+### Deep recursion
 
-Do not use a mutable default argument as a fresh per-call result list or visited set. A default object is reused across calls. Initialize per-invocation state inside the function or use a None default and create the object explicitly.
+Python stops at about 1,000 nested calls by default. A linked list or a tree shaped like a chain can go past that. You can raise it with `sys.setrecursionlimit`, but a loop with your own stack is safer.
 
-When tests allow multiple valid answers, validate the returned answer's contract. For Two Sum, check distinct indices, bounds, and the target sum. Requiring the exact same pair as a reference can reject a different valid solution.
+## Python coding interview questions to practice
 
-## Use a sequence that exposes different kinds of state
+Each link opens our solution with the Python code selected. They go from easiest to hardest, and every one uses something from this page.
 
-Start with [arrays](/topics/arrays), [hash tables](/topics/hashtables), and [strings](/topics/strings). Then practice bracket matching with a stack, list reversal with references, and tree depth with recursive return values. Move to graph traversal after you can explain the visited set and queue separately.
+<table>
+  <thead>
+    <tr><th>Question</th><th>LeetCode</th><th>What to practice in Python</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>[Two Sum](/course/target-two-sum/walkthrough#python)</td><td>1 (ours returns every pair)</td><td>A dictionary from value to index</td></tr>
+    <tr><td>[Valid Parentheses](/course/valid-brackets/walkthrough#python)</td><td>20</td><td>A list as a stack, and a dictionary of matching brackets</td></tr>
+    <tr><td>[Best Time to Buy and Sell Stock](/course/best-time-to-buy-and-sell-stock/walkthrough#python)</td><td>121</td><td>One pass with a running minimum that starts at `float("inf")`</td></tr>
+    <tr><td>[Reverse Linked List](/course/reverse-a-linked-list/walkthrough#python)</td><td>206</td><td>Assigning several names at once</td></tr>
+    <tr><td>[First Bad Version](/course/first-bad-version/walkthrough#python)</td><td>278</td><td>The binary search loop, since there's no list to give to `bisect`</td></tr>
+    <tr><td>[Group Anagrams](/course/group-permutations-of-palindromes/walkthrough#python)</td><td>49 (ours adds a palindrome rule)</td><td>`defaultdict(list)` with the sorted letters as the key</td></tr>
+    <tr><td>[Merge Intervals](/course/interview-scheduler/walkthrough#python)</td><td>56</td><td>Sorting with a key, then comparing with `merged[-1]`</td></tr>
+    <tr><td>[Validate Binary Search Tree](/course/binary-search-tree-validate/walkthrough#python)</td><td>98</td><td>Chained comparisons such as `low < node.val < high`</td></tr>
+    <tr><td>[Number of Islands](/course/count-islands/walkthrough#python)</td><td>200</td><td>A `deque` of `(row, col)` tuples, or a recursive helper</td></tr>
+    <tr><td>[House Robber](/course/steal-packages/walkthrough#python)</td><td>198</td><td>`@cache` first, then two variables</td></tr>
+    <tr><td>[Coin Change](/course/vending-machine/walkthrough#python)</td><td>322</td><td>A table filled with `float("inf")`</td></tr>
+  </tbody>
+</table>
 
-For dynamic programming, implement the [non-adjacent-sum recurrence](/patterns/dynamic-programming) with a local cache, then with a table. Compare the output on empty inputs, negative values, and a small brute-force reference.
+If you have a week, do two a day and come back to the ones you missed. Our [7-day study plan](/study-plans/7-day-coding-interview-review) sets that out.
 
-Use the [30-day study plan](/study-plans/30-day-coding-interview-plan) to schedule those exercises and revisit them. During a timed rehearsal, explain the meaning of the collection you are using, the total work, and the memory retained by the actual Python operations you wrote.
+## Questions people ask
+
+### Is Python good for coding interviews?
+
+Yes. You write less code than in most languages, and the standard library already has a counter, a queue, a heap and binary search. The exception is a job that uses another language every day. Ask the recruiter whether you may choose.
+
+### Can I use Counter, heapq and bisect in an interview?
+
+Usually, because they're part of the standard library. Say what they do and what they cost as you use them: "I'll use a heap here, so each push is O(log n)." If the question is really "implement a heap" or "write binary search", the interviewer will want your own code.
+
+### Is Python too slow for LeetCode?
+
+Python runs slower than Java or C++, but an answer with the right time complexity normally passes. When yours times out, look for a hidden O(n²) first, such as `x in nums` or `nums.pop(0)` inside a loop.
+
+### How should I prepare for a data engineering interview in Python?
+
+Know everything above, then practice on rows of data: group them, total them, remove repeats and join two lists on a shared key. All of that is `defaultdict`, `Counter` and `set`:
+
+```python
+from collections import defaultdict
+
+sales = [("north", 40), ("south", 25), ("north", 10)]
+totals = defaultdict(int)
+for region, amount in sales:
+    totals[region] += amount
+dict(totals)               # {'north': 50, 'south': 25}
+```
+
+## What to do next
+
+Close this page and write the snippets for a heap, a queue and a custom sort from memory. Whatever you had to look up is what to review tomorrow. Then solve three questions from the table in the editor, saying your plan out loud before you type. [How to explain your thought process](/guides/explain-your-interview-solution) has a script for that part.

@@ -1,0 +1,660 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+You are given a string of brackets: `(`, `)`, `[`, `]`, `{` and `}`. Return true if every opening bracket is closed by the same type of bracket, in the right order. `([]{})` is valid. `([)]` is not, because the `)` arrives while the `[` is still open.
+
+The course calls this Valid Brackets. Its strings can also contain other characters, such as letters, which you ignore. LeetCode's strings contain only brackets, and the solution below works for both.
+
+## Short answer
+
+Push every opening bracket onto a stack. When you reach a closing bracket, pop the stack and check that you got its matching opening bracket. If the types differ, or the stack is empty, the string is invalid. At the end the stack has to be empty too, or something was never closed. Every character is handled once, so it takes O(n) time and O(n) space.
+
+<NextSteps />
+
+## LeetCode 20 solution
+
+One pass with a stack, in LeetCode's format.
+
+<CodeTabs name="stack">
+
+```python
+class Solution:
+    def isValid(self, s: str) -> bool:
+        opener_for = {")": "(", "]": "[", "}": "{"}
+        stack = []
+        for char in s:
+            if char in "([{":
+                stack.append(char)
+            elif char in opener_for:
+                if not stack or stack.pop() != opener_for[char]:
+                    return False
+        return not stack
+```
+
+```java
+class Solution {
+    public boolean isValid(String s) {
+        Map<Character, Character> openerFor = Map.of(')', '(', ']', '[', '}', '{');
+        Deque<Character> stack = new ArrayDeque<>();
+        for (char c : s.toCharArray()) {
+            if (c == '(' || c == '[' || c == '{') {
+                stack.push(c);
+            } else if (openerFor.containsKey(c)) {
+                char opener = openerFor.get(c);
+                if (stack.isEmpty() || stack.pop() != opener) {
+                    return false;
+                }
+            }
+        }
+        return stack.isEmpty();
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    bool isValid(string s) {
+        unordered_map<char, char> openerFor = {{')', '('}, {']', '['}, {'}', '{'}};
+        stack<char> open;
+        for (char c : s) {
+            if (c == '(' || c == '[' || c == '{') {
+                open.push(c);
+            } else if (openerFor.count(c)) {
+                if (open.empty() || open.top() != openerFor[c]) {
+                    return false;
+                }
+                open.pop();
+            }
+        }
+        return open.empty();
+    }
+};
+```
+
+```javascript
+function isValid(s) {
+  const openerFor = { ')': '(', ']': '[', '}': '{' };
+  const stack = [];
+  for (const char of s) {
+    if (char === '(' || char === '[' || char === '{') {
+      stack.push(char);
+    } else if (char in openerFor) {
+      // pop() gives undefined on an empty stack, which never matches.
+      if (stack.pop() !== openerFor[char]) return false;
+    }
+  }
+  return stack.length === 0;
+}
+```
+
+</CodeTabs>
+
+## Solution in 10 languages
+
+<LanguageTabs>
+
+<LanguagePanel language="python">
+
+```python
+def has_valid_brackets(string):
+    matching_brackets = {
+                        '(': ')',
+                        '[': ']',
+                        '{': '}'
+                        }
+
+    # Convert the keys to an array of opening bracking strings
+    opening_brackets = list(matching_brackets.keys())
+    # Convert the values to an array of closing bracket strings
+    closing_brackets = list(matching_brackets.values())
+    bracket_stack = []
+
+    for character in string:
+        if character in opening_brackets:
+            bracket_stack.append(character)
+        elif character in closing_brackets:
+            # A closing bracket with an empty stack has no opening bracket to match
+            if not bracket_stack:
+                return False
+
+            latest_bracket = bracket_stack.pop()
+            matching_bracket = matching_brackets[latest_bracket]
+            
+            if character != matching_bracket:
+                return False
+
+    # check if we opened/closed all brackets which creates an empty stack.
+    return len(bracket_stack) == 0
+```
+
+`pop()` on an empty list raises an `IndexError`, so the empty check comes first. `append` and `pop()` both work on the right end of the list. `pop(0)` would take the oldest bracket instead of the newest.
+
+</LanguagePanel>
+
+<LanguagePanel language="java">
+
+```java
+class Solution {
+    public boolean hasValidBrackets(String s) {
+        Map<Character, Character> matchingBrackets = Map.of(
+            '(', ')',
+            '[', ']',
+            '{', '}'
+        );
+        // The keys are the opening brackets
+        Set<Character> openingBrackets = matchingBrackets.keySet();
+        // The values are the closing brackets
+        Collection<Character> closingBrackets = matchingBrackets.values();
+        Deque<Character> bracketStack = new ArrayDeque<>();
+
+        for (char character : s.toCharArray()) {
+            if (openingBrackets.contains(character)) {
+                bracketStack.push(character);
+            } else if (closingBrackets.contains(character)) {
+                // poll returns null on an empty stack, where pop would throw
+                Character latestBracket = bracketStack.poll();
+
+                if (latestBracket == null || character != matchingBrackets.get(latestBracket)) {
+                    return false;
+                }
+            }
+        }
+
+        // check if we opened/closed all brackets which creates an empty stack.
+        return bracketStack.isEmpty();
+    }
+}
+```
+
+Use `ArrayDeque` as the stack. `poll()` returns null when it's empty, while `pop()` throws a `NoSuchElementException`. The older `Stack` class works too, but Java's own docs recommend a `Deque`.
+
+</LanguagePanel>
+
+<LanguagePanel language="cpp">
+
+```cpp
+class Solution {
+public:
+    bool hasValidBrackets(string s) {
+        unordered_map<char, char> matchingBrackets = {
+            {'(', ')'},
+            {'[', ']'},
+            {'{', '}'},
+        };
+        // Collect the keys as the opening brackets
+        // and the values as the closing brackets
+        vector<char> openingBrackets;
+        vector<char> closingBrackets;
+        for (const auto& [opening, closing] : matchingBrackets) {
+            openingBrackets.push_back(opening);
+            closingBrackets.push_back(closing);
+        }
+        stack<char> bracketStack;
+
+        for (char character : s) {
+            if (ranges::contains(openingBrackets, character)) {
+                bracketStack.push(character);
+            } else if (ranges::contains(closingBrackets, character)) {
+                // A closing bracket with nothing left to close
+                if (bracketStack.empty()) {
+                    return false;
+                }
+
+                char latestBracket = bracketStack.top();
+                bracketStack.pop();
+                char matchingBracket = matchingBrackets[latestBracket];
+
+                if (character != matchingBracket) {
+                    return false;
+                }
+            }
+        }
+
+        // check if we opened/closed all brackets which creates an empty stack.
+        return bracketStack.empty();
+    }
+};
+```
+
+`ranges::contains` needs C++23. On an older compiler, compare the character with the three brackets directly. `top()` and `pop()` on an empty `stack` are undefined behavior, so check `empty()` first.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+const hasValidBrackets = (string) => {
+  const matchingBrackets = {
+    '(': ')',
+    '[': ']',
+    '{': '}',
+  };
+  // Convert the keys to an array of opening bracking strings
+  const openingBrackets = Object.keys(matchingBrackets);
+  // Convert the values to an array of closing bracket strings
+  const closingBrackets = Object.values(matchingBrackets);
+  const bracketStack = [];
+
+  for (const character of string) {
+    if (openingBrackets.includes(character)) {
+      bracketStack.push(character);
+    } else if (closingBrackets.includes(character)) {
+      const latestBracket = bracketStack.pop();
+      const matchingBracket = matchingBrackets[latestBracket];
+
+      if (!latestBracket || character !== matchingBracket) {
+        return false;
+      }
+    }
+  }
+
+  // check if we opened/closed all brackets which creates an empty stack.
+  return bracketStack.length === 0;
+};
+```
+
+`pop()` on an empty array returns `undefined` instead of throwing. That's why the code checks `!latestBracket` after popping, which catches a string that starts with a closing bracket.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+const hasValidBrackets = (string: string): boolean => {
+  const matchingBrackets: Record<string, string> = {
+    '(': ')',
+    '[': ']',
+    '{': '}',
+  };
+  // Convert the keys to an array of opening bracking strings
+  const openingBrackets = Object.keys(matchingBrackets);
+  // Convert the values to an array of closing bracket strings
+  const closingBrackets = Object.values(matchingBrackets);
+  const bracketStack: string[] = [];
+
+  for (const character of string) {
+    if (openingBrackets.includes(character)) {
+      bracketStack.push(character);
+    } else if (closingBrackets.includes(character)) {
+      const latestBracket = bracketStack.pop();
+
+      if (!latestBracket || character !== matchingBrackets[latestBracket]) {
+        return false;
+      }
+    }
+  }
+
+  // check if we opened/closed all brackets which creates an empty stack.
+  return bracketStack.length === 0;
+};
+```
+
+`pop()` returns `undefined` when the stack is empty, so the code checks `latestBracket` before it looks up the matching bracket.
+
+</LanguagePanel>
+
+<LanguagePanel language="csharp">
+
+```csharp
+public class Solution {
+    public bool HasValidBrackets(string s) {
+        var matchingBrackets = new Dictionary<char, char> {
+            ['('] = ')',
+            ['['] = ']',
+            ['{'] = '}',
+        };
+        // The keys are the opening brackets
+        var openingBrackets = matchingBrackets.Keys;
+        // The values are the closing brackets
+        var closingBrackets = matchingBrackets.Values;
+        var bracketStack = new Stack<char>();
+
+        foreach (char character in s) {
+            if (openingBrackets.Contains(character)) {
+                bracketStack.Push(character);
+            } else if (closingBrackets.Contains(character)) {
+                // TryPop is false when the stack is empty: there's no bracket to close
+                if (!bracketStack.TryPop(out char latestBracket) ||
+                    character != matchingBrackets[latestBracket]) {
+                    return false;
+                }
+            }
+        }
+
+        // check if we opened/closed all brackets which creates an empty stack.
+        return bracketStack.Count == 0;
+    }
+}
+```
+
+`TryPop` returns false on an empty stack, so one `if` covers both ways to fail. `Pop()` would throw an `InvalidOperationException`.
+
+</LanguagePanel>
+
+<LanguagePanel language="go">
+
+```go
+import (
+	"maps"
+	"slices"
+)
+
+func hasValidBrackets(s string) bool {
+	matchingBrackets := map[rune]rune{
+		'(': ')',
+		'[': ']',
+		'{': '}',
+	}
+	// Collect the keys into a slice of opening brackets
+	openingBrackets := slices.Collect(maps.Keys(matchingBrackets))
+	// Collect the values into a slice of closing brackets
+	closingBrackets := slices.Collect(maps.Values(matchingBrackets))
+	bracketStack := []rune{}
+
+	for _, character := range s {
+		if slices.Contains(openingBrackets, character) {
+			bracketStack = append(bracketStack, character)
+		} else if slices.Contains(closingBrackets, character) {
+			// A closing bracket with no open bracket left can't match
+			if len(bracketStack) == 0 {
+				return false
+			}
+
+			latestBracket := bracketStack[len(bracketStack)-1]
+			bracketStack = bracketStack[:len(bracketStack)-1]
+
+			if character != matchingBrackets[latestBracket] {
+				return false
+			}
+		}
+	}
+
+	// Check if we opened/closed all brackets which creates an empty stack.
+	return len(bracketStack) == 0
+}
+```
+
+Go has no built-in stack, so a slice does the job: `append` pushes, and reslicing to `len - 1` pops. `slices.Collect` and `maps.Keys` need Go 1.23.
+
+</LanguagePanel>
+
+<LanguagePanel language="kotlin">
+
+```kotlin
+class Solution {
+    fun hasValidBrackets(s: String): Boolean {
+        val matchingBrackets = mapOf(
+            '(' to ')',
+            '[' to ']',
+            '{' to '}',
+        )
+        // The keys are the opening brackets
+        val openingBrackets = matchingBrackets.keys
+        // The values are the closing brackets
+        val closingBrackets = matchingBrackets.values
+        val bracketStack = ArrayDeque<Char>()
+
+        for (character in s) {
+            if (character in openingBrackets) {
+                bracketStack.addLast(character)
+            } else if (character in closingBrackets) {
+                // null if there's no opening bracket left to close
+                val latestBracket = bracketStack.removeLastOrNull()
+
+                if (latestBracket == null || character != matchingBrackets[latestBracket]) {
+                    return false
+                }
+            }
+        }
+
+        // check if we opened/closed all brackets which creates an empty stack.
+        return bracketStack.isEmpty()
+    }
+}
+```
+
+This is Kotlin's own `ArrayDeque`, so it needs no import. `removeLastOrNull()` returns null when it's empty, where `removeLast()` would throw.
+
+</LanguagePanel>
+
+<LanguagePanel language="swift">
+
+```swift
+class Solution {
+    func hasValidBrackets(_ s: String) -> Bool {
+        let matchingBrackets: [Character: Character] = [
+            "(": ")",
+            "[": "]",
+            "{": "}",
+        ]
+        // The keys are the opening brackets
+        let openingBrackets = Set(matchingBrackets.keys)
+        // The values are the closing brackets
+        let closingBrackets = Set(matchingBrackets.values)
+        var bracketStack: [Character] = []
+
+        for character in s {
+            if openingBrackets.contains(character) {
+                bracketStack.append(character)
+            } else if closingBrackets.contains(character) {
+                // popLast() gives nil when the stack is empty,
+                // which means there's no bracket to close
+                guard let latestBracket = bracketStack.popLast(),
+                      character == matchingBrackets[latestBracket] else {
+                    return false
+                }
+            }
+        }
+
+        // check if we opened/closed all brackets which creates an empty stack.
+        return bracketStack.isEmpty
+    }
+}
+```
+
+`popLast()` returns `nil` on an empty array, while `removeLast()` crashes. Swift also reads a bracket followed by a combining accent as one character, so loop over `s.unicodeScalars` if your text might contain that.
+
+</LanguagePanel>
+
+<LanguagePanel language="rust">
+
+```rust
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn has_valid_brackets(s: String) -> bool {
+        let matching_brackets = HashMap::from([('(', ')'), ('[', ']'), ('{', '}')]);
+        // The keys are the opening brackets
+        let opening_brackets: Vec<char> = matching_brackets.keys().copied().collect();
+        // The values are the closing brackets
+        let closing_brackets: Vec<char> = matching_brackets.values().copied().collect();
+        let mut bracket_stack = Vec::new();
+
+        for character in s.chars() {
+            if opening_brackets.contains(&character) {
+                bracket_stack.push(character);
+            } else if closing_brackets.contains(&character) {
+                // There must be an opening bracket left, and this must be its closing bracket
+                let latest_bracket = bracket_stack.pop();
+                let matching_bracket =
+                    latest_bracket.and_then(|bracket| matching_brackets.get(&bracket));
+
+                if matching_bracket != Some(&character) {
+                    return false;
+                }
+            }
+        }
+
+        // check if we opened/closed all brackets which creates an empty stack.
+        bracket_stack.is_empty()
+    }
+}
+```
+
+`pop()` returns an `Option`. On an empty stack it gives `None`, which never equals `Some(&character)`, so an unmatched closing bracket returns false without a separate check.
+
+</LanguagePanel>
+
+</LanguageTabs>
+
+## How to solve Valid Parentheses
+
+Start with only opening brackets. Say you have seen `[ ( { [`. What would you have to type to close them all?
+
+You would type `] } ) ]`. The last bracket you opened has to close first, then the one before it, and so on back to the start. The closing brackets are a mirror image of the opening ones.
+
+<Picture src="/images/bracket-mirror.png" alt="The opening brackets [ ( { [ on the left of a mirror, and the closing brackets ] } ) ] on the right, in the reverse order." width={1724} height={740} />
+
+So when you reach a closing bracket, only one opening bracket matters: the most recent one that isn't closed yet. If it's the same type, you can set the pair aside and forget it. If it isn't, the string is invalid, and nothing later can fix it.
+
+<Picture src="/images/bracket-match-intuition.gif" alt="An animation. The closing bracket ] is matched with the last opening bracket [, then } with {, then ) with (, then ] with the first [." width={600} height={226} />
+
+"The most recent one that isn't closed yet" is what a stack gives you. A stack is a list where you add and remove at the same end, so the last item in is the first one out. That gives three rules:
+
+1. **Opening bracket:** push it on the stack.
+2. **Closing bracket:** pop the stack and check that you got the matching opening bracket. If the stack is empty or the types differ, return false.
+3. **End of the string:** the stack has to be empty. Anything left was never closed.
+
+Real strings mix the two, opening some brackets, closing them, then opening more. Nothing changes, because each pair disappears as soon as it's matched.
+
+<Picture src="/images/brackets-open-close-sequences.png" alt="The string ([()]{[]}) with each matching pair of brackets in its own color. Smaller pairs sit completely inside larger ones." width={1776} height={454} />
+
+<Steps title="Checking ([]{}), which is valid" frames={[
+  { text: 'The first bracket opens, so push it.', rows: [{ label: 'string', cells: ['(', '[', ']', '{', '}', ')'], on: [0] }, { label: 'stack', cells: ['('] }] },
+  { text: 'The next one opens too. Push it on top.', rows: [{ label: 'string', cells: ['(', '[', ']', '{', '}', ')'], on: [1] }, { label: 'stack', cells: ['(', '['] }] },
+  { text: 'A closing square bracket. Pop the stack and you get an opening square bracket. They match, so that pair is finished.', rows: [{ label: 'string', cells: ['(', '[', ']', '{', '}', ')'], on: [2], done: [1] }, { label: 'stack', cells: ['('] }] },
+  { text: 'A curly bracket opens. Push it.', rows: [{ label: 'string', cells: ['(', '[', ']', '{', '}', ')'], on: [3], done: [1, 2] }, { label: 'stack', cells: ['(', '{'] }] },
+  { text: 'A closing curly bracket. Pop the stack and you get its partner.', rows: [{ label: 'string', cells: ['(', '[', ']', '{', '}', ')'], on: [4], done: [1, 2, 3] }, { label: 'stack', cells: ['('] }] },
+  { text: 'A closing parenthesis. Pop the stack and you get the very first bracket, which matches.', rows: [{ label: 'string', cells: ['(', '[', ']', '{', '}', ')'], on: [5], done: [0, 1, 2, 3, 4] }, { label: 'stack', cells: [] }] },
+  { text: 'The string is finished and the stack is empty, so every bracket found its partner. Return true.', rows: [{ label: 'string', cells: ['(', '[', ']', '{', '}', ')'], done: [0, 1, 2, 3, 4, 5] }, { label: 'stack', cells: [] }], values: { valid: 'true' } }
+]} />
+
+### Why counting the brackets isn't enough
+
+It's tempting to count each type and check that the numbers match. `([)]` shows why that fails. It has one of each bracket, so every count is right, but the pairs cross.
+
+<Steps title="Checking ([)], which is not valid" frames={[
+  { text: 'Push the opening parenthesis.', rows: [{ label: 'string', cells: ['(', '[', ')', ']'], on: [0] }, { label: 'stack', cells: ['('] }] },
+  { text: 'Push the opening square bracket.', rows: [{ label: 'string', cells: ['(', '[', ')', ']'], on: [1] }, { label: 'stack', cells: ['(', '['] }] },
+  { text: 'A closing parenthesis needs an opening parenthesis on top of the stack. The top is a square bracket that is still open. Return false without reading the rest.', rows: [{ label: 'string', cells: ['(', '[', ')', ']'], on: [2], off: [3] }, { label: 'stack', cells: ['(', '['], on: [1] }], values: { valid: 'false' } }
+]} />
+
+## Brute force: remove matching pairs
+
+Any valid string that isn't empty has an opening bracket sitting right next to its partner somewhere, because the innermost pair has nothing between it. So you can delete every `()`, `[]` and `{}`, and keep going until nothing changes. If the string ends up empty, it was valid.
+
+For `([]{})`, the first round leaves `()` and the second leaves nothing. For `([)]`, there is no pair to delete, so it's invalid.
+
+This is easy to explain and shows why the innermost pair matters. It's slower, though. For `((((()))))` each round scans the string and removes only the pair in the middle, so it takes O(n²) time.
+
+<CodeTabs name="remove-pairs">
+
+```python
+class Solution:
+    def isValid(self, s: str) -> bool:
+        before = None
+        while s != before:
+            before = s
+            s = s.replace("()", "").replace("[]", "").replace("{}", "")
+        return s == ""
+```
+
+```java
+class Solution {
+    public boolean isValid(String s) {
+        String before = "";
+        while (!s.equals(before)) {
+            before = s;
+            s = s.replace("()", "").replace("[]", "").replace("{}", "");
+        }
+        return s.isEmpty();
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    bool isValid(string s) {
+        bool removed = true;
+        while (removed) {
+            removed = false;
+            for (string pair : {"()", "[]", "{}"}) {
+                size_t at = s.find(pair);
+                if (at != string::npos) {
+                    s.erase(at, 2);
+                    removed = true;
+                }
+            }
+        }
+        return s.empty();
+    }
+};
+```
+
+```javascript
+function isValid(s) {
+  let before = null;
+  while (s !== before) {
+    before = s;
+    s = s.replace(/\(\)|\[\]|\{\}/g, '');
+  }
+  return s === '';
+}
+```
+
+</CodeTabs>
+
+## Time and space complexity
+
+<table>
+  <thead><tr><th>Approach</th><th>Time</th><th>Extra space</th><th>Use it when</th></tr></thead>
+  <tbody>
+    <tr><td>Stack</td><td>O(n)</td><td>O(n)</td><td>Always. This is the expected answer</td></tr>
+    <tr><td>Remove matching pairs</td><td>O(n²)</td><td>O(n) for the shorter copies</td><td>Only as a first idea to improve on</td></tr>
+  </tbody>
+</table>
+
+The stack version looks at each character once, and each bracket is pushed and popped at most once. That makes the time O(n).
+
+The stack only holds brackets that are still open, so its size is the depth of the nesting. `()()()()` never needs more than one entry. The worst case is a string like `((((((`, where all n characters go on the stack.
+
+There's no recursion here, so deep nesting can't overflow the call stack.
+
+## Common mistakes
+
+- **Popping an empty stack.** A string that starts with `)` has nothing to match. Python and Java throw an error, and in C++ the behavior is undefined. Check that the stack isn't empty first.
+- **Forgetting the last check.** For `((`, no closing bracket ever fails, so the loop reaches the end without finding a problem. Return whether the stack is empty instead of `true`.
+- **Counting instead of stacking.** Counts can't tell `([)]` from `([])`.
+- **Taking from the wrong end.** `pop(0)` in Python or `shift()` in JavaScript removes the oldest bracket. You need the newest.
+- **Treating other text as a closing bracket.** In the course's version, a plain `else` for "not an opening bracket" makes `(a)` invalid. Check that the character is one of the three closing brackets.
+
+## Questions people ask
+
+### Can you solve Valid Parentheses without a stack?
+
+If there is only one type of bracket, yes. Keep a count: add 1 for `(`, subtract 1 for `)`, return false if it ever goes below zero, and check that it ends at zero. That uses O(1) space. With three types, you also have to know which type was opened last, and a count can't tell you. That's what the stack is for.
+
+### Is there a shorter version?
+
+Push the closing bracket you expect instead of the opening one you saw. For `(`, push `)`. Then every closing bracket has to equal whatever you pop, and you don't need the map. On LeetCode you can also return false right away when the length is odd. Don't do that in the course's version, where letters count toward the length.
+
+### Is an empty string valid?
+
+Yes. Nothing was opened, so nothing is left open. LeetCode never tests it, because its strings have at least one character. The course does.
+
+### What is Valid Parenthesis String?
+
+It's a harder problem, LeetCode 678, where a `*` can stand for `(`, `)` or nothing. Instead of one count of open parentheses, keep the lowest and highest count that are still possible, and never let the lowest go below zero. The string is invalid if the highest drops below zero, and valid if the lowest is zero at the end.
+
+### How do I make an invalid string valid?
+
+Keep positions on the stack instead of brackets. A `)` with nothing to match has to be removed, and so does every `(` still on the stack at the end. This is LeetCode 1249, Minimum Remove to Make Valid Parentheses, which has only round brackets and letters.
+
+## What to practice next
+
+- [Min Stack](/course/max-min-stack/walkthrough) uses a second stack to remember the smallest value.
+- [How stacks work](/course/stacks) explains push and pop from the start, and when to reach for a stack.
+- [Implement a stack](/course/implement-a-stack) has you build the one used here.
+- [Monotonic stack](/patterns/monotonic-stack) is the next stack technique to learn, for finding the next larger value.
+- [The stack visualizer](/tools/stack-and-queue-visualizer#brackets) checks brackets you type in, one push or pop at a time.

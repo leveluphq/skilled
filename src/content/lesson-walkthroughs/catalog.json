@@ -1,188 +1,8 @@
 [
   {
-    "lesson": "target-two-sum",
-    "language": "javascript",
-    "title": "Two Sum in JavaScript: return every matching index pair",
-    "description": "Solve the all-pairs Two Sum exercise with a JavaScript Map. Trace complement lookups, handle index zero, preserve indexes, and test numeric assumptions."
-  },
-  {
-    "lesson": "target-two-sum",
-    "language": "typescript",
-    "title": "Two Sum in TypeScript: all index pairs with typed Maps",
-    "description": "Return every matching index pair using Map<number, number>, tuple results, strict null checks, and safe index handling in TypeScript."
-  },
-  {
-    "lesson": "target-two-sum",
-    "language": "python",
-    "title": "Two Sum in Python: all index pairs with a dictionary",
-    "description": "Use enumerate and a dictionary to return every matching pair of indexes. Follow the invariant, distinguish missing keys from index zero, and test the unique-integer contract."
-  },
-  {
-    "lesson": "target-two-sum",
-    "language": "java",
-    "title": "Two Sum in Java: all index pairs with HashMap",
-    "description": "Build a Java HashMap solution for every matching index pair. Handle Integer null checks, avoid complement overflow, and convert the result to int[][] with tests."
-  },
-  {
-    "lesson": "target-two-sum",
-    "language": "cpp",
-    "title": "Two Sum in C++: all index pairs with unordered_map",
-    "description": "Solve the all-pairs Two Sum exercise with unordered_map in C++. Preserve indexes, check complement range, and avoid insertion during lookup."
-  },
-  {
-    "lesson": "target-two-sum",
-    "language": "csharp",
-    "title": "Two Sum in C#: all index pairs with Dictionary",
-    "description": "Return all index pairs with a C# Dictionary and TryGetValue. Widen complement arithmetic, preserve index zero, and produce an int[][] result."
-  },
-  {
-    "lesson": "target-two-sum",
-    "language": "go",
-    "title": "Two Sum in Go: all index pairs with checked integer arithmetic",
-    "description": "Find every matching index pair in Go with map comma-ok lookups. Guard int subtraction overflow and preserve the original slice and indexes."
-  },
-  {
-    "lesson": "target-two-sum",
-    "language": "kotlin",
-    "title": "Two Sum in Kotlin: all index pairs with nullable map lookups",
-    "description": "Solve all-pairs Two Sum with Kotlin HashMap, safe nullable lookups, widened complement arithmetic, and an Array<IntArray> result."
-  },
-  {
-    "lesson": "target-two-sum",
-    "language": "swift",
-    "title": "Two Sum in Swift: all index pairs with Dictionary and overflow checks",
-    "description": "Return all matching index pairs in Swift with Dictionary optional binding. Detect complement overflow and keep the original array unchanged."
-  },
-  {
-    "lesson": "target-two-sum",
-    "language": "rust",
-    "title": "Two Sum in Rust: all index pairs with HashMap and checked conversions",
-    "description": "Use Rust HashMap to return every matching index pair. Handle borrowed lookups, checked narrowing, original indexes, and the course result type."
-  },
-  {
-    "lesson": "valid-brackets",
-    "language": "javascript",
-    "title": "Valid brackets in JavaScript: a stack that ignores ordinary text",
-    "description": "Validate nested parentheses, brackets, and braces with a JavaScript array stack. Trace mismatched closers, ignore other characters, and test nesting and empty input."
-  },
-  {
-    "lesson": "valid-brackets",
-    "language": "typescript",
-    "title": "Valid brackets in TypeScript: a typed stack for matching delimiters",
-    "description": "Validate nesting in TypeScript with an explicitly typed stack. Handle missing pop results, ignore ordinary text, and test crossing brackets."
-  },
-  {
-    "lesson": "valid-brackets",
-    "language": "python",
-    "title": "Valid brackets in Python: matching delimiters with a list stack",
-    "description": "Write a Python bracket validator using append, pop, and a closer-to-opener dictionary. Follow a nesting trace and test text, missing openers, and crossing brackets."
-  },
-  {
-    "lesson": "valid-brackets",
-    "language": "java",
-    "title": "Valid brackets in Java: ArrayDeque and ordered matching",
-    "description": "Use ArrayDeque as a stack to validate brackets in Java. Handle pop safely, choose character types, ignore ordinary text, and verify a complete set of edge cases."
-  },
-  {
-    "lesson": "valid-brackets",
-    "language": "cpp",
-    "title": "Valid brackets in C++: a vector stack that preserves nesting",
-    "description": "Use a vector as a stack to validate parentheses, brackets, and braces in C++. Guard empty access, ignore text, and test nesting."
-  },
-  {
-    "lesson": "valid-brackets",
-    "language": "csharp",
-    "title": "Valid brackets in C#: matching delimiters with Stack<char>",
-    "description": "Validate bracket nesting with Stack<char> in C#. Guard Pop, compare delimiters in order, ignore other characters, and keep calls independent."
-  },
-  {
-    "lesson": "valid-brackets",
-    "language": "go",
-    "title": "Valid brackets in Go: ASCII delimiters and UTF-8 text",
-    "description": "Validate nested brackets in Go using an explicit rune stack. Distinguish byte offsets from runes, ignore other text, and test Unicode and nesting."
-  },
-  {
-    "lesson": "valid-brackets",
-    "language": "kotlin",
-    "title": "Valid brackets in Kotlin: ArrayDeque and matching delimiters",
-    "description": "Use Kotlin ArrayDeque<Char> to match brackets in order. Guard removal, ignore non-bracket text, and test empty input and deep nesting."
-  },
-  {
-    "lesson": "valid-brackets",
-    "language": "swift",
-    "title": "Valid brackets in Swift: Unicode scalars and a safe array stack",
-    "description": "Validate bracket nesting with Swift Unicode-scalar iteration and popLast. Ignore ordinary text, recognize brackets beside combining marks, and test empty-stack handling."
-  },
-  {
-    "lesson": "valid-brackets",
-    "language": "rust",
-    "title": "Valid brackets in Rust: ASCII bytes and a Vec stack",
-    "description": "Validate ASCII brackets in Rust with byte iteration and Vec::pop. Handle Option safely, ignore other text, and test deep nesting without recursion."
-  },
-  {
-    "lesson": "product-array",
-    "language": "javascript",
-    "title": "Product of array except self in JavaScript without division",
-    "description": "Build the product array with prefix and suffix passes in JavaScript. Trace the output in place, handle zeros, avoid fill aliasing mistakes, and explain numeric limits."
-  },
-  {
-    "lesson": "product-array",
-    "language": "typescript",
-    "title": "Product of array except self in TypeScript: prefix and suffix passes with strict indexing",
-    "description": "Build products without division in TypeScript. Use strict array access, explain prefix/suffix invariants, and test zeros and numeric limits."
-  },
-  {
-    "lesson": "product-array",
-    "language": "python",
-    "title": "Product of array except self in Python: two passes, no division",
-    "description": "Solve Product Array using Python lists and running prefix and suffix products. Explain the invariant, zeros, negative numbers, and the cost of large integer arithmetic."
-  },
-  {
-    "lesson": "product-array",
-    "language": "java",
-    "title": "Product of array except self in Java with long arrays",
-    "description": "Implement prefix and suffix products with long[] in Java. Initialize the output correctly, handle zeros without division, and state the overflow assumptions with tests."
-  },
-  {
-    "lesson": "product-array",
-    "language": "cpp",
-    "title": "Product of array except self in C++: prefix and suffix products without division",
-    "description": "Compute product of array except self with two C++ passes. Handle unsigned reverse indexing, zeros, input preservation, and signed overflow assumptions."
-  },
-  {
-    "lesson": "product-array",
-    "language": "csharp",
-    "title": "Product of array except self in C#: long arrays and prefix products",
-    "description": "Solve Product Array in C# with long[], prefix/suffix passes, and no division. Explain initialization, checked arithmetic, zeros, and input preservation."
-  },
-  {
-    "lesson": "product-array",
-    "language": "go",
-    "title": "Product of array except self in Go: int64 slices and two directional passes",
-    "description": "Build product of array except self in Go with an int64 result slice. Explain make, append versus indexing, slice aliasing, and numeric bounds."
-  },
-  {
-    "lesson": "product-array",
-    "language": "kotlin",
-    "title": "Product of array except self in Kotlin: LongArray and constant working state",
-    "description": "Use LongArray to compute prefix and suffix products in Kotlin without division. Handle zeros, range boundaries, overflow assumptions, and content comparison."
-  },
-  {
-    "lesson": "product-array",
-    "language": "swift",
-    "title": "Product of array except self in Swift: two passes with value-semantic arrays",
-    "description": "Compute product of array except self in Swift with two passes. Explain reversed indices, value semantics, zeros, and trapping integer overflow."
-  },
-  {
-    "lesson": "product-array",
-    "language": "rust",
-    "title": "Product of array except self in Rust: owned vectors and prefix products",
-    "description": "Build products without division in Rust using an output Vec<i64>. Explain ownership, reverse ranges, integer bounds, zeros, and input allocation."
-  },
-  {
     "lesson": "age-sort",
-    "title": "Counting Sort Explained: Sort Ages in Linear Time",
-    "description": "Sort ages 0 to 100 in O(n) time with counting sort. See the worked example, edge cases, and code in Python, Java, JavaScript, C++, and six more languages.",
+    "title": "Counting Sort Algorithm: Steps, Code and Time Complexity",
+    "description": "How counting sort works, drawn step by step. Simple and stable versions in code, its O(n + k) time, and how it compares with radix sort and bucket sort.",
     "languages": [
       "python",
       "java",
@@ -198,8 +18,8 @@
   },
   {
     "lesson": "best-time-to-buy-and-sell-stock",
-    "title": "Best Time to Buy and Sell Stock Solution in 10 Languages",
-    "description": "Find the best single trade in one pass by tracking the lowest price so far. O(n) time, O(1) space, with code in Python, Java, JavaScript, C++, and more.",
+    "title": "Best Time to Buy and Sell Stock: Solutions for I to IV",
+    "description": "Find the best trade in one pass by tracking the lowest price so far. Step-by-step example, common mistakes, and code for versions II, III and IV.",
     "languages": [
       "python",
       "java",
@@ -215,8 +35,8 @@
   },
   {
     "lesson": "catch-the-hacker",
-    "title": "Most Frequent Element in an Array: Hash Map Solution",
-    "description": "Find the most frequent element in O(n) with a hash map of counts. Worked example, how it differs from majority vote, and code in 10 languages.",
+    "title": "Most Frequent Element in an Array: Python, Java, C++, JS",
+    "description": "Find the most frequent element in O(n) with a hash map. Includes the shortest code in each language, NumPy, sorting, and what to do about ties.",
     "languages": [
       "python",
       "java",
@@ -232,8 +52,8 @@
   },
   {
     "lesson": "first-bad-version",
-    "title": "First Bad Version: Binary Search Solution",
-    "description": "Find the first bad version in O(log n) calls with binary search. See why the bounds move as they do, with code in Python, Java, JavaScript, C++, and more.",
+    "title": "First Bad Version: LeetCode 278 Solution Explained",
+    "description": "Find the first bad version in at most 31 calls with binary search. Code to paste into LeetCode 278, a drawn example, and why the bounds move as they do.",
     "languages": [
       "python",
       "java",
@@ -249,8 +69,8 @@
   },
   {
     "lesson": "reverse-a-linked-list",
-    "title": "Reverse a Linked List: Iterative Solution in 10 Languages",
-    "description": "Reverse a singly linked list in O(n) time and O(1) space. Follow each pointer change step by step, with code in Python, Java, JavaScript, C++, and more.",
+    "title": "Reverse Linked List: Iterative and Recursive, Visualized",
+    "description": "Reverse a linked list with a loop or recursion. Watch every link turn around step by step, with code in Python, Java, C++, JavaScript and more.",
     "languages": [
       "python",
       "java",
@@ -266,8 +86,8 @@
   },
   {
     "lesson": "mirror-delete",
-    "title": "Remove Nth Node From End of List: One-Pass Solution",
-    "description": "Remove a node counted from the end of a linked list in one pass with two pointers. Covers removing the head, bad offsets, and code in 10 languages.",
+    "title": "Remove Nth Node From End of List: One Pass, 3 Solutions",
+    "description": "Remove the nth node from the end of a linked list in one pass with two pointers. Step-by-step drawing, a two-pass and a recursive version, 10 languages.",
     "languages": [
       "python",
       "java",
@@ -283,8 +103,8 @@
   },
   {
     "lesson": "combine-blockchains",
-    "title": "Merge Two Sorted Linked Lists: Solution in 10 Languages",
-    "description": "Merge two sorted linked lists by relinking nodes in O(n + m) time. Trace duplicates and leftovers, with code in Python, Java, JavaScript, C++, and more.",
+    "title": "Merge Two Sorted Lists: Iterative and Recursive Solutions",
+    "description": "Merge two sorted linked lists with a dummy node or recursion. Follow each step in a drawing, with code in Python, Java, C++, JavaScript and more.",
     "languages": [
       "python",
       "java",
@@ -317,8 +137,8 @@
   },
   {
     "lesson": "binary-search-tree-validate",
-    "title": "Validate a Binary Search Tree: Solution in 10 Languages",
-    "description": "Check a BST in O(n) by passing lower and upper bounds down the tree. Includes the case that parent-only checks miss, and code in 10 languages.",
+    "title": "Validate Binary Search Tree: Bounds and In-Order Solutions",
+    "description": "Solve LeetCode 98 with a lower and upper bound for each node, or an in-order traversal. Step-by-step drawing and tested code in 10 languages.",
     "languages": [
       "python",
       "java",
@@ -334,8 +154,8 @@
   },
   {
     "lesson": "binary-tree-max-depth",
-    "title": "Maximum Depth of a Binary Tree: Solution in 10 Languages",
-    "description": "Find the maximum depth of a binary tree with a stack of nodes and depths. Covers edges versus nodes, empty trees, and code in 10 languages.",
+    "title": "Maximum Depth of Binary Tree: Recursive, Stack and BFS",
+    "description": "Solve LeetCode 104 three ways, with a step-by-step drawing. Covers counting nodes or edges, empty trees, and tested code in 10 languages.",
     "languages": [
       "python",
       "java",
@@ -351,8 +171,8 @@
   },
   {
     "lesson": "closest-common-ancestor-in-binary-tree",
-    "title": "Lowest Common Ancestor of a Binary Tree: Full Solution",
-    "description": "Find the lowest common ancestor of two nodes with one recursive pass. See the trace, the proof, and code in Python, Java, JavaScript, C++, and more.",
+    "title": "Lowest Common Ancestor of a Binary Tree, Step by Step",
+    "description": "Solve LeetCode 236 with one recursive search or parent pointers, and handle a missing node. Step-by-step drawing and code in 10 languages.",
     "languages": [
       "python",
       "java",
@@ -368,8 +188,8 @@
   },
   {
     "lesson": "generate-all-permutations",
-    "title": "All Permutations of a String: Solution in 10 Languages",
-    "description": "Generate every permutation of a string with recursion. See the abc example, how duplicates behave, the n! output cost, and code in 10 languages.",
+    "title": "Permutations of a String and LeetCode 46: Backtracking",
+    "description": "Generate all permutations of a string or array with backtracking, swapping or a loop, and skip repeats. Step-by-step drawing, code in 10 languages.",
     "languages": [
       "python",
       "java",
@@ -385,8 +205,8 @@
   },
   {
     "lesson": "group-permutations-of-palindromes",
-    "title": "Group Anagrams That Can Form a Palindrome: Solution",
-    "description": "Keep the strings that can be rearranged into a palindrome, then group the anagrams. Hash map solution with a worked example and code in 10 languages.",
+    "title": "Group Anagrams: Sorted Key and Letter Count Solutions",
+    "description": "Solve LeetCode 49 with a hash map and a sorted or counted key, then keep only the groups that can form a palindrome. Code in 10 languages.",
     "languages": [
       "python",
       "java",
@@ -402,8 +222,8 @@
   },
   {
     "lesson": "interview-scheduler",
-    "title": "Merge Intervals Solution in Python, Java, C++ and More",
-    "description": "Merge overlapping intervals by sorting on start time. Covers touching and nested intervals, the O(n log n) cost, and code in 10 languages.",
+    "title": "Merge Intervals Solution: Sort, Then Merge in One Pass",
+    "description": "Merge overlapping intervals by sorting on the start. See it on a timeline, learn the touching and nested cases, and get the code in 10 languages.",
     "languages": [
       "python",
       "java",
@@ -419,8 +239,8 @@
   },
   {
     "lesson": "max-min-stack",
-    "title": "Min Stack and Max Stack: O(1) Solution in 10 Languages",
-    "description": "Design a stack that returns its minimum and maximum in O(1). See why duplicates must be stored, a full operation trace, and code in 10 languages.",
+    "title": "Min Stack Solution: Two Stacks, One Stack and Max Stack",
+    "description": "Build a stack that returns its minimum in O(1). Three solutions with a step-by-step drawing, the max stack version, and code in 10 languages.",
     "languages": [
       "python",
       "java",
@@ -437,7 +257,7 @@
   {
     "lesson": "pilot-a-rocket",
     "title": "Shortest Path in an Unweighted Graph: BFS Solution",
-    "description": "Find and rebuild the shortest path in an unweighted graph with breadth-first search. Includes a trace, unreachable targets, and code in 10 languages.",
+    "description": "Find the shortest path in an unweighted graph with BFS, and return the path itself. With a step-by-step drawing, tested code, and LeetCode 1091.",
     "languages": [
       "python",
       "java",
@@ -453,8 +273,8 @@
   },
   {
     "lesson": "robot-maze",
-    "title": "Robot in a Grid: Memoized Recursion in 10 Languages",
-    "description": "Decide whether a robot that moves only right and down can reach an exit. Memoized recursion with a trace, edge cases, and code in 10 languages.",
+    "title": "Robot in a Grid: Recursion, Memoization and DP Solutions",
+    "description": "Can a robot that moves only right and down reach the exit? Recursion, memoization, a one-row DP, and the Cracking the Coding Interview 8.2 path version.",
     "languages": [
       "python",
       "java",
@@ -470,8 +290,8 @@
   },
   {
     "lesson": "shifted-search",
-    "title": "Search in Rotated Sorted Array: Solution in 10 Languages",
-    "description": "Search a rotated sorted array in O(log n). See how to spot the sorted half, why duplicates break it, and code in Python, Java, JavaScript, C++, and more.",
+    "title": "Search in Rotated Sorted Array: LeetCode 33 and 81 Solutions",
+    "description": "Search a rotated sorted array in O(log n). Pictures of both cases, code to paste into LeetCode, a two-step version, and how to handle duplicates.",
     "languages": [
       "python",
       "java",
@@ -487,8 +307,8 @@
   },
   {
     "lesson": "sorted-matrix-search",
-    "title": "Search a 2D Matrix II: O(m + n) Solution in 10 Languages",
-    "description": "Search a matrix sorted by row and column in O(m + n). Start in a corner and rule out a row or column per step, with code in 10 languages.",
+    "title": "Search a 2D Matrix II: O(m + n) Solution, LeetCode 240",
+    "description": "Search a sorted matrix from the corner in O(m + n). Drawn step by step, with LeetCode 240 code, binary search per row, and how it differs from LeetCode 74.",
     "languages": [
       "python",
       "java",
@@ -504,8 +324,8 @@
   },
   {
     "lesson": "steal-packages",
-    "title": "House Robber Solution in Python, Java, C++ and More",
-    "description": "Solve House Robber with two variables in O(n) time and O(1) space. Includes the recurrence, a full trace, a proof, and code in 10 languages.",
+    "title": "House Robber: DP Solutions, Plus House Robber II and III",
+    "description": "Solve House Robber (LeetCode 198) step by step: recursion, memoization, a table, then two variables. With pictures, common mistakes, and II and III.",
     "languages": [
       "python",
       "java",
@@ -521,8 +341,8 @@
   },
   {
     "lesson": "sum-digits",
-    "title": "Sum of Digits With Recursion: Solution in 10 Languages",
-    "description": "Add the digits of a number with recursion. Follow the calls and returns, choose a base case that ends, and compare code in 10 languages.",
+    "title": "Sum of Digits Using Recursion: Java, Python, C++ and More",
+    "description": "Add the digits of a number with recursion. See every call drawn, then the loop and string versions, negative numbers, and the time and space cost.",
     "languages": [
       "python",
       "java",
@@ -538,8 +358,8 @@
   },
   {
     "lesson": "three-moves",
-    "title": "Climbing Stairs With 1, 2, or 3 Steps: Full Solution",
-    "description": "Count the ways to climb stairs taking 1, 2, or 3 steps at a time. O(n) time and O(1) space, with a trace and code in Python, Java, C++, and more.",
+    "title": "Climbing Stairs: DP Solutions for 1, 2 or 3 Steps",
+    "description": "Solve Climbing Stairs (LeetCode 70) from recursion to two variables, then the version with 1, 2, or 3 steps. With drawings and a table to check answers.",
     "languages": [
       "python",
       "java",
@@ -555,8 +375,8 @@
   },
   {
     "lesson": "vending-machine",
-    "title": "Coin Change Solution in Python, Java, C++ and More",
-    "description": "Find the fewest coins for an amount with dynamic programming. See why greedy fails, the full table, impossible amounts, and code in 10 languages.",
+    "title": "Coin Change: Recursion, Memoization, DP and BFS Solutions",
+    "description": "Solve Coin Change (LeetCode 322) step by step, from recursion to a DP table. See why greedy fails, how to return the coins, and Coin Change II.",
     "languages": [
       "python",
       "java",
@@ -572,8 +392,8 @@
   },
   {
     "lesson": "valid-sudoku-board",
-    "title": "Valid Sudoku Solution in Python, Java, C++ and More",
-    "description": "Check a Sudoku board in one pass with sets for rows, columns, and boxes. Includes how to number the boxes, tests, and code in 10 languages.",
+    "title": "Valid Sudoku Solution: Sets, Box Index and Bitmask",
+    "description": "Check a Sudoku board in one pass. How the box index formula works, a step-by-step drawing, a bitmask version, and code in 10 languages.",
     "languages": [
       "python",
       "java",
@@ -589,8 +409,59 @@
   },
   {
     "lesson": "walk-a-matrix",
-    "title": "Spiral Matrix Solution in Python, Java, C++ and More",
-    "description": "Print a matrix in spiral order with four shrinking boundaries. Shows how to avoid repeating the last row or column, with code in 10 languages.",
+    "title": "Spiral Matrix Solution: Four Boundaries, Step by Step",
+    "description": "Read a matrix in spiral order with four boundaries. A step-by-step drawing, the checks people forget, Spiral Matrix II, and code in 10 languages.",
+    "languages": [
+      "python",
+      "java",
+      "cpp",
+      "javascript",
+      "typescript",
+      "csharp",
+      "go",
+      "kotlin",
+      "swift",
+      "rust"
+    ]
+  },
+  {
+    "lesson": "target-two-sum",
+    "title": "Two Sum Solution: Hash Map, Two Pointers and Brute Force",
+    "description": "Solve LeetCode 1 in one pass with a hash map. Also covers brute force, two pointers and returning every pair, with code in 10 languages.",
+    "languages": [
+      "python",
+      "java",
+      "cpp",
+      "javascript",
+      "typescript",
+      "csharp",
+      "go",
+      "kotlin",
+      "swift",
+      "rust"
+    ]
+  },
+  {
+    "lesson": "product-array",
+    "title": "Product of Array Except Self: O(n) Without Division",
+    "description": "Solve LeetCode 238 in two passes with no division. See the left and right products build up step by step, with code in 10 languages.",
+    "languages": [
+      "python",
+      "java",
+      "cpp",
+      "javascript",
+      "typescript",
+      "csharp",
+      "go",
+      "kotlin",
+      "swift",
+      "rust"
+    ]
+  },
+  {
+    "lesson": "valid-brackets",
+    "title": "Valid Parentheses Solution: Stack Explained Step by Step",
+    "description": "Solve Valid Parentheses with a stack. See why counting brackets fails, watch a valid and an invalid string, and get the code in 10 languages.",
     "languages": [
       "python",
       "java",
@@ -607,8 +478,8 @@
   {
     "lesson": "arrays",
     "kind": "concept",
-    "title": "Arrays Explained: Insertion, Shifting and Cost, With Code",
-    "description": "How arrays work and what each operation costs. Trace an insertion, test the edges, and compare code in Python, Java, JavaScript, C++, and six more.",
+    "title": "Array Data Structure: How It Works, vs. Linked List",
+    "description": "How arrays store items, why reading by index is O(1) and inserting is O(n), how they compare with linked lists, and the mistakes to avoid.",
     "languages": [
       "python",
       "java",
@@ -625,8 +496,8 @@
   {
     "lesson": "implement-an-array",
     "kind": "implementation",
-    "title": "Implement a Dynamic Array From Scratch in 10 Languages",
-    "description": "Build push, pop, insert, and remove yourself and see where the shifting happens. Full implementation in Python, Java, JavaScript, C++, and six more.",
+    "title": "Dynamic Array Implementation in Python, Java, C++ and JS",
+    "description": "Build a dynamic array from scratch: get, push, pop, insert and remove, how it doubles when full, and why push is O(1) on average.",
     "languages": [
       "python",
       "java",
@@ -643,8 +514,8 @@
   {
     "lesson": "big-o-time-and-space-complexity",
     "kind": "concept",
-    "title": "Big O Notation: Time and Space Complexity With Code",
-    "description": "Work out time and space complexity from real code. Count nested work, copied slices, and returned storage, with examples in 10 languages.",
+    "title": "Big O Notation Explained Simply, With Examples",
+    "description": "What Big O means in plain words, with examples of O(1), O(log n), O(n), O(n log n) and O(n²), a growth table, and one problem solved three ways.",
     "languages": [
       "python",
       "java",
@@ -661,8 +532,8 @@
   {
     "lesson": "hash-tables",
     "kind": "concept",
-    "title": "Hash Tables Explained, With Frequency Counts in 10 Languages",
-    "description": "How hash tables find a key in O(1) expected time, what collisions cost, and how to count values. Code in Python, Java, JavaScript, C++, and more.",
+    "title": "Hash Table Explained: Collisions, Load Factor, vs. Hash Map",
+    "description": "How a hash table finds any key in O(1) on average, what happens when two keys collide, what the load factor is, and hash map vs. hash table.",
     "languages": [
       "python",
       "java",
@@ -679,8 +550,8 @@
   {
     "lesson": "implement-a-hash-table",
     "kind": "implementation",
-    "title": "Implement a Hash Table From Scratch in 10 Languages",
-    "description": "Build a hash table with separate chaining. Follow two colliding keys through get, insert, and remove, with code in Python, Java, JavaScript, C++, and more.",
+    "title": "Implement a Hash Table in Python, Java, C++ and JavaScript",
+    "description": "Build a hash table from scratch with a hash function, buckets and collisions. Then make it grow, try linear probing, and solve LeetCode 706.",
     "languages": [
       "python",
       "java",
@@ -697,8 +568,8 @@
   {
     "lesson": "strings",
     "kind": "concept",
-    "title": "Strings in Coding Interviews: Costs and Safe Building",
-    "description": "Why adding to a string in a loop can cost O(n²), what immutability means, and how to build strings well. Code in Python, Java, JavaScript, C++, and more.",
+    "title": "String Manipulation Interview Questions and Techniques",
+    "description": "The techniques behind string interview questions, with tested code for four of them, plus why strings are immutable and when to use a string builder.",
     "languages": [
       "python",
       "java",
@@ -715,8 +586,8 @@
   {
     "lesson": "palindromes-permutataions-anagrams",
     "kind": "concept",
-    "title": "Palindrome, Permutation, and Anagram: Differences and Code",
-    "description": "Tell palindromes, permutations, and anagrams apart and pick the right data for each. Includes a two-pointer palindrome check in 10 languages.",
+    "title": "Palindrome vs. Anagram vs. Permutation, With Code",
+    "description": "What sets palindromes, anagrams and permutations apart, how to check each one in O(n), and how to solve palindrome permutation.",
     "languages": [
       "python",
       "java",
@@ -733,8 +604,8 @@
   {
     "lesson": "recursion",
     "kind": "concept",
-    "title": "Recursion Explained With Factorial in 10 Languages",
-    "description": "Follow recursive calls down to the base case and back up. Covers stack space, common bugs, and code in Python, Java, JavaScript, C++, and more.",
+    "title": "Recursion Explained: Base Case, Call Stack, and Examples",
+    "description": "Learn how recursion works, how to write a recursive function, and when to use a loop instead. Includes a call stack drawing and code in 10 languages.",
     "languages": [
       "python",
       "java",
@@ -751,8 +622,8 @@
   {
     "lesson": "logarithms-and-time-complexity",
     "kind": "concept",
-    "title": "O(log n) Explained: Why Halving Is Logarithmic",
-    "description": "See why repeated halving takes O(log n) steps by counting them. Worked example, exact step counts, and code in Python, Java, JavaScript, C++, and more.",
+    "title": "What Is O(log n)? Logarithmic Time Complexity Explained",
+    "description": "O(log n) means doubling the input adds one step. See why, with a step-by-step drawing, code examples, and O(log n) vs. O(n).",
     "languages": [
       "python",
       "java",
@@ -769,8 +640,8 @@
   {
     "lesson": "searching-and-binary-search",
     "kind": "concept",
-    "title": "Binary Search: Find the First Match, in 10 Languages",
-    "description": "Write binary search without off-by-one bugs. Handles duplicates and missing values, with a full trace and code in Python, Java, JavaScript, C++, and more.",
+    "title": "Binary Search Algorithm: Steps, Code and Time Complexity",
+    "description": "Learn binary search one step at a time, with iterative and recursive code in Python, Java, C++ and more, its O(log n) time, and the bugs to avoid.",
     "languages": [
       "python",
       "java",
@@ -787,8 +658,8 @@
   {
     "lesson": "sorting",
     "kind": "concept",
-    "title": "Sorting in Coding Interviews: Costs and Code",
-    "description": "What sorting costs, when a sort is stable, and how to sort a copy without changing the input. Examples in Python, Java, JavaScript, C++, and six more.",
+    "title": "Sorting Algorithms: Code, Comparison and Time Complexity",
+    "description": "Compare bubble, insertion, selection, merge, quick, heap and counting sort by time, space and stability, with code and the ones to know for interviews.",
     "languages": [
       "python",
       "java",
@@ -805,8 +676,8 @@
   {
     "lesson": "linked-lists",
     "kind": "concept",
-    "title": "Linked Lists Explained: Find the Middle With Two Pointers",
-    "description": "How linked lists differ from arrays, and how slow and fast pointers find the middle node. Trace, edge cases, and code in 10 languages.",
+    "title": "Linked List: Singly vs. Doubly, and Linked List vs. Array",
+    "description": "What a linked list is, how singly and doubly linked lists differ, when to use one over an array, and the pointer tricks that solve interview problems.",
     "languages": [
       "python",
       "java",
@@ -823,8 +694,8 @@
   {
     "lesson": "pointers",
     "kind": "concept",
-    "title": "Pointers and References Explained With Code in 10 Languages",
-    "description": "See the difference between changing a shared object and pointing a variable at a new one. Short trace and code in Python, Java, JavaScript, C++, and more.",
+    "title": "Pointers vs. References: What They Are and How They Differ",
+    "description": "What a pointer is, how pointers and references differ in C++, and what pass by value means in Python, Java, JavaScript, Go and more, with diagrams.",
     "languages": [
       "python",
       "java",
@@ -841,8 +712,8 @@
   {
     "lesson": "implement-a-linked-list",
     "kind": "implementation",
-    "title": "Implement a Doubly Linked List in 10 Languages",
-    "description": "Build a doubly linked list with prepend and append. Check every link in both directions, with full code in Python, Java, JavaScript, C++, and more.",
+    "title": "Doubly Linked List Implementation in Python, Java and C++",
+    "description": "Build a singly and a doubly linked list from scratch: prepend, append, insert and delete, with diagrams and tested code in Python, Java, C++, C and more.",
     "languages": [
       "python",
       "java",
@@ -859,8 +730,8 @@
   {
     "lesson": "queues",
     "kind": "concept",
-    "title": "Queues Explained: First In, First Out, With Code",
-    "description": "How a queue works, why removing from the front of an array is slow, and what to use instead. Examples in Python, Java, JavaScript, C++, and six more.",
+    "title": "Queue Data Structure: FIFO, Stack vs. Queue, and Code",
+    "description": "How a queue works, the difference between a stack and a queue, deques and priority queues, and how to use a queue in Python, Java, C++ and JavaScript.",
     "languages": [
       "python",
       "java",
@@ -877,8 +748,8 @@
   {
     "lesson": "stacks",
     "kind": "concept",
-    "title": "Stacks Explained: Last In, First Out, With Code",
-    "description": "How a stack works, what push and pop cost, and when to reach for one. Trace and examples in Python, Java, JavaScript, C++, and six more languages.",
+    "title": "Stack Data Structure: LIFO, Uses, Examples and Code",
+    "description": "How a stack works, what it's used for, how the call stack relates to it, and how to push, pop and peek in Python, Java, C++, JavaScript and more.",
     "languages": [
       "python",
       "java",
@@ -895,8 +766,8 @@
   {
     "lesson": "implement-a-queue",
     "kind": "implementation",
-    "title": "Implement a Queue With a Linked List in 10 Languages",
-    "description": "Build enqueue and dequeue in O(1) with a linked list. Handles removing the last item and refilling, with code in Python, Java, JavaScript, C++, and more.",
+    "title": "Implement Queue Using Linked List, Array and Two Stacks",
+    "description": "Build a queue with a linked list, a circular array and two stacks. Each one has a step-by-step drawing and tested code in Python, Java, C++ and JavaScript.",
     "languages": [
       "python",
       "java",
@@ -913,8 +784,8 @@
   {
     "lesson": "implement-a-stack",
     "kind": "implementation",
-    "title": "Implement a Stack With a Linked List in 10 Languages",
-    "description": "Build push, pop, and peek in O(1) with linked nodes. See what happens when the stack is empty, with code in Python, Java, JavaScript, C++, and more.",
+    "title": "Implement Stack Using Linked List, Array and Queues",
+    "description": "Build a stack with a linked list, an array and a queue, with step-by-step drawings and tested code for push, pop and peek in Python, Java, C++ and more.",
     "languages": [
       "python",
       "java",
@@ -931,8 +802,8 @@
   {
     "lesson": "trees",
     "kind": "concept",
-    "title": "Binary Trees Explained: Height, Terms, and Code",
-    "description": "Learn tree terms and compute the height of a binary tree with recursion. Covers empty trees, array layouts, and code in 10 languages.",
+    "title": "Binary Tree Data Structure: Types, Height, and Examples",
+    "description": "What a binary tree is, the terms you need, height vs. depth, and full, complete, perfect and balanced trees, with drawings and code in 10 languages.",
     "languages": [
       "python",
       "java",
@@ -949,8 +820,8 @@
   {
     "lesson": "tree-traversal-in-order-pre-order-post-order",
     "kind": "concept",
-    "title": "Tree Traversal: In-Order, Pre-Order, and Post-Order",
-    "description": "Compare in-order, pre-order, and post-order traversal on one tree, and learn when to use each. Code in Python, Java, JavaScript, C++, and six more.",
+    "title": "Tree Traversal: Inorder, Preorder, Postorder, Level Order",
+    "description": "Inorder, preorder, postorder and level order traversal on one tree, with when to use each, plus recursive and iterative code in Python, Java, C++ and JS.",
     "languages": [
       "python",
       "java",
@@ -967,8 +838,8 @@
   {
     "lesson": "binary-search-trees",
     "kind": "concept",
-    "title": "Binary Search Trees Explained, With Search in 10 Languages",
-    "description": "How a binary search tree keeps values in order, how search works, and why an unbalanced tree is slow. Code in Python, Java, JavaScript, C++, and more.",
+    "title": "Binary Search Tree (BST): How It Works and Time Complexity",
+    "description": "How a binary search tree stays in order, how it differs from a binary tree, its time complexity, and why balance matters, with drawings and code.",
     "languages": [
       "python",
       "java",
@@ -985,8 +856,8 @@
   {
     "lesson": "implement-a-binary-search-tree",
     "kind": "implementation",
-    "title": "Implement a Binary Search Tree in 10 Languages",
-    "description": "Build a binary search tree with insert and search. See how duplicates and insertion order shape it, with code in Python, Java, JavaScript, C++, and more.",
+    "title": "Implement a Binary Search Tree: Insert, Search, Delete",
+    "description": "Build a binary search tree step by step: insert and search in 10 languages, then delete in Python, Java, C++ and JavaScript, with every case drawn.",
     "languages": [
       "python",
       "java",
@@ -1003,8 +874,8 @@
   {
     "lesson": "graphs",
     "kind": "concept",
-    "title": "Graphs Explained: Adjacency Lists and Degrees, With Code",
-    "description": "Learn how graphs are stored, when to use a list or a matrix, and how to count outgoing edges. Code in Python, Java, JavaScript, C++, and six more.",
+    "title": "Graph Data Structure: Types and Adjacency List vs. Matrix",
+    "description": "What a graph is, directed, weighted and cyclic graphs, and how an adjacency list compares with an adjacency matrix, with drawings and code.",
     "languages": [
       "python",
       "java",
@@ -1021,8 +892,8 @@
   {
     "lesson": "depth-first-search",
     "kind": "concept",
-    "title": "Depth-First Search (DFS): Iterative Code in 10 Languages",
-    "description": "Write DFS with an explicit stack. Trace the visiting order, handle cycles, and compare it with recursion. Code in Python, Java, JavaScript, C++, and more.",
+    "title": "Depth-First Search (DFS): Recursive and Iterative Code",
+    "description": "How depth-first search works, step by step with the stack drawn, recursive and iterative code, cycle detection, and time and space complexity.",
     "languages": [
       "python",
       "java",
@@ -1039,8 +910,8 @@
   {
     "lesson": "breadth-first-search",
     "kind": "concept",
-    "title": "Breadth-First Search (BFS): Queue Code in 10 Languages",
-    "description": "Write BFS with a queue and a visited set. See why you mark vertices when adding them, trace the layers, and compare code in 10 languages.",
+    "title": "Breadth-First Search (BFS): Algorithm, Code, Shortest Path",
+    "description": "How breadth-first search works, step by step with the queue drawn, code in 10 languages, level by level and shortest path versions, and complexity.",
     "languages": [
       "python",
       "java",
@@ -1057,8 +928,8 @@
   {
     "lesson": "implement-a-graph",
     "kind": "implementation",
-    "title": "Implement a Graph With an Adjacency List in 10 Languages",
-    "description": "Build a graph with add vertex, add edge, and remove vertex, directed or undirected. Code in Python, Java, JavaScript, C++, and six more languages.",
+    "title": "Adjacency List Implementation: Graph Class in 10 Languages",
+    "description": "Build a graph with an adjacency list: add vertices and edges, remove a vertex, and compare it with a matrix. Code in Python, Java, C++ and 7 more.",
     "languages": [
       "python",
       "java",
@@ -1075,8 +946,8 @@
   {
     "lesson": "subproblems-and-overlapping-subproblems",
     "kind": "concept",
-    "title": "Overlapping Subproblems Explained With Fibonacci",
-    "description": "See how naive recursion repeats work by counting its calls, and how to tell when caching will help. Code in Python, Java, JavaScript, C++, and six more.",
+    "title": "Overlapping Subproblems and Optimal Substructure Explained",
+    "description": "What overlapping subproblems and optimal substructure mean, how to spot them, and why they lead to dynamic programming. With drawings and code.",
     "languages": [
       "python",
       "java",
@@ -1093,8 +964,8 @@
   {
     "lesson": "memoization",
     "kind": "concept",
-    "title": "Memoization Explained With Fibonacci in 10 Languages",
-    "description": "Turn exponential recursion into O(n) by caching answers. Choose the right key, handle cached zeros, and compare code in 10 languages.",
+    "title": "Memoization Explained, With Python, Java, and C++ Examples",
+    "description": "Memoization saves a function's result so the same input is only worked out once. See it step by step, with code, costs, and how it differs from caching.",
     "languages": [
       "python",
       "java",
@@ -1112,7 +983,7 @@
     "lesson": "bottom-up-vs-top-down",
     "kind": "concept",
     "title": "Top-Down vs. Bottom-Up Dynamic Programming, With Code",
-    "description": "Compare memoization and tabulation on Fibonacci. See the order of work, the memory each one needs, and code in Python, Java, JavaScript, C++, and more.",
+    "description": "Memoization vs. tabulation on the same problem: how each one works, time and space, which to use in an interview, and how to turn one into the other.",
     "languages": [
       "python",
       "java",
@@ -1129,8 +1000,8 @@
   {
     "lesson": "dynamic-programming",
     "kind": "concept",
-    "title": "Dynamic Programming Explained With Coin Change",
-    "description": "Learn dynamic programming by solving minimum coins. Define the state, write the recurrence, handle impossible amounts, and compare code in 10 languages.",
+    "title": "Dynamic Programming Explained, With Examples and Code",
+    "description": "Learn dynamic programming in plain English: five steps to solve a problem, coin change and knapsack worked through, and code in 10 languages.",
     "languages": [
       "python",
       "java",
@@ -1147,8 +1018,8 @@
   {
     "lesson": "why-does-javascript-get-its-own-topic",
     "kind": "javascript",
-    "title": "JavaScript Interview Topics: What to Study and Why",
-    "description": "What JavaScript interviews test besides algorithms: this, closures, promises, and timers. Includes runtime validation code in JavaScript and TypeScript.",
+    "title": "JavaScript Interview Topics: What to Study, in Order",
+    "description": "What to study for a JavaScript interview, in order: closures, this, promises, the event loop, debounce, and more. With a two-week plan.",
     "languages": [
       "javascript",
       "typescript"
@@ -1157,8 +1028,8 @@
   {
     "lesson": "javascript-interview-questions",
     "kind": "javascript",
-    "title": "JavaScript Interview Questions: Scope, Identity, and NaN",
-    "description": "Predict the output of one short JavaScript quiz on closures, var and let, object references, and NaN, then read why. Also in TypeScript.",
+    "title": "JavaScript Interview Questions and Answers (63 With Code)",
+    "description": "63 JavaScript interview questions with short answers and code: closures, this, types, async, the DOM, and objects. Plus output and coding questions.",
     "languages": [
       "javascript",
       "typescript"
@@ -1167,8 +1038,8 @@
   {
     "lesson": "fix-this",
     "kind": "javascript",
-    "title": "Fix this in JavaScript: Lost Methods and Loop Closures",
-    "description": "Why this is undefined in a callback and why every loop callback prints the same number. Two short fixes, with code in JavaScript and TypeScript.",
+    "title": "JavaScript this Keyword Explained: Lost this, bind, call",
+    "description": "How JavaScript decides what this is, why it gets lost in callbacks, and how to fix it. With arrow functions, bind, call, apply, and interview questions.",
     "languages": [
       "javascript",
       "typescript"
@@ -1177,8 +1048,8 @@
   {
     "lesson": "array-methods",
     "kind": "javascript",
-    "title": "JavaScript Array Methods: map, filter, find, some, every",
-    "description": "Choose between map, filter, find, includes, some, and every. See what each returns, how empty arrays behave, and code in JavaScript and TypeScript.",
+    "title": "Implement map, filter, and reduce in JavaScript (Polyfills)",
+    "description": "Write your own map, filter, and reduce in JavaScript, step by step. Plus exercises, an array methods cheat sheet, and the mistakes to avoid.",
     "languages": [
       "javascript",
       "typescript"
@@ -1187,8 +1058,8 @@
   {
     "lesson": "build-a-javascript-promise",
     "kind": "javascript",
-    "title": "Build a JavaScript Promise From Scratch, Step by Step",
-    "description": "Build a small promise to see how settling and callbacks work, and what a real Promise adds. Working code in JavaScript and TypeScript.",
+    "title": "Implement a Promise in JavaScript From Scratch (Polyfill)",
+    "description": "Build a JavaScript promise step by step, from a simple version to a full polyfill with then, catch, and finally that passes the Promises/A+ tests.",
     "languages": [
       "javascript",
       "typescript"
@@ -1197,8 +1068,8 @@
   {
     "lesson": "pub-sub-and-event-driven-programming",
     "kind": "javascript",
-    "title": "Build an Event Emitter (Pub/Sub) in JavaScript",
-    "description": "Write a publish-subscribe event emitter with subscribe, publish, and unsubscribe. Covers memory leaks and removal during a publish. JS and TypeScript.",
+    "title": "Event Emitter and Pub-Sub in JavaScript, From Scratch",
+    "description": "Build a pub-sub and an event emitter in JavaScript with on, off, once, and emit. See the unsubscribe bug drawn step by step, and when to use each.",
     "languages": [
       "javascript",
       "typescript"
@@ -1207,8 +1078,8 @@
   {
     "lesson": "debounce",
     "kind": "javascript",
-    "title": "Implement Debounce in JavaScript, With Cancel and Flush",
-    "description": "Write a debounce function that keeps this and the latest arguments. Includes cancel, flush, a timer trace, and code in JavaScript and TypeScript.",
+    "title": "Debounce in JavaScript: Implementation, Options, and React",
+    "description": "Write a debounce function in JavaScript, see its timer step by step, then add leading, trailing, and cancel. With React hooks and common mistakes.",
     "languages": [
       "javascript",
       "typescript"
@@ -1217,8 +1088,8 @@
   {
     "lesson": "throttle",
     "kind": "javascript",
-    "title": "Implement Throttle in JavaScript: Leading and Trailing",
-    "description": "Write a throttle function that runs at once, then at most once per wait, and never loses the last call. Code in JavaScript and TypeScript.",
+    "title": "Throttle in JavaScript: Leading and Trailing, With Code",
+    "description": "Write a throttle function in JavaScript that never loses the last call. With a step-by-step trace, leading and trailing options, and React.",
     "languages": [
       "javascript",
       "typescript"

@@ -1,0 +1,113 @@
+Press Play to push D onto the stack, then press Pop and see which letter comes back. Open the queue and take one out there too: it gives you the oldest letter instead of the newest. Then try the circular queue, where the next item goes past the end of the array and lands at the start.
+
+## Stack: push, pop and peek
+
+A stack is a pile. You add to the top and take from the top, so the last item in is the first one out. People shorten that to LIFO.
+
+- **Push** puts an item on top.
+- **Pop** takes the top item off and gives it to you.
+- **Peek** tells you what the top item is and leaves it there.
+
+The stack here is an array, and the top is its last item. Adding or removing at the end of an array moves nothing else, which is why all three take the same time however tall the pile is.
+
+Your program has a stack of its own. Each function call goes on top and comes off when it returns. The [recursion visualizer](/tools/recursion-visualizer) shows that one.
+
+## Queue: enqueue and dequeue
+
+A queue is a line of people. You join at the rear and leave from the front, so the first one in is the first one out, or FIFO.
+
+- **Enqueue** adds an item at the rear.
+- **Dequeue** takes the item at the front.
+
+The queue here is a [linked list](/tools/linked-list-visualizer) with two pointers, `front` and `rear`. To enqueue, the last node points at the new one and `rear` moves to it. To dequeue, `front` moves to the next node. Neither has to walk along the list.
+
+You could use a plain array and remove item 0, but then every item behind it has to move one place forward. In a queue of 10,000 items, that's 9,999 moves to take out one.
+
+## Circular queue: reuse the empty slots
+
+A circular queue keeps its items in an array of fixed size and never moves them. Two indexes move instead: `front` is the oldest item, and `rear` is the newest.
+
+When `rear` gets to the last slot, the next item goes in slot 0, if it's free. The remainder does that. With 6 slots, `(5 + 1) % 6` is 0. So the slots that were emptied at the start get used again, and the array works like a ring. The tool draws it both ways, as a ring and as the array it really is.
+
+You may also see it called a ring buffer. In our version, a full queue turns the new item away. Some ring buffers write over the oldest item, which suits things like the last 100 lines of a log. Others copy everything into a bigger array and carry on.
+
+## Deque: a queue open at both ends
+
+A deque, said like "deck", lets you add and remove at the front and at the rear. Use one end only and it's a stack. Add at one end and remove at the other and it's a queue.
+
+It's the same ring as the circular queue. The new part is adding at the front, which moves `front` back a slot: `(0 - 1 + 6) % 6` is 5. The `+ 6` keeps the number from going below zero, because `-1 % 6` is -1 in Java, C++ and JavaScript.
+
+## A stack at work: matching brackets
+
+The bracket checker reads text from left to right. An opening bracket gets pushed. A closing bracket has to match the one on top, because the bracket opened last must be closed first. If it matches, pop it. At the end the stack has to be empty.
+
+This is a common first interview question about stacks. [Valid Parentheses](/course/valid-brackets/walkthrough) has the full solution.
+
+## Priority queue
+
+A priority queue doesn't care who came first. It gives back the smallest item, or the most urgent one, whenever it arrived. It's normally built with a heap, so it has its own tool: the [heap visualizer](/tools/heap-visualizer).
+
+## What to try
+
+- **Empty both.** Open **Stack** and press **Pop** three times. The items come out as C, B, A. Open **Queue** and press **Dequeue** three times, and you get A, B, C. A stack reverses the order, and a queue keeps it.
+- **Fill the ring.** In **Circular queue**, press **Empty it** and look at the two pointers: `front` is at 0 and `rear` is at 5. Now press **Enqueue** six times and look again. They're at 0 and 5, exactly where they started. Empty and full look the same, so the code also keeps a `size`.
+- **Break the brackets.** Press **Wrong order** to check `([)]`. It has as many closing brackets as opening ones, of each kind, so counting them would say it's fine. The stack finds the problem at the third character.
+
+## Stack and queue time complexity
+
+<table>
+  <thead><tr><th>Structure</th><th>Add</th><th>Remove</th><th>Peek</th></tr></thead>
+  <tbody>
+    <tr><td>Stack in an array</td><td>O(1) on average</td><td>O(1)</td><td>O(1)</td></tr>
+    <tr><td>Queue in a linked list</td><td>O(1)</td><td>O(1)</td><td>O(1)</td></tr>
+    <tr><td>Circular queue</td><td>O(1)</td><td>O(1)</td><td>O(1)</td></tr>
+    <tr><td>Deque in a circular array</td><td>O(1)</td><td>O(1)</td><td>O(1)</td></tr>
+    <tr><td>Queue in a plain array, removing item 0</td><td>O(1) on average</td><td>O(n)</td><td>O(1)</td></tr>
+  </tbody>
+</table>
+
+Finding a value that isn't at an end takes O(n) in all of them, since you have to look through the items.
+
+An array that grows has to copy itself now and then, and that one add takes O(n). Spread over all the adds, it still comes to O(1) each. All of these use O(n) space for `n` items. The circular queue uses its full size from the start, even when it's empty.
+
+## Which class to use in your code
+
+You rarely have to build these yourself outside an interview.
+
+<table>
+  <thead><tr><th>Language</th><th>Stack</th><th>Queue</th></tr></thead>
+  <tbody>
+    <tr><td>Python</td><td>A list, with `append` and `pop`</td><td>`collections.deque`, with `append` and `popleft`</td></tr>
+    <tr><td>Java</td><td>`ArrayDeque`, with `push` and `pop`</td><td>`ArrayDeque`, with `offer` and `poll`</td></tr>
+    <tr><td>C++</td><td>`std::stack`, with `push` and `pop`</td><td>`std::queue`, with `push` and `pop`</td></tr>
+    <tr><td>JavaScript</td><td>An array, with `push` and `pop`</td><td>None built in. See [how to write a queue in JavaScript](/guides/javascript-queue)</td></tr>
+  </tbody>
+</table>
+
+Java's `ArrayDeque` is the ring from this page. It moves to a bigger array when it fills up.
+
+## Questions people ask
+
+### What is the difference between a stack and a queue?
+
+Which item comes out next. A stack gives you the newest one, and a queue gives you the oldest. Reach for a stack when the last thing you started has to be finished first, such as brackets, undo and nested calls. Reach for a queue when things should be handled in the order they arrived, such as print jobs, or the squares a [breadth-first search](/tools/graph-visualizer) still has to visit.
+
+### What is the difference between a linear queue and a circular queue?
+
+Both use an array with a `front` and a `rear`. In a linear queue the two only ever move to the right. When `rear` reaches the last slot the queue counts as full, even if the slots at the start are free again. A circular queue wraps around and uses them.
+
+### How do you know if a circular queue is full or empty?
+
+Keep a count of the items, as the code here does. It's empty at 0 and full when the count equals the number of slots. The other common way is to always leave one slot unused, so that a full queue and an empty one never have `front` and `rear` in the same positions. That saves a variable and costs a slot.
+
+### What are stack overflow and stack underflow?
+
+Overflow is pushing onto a stack that has no room left. It's best known from recursion that never stops, when function calls fill up the space the program has for them. Underflow is popping a stack that's already empty. Press **Pop** until nothing is left to see what our code does: it gives back an empty result and leaves the stack alone. Python's own `pop` raises an error on an empty list instead.
+
+## Where to go next
+
+- [Stacks lesson](/course/stacks) and [queues lesson](/course/queues): both ideas from the start. Then build a [stack](/course/implement-a-stack) and a [queue](/course/implement-a-queue) in the editor.
+- [Min Stack](/course/max-min-stack/walkthrough): a stack that always knows its smallest value.
+- [Monotonic stack](/patterns/monotonic-stack): the pattern behind "next greater element" questions.
+- [Stack and queue interview questions](/topics/stacks-and-queues): what to practice, in order.
+- [JavaScript event loop visualizer](/tools/javascript-event-loop-visualizer): a call stack and two queues working together.

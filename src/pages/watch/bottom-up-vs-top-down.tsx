@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="bottom-up-vs-top-down" answer={"Both solve each subproblem once. Top-down starts from the question you were asked, recurses, and caches the results. Bottom-up starts from the smallest case and fills in a table until it reaches the answer. Top-down works out only what it needs but uses the call stack. Bottom-up needs you to choose the order of work, avoids deep recursion, and often lets you keep just the last few values instead of the whole table."} />;
+  return <WatchPage slug="bottom-up-vs-top-down" answer={"Top-down and bottom-up are the two ways to write dynamic programming. **Top-down** is recursive: start from the question you were asked, break it into smaller ones, and save each answer (memoization). **Bottom-up** is iterative: start from the smallest cases and fill in a table with a loop until you reach the answer (tabulation). Both solve each subproblem once, so the time is usually the same. Top-down can skip subproblems it doesn't need, and bottom-up avoids the call stack and can often use less memory."} />;
 }

@@ -1,0 +1,69 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+## Output question: closures, references, and NaN
+
+<LanguageTabs>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function scopeIdentityQuiz() {
+    const shared = { count: 1 };
+    let alias = shared;
+    alias.count = 2;
+    alias = { count: 9 };
+    const functionScoped = [];
+    const blockScoped = [];
+    for (var index = 0; index < 3; index++)
+        functionScoped.push(() => index);
+    for (let position = 0; position < 3; position++)
+        blockScoped.push(() => position);
+    const invalid = Number('not a number');
+    return {
+        originalCount: shared.count,
+        reboundCount: alias.count,
+        varResults: functionScoped.map(read => read()),
+        letResults: blockScoped.map(read => read()),
+        nanEqualsItself: invalid === invalid,
+        nanSameValue: Object.is(invalid, invalid),
+        distinctObjectsEqual: shared === alias,
+    };
+}
+```
+
+Work out all seven values before you check. It returns `originalCount` 2, `reboundCount` 9, `varResults` `[3, 3, 3]`, `letResults` `[0, 1, 2]`, `nanEqualsItself` false, `nanSameValue` true, and `distinctObjectsEqual` false.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function scopeIdentityQuiz() {
+  const shared: { count: number } = { count: 1 };
+  let alias = shared;
+  alias.count = 2;
+  alias = { count: 9 };
+
+  const functionScoped: Array<() => number> = [];
+  const blockScoped: Array<() => number> = [];
+  for (var index = 0; index < 3; index++) functionScoped.push(() => index);
+  for (let position = 0; position < 3; position++) blockScoped.push(() => position);
+
+  const invalid = Number('not a number');
+  return {
+    originalCount: shared.count,
+    reboundCount: alias.count,
+    varResults: functionScoped.map(read => read()),
+    letResults: blockScoped.map(read => read()),
+    nanEqualsItself: invalid === invalid,
+    nanSameValue: Object.is(invalid, invalid),
+    distinctObjectsEqual: shared === alias,
+  };
+}
+```
+
+The types don't change any of the results. TypeScript accepts the `var` loop without a warning, so you still have to know why it gives `[3, 3, 3]`.
+
+</LanguagePanel>
+
+</LanguageTabs>

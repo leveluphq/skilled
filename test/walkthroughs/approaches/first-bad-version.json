@@ -1,0 +1,25 @@
+{
+  "method": "firstBadVersion",
+  "params": ["int"],
+  "returns": "int",
+  "provided": {
+    "python": "def isBadVersion(version):\n    return version >= given",
+    "java": "class VersionControl { boolean isBadVersion(int version) { return version >= Given.value; } }",
+    "cpp": "bool isBadVersion(int version) { return version >= given; }",
+    "javascript": "const firstBadVersion = solution((version) => version >= given);"
+  },
+  "cases": [
+    { "args": [1], "given": 1, "expected": 1 },
+    { "args": [2], "given": 1, "expected": 1 },
+    { "args": [2], "given": 2, "expected": 2 },
+    { "args": [3], "given": 2, "expected": 2 },
+    { "args": [5], "given": 4, "expected": 4 },
+    { "args": [8], "given": 1, "expected": 1 },
+    { "args": [8], "given": 4, "expected": 4 },
+    { "args": [8], "given": 5, "expected": 5 },
+    { "args": [8], "given": 8, "expected": 8 },
+    { "args": [100], "given": 42, "expected": 42 },
+    { "args": [2126753390], "given": 1702766719, "expected": 1702766719, "only": ["binary-search"] },
+    { "args": [2147483647], "given": 2147483647, "expected": 2147483647, "only": ["binary-search"] }
+  ]
+}

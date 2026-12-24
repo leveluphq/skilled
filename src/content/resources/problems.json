@@ -1,0 +1,1561 @@
+[
+  {
+    "title": "Best Time to Buy and Sell Stock",
+    "leetcode": 121,
+    "level": "Easy",
+    "topics": [
+      "arrays"
+    ],
+    "solution": "/course/best-time-to-buy-and-sell-stock/walkthrough",
+    "idea": "Remember the lowest price so far. At each price, work out what selling today would make."
+  },
+  {
+    "title": "Contains Duplicate",
+    "leetcode": 217,
+    "level": "Easy",
+    "topics": [
+      "arrays",
+      "hashtables"
+    ],
+    "idea": "Add each number to a set. If it's already there, you have your duplicate."
+  },
+  {
+    "title": "Two Sum",
+    "leetcode": 1,
+    "level": "Easy",
+    "topics": [
+      "arrays",
+      "hashtables"
+    ],
+    "solution": "/course/target-two-sum/walkthrough",
+    "idea": "At each number, look up `target - number` among the numbers you have already passed. The course version asks for every pair."
+  },
+  {
+    "title": "Move Zeroes",
+    "leetcode": 283,
+    "level": "Easy",
+    "topics": [
+      "arrays"
+    ],
+    "idea": "One index reads every number. A second one marks where the next nonzero number goes."
+  },
+  {
+    "title": "Product of Array Except Self",
+    "leetcode": 238,
+    "level": "Medium",
+    "topics": [
+      "arrays"
+    ],
+    "solution": "/course/product-array/walkthrough",
+    "idea": "Each answer is the product of everything to its left times the product of everything to its right."
+  },
+  {
+    "title": "Maximum Subarray",
+    "leetcode": 53,
+    "level": "Medium",
+    "topics": [
+      "arrays"
+    ],
+    "idea": "At each number, either extend the run you have or start again here, whichever is larger."
+  },
+  {
+    "title": "Two Sum II - Input Array Is Sorted",
+    "leetcode": 167,
+    "level": "Medium",
+    "topics": [
+      "arrays"
+    ],
+    "idea": "The array is sorted, so a sum that is too small moves the left pointer and one that is too large moves the right."
+  },
+  {
+    "title": "3Sum",
+    "leetcode": 15,
+    "level": "Medium",
+    "topics": [
+      "arrays"
+    ],
+    "idea": "Fix one number, then find the other two with the previous problem's method. Skip repeats."
+  },
+  {
+    "title": "Container With Most Water",
+    "leetcode": 11,
+    "level": "Medium",
+    "topics": [
+      "arrays"
+    ],
+    "idea": "Start at both ends and always move the shorter wall, since keeping it can never hold more water."
+  },
+  {
+    "title": "Merge Intervals",
+    "leetcode": 56,
+    "level": "Medium",
+    "topics": [
+      "arrays",
+      "searching-and-sorting"
+    ],
+    "solution": "/course/interview-scheduler/walkthrough",
+    "idea": "After sorting, an interval can only overlap the last one you merged."
+  },
+  {
+    "title": "Minimum Size Subarray Sum",
+    "leetcode": 209,
+    "level": "Medium",
+    "topics": [
+      "arrays"
+    ],
+    "idea": "Grow the window until the sum is big enough, then shrink it while it still is. This needs positive numbers."
+  },
+  {
+    "title": "Subarray Sum Equals K",
+    "leetcode": 560,
+    "level": "Medium",
+    "topics": [
+      "arrays",
+      "hashtables"
+    ],
+    "idea": "Count how many earlier running totals equal `total - k`. This one works with negatives."
+  },
+  {
+    "title": "Search in Rotated Sorted Array",
+    "leetcode": 33,
+    "level": "Medium",
+    "topics": [
+      "arrays",
+      "searching-and-sorting"
+    ],
+    "solution": "/course/shifted-search/walkthrough",
+    "idea": "One half around the middle is always in order. Check whether the target is inside that half."
+  },
+  {
+    "title": "Trapping Rain Water",
+    "leetcode": 42,
+    "level": "Hard",
+    "topics": [
+      "arrays"
+    ],
+    "idea": "Water above a bar depends on the lower of the tallest walls on each side, so work inward from the lower side."
+  },
+  {
+    "title": "Spiral Matrix",
+    "leetcode": 54,
+    "level": "Medium",
+    "topics": [
+      "arrays"
+    ],
+    "solution": "/course/walk-a-matrix/walkthrough",
+    "idea": "Walk the top, right, bottom and left edges, moving each edge inward after you use it."
+  },
+  {
+    "title": "Valid Sudoku",
+    "leetcode": 36,
+    "level": "Medium",
+    "topics": [
+      "arrays",
+      "hashtables"
+    ],
+    "solution": "/course/valid-sudoku-board/walkthrough",
+    "idea": "Keep one set for each row, column and 3 by 3 box. A repeat in any of them breaks the board."
+  },
+  {
+    "title": "Rotate Image",
+    "leetcode": 48,
+    "level": "Medium",
+    "topics": [
+      "arrays"
+    ],
+    "idea": "Swap across the diagonal, then reverse every row. That is a 90 degree turn in place."
+  },
+  {
+    "title": "Set Matrix Zeroes",
+    "leetcode": 73,
+    "level": "Medium",
+    "topics": [
+      "arrays"
+    ],
+    "idea": "Record which rows and columns to clear in the matrix itself, so you need no extra memory."
+  },
+  {
+    "title": "Search a 2D Matrix II",
+    "leetcode": 240,
+    "level": "Medium",
+    "topics": [
+      "arrays",
+      "searching-and-sorting"
+    ],
+    "solution": "/course/sorted-matrix-search/walkthrough",
+    "idea": "From the top right, every comparison rules out a whole row or a whole column."
+  },
+  {
+    "title": "Reverse String",
+    "leetcode": 344,
+    "level": "Easy",
+    "topics": [
+      "strings",
+      "recursion"
+    ],
+    "idea": "Swap the two ends and move inward."
+  },
+  {
+    "title": "Valid Palindrome",
+    "leetcode": 125,
+    "level": "Easy",
+    "topics": [
+      "strings"
+    ],
+    "idea": "Compare from both ends, skipping anything that isn't a letter or digit."
+  },
+  {
+    "title": "Valid Anagram",
+    "leetcode": 242,
+    "level": "Easy",
+    "topics": [
+      "strings",
+      "hashtables"
+    ],
+    "idea": "Same letters, same counts. The order doesn't matter."
+  },
+  {
+    "title": "First Unique Character in a String",
+    "leetcode": 387,
+    "level": "Easy",
+    "topics": [
+      "strings",
+      "hashtables"
+    ],
+    "idea": "Count every letter, then find the first one that appears once."
+  },
+  {
+    "title": "Longest Common Prefix",
+    "leetcode": 14,
+    "level": "Easy",
+    "topics": [
+      "strings"
+    ],
+    "idea": "Stop at the first position where any two words differ, or where a word ends."
+  },
+  {
+    "title": "Valid Parentheses",
+    "leetcode": 20,
+    "level": "Easy",
+    "topics": [
+      "strings",
+      "stacks-and-queues"
+    ],
+    "solution": "/course/valid-brackets/walkthrough",
+    "idea": "A closing bracket must match the most recent open one."
+  },
+  {
+    "title": "Group Anagrams",
+    "leetcode": 49,
+    "level": "Medium",
+    "topics": [
+      "strings",
+      "hashtables"
+    ],
+    "solution": "/course/group-permutations-of-palindromes/walkthrough",
+    "idea": "Give words with the same letters the same key. The course version also checks which can become a palindrome."
+  },
+  {
+    "title": "Reverse Words in a String",
+    "leetcode": 151,
+    "level": "Medium",
+    "topics": [
+      "strings"
+    ],
+    "idea": "Collect the words, drop the extra spaces, and join them in reverse."
+  },
+  {
+    "title": "Permutations",
+    "leetcode": 46,
+    "level": "Medium",
+    "topics": [
+      "strings",
+      "recursion"
+    ],
+    "solution": "/course/generate-all-permutations/walkthrough",
+    "idea": "Choose each unused letter in turn, go deeper, then put it back. LeetCode uses numbers, and the course uses a string."
+  },
+  {
+    "title": "Longest Substring Without Repeating Characters",
+    "leetcode": 3,
+    "level": "Medium",
+    "topics": [
+      "strings",
+      "hashtables"
+    ],
+    "solution": "/guides/longest-substring-without-repeating-characters",
+    "idea": "When a letter repeats, move the left edge past its last position."
+  },
+  {
+    "title": "Longest Repeating Character Replacement",
+    "leetcode": 424,
+    "level": "Medium",
+    "topics": [
+      "strings"
+    ],
+    "idea": "A window works if its length minus its most common letter is at most `k`."
+  },
+  {
+    "title": "Permutation in String",
+    "leetcode": 567,
+    "level": "Medium",
+    "topics": [
+      "strings"
+    ],
+    "idea": "Slide a window the length of the first string and compare letter counts."
+  },
+  {
+    "title": "Longest Palindromic Substring",
+    "leetcode": 5,
+    "level": "Medium",
+    "topics": [
+      "strings"
+    ],
+    "idea": "Every palindrome has a center. Try each one and grow outward."
+  },
+  {
+    "title": "Palindromic Substrings",
+    "leetcode": 647,
+    "level": "Medium",
+    "topics": [
+      "strings"
+    ],
+    "idea": "The same loop as the last one, but count every step that matches."
+  },
+  {
+    "title": "Decode String",
+    "leetcode": 394,
+    "level": "Medium",
+    "topics": [
+      "strings",
+      "stacks-and-queues",
+      "recursion"
+    ],
+    "idea": "Save the text and the repeat count when you meet `[`, and combine them at `]`."
+  },
+  {
+    "title": "String to Integer (atoi)",
+    "leetcode": 8,
+    "level": "Medium",
+    "topics": [
+      "strings"
+    ],
+    "idea": "Spaces, sign, digits, then limits. It tests whether you handle every case."
+  },
+  {
+    "title": "Encode and Decode Strings",
+    "leetcode": 271,
+    "premium": true,
+    "level": "Medium",
+    "topics": [
+      "strings"
+    ],
+    "idea": "Write each word's length and a marker before it, so the text can contain anything."
+  },
+  {
+    "title": "Word Break",
+    "leetcode": 139,
+    "level": "Medium",
+    "topics": [
+      "strings",
+      "dynamic-programming"
+    ],
+    "idea": "A position can be reached if an earlier reachable position plus a word ends there."
+  },
+  {
+    "title": "Minimum Window Substring",
+    "leetcode": 76,
+    "level": "Hard",
+    "topics": [
+      "strings"
+    ],
+    "idea": "Grow until the window has every letter you need, then shrink while it still does."
+  },
+  {
+    "title": "Most Frequent Element",
+    "level": "Easy",
+    "topics": [
+      "hashtables"
+    ],
+    "solution": "/course/catch-the-hacker/walkthrough",
+    "idea": "Count everything, then return the value with the largest count."
+  },
+  {
+    "title": "Isomorphic Strings",
+    "leetcode": 205,
+    "level": "Easy",
+    "topics": [
+      "hashtables"
+    ],
+    "idea": "Map each letter forward and backward, so two letters can't turn into the same one."
+  },
+  {
+    "title": "Longest Consecutive Sequence",
+    "leetcode": 128,
+    "level": "Medium",
+    "topics": [
+      "hashtables"
+    ],
+    "idea": "Only start counting at a number whose left neighbor is missing."
+  },
+  {
+    "title": "Top K Frequent Elements",
+    "leetcode": 347,
+    "level": "Medium",
+    "topics": [
+      "hashtables"
+    ],
+    "idea": "Count first. Then pick the `k` largest counts without sorting everything."
+  },
+  {
+    "title": "Copy List with Random Pointer",
+    "leetcode": 138,
+    "level": "Medium",
+    "topics": [
+      "hashtables",
+      "linked-lists"
+    ],
+    "idea": "Make a copy of every node first, then connect the copies through the map."
+  },
+  {
+    "title": "Insert Delete GetRandom O(1)",
+    "leetcode": 380,
+    "level": "Medium",
+    "topics": [
+      "hashtables"
+    ],
+    "idea": "The map gives positions, the array gives a random pick. To delete, swap with the last item."
+  },
+  {
+    "title": "LRU Cache",
+    "leetcode": 146,
+    "level": "Medium",
+    "topics": [
+      "hashtables",
+      "linked-lists"
+    ],
+    "idea": "The map finds a node in O(1), and the list keeps the order of use."
+  },
+  {
+    "title": "Design HashMap",
+    "leetcode": 706,
+    "level": "Easy",
+    "topics": [
+      "hashtables"
+    ],
+    "idea": "Build the hash table itself. Our lesson walks through it."
+  },
+  {
+    "title": "Reverse Linked List",
+    "leetcode": 206,
+    "level": "Easy",
+    "topics": [
+      "linked-lists",
+      "recursion"
+    ],
+    "solution": "/course/reverse-a-linked-list/walkthrough",
+    "idea": "Save the next node, turn this link around, step forward."
+  },
+  {
+    "title": "Middle of the Linked List",
+    "leetcode": 876,
+    "level": "Easy",
+    "topics": [
+      "linked-lists"
+    ],
+    "idea": "One moves twice as fast. When it reaches the end, the other is in the middle."
+  },
+  {
+    "title": "Merge Two Sorted Lists",
+    "leetcode": 21,
+    "level": "Easy",
+    "topics": [
+      "linked-lists",
+      "recursion"
+    ],
+    "solution": "/course/combine-blockchains/walkthrough",
+    "idea": "Keep attaching the smaller front node to the end of the result."
+  },
+  {
+    "title": "Linked List Cycle",
+    "leetcode": 141,
+    "level": "Easy",
+    "topics": [
+      "linked-lists"
+    ],
+    "idea": "On a loop, the fast one catches the slow one."
+  },
+  {
+    "title": "Remove Nth Node From End of List",
+    "leetcode": 19,
+    "level": "Medium",
+    "topics": [
+      "linked-lists"
+    ],
+    "solution": "/course/mirror-delete/walkthrough",
+    "idea": "Start one pointer `n` nodes ahead. When it reaches the end, the other is next to the node to remove. The course counts back from 0."
+  },
+  {
+    "title": "Remove Duplicates from Sorted List",
+    "leetcode": 83,
+    "level": "Easy",
+    "topics": [
+      "linked-lists"
+    ],
+    "idea": "The list is sorted, so repeats are neighbors. Skip over them."
+  },
+  {
+    "title": "Remove Linked List Elements",
+    "leetcode": 203,
+    "level": "Easy",
+    "topics": [
+      "linked-lists"
+    ],
+    "idea": "The head might be the one to go, and a dummy node makes that case the same as the rest."
+  },
+  {
+    "title": "Palindrome Linked List",
+    "leetcode": 234,
+    "level": "Easy",
+    "topics": [
+      "linked-lists"
+    ],
+    "idea": "Reverse the second half and compare it with the first."
+  },
+  {
+    "title": "Intersection of Two Linked Lists",
+    "leetcode": 160,
+    "level": "Easy",
+    "topics": [
+      "linked-lists"
+    ],
+    "idea": "When one pointer runs out, send it to the other list's head. Both then walk the same distance."
+  },
+  {
+    "title": "Add Two Numbers",
+    "leetcode": 2,
+    "level": "Medium",
+    "topics": [
+      "linked-lists"
+    ],
+    "idea": "Add digit by digit, and don't forget the last carry."
+  },
+  {
+    "title": "Odd Even Linked List",
+    "leetcode": 328,
+    "level": "Medium",
+    "topics": [
+      "linked-lists"
+    ],
+    "idea": "Build the odd nodes and the even nodes separately, then join them."
+  },
+  {
+    "title": "Linked List Cycle II",
+    "leetcode": 142,
+    "level": "Medium",
+    "topics": [
+      "linked-lists"
+    ],
+    "idea": "After they meet, restart one from the head. They meet again where the loop starts."
+  },
+  {
+    "title": "Reorder List",
+    "leetcode": 143,
+    "level": "Medium",
+    "topics": [
+      "linked-lists"
+    ],
+    "idea": "Three easier problems in a row."
+  },
+  {
+    "title": "Reverse Linked List II",
+    "leetcode": 92,
+    "level": "Medium",
+    "topics": [
+      "linked-lists"
+    ],
+    "idea": "Reverse only a stretch, and reconnect both of its ends."
+  },
+  {
+    "title": "Merge k Sorted Lists",
+    "leetcode": 23,
+    "level": "Hard",
+    "topics": [
+      "linked-lists"
+    ],
+    "idea": "Always take the smallest front node out of `k` lists."
+  },
+  {
+    "title": "Reverse Nodes in k-Group",
+    "leetcode": 25,
+    "level": "Hard",
+    "topics": [
+      "linked-lists"
+    ],
+    "idea": "Count `k` nodes first, reverse them, then connect the groups."
+  },
+  {
+    "title": "Min Stack",
+    "leetcode": 155,
+    "level": "Medium",
+    "topics": [
+      "stacks-and-queues"
+    ],
+    "solution": "/course/max-min-stack/walkthrough",
+    "idea": "Save the minimum beside each value, so a pop brings back the old one. The course version keeps the maximum too."
+  },
+  {
+    "title": "Backspace String Compare",
+    "leetcode": 844,
+    "level": "Easy",
+    "topics": [
+      "stacks-and-queues"
+    ],
+    "idea": "A `#` pops the last letter."
+  },
+  {
+    "title": "Evaluate Reverse Polish Notation",
+    "leetcode": 150,
+    "level": "Medium",
+    "topics": [
+      "stacks-and-queues"
+    ],
+    "idea": "An operator pops two numbers and pushes the result. Mind the order for `-` and `/`."
+  },
+  {
+    "title": "Simplify Path",
+    "leetcode": 71,
+    "level": "Medium",
+    "topics": [
+      "stacks-and-queues"
+    ],
+    "idea": "`..` pops a folder, and `.` does nothing."
+  },
+  {
+    "title": "Minimum Remove to Make Valid Parentheses",
+    "leetcode": 1249,
+    "level": "Medium",
+    "topics": [
+      "stacks-and-queues"
+    ],
+    "idea": "Whatever has no partner at the end gets removed."
+  },
+  {
+    "title": "Asteroid Collision",
+    "leetcode": 735,
+    "level": "Medium",
+    "topics": [
+      "stacks-and-queues"
+    ],
+    "idea": "Each one moving left destroys the smaller ones it meets."
+  },
+  {
+    "title": "Daily Temperatures",
+    "leetcode": 739,
+    "level": "Medium",
+    "topics": [
+      "stacks-and-queues"
+    ],
+    "idea": "A warmer day answers every colder day on top of the stack."
+  },
+  {
+    "title": "Car Fleet",
+    "leetcode": 853,
+    "level": "Medium",
+    "topics": [
+      "stacks-and-queues"
+    ],
+    "idea": "Sort by position. A car that catches the one ahead joins it."
+  },
+  {
+    "title": "Largest Rectangle in Histogram",
+    "leetcode": 84,
+    "level": "Hard",
+    "topics": [
+      "stacks-and-queues"
+    ],
+    "idea": "When a shorter bar arrives, the taller ones on the stack are finished."
+  },
+  {
+    "title": "Basic Calculator",
+    "leetcode": 224,
+    "level": "Hard",
+    "topics": [
+      "stacks-and-queues"
+    ],
+    "idea": "Save the total and sign at `(`, and add them back at `)`."
+  },
+  {
+    "title": "Implement Queue using Stacks",
+    "leetcode": 232,
+    "level": "Easy",
+    "topics": [
+      "stacks-and-queues"
+    ],
+    "idea": "One stack takes new items. The other gives them back in the opposite order."
+  },
+  {
+    "title": "Implement Stack using Queues",
+    "leetcode": 225,
+    "level": "Easy",
+    "topics": [
+      "stacks-and-queues"
+    ],
+    "idea": "After each push, move everything older behind the new item."
+  },
+  {
+    "title": "Number of Recent Calls",
+    "leetcode": 933,
+    "level": "Easy",
+    "topics": [
+      "stacks-and-queues"
+    ],
+    "idea": "Add the new time, then drop the old ones off the front."
+  },
+  {
+    "title": "Design Circular Queue",
+    "leetcode": 622,
+    "level": "Medium",
+    "topics": [
+      "stacks-and-queues"
+    ],
+    "idea": "Move the two ends around with a remainder instead of shifting items."
+  },
+  {
+    "title": "Binary Tree Level Order Traversal",
+    "leetcode": 102,
+    "level": "Medium",
+    "topics": [
+      "stacks-and-queues",
+      "trees"
+    ],
+    "idea": "Take out exactly as many nodes as the queue held when the level began."
+  },
+  {
+    "title": "Shortest Path in an Unweighted Graph",
+    "level": "Medium",
+    "topics": [
+      "stacks-and-queues",
+      "graphs"
+    ],
+    "solution": "/course/pilot-a-rocket/walkthrough",
+    "idea": "The first time you reach a place is the shortest way there."
+  },
+  {
+    "title": "Rotting Oranges",
+    "leetcode": 994,
+    "level": "Medium",
+    "topics": [
+      "stacks-and-queues",
+      "graphs"
+    ],
+    "idea": "Start with all of them in the queue at once. Each round is one minute."
+  },
+  {
+    "title": "Sliding Window Maximum",
+    "leetcode": 239,
+    "level": "Hard",
+    "topics": [
+      "stacks-and-queues"
+    ],
+    "idea": "A queue open at both ends. Drop smaller values off the back and old ones off the front."
+  },
+  {
+    "title": "Maximum Depth of Binary Tree",
+    "leetcode": 104,
+    "level": "Easy",
+    "topics": [
+      "trees",
+      "recursion"
+    ],
+    "solution": "/course/binary-tree-max-depth/walkthrough",
+    "idea": "One more than the deeper child. LeetCode counts nodes, and the course counts the links between them."
+  },
+  {
+    "title": "Invert Binary Tree",
+    "leetcode": 226,
+    "level": "Easy",
+    "topics": [
+      "trees"
+    ],
+    "idea": "Swap the two children at every node."
+  },
+  {
+    "title": "Same Tree",
+    "leetcode": 100,
+    "level": "Easy",
+    "topics": [
+      "trees"
+    ],
+    "idea": "Same value here, and the same on the left and on the right."
+  },
+  {
+    "title": "Symmetric Tree",
+    "leetcode": 101,
+    "level": "Easy",
+    "topics": [
+      "trees"
+    ],
+    "idea": "Compare the outside pair and the inside pair."
+  },
+  {
+    "title": "Balanced Binary Tree",
+    "leetcode": 110,
+    "level": "Easy",
+    "topics": [
+      "trees"
+    ],
+    "idea": "Return the height, or a signal that something below is already unbalanced."
+  },
+  {
+    "title": "Diameter of Binary Tree",
+    "leetcode": 543,
+    "level": "Easy",
+    "topics": [
+      "trees"
+    ],
+    "idea": "Return the height, and separately remember the largest left plus right."
+  },
+  {
+    "title": "Path Sum",
+    "leetcode": 112,
+    "level": "Easy",
+    "topics": [
+      "trees"
+    ],
+    "idea": "Take each value away from the target, and check at a leaf."
+  },
+  {
+    "title": "Binary Tree Right Side View",
+    "leetcode": 199,
+    "level": "Medium",
+    "topics": [
+      "trees"
+    ],
+    "idea": "Keep the last node of each level."
+  },
+  {
+    "title": "Subtree of Another Tree",
+    "leetcode": 572,
+    "level": "Easy",
+    "topics": [
+      "trees"
+    ],
+    "idea": "At each node, run Same Tree."
+  },
+  {
+    "title": "Lowest Common Ancestor of a Binary Tree",
+    "leetcode": 236,
+    "level": "Medium",
+    "topics": [
+      "trees"
+    ],
+    "solution": "/course/closest-common-ancestor-in-binary-tree/walkthrough",
+    "idea": "If both sides find something, this node is the answer."
+  },
+  {
+    "title": "Count Good Nodes in Binary Tree",
+    "leetcode": 1448,
+    "level": "Medium",
+    "topics": [
+      "trees"
+    ],
+    "idea": "A node is good if nothing above it is larger."
+  },
+  {
+    "title": "Construct Binary Tree from Preorder and Inorder Traversal",
+    "leetcode": 105,
+    "level": "Medium",
+    "topics": [
+      "trees"
+    ],
+    "idea": "The first value in preorder is the root. Its place in inorder splits left from right."
+  },
+  {
+    "title": "Serialize and Deserialize Binary Tree",
+    "leetcode": 297,
+    "level": "Hard",
+    "topics": [
+      "trees"
+    ],
+    "idea": "Write down the empty spots too, and the tree can be read back."
+  },
+  {
+    "title": "Binary Tree Maximum Path Sum",
+    "leetcode": 124,
+    "level": "Hard",
+    "topics": [
+      "trees"
+    ],
+    "idea": "Like the diameter question with sums. Drop a side when its total is below 0."
+  },
+  {
+    "title": "Search in a Binary Search Tree",
+    "leetcode": 700,
+    "level": "Easy",
+    "topics": [
+      "trees"
+    ],
+    "idea": "Smaller goes left, larger goes right."
+  },
+  {
+    "title": "Validate Binary Search Tree",
+    "leetcode": 98,
+    "level": "Medium",
+    "topics": [
+      "trees"
+    ],
+    "solution": "/course/binary-search-tree-validate/walkthrough",
+    "idea": "Each node must fit between the limits set by every node above it."
+  },
+  {
+    "title": "Kth Smallest Element in a BST",
+    "leetcode": 230,
+    "level": "Medium",
+    "topics": [
+      "trees"
+    ],
+    "idea": "Left, node, right visits the values in order. Stop at the `k`th."
+  },
+  {
+    "title": "Lowest Common Ancestor of a Binary Search Tree",
+    "leetcode": 235,
+    "level": "Medium",
+    "topics": [
+      "trees"
+    ],
+    "idea": "Walk down until the two values are on different sides."
+  },
+  {
+    "title": "Convert Sorted Array to Binary Search Tree",
+    "leetcode": 108,
+    "level": "Easy",
+    "topics": [
+      "trees"
+    ],
+    "idea": "The middle value becomes the root, then do the same with each half."
+  },
+  {
+    "title": "Delete Node in a BST",
+    "leetcode": 450,
+    "level": "Medium",
+    "topics": [
+      "trees"
+    ],
+    "idea": "A leaf goes away, one child moves up, and with two children you swap in the next larger value."
+  },
+  {
+    "title": "Binary Search",
+    "leetcode": 704,
+    "level": "Easy",
+    "topics": [
+      "searching-and-sorting"
+    ],
+    "idea": "Look at the middle and throw away the half that can't hold the target."
+  },
+  {
+    "title": "Search Insert Position",
+    "leetcode": 35,
+    "level": "Easy",
+    "topics": [
+      "searching-and-sorting"
+    ],
+    "idea": "Find the first value that isn't smaller than the target."
+  },
+  {
+    "title": "First Bad Version",
+    "leetcode": 278,
+    "level": "Easy",
+    "topics": [
+      "searching-and-sorting"
+    ],
+    "solution": "/course/first-bad-version/walkthrough",
+    "idea": "If the middle is bad, the first bad one is here or to the left, so keep the middle."
+  },
+  {
+    "title": "Find First and Last Position of Element in Sorted Array",
+    "leetcode": 34,
+    "level": "Medium",
+    "topics": [
+      "searching-and-sorting"
+    ],
+    "idea": "Search twice: once for the first match and once for the last."
+  },
+  {
+    "title": "Find Minimum in Rotated Sorted Array",
+    "leetcode": 153,
+    "level": "Medium",
+    "topics": [
+      "searching-and-sorting"
+    ],
+    "idea": "If the middle is larger than the last value, the smallest is to its right."
+  },
+  {
+    "title": "Find Peak Element",
+    "leetcode": 162,
+    "level": "Medium",
+    "topics": [
+      "searching-and-sorting"
+    ],
+    "idea": "Walk uphill. The larger neighbor's side always has a peak."
+  },
+  {
+    "title": "Search a 2D Matrix",
+    "leetcode": 74,
+    "level": "Medium",
+    "topics": [
+      "searching-and-sorting"
+    ],
+    "idea": "Treat it as one array and turn an index into a row and column."
+  },
+  {
+    "title": "Time Based Key-Value Store",
+    "leetcode": 981,
+    "level": "Medium",
+    "topics": [
+      "searching-and-sorting"
+    ],
+    "idea": "Keep a sorted list for each key and find the last time that isn't too late."
+  },
+  {
+    "title": "Koko Eating Bananas",
+    "leetcode": 875,
+    "level": "Medium",
+    "topics": [
+      "searching-and-sorting"
+    ],
+    "idea": "Guess a speed and check whether it is fast enough."
+  },
+  {
+    "title": "Capacity To Ship Packages Within D Days",
+    "leetcode": 1011,
+    "level": "Medium",
+    "topics": [
+      "searching-and-sorting"
+    ],
+    "idea": "The same guess and check, with a different check."
+  },
+  {
+    "title": "Split Array Largest Sum",
+    "leetcode": 410,
+    "level": "Hard",
+    "topics": [
+      "searching-and-sorting"
+    ],
+    "idea": "The same again, and the hardest to spot."
+  },
+  {
+    "title": "Median of Two Sorted Arrays",
+    "leetcode": 4,
+    "level": "Hard",
+    "topics": [
+      "searching-and-sorting"
+    ],
+    "idea": "Find the split where everything on the left is no larger than everything on the right."
+  },
+  {
+    "title": "Merge Sorted Array",
+    "leetcode": 88,
+    "level": "Easy",
+    "topics": [
+      "searching-and-sorting"
+    ],
+    "idea": "Fill the first array from its end, so nothing gets overwritten."
+  },
+  {
+    "title": "Counting Sort",
+    "level": "Easy",
+    "topics": [
+      "searching-and-sorting"
+    ],
+    "solution": "/course/age-sort/walkthrough",
+    "idea": "With a small range of values, count each one and write them back out."
+  },
+  {
+    "title": "Sort Colors",
+    "leetcode": 75,
+    "level": "Medium",
+    "topics": [
+      "searching-and-sorting"
+    ],
+    "idea": "Move 0s to the front and 2s to the back in one pass."
+  },
+  {
+    "title": "Sort an Array",
+    "leetcode": 912,
+    "level": "Medium",
+    "topics": [
+      "searching-and-sorting"
+    ],
+    "idea": "Write the sort yourself. Know why you picked it."
+  },
+  {
+    "title": "Kth Largest Element in an Array",
+    "leetcode": 215,
+    "level": "Medium",
+    "topics": [
+      "searching-and-sorting"
+    ],
+    "idea": "You don't need the whole order. Keep the `k` largest."
+  },
+  {
+    "title": "K Closest Points to Origin",
+    "leetcode": 973,
+    "level": "Medium",
+    "topics": [
+      "searching-and-sorting"
+    ],
+    "idea": "Compare squared distances, since the square root changes nothing."
+  },
+  {
+    "title": "Largest Number",
+    "leetcode": 179,
+    "level": "Medium",
+    "topics": [
+      "searching-and-sorting"
+    ],
+    "idea": "Put `a` before `b` if the text `ab` is larger than `ba`."
+  },
+  {
+    "title": "Non-overlapping Intervals",
+    "leetcode": 435,
+    "level": "Medium",
+    "topics": [
+      "searching-and-sorting"
+    ],
+    "idea": "Keep the interval that finishes first, because it leaves the most room."
+  },
+  {
+    "title": "Meeting Rooms II",
+    "leetcode": 253,
+    "premium": true,
+    "level": "Medium",
+    "topics": [
+      "searching-and-sorting"
+    ],
+    "idea": "Reuse a room if the earliest meeting has ended."
+  },
+  {
+    "title": "Sort List",
+    "leetcode": 148,
+    "level": "Medium",
+    "topics": [
+      "searching-and-sorting"
+    ],
+    "idea": "Split at the middle, sort both halves, merge."
+  },
+  {
+    "title": "Fibonacci Number",
+    "leetcode": 509,
+    "level": "Easy",
+    "topics": [
+      "recursion"
+    ],
+    "idea": "Add the two numbers before it. Then notice how much work gets repeated."
+  },
+  {
+    "title": "Sum of Digits",
+    "level": "Easy",
+    "topics": [
+      "recursion"
+    ],
+    "solution": "/course/sum-digits/walkthrough",
+    "idea": "Take the last digit, and ask for the sum of the rest."
+  },
+  {
+    "title": "Pow(x, n)",
+    "leetcode": 50,
+    "level": "Medium",
+    "topics": [
+      "recursion"
+    ],
+    "idea": "Work out half the power once and square it."
+  },
+  {
+    "title": "Subsets",
+    "leetcode": 78,
+    "level": "Medium",
+    "topics": [
+      "recursion"
+    ],
+    "idea": "Each item is either in or out, so each one doubles the number of answers."
+  },
+  {
+    "title": "Letter Combinations of a Phone Number",
+    "leetcode": 17,
+    "level": "Medium",
+    "topics": [
+      "recursion"
+    ],
+    "idea": "Try each letter of this digit, then move to the next digit."
+  },
+  {
+    "title": "Generate Parentheses",
+    "leetcode": 22,
+    "level": "Medium",
+    "topics": [
+      "recursion"
+    ],
+    "idea": "Add `(` while some are left. Add `)` only while there are more open than closed."
+  },
+  {
+    "title": "Combination Sum",
+    "leetcode": 39,
+    "level": "Medium",
+    "topics": [
+      "recursion"
+    ],
+    "idea": "Use a number again, or move past it for good."
+  },
+  {
+    "title": "Robot in a Grid",
+    "level": "Medium",
+    "topics": [
+      "recursion",
+      "graphs",
+      "dynamic-programming"
+    ],
+    "solution": "/course/robot-maze/walkthrough",
+    "idea": "Try right and down, and remember the cells that failed."
+  },
+  {
+    "title": "Word Search",
+    "leetcode": 79,
+    "level": "Medium",
+    "topics": [
+      "recursion"
+    ],
+    "idea": "Mark the cell, try its four neighbors, then unmark it."
+  },
+  {
+    "title": "N-Queens",
+    "leetcode": 51,
+    "level": "Hard",
+    "topics": [
+      "recursion"
+    ],
+    "idea": "Place one queen on this row, skip attacked squares, go down a row."
+  },
+  {
+    "title": "Flood Fill",
+    "leetcode": 733,
+    "level": "Easy",
+    "topics": [
+      "graphs"
+    ],
+    "idea": "Recolor the starting cell, then every matching neighbor."
+  },
+  {
+    "title": "Number of Islands",
+    "leetcode": 200,
+    "level": "Medium",
+    "topics": [
+      "graphs"
+    ],
+    "solution": "/course/count-islands/walkthrough",
+    "idea": "Scan the grid. Each time you find land, count an island and sink all of it."
+  },
+  {
+    "title": "Max Area of Island",
+    "leetcode": 695,
+    "level": "Medium",
+    "topics": [
+      "graphs"
+    ],
+    "idea": "The same search, but it returns how many cells it sank."
+  },
+  {
+    "title": "Number of Provinces",
+    "leetcode": 547,
+    "level": "Medium",
+    "topics": [
+      "graphs"
+    ],
+    "idea": "Start a search from each city you haven't seen. Each start is one group."
+  },
+  {
+    "title": "Clone Graph",
+    "leetcode": 133,
+    "level": "Medium",
+    "topics": [
+      "graphs"
+    ],
+    "idea": "Map each node to its copy, so a loop finds the copy and doesn't start again."
+  },
+  {
+    "title": "Pacific Atlantic Water Flow",
+    "leetcode": 417,
+    "level": "Medium",
+    "topics": [
+      "graphs"
+    ],
+    "idea": "Start from both oceans and walk uphill. Keep the cells both searches reach."
+  },
+  {
+    "title": "Surrounded Regions",
+    "leetcode": 130,
+    "level": "Medium",
+    "topics": [
+      "graphs"
+    ],
+    "idea": "Regions that touch the border are safe. Everything else gets captured."
+  },
+  {
+    "title": "Course Schedule",
+    "leetcode": 207,
+    "level": "Medium",
+    "topics": [
+      "graphs"
+    ],
+    "idea": "Keep taking courses with nothing left to wait for. If you get stuck, there is a loop."
+  },
+  {
+    "title": "Course Schedule II",
+    "leetcode": 210,
+    "level": "Medium",
+    "topics": [
+      "graphs"
+    ],
+    "idea": "The same code, but save the order you took them in."
+  },
+  {
+    "title": "Is Graph Bipartite?",
+    "leetcode": 785,
+    "level": "Medium",
+    "topics": [
+      "graphs"
+    ],
+    "idea": "Give neighbors opposite colors. Two neighbors with the same color means no."
+  },
+  {
+    "title": "Redundant Connection",
+    "leetcode": 684,
+    "level": "Medium",
+    "topics": [
+      "graphs"
+    ],
+    "idea": "The edge that joins two nodes already in one group is the extra one."
+  },
+  {
+    "title": "Number of Connected Components in an Undirected Graph",
+    "leetcode": 323,
+    "premium": true,
+    "level": "Medium",
+    "topics": [
+      "graphs"
+    ],
+    "idea": "Start with `n` groups and lose one each time an edge joins two."
+  },
+  {
+    "title": "Graph Valid Tree",
+    "leetcode": 261,
+    "premium": true,
+    "level": "Medium",
+    "topics": [
+      "graphs"
+    ],
+    "idea": "A tree has exactly `n - 1` edges and is all in one piece."
+  },
+  {
+    "title": "Word Ladder",
+    "leetcode": 127,
+    "level": "Hard",
+    "topics": [
+      "graphs"
+    ],
+    "idea": "Words are nodes, and one changed letter is an edge."
+  },
+  {
+    "title": "Network Delay Time",
+    "leetcode": 743,
+    "level": "Medium",
+    "topics": [
+      "graphs"
+    ],
+    "idea": "Travel times differ, so always continue from the closest node."
+  },
+  {
+    "title": "Cheapest Flights Within K Stops",
+    "leetcode": 787,
+    "level": "Medium",
+    "topics": [
+      "graphs"
+    ],
+    "idea": "Improve the prices once for each flight you're allowed to take."
+  },
+  {
+    "title": "Min Cost to Connect All Points",
+    "leetcode": 1584,
+    "level": "Medium",
+    "topics": [
+      "graphs"
+    ],
+    "idea": "Keep adding the cheapest link that reaches a new point."
+  },
+  {
+    "title": "Alien Dictionary",
+    "leetcode": 269,
+    "premium": true,
+    "level": "Hard",
+    "topics": [
+      "graphs"
+    ],
+    "idea": "Compare neighboring words to learn which letter comes first."
+  },
+  {
+    "title": "Climbing Stairs",
+    "leetcode": 70,
+    "level": "Easy",
+    "topics": [
+      "dynamic-programming"
+    ],
+    "solution": "/course/three-moves/walkthrough",
+    "idea": "Add the ways to reach the two steps before it. The course version also allows jumps of 3."
+  },
+  {
+    "title": "Min Cost Climbing Stairs",
+    "leetcode": 746,
+    "level": "Easy",
+    "topics": [
+      "dynamic-programming"
+    ],
+    "idea": "The cheaper of coming from one step back or two, plus what that step costs."
+  },
+  {
+    "title": "House Robber",
+    "leetcode": 198,
+    "level": "Medium",
+    "topics": [
+      "dynamic-programming"
+    ],
+    "solution": "/course/steal-packages/walkthrough",
+    "idea": "Skip this house, or take it and add the best from two houses back."
+  },
+  {
+    "title": "House Robber II",
+    "leetcode": 213,
+    "level": "Medium",
+    "topics": [
+      "dynamic-programming"
+    ],
+    "idea": "Run House Robber without the first house, then without the last."
+  },
+  {
+    "title": "Coin Change",
+    "leetcode": 322,
+    "level": "Medium",
+    "topics": [
+      "dynamic-programming"
+    ],
+    "solution": "/course/vending-machine/walkthrough",
+    "idea": "One more than the best smaller amount you can reach by removing a coin."
+  },
+  {
+    "title": "Coin Change II",
+    "leetcode": 518,
+    "level": "Medium",
+    "topics": [
+      "dynamic-programming"
+    ],
+    "idea": "Go one coin at a time, so 1 + 2 and 2 + 1 count once."
+  },
+  {
+    "title": "Unique Paths",
+    "leetcode": 62,
+    "level": "Medium",
+    "topics": [
+      "dynamic-programming"
+    ],
+    "idea": "The cell above plus the cell to the left."
+  },
+  {
+    "title": "Minimum Path Sum",
+    "leetcode": 64,
+    "level": "Medium",
+    "topics": [
+      "dynamic-programming"
+    ],
+    "idea": "This cell plus the cheaper of above and left."
+  },
+  {
+    "title": "Decode Ways",
+    "leetcode": 91,
+    "level": "Medium",
+    "topics": [
+      "dynamic-programming"
+    ],
+    "idea": "Use the last digit alone if it isn't 0, and the last two if they make 10 to 26."
+  },
+  {
+    "title": "Longest Increasing Subsequence",
+    "leetcode": 300,
+    "level": "Medium",
+    "topics": [
+      "dynamic-programming"
+    ],
+    "idea": "One more than the longest that ends at an earlier, smaller number."
+  },
+  {
+    "title": "Maximum Product Subarray",
+    "leetcode": 152,
+    "level": "Medium",
+    "topics": [
+      "dynamic-programming"
+    ],
+    "idea": "Keep both, because a negative number swaps them."
+  },
+  {
+    "title": "Partition Equal Subset Sum",
+    "leetcode": 416,
+    "level": "Medium",
+    "topics": [
+      "dynamic-programming"
+    ],
+    "idea": "For each number, add it to every sum you could already make."
+  },
+  {
+    "title": "Longest Common Subsequence",
+    "leetcode": 1143,
+    "level": "Medium",
+    "topics": [
+      "dynamic-programming"
+    ],
+    "idea": "Letters match: diagonal plus 1. Otherwise the larger of above and left."
+  },
+  {
+    "title": "Edit Distance",
+    "leetcode": 72,
+    "level": "Medium",
+    "topics": [
+      "dynamic-programming"
+    ],
+    "idea": "Letters match: copy the diagonal. Otherwise 1 plus the smallest of three neighbors."
+  },
+  {
+    "title": "Best Time to Buy and Sell Stock with Cooldown",
+    "leetcode": 309,
+    "level": "Medium",
+    "topics": [
+      "dynamic-programming"
+    ],
+    "idea": "Track three: holding a stock, just sold, and free to buy."
+  },
+  {
+    "title": "Burst Balloons",
+    "leetcode": 312,
+    "level": "Hard",
+    "topics": [
+      "dynamic-programming"
+    ],
+    "idea": "Choose which balloon bursts last, not first."
+  },
+  {
+    "title": "Regular Expression Matching",
+    "leetcode": 10,
+    "level": "Hard",
+    "topics": [
+      "dynamic-programming"
+    ],
+    "idea": "A `*` means skip it, or use it once more."
+  }
+]

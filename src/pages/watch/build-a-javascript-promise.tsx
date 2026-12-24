@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="build-a-javascript-promise" answer={"A promise starts out pending and settles once, as either fulfilled or rejected. Store that state and its value, and ignore any later attempt to change it. Callbacks added before it settles wait in a list. Callbacks added afterward still run later, never straight away. The version here shows those rules with timers. A real Promise also supports chaining with then and runs its callbacks as microtasks, before any timers."} />;
+  return <WatchPage slug="build-a-javascript-promise" answer={"To implement a promise, store a state (pending, fulfilled, or rejected), a value, and a list of waiting callbacks. The first call to `resolve` or `reject` sets the state for good and queues the callbacks. `then` saves a callback, or queues it if the promise is already settled, and returns a new promise that takes on whatever the callback returns or throws. Callbacks always run later, never in the middle of the current code."} />;
 }

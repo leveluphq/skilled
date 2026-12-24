@@ -1,0 +1,21 @@
+{
+  "method": "myPow",
+  "params": ["double", "int"],
+  "returns": "double",
+  "compare": "exact",
+  "cases": [
+    {"args": [2.0, 10], "expected": 1024.0},
+    {"args": [3.0, 10], "expected": 59049.0},
+    {"args": [2.0, -2], "expected": 0.25},
+    {"args": [2.0, 0], "expected": 1.0},
+    {"args": [5.0, 1], "expected": 5.0},
+    {"args": [-3.0, 3], "expected": -27.0},
+    {"args": [-2.0, 4], "expected": 16.0},
+    {"args": [0.5, 3], "expected": 0.125},
+    {"args": [1.0, 2147483647], "expected": 1.0},
+    {"args": [1.0, -2147483648], "expected": 1.0},
+    {"args": [-1.0, 2147483647], "expected": -1.0},
+    {"args": [4.0, -3], "expected": 0.015625},
+    {"args": [2.0, 31], "expected": 2147483648.0}
+  ]
+}

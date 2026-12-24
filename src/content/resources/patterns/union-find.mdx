@@ -1,88 +1,756 @@
-Union-find maintains a partition of a fixed collection of elements. Initially each element belongs to its own component. A union joins two components, and a find operation returns a representative used to compare membership. This is useful when connections accumulate and the question is whether two vertices are connected, rather than which route connects them.
+Union-find keeps track of which items are in the same group while you keep joining groups together. `find` tells you which group an item is in, and `union` joins two groups into one. With path compression and union by size or rank, both take close to constant time on average. Use it when connections arrive one at a time and you need to know whether two things are connected, how many groups are left, or whether a new edge closes a loop.
 
-For example, a network might receive links between numbered machines. Re-running a graph traversal after every link repeats work. Union-find retains the effect of earlier links in a compact forest. It can report how many components remain without preserving every adjacency list. If the task asks for a route, however, keep the graph and use a [graph traversal](/guides/bfs-vs-dfs).
+You'll also see it called a disjoint set, or disjoint set union (DSU).
 
-## Define the elements and operations
+## Union-find code
 
-The implementation below accepts a nonnegative integer count n, with elements numbered from zero through n minus one. The arrays must fit available memory. A find, union, or connected query rejects an index outside that domain. Component membership is undirected: a link between a and b makes them mutually connected, regardless of which endpoint was listed first.
+<CodeTabs name="union-find">
 
-`union(a, b)` returns true only when it merges two previously separate components. A repeated link, a self-link, or a link whose endpoints already share a component returns false. The `count` field records the current number of components. Representatives are implementation choices; callers should compare them for equality without treating a particular representative as a permanent component identifier.
+```python
+class UnionFind:
+    def __init__(self, n: int):
+        self.parent = list(range(n))
+        self.size = [1] * n
+        self.count = n
 
-## Keep a forest with weighted roots
+    def find(self, item: int) -> int:
+        while self.parent[item] != item:
+            self.parent[item] = self.parent[self.parent[item]]
+            item = self.parent[item]
+        return item
 
-Each element stores a parent index. A root points to itself, and every other parent chain eventually reaches a root. Only a root's size entry describes a current component size. When two roots differ, attach the smaller component beneath the larger one, update the surviving root's size, and decrement the component count once.
+    def unite(self, a: int, b: int) -> bool:
+        a, b = self.find(a), self.find(b)
+        if a == b:
+            return False
+        if self.size[a] < self.size[b]:
+            a, b = b, a
+        self.parent[b] = a
+        self.size[a] += self.size[b]
+        self.count -= 1
+        return True
 
-The find operation below shortens paths by halving: while following a parent chain, it makes the current vertex point to its grandparent. It changes the forest's shape while preserving the root reached by every affected vertex. A read-like connectivity query can therefore mutate internal parent pointers without changing the logical partition.
+    def connected(self, a: int, b: int) -> bool:
+        return self.find(a) == self.find(b)
+
+    def groups(self) -> int:
+        return self.count
+```
+
+```java
+class UnionFind {
+    private final int[] parent;
+    private final int[] size;
+    private int count;
+
+    public UnionFind(int n) {
+        parent = new int[n];
+        size = new int[n];
+        count = n;
+        for (int item = 0; item < n; item++) {
+            parent[item] = item;
+            size[item] = 1;
+        }
+    }
+
+    public int find(int item) {
+        while (parent[item] != item) {
+            parent[item] = parent[parent[item]];
+            item = parent[item];
+        }
+        return item;
+    }
+
+    public boolean unite(int a, int b) {
+        a = find(a);
+        b = find(b);
+        if (a == b) {
+            return false;
+        }
+        if (size[a] < size[b]) {
+            int smaller = a;
+            a = b;
+            b = smaller;
+        }
+        parent[b] = a;
+        size[a] += size[b];
+        count--;
+        return true;
+    }
+
+    public boolean connected(int a, int b) {
+        return find(a) == find(b);
+    }
+
+    public int groups() {
+        return count;
+    }
+}
+```
+
+```cpp
+class UnionFind {
+public:
+    UnionFind(int n) : parent(n), size(n, 1), count(n) {
+        iota(parent.begin(), parent.end(), 0);
+    }
+
+    int find(int item) {
+        while (parent[item] != item) {
+            parent[item] = parent[parent[item]];
+            item = parent[item];
+        }
+        return item;
+    }
+
+    bool unite(int a, int b) {
+        a = find(a);
+        b = find(b);
+        if (a == b) {
+            return false;
+        }
+        if (size[a] < size[b]) {
+            swap(a, b);
+        }
+        parent[b] = a;
+        size[a] += size[b];
+        count--;
+        return true;
+    }
+
+    bool connected(int a, int b) {
+        return find(a) == find(b);
+    }
+
+    int groups() const {
+        return count;
+    }
+
+private:
+    vector<int> parent;
+    vector<int> size;
+    int count;
+};
+```
 
 ```javascript
 class UnionFind {
   constructor(n) {
-    if (!Number.isInteger(n) || n < 0) throw new RangeError('Invalid element count.');
-    this.parent = Array.from({ length: n }, (_, index) => index);
-    this.size = Array(n).fill(1);
+    this.parent = Array.from({ length: n }, (_, item) => item);
+    this.size = new Array(n).fill(1);
     this.count = n;
   }
 
-  find(index) {
-    if (!Number.isInteger(index) || index < 0 || index >= this.parent.length) {
-      throw new RangeError('Invalid element index.');
+  find(item) {
+    const parent = this.parent;
+    while (parent[item] !== item) {
+      parent[item] = parent[parent[item]];
+      item = parent[item];
     }
-    while (index !== this.parent[index]) {
-      this.parent[index] = this.parent[this.parent[index]];
-      index = this.parent[index];
-    }
-    return index;
+    return item;
+  }
+
+  unite(a, b) {
+    a = this.find(a);
+    b = this.find(b);
+    if (a === b) return false;
+    if (this.size[a] < this.size[b]) [a, b] = [b, a];
+    this.parent[b] = a;
+    this.size[a] += this.size[b];
+    this.count--;
+    return true;
   }
 
   connected(a, b) {
     return this.find(a) === this.find(b);
   }
 
-  union(a, b) {
-    let rootA = this.find(a);
-    let rootB = this.find(b);
-    if (rootA === rootB) return false;
-    if (this.size[rootA] < this.size[rootB]) [rootA, rootB] = [rootB, rootA];
-    this.parent[rootB] = rootA;
-    this.size[rootA] += this.size[rootB];
-    this.count -= 1;
-    return true;
+  groups() {
+    return this.count;
   }
 }
 ```
 
-As with the [trie implementation](/patterns/tries), these fields are visible to make the representation inspectable. Application callers should use the methods and leave parent, size, and count consistent. Directly assigning a parent can introduce a cycle, after which find may never reach a root.
+</CodeTabs>
 
-## Trace merges before thinking about compression
+The method is called `unite` because `union` is a reserved word in C++. It returns false when the two items were already in the same group, and several of the problems below depend on that.
 
-Start with six elements and six components. Union zero with one, then two with three. There are four components: two pairs and the singleton elements four and five. Union one with three. Their roots represent different pairs, so this joins all four elements into one component and reduces the total count to three.
+## How union-find works
 
-Now union zero with two. They already reach the same root, so the method returns false and the count stays three. The operation can still shorten a parent path while searching. Next union four with five, reducing the count to two. A final link between any element of the first group and either four or five produces one connected component.
+Imagine a room of people forming teams. Everyone starts as a team of one. Each team has a leader, and everyone else remembers one person above them. To find out which team you're on, ask the person above you, then the person above them, until you reach someone who answers to nobody. Two people are on the same team if they reach the same leader.
 
-The exact parent array can vary with equal-size tie choices and prior find calls. Tests that demand one particular forest shape can reject correct implementations. The observable requirements concern connectivity, successful merge results, component sizes at roots, and the component count.
+In code, `parent[item]` is the person above. A leader is its own parent. To join two teams, find both leaders and put one under the other.
 
-## Explain the time bound carefully
+<Steps title="Joining six items into one group" frames={[
+  { text: 'Every item starts alone, as its own parent. There are 6 groups.', graph: { directed: true, nodes: { '0': [30,5], '1': [12,30], '2': [48,30], '3': [48,55], '4': [80,5], '5': [80,30] }, edges: [] }, rows: [{ label: 'parent', cells: [0, 1, 2, 3, 4, 5], indexes: true }], values: { groups: 6 } },
+  { text: 'Unite 0 and 1. Both are leaders, so put 1 under 0.', graph: { directed: true, nodes: { '0': [30,5], '1': [12,30], '2': [48,30], '3': [48,55], '4': [80,5], '5': [80,30] }, edges: [['1','0']], on: ['0','1'] }, rows: [{ label: 'parent', cells: [0, 0, 2, 3, 4, 5], indexes: true, on: [1] }], values: { groups: 5 } },
+  { text: 'Unite 2 and 3. Put 3 under 2.', graph: { directed: true, nodes: { '0': [30,5], '1': [12,30], '2': [48,30], '3': [48,55], '4': [80,5], '5': [80,30] }, edges: [['1','0'],['3','2']], on: ['2','3'] }, rows: [{ label: 'parent', cells: [0, 0, 2, 2, 4, 5], indexes: true, on: [3] }], values: { groups: 4 } },
+  { text: 'Unite 1 and 3. Neither is a leader, so find the leaders first: 0 and 2. Both groups have two items, so either can go on top. Put 2 under 0.', graph: { directed: true, nodes: { '0': [30,5], '1': [12,30], '2': [48,30], '3': [48,55], '4': [80,5], '5': [80,30] }, edges: [['1','0'],['3','2'],['2','0']], on: ['0','2'], done: ['1','3'] }, rows: [{ label: 'parent', cells: [0, 0, 0, 2, 4, 5], indexes: true, on: [2] }], values: { groups: 3 } },
+  { text: 'Are 3 and 1 connected? Walk up from 3 to 2 to 0. On the way, point 3 straight at 0, so the next search is shorter. That\'s path compression. Item 1 also leads to 0, so the answer is yes.', graph: { directed: true, nodes: { '0': [30,5], '1': [12,30], '2': [48,30], '3': [48,55], '4': [80,5], '5': [80,30] }, edges: [['1','0'],['3','0'],['2','0']], on: ['0','3'], done: ['1'] }, rows: [{ label: 'parent', cells: [0, 0, 0, 0, 4, 5], indexes: true, on: [3] }], values: { groups: 3 } },
+  { text: 'Unite 4 and 5. Put 5 under 4.', graph: { directed: true, nodes: { '0': [30,5], '1': [12,30], '2': [48,30], '3': [48,55], '4': [80,5], '5': [80,30] }, edges: [['1','0'],['3','0'],['2','0'],['5','4']], on: ['4','5'] }, rows: [{ label: 'parent', cells: [0, 0, 0, 0, 4, 4], indexes: true, on: [5] }], values: { groups: 2 } },
+  { text: 'Unite 2 and 3. Both already lead to 0, so nothing changes. If these were edges in a graph, this one would close a loop.', graph: { directed: true, nodes: { '0': [30,5], '1': [12,30], '2': [48,30], '3': [48,55], '4': [80,5], '5': [80,30] }, edges: [['1','0'],['3','0'],['2','0'],['5','4']], on: ['2','3'], done: ['0'] }, rows: [{ label: 'parent', cells: [0, 0, 0, 0, 4, 4], indexes: true }], values: { groups: 2 } },
+  { text: 'Unite 5 and 0. The leaders are 4, with two items, and 0, with four. The smaller group goes under the larger one, so put 4 under 0. Everything is now in one group.', graph: { directed: true, nodes: { '0': [30,5], '1': [12,30], '2': [48,30], '3': [48,55], '4': [80,5], '5': [80,30] }, edges: [['1','0'],['3','0'],['2','0'],['5','4'],['4','0']], on: ['0','4'], done: ['1','2','3','5'] }, rows: [{ label: 'parent', cells: [0, 0, 0, 0, 0, 4], indexes: true, on: [4] }], values: { groups: 1 } }
+]} />
 
-Without path shortening, weighted attachment already bounds tree height logarithmically. Whenever an element's depth increases by one, its old component was no larger than the component it joined. The containing component therefore at least doubles in size. An element cannot experience more than logarithmically many such increases in a universe of n elements.
+The arrows only record who leads whom. They aren't the original connections: 3 was joined to 2 and 1, but it now points at 0.
 
-Combining size or rank weighting with path compression gives an amortized bound expressed using the inverse Ackermann function. Princeton's [union-find reference implementation](https://github.com/kevin-wayne/algs4/blob/master/src/main/java/edu/princeton/cs/algs4/UF.java) documents that family of bounds and uses rank weighting with path halving. The size-weighted version here follows the same partitioning strategy, while storing actual component cardinalities at roots.
+## Path compression and union by rank
 
-For an interview, distinguish the sequence bound from a promise that every individual operation performs exactly constant work. Initializing n entries takes O(n) time and space. A sequence of m operations after initialization takes O(m α(n)) amortized work under this model; include the O(n) initialization when reporting total cost. The iterative find uses constant auxiliary space.
+Without any care, the parents can form one long chain, and finding the leader means walking the whole thing. Two small changes keep the trees flat.
 
-## Use failed merges under the right graph contract
+**Path compression** shortens the path every time you walk it. The classic version points every item on the way straight at the leader. The code above does a one-line version called path halving, which points every other item on the path at its grandparent. The time bound is the same, and it needs no recursion. This is the classic version, which you'll often see:
 
-When processing a simple undirected graph, an edge whose endpoints are already connected closes a cycle with the existing path. A false union result can detect that event. A self-loop is already a cycle under a convention that permits loops. Repeated copies of the same edge need a declared policy: they may be duplicate input to ignore, or distinct parallel edges in a multigraph. Do not label every duplicate record a newly discovered simple cycle without clarifying the model.
+```python
+def find(item):
+    if parent[item] != item:
+        parent[item] = find(parent[item])
+    return parent[item]
+```
 
-Union-find also fits Kruskal's minimum-spanning-forest algorithm: sort weighted edges, then accept an edge only when it joins different components. The edge-order proof and minimum-weight objective are additional reasoning; the data structure supplies connectivity checks. This separates the [greedy correctness argument](/patterns/greedy-algorithms) from the mechanism used to reject cycles.
+**Union by size** puts the smaller group under the larger one. An item only moves one step further from its leader when its group at least doubles, and a group of n items can't double more than log n times. So no path is ever longer than log n.
 
-## Recognize the operations it cannot answer
+**Union by rank** is the same idea using height. Rank is the height a tree would have without path compression, and the shorter tree goes under the taller one. It's just as fast. Size is often the handier choice, because many problems ask how big a group is.
 
-The forest does not record an original route between vertices. Its parent links are bookkeeping links between representatives, and compression creates shortcuts unrelated to original graph edges. It also does not solve directed reachability: unioning a directed edge would incorrectly erase its direction.
+## Union-find time complexity
 
-Ordinary union-find supports accumulating connections. Removing an edge can split a component, and there is no corresponding constant-size reversal in this representation. Offline deletion problems can sometimes be processed in reverse as additions. Rollback variants require different bookkeeping and usually avoid ordinary compression. Choose those deliberately rather than deleting one parent pointer.
+<table>
+  <thead><tr><th>Version</th><th>Time for each find or union</th></tr></thead>
+  <tbody>
+    <tr><td>Neither trick</td><td>O(n) at worst</td></tr>
+    <tr><td>Union by size or rank only</td><td>O(log n) at worst</td></tr>
+    <tr><td>Path compression only</td><td>O(log n) on average over many operations</td></tr>
+    <tr><td>Both</td><td>O(α(n)) on average over many operations</td></tr>
+  </tbody>
+</table>
 
-## Compare against a traversal baseline
+α(n) is the inverse Ackermann function. It grows so slowly that it's 4 or less for any number of items you could ever store. In an interview, say "effectively constant, or O(α(n)) amortized". Amortized means averaged over a long run of operations, so a single `find` can still take O(log n).
 
-For small graphs, retain an adjacency list as an independent reference. After each proposed edge, use BFS to check whether the endpoints were already connected, then compare that result with union. Recount all components with traversal and compare every pair's membership. Exhaustive small graphs expose mistakes that a single chain example misses.
+Setting up takes O(n) time, and the arrays take O(n) space.
 
-Also test zero elements, isolated vertices, duplicate links, self-links, invalid indexes, long merge histories, and sizes that agree with the number of reference members. For grids, define the neighbor rule first: four-neighbor and diagonal connectivity produce different components. Connect this reasoning to [counting islands](/guides/count-islands-python), where iterative flood fill is often the simpler solution when the entire static grid is already available.
+## How to tell that a problem needs union-find
+
+- **Connections are added over time**, and you're asked something after each one.
+- **"Are these two connected?"** comes up many times, and you never need the route between them.
+- **You're counting groups** of friends, computers, accounts or islands.
+- **You need the edge that creates a cycle** in an undirected graph.
+- **Being equal or belonging together spreads.** If a goes with b and b goes with c, then a goes with c.
+
+If the whole graph is there from the start and you only count groups once, DFS or BFS is just as fast and usually shorter. See [union-find vs. DFS and BFS](#union-find-vs-dfs-and-bfs) below.
+
+## Find the extra edge (LeetCode 684)
+
+Redundant Connection gives you a tree with one extra edge and asks for the edge that closes the loop. Join the two ends of each edge in order. If they already have the same leader, there was a path between them, so this edge closes the loop. Any edge on the loop could be removed, but LeetCode wants the one that comes last in the list, and that's the one this finds.
+
+<CodeTabs name="redundant-connection">
+
+```python
+class Solution:
+    def findRedundantConnection(self, edges: List[List[int]]) -> List[int]:
+        parent = list(range(len(edges) + 1))
+
+        def find(item):
+            while parent[item] != item:
+                parent[item] = parent[parent[item]]
+                item = parent[item]
+            return item
+
+        for a, b in edges:
+            root_a, root_b = find(a), find(b)
+            if root_a == root_b:
+                return [a, b]
+            parent[root_a] = root_b
+        return []
+```
+
+```java
+class Solution {
+    private int[] parent;
+
+    public int[] findRedundantConnection(int[][] edges) {
+        parent = new int[edges.length + 1];
+        for (int item = 0; item < parent.length; item++) {
+            parent[item] = item;
+        }
+        for (int[] edge : edges) {
+            int a = find(edge[0]);
+            int b = find(edge[1]);
+            if (a == b) {
+                return edge;
+            }
+            parent[a] = b;
+        }
+        return new int[0];
+    }
+
+    private int find(int item) {
+        while (parent[item] != item) {
+            parent[item] = parent[parent[item]];
+            item = parent[item];
+        }
+        return item;
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    vector<int> findRedundantConnection(vector<vector<int>>& edges) {
+        parent.resize(edges.size() + 1);
+        iota(parent.begin(), parent.end(), 0);
+        for (auto& edge : edges) {
+            int a = find(edge[0]);
+            int b = find(edge[1]);
+            if (a == b) {
+                return edge;
+            }
+            parent[a] = b;
+        }
+        return {};
+    }
+
+private:
+    vector<int> parent;
+
+    int find(int item) {
+        while (parent[item] != item) {
+            parent[item] = parent[parent[item]];
+            item = parent[item];
+        }
+        return item;
+    }
+};
+```
+
+```javascript
+function findRedundantConnection(edges) {
+  const parent = Array.from({ length: edges.length + 1 }, (_, item) => item);
+
+  function find(item) {
+    while (parent[item] !== item) {
+      parent[item] = parent[parent[item]];
+      item = parent[item];
+    }
+    return item;
+  }
+
+  for (const [a, b] of edges) {
+    const rootA = find(a);
+    const rootB = find(b);
+    if (rootA === rootB) return [a, b];
+    parent[rootA] = rootB;
+  }
+  return [];
+}
+```
+
+</CodeTabs>
+
+This leaves out union by size to keep the code short. Path compression alone still gives O(log n) per operation on average, which is plenty on LeetCode. Add size when you have a moment, and mention it in an interview.
+
+## Number of Islands II (LeetCode 305)
+
+You start with a grid of water. Cells turn into land one at a time, and after each one you return how many islands there are.
+
+In [Number of Islands](/course/count-islands/walkthrough) the whole map is there from the start, so one search is enough. Here you'd have to search again after every new cell. With k new cells on an m by n grid, that's O(k × m × n).
+
+Union-find only looks at the new cell and its four neighbors:
+
+1. A new piece of land starts as its own island, so add 1 to the count.
+2. For each neighbor that's already land, join the two. If they were separate islands, there's now one fewer, so subtract 1.
+
+<Steps title="Adding land to a 3 by 3 grid" frames={[
+  { text: 'Add land at row 0, column 0. It touches nothing, so there is 1 island.', grid: { cells: ['#~~', '~~~', '~~~'], on: [[0,0]] }, values: { islands: 1, answers: '1' } },
+  { text: 'Add row 0, column 1. The count goes up to 2, then the new cell joins the land on its left. That makes 1.', grid: { cells: ['##~', '~~~', '~~~'], on: [[0,1]], done: [[0,0]] }, values: { islands: 1, answers: '1, 1' } },
+  { text: 'Add row 1, column 2. It touches the first island only at a corner, which doesn\'t count, so this is a second island.', grid: { cells: ['##~', '~~#', '~~~'], on: [[1,2]], done: [[0,0],[0,1]] }, values: { islands: 2, answers: '1, 1, 2' } },
+  { text: 'Add row 2, column 1. It has no land beside it either. That makes 3.', grid: { cells: ['##~', '~~#', '~#~'], on: [[2,1]], done: [[0,0],[0,1],[1,2]] }, values: { islands: 3, answers: '1, 1, 2, 3' } },
+  { text: 'Add the center. The count goes up to 4. Then it joins the island above, the one to the right and the one below, and each join takes 1 away. That leaves 1.', grid: { cells: ['##~', '~##', '~#~'], on: [[1,1]], done: [[0,0],[0,1],[1,2],[2,1]] }, values: { islands: 1, answers: '1, 1, 2, 3, 1' } },
+  { text: 'Add row 0, column 0 again. It\'s already land, so the count stays at 1. LeetCode\'s rules don\'t say that every cell is new, so check for repeats.', grid: { cells: ['##~', '~##', '~#~'], on: [[0,0]], done: [[0,1],[1,1],[1,2],[2,1]] }, values: { islands: 1, answers: '1, 1, 2, 3, 1, 1' } }
+]} />
+
+A grid cell has a row and a column, but union-find wants a single number. Use `row * n + col`, which gives every cell its own number.
+
+<CodeTabs name="number-of-islands-ii">
+
+```python
+class Solution:
+    def numIslands2(self, m: int, n: int, positions: List[List[int]]) -> List[int]:
+        parent = {}  # Only land is in here.
+
+        def find(cell):
+            while parent[cell] != cell:
+                parent[cell] = parent[parent[cell]]
+                cell = parent[cell]
+            return cell
+
+        islands = 0
+        answers = []
+        for row, col in positions:
+            cell = row * n + col
+            if cell not in parent:
+                parent[cell] = cell
+                islands += 1
+                for r, c in ((row - 1, col), (row + 1, col), (row, col - 1), (row, col + 1)):
+                    neighbor = r * n + c
+                    if 0 <= r < m and 0 <= c < n and neighbor in parent:
+                        a, b = find(cell), find(neighbor)
+                        if a != b:
+                            parent[a] = b
+                            islands -= 1
+            answers.append(islands)
+        return answers
+```
+
+```java
+class Solution {
+    private static final int[][] MOVES = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+    private int[] parent;
+
+    public List<Integer> numIslands2(int m, int n, int[][] positions) {
+        parent = new int[m * n];
+        Arrays.fill(parent, -1); // -1 means water.
+        int islands = 0;
+        List<Integer> answers = new ArrayList<>();
+        for (int[] position : positions) {
+            int cell = position[0] * n + position[1];
+            if (parent[cell] == -1) {
+                parent[cell] = cell;
+                islands++;
+                for (int[] move : MOVES) {
+                    int r = position[0] + move[0];
+                    int c = position[1] + move[1];
+                    if (r < 0 || c < 0 || r == m || c == n || parent[r * n + c] == -1) {
+                        continue;
+                    }
+                    int a = find(cell);
+                    int b = find(r * n + c);
+                    if (a != b) {
+                        parent[a] = b;
+                        islands--;
+                    }
+                }
+            }
+            answers.add(islands);
+        }
+        return answers;
+    }
+
+    private int find(int cell) {
+        while (parent[cell] != cell) {
+            parent[cell] = parent[parent[cell]];
+            cell = parent[cell];
+        }
+        return cell;
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    vector<int> numIslands2(int m, int n, vector<vector<int>>& positions) {
+        parent.assign(m * n, -1); // -1 means water.
+        vector<pair<int, int>> moves = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+        int islands = 0;
+        vector<int> answers;
+        for (auto& position : positions) {
+            int cell = position[0] * n + position[1];
+            if (parent[cell] == -1) {
+                parent[cell] = cell;
+                islands++;
+                for (auto& move : moves) {
+                    int r = position[0] + move.first;
+                    int c = position[1] + move.second;
+                    if (r < 0 || c < 0 || r == m || c == n || parent[r * n + c] == -1) {
+                        continue;
+                    }
+                    int a = find(cell);
+                    int b = find(r * n + c);
+                    if (a != b) {
+                        parent[a] = b;
+                        islands--;
+                    }
+                }
+            }
+            answers.push_back(islands);
+        }
+        return answers;
+    }
+
+private:
+    vector<int> parent;
+
+    int find(int cell) {
+        while (parent[cell] != cell) {
+            parent[cell] = parent[parent[cell]];
+            cell = parent[cell];
+        }
+        return cell;
+    }
+};
+```
+
+```javascript
+function numIslands2(m, n, positions) {
+  const parent = new Map(); // Only land is in here.
+
+  function find(cell) {
+    while (parent.get(cell) !== cell) {
+      parent.set(cell, parent.get(parent.get(cell)));
+      cell = parent.get(cell);
+    }
+    return cell;
+  }
+
+  let islands = 0;
+  return positions.map(([row, col]) => {
+    const cell = row * n + col;
+    if (parent.has(cell)) return islands;
+    parent.set(cell, cell);
+    islands++;
+    for (const [r, c] of [[row - 1, col], [row + 1, col], [row, col - 1], [row, col + 1]]) {
+      const neighbor = r * n + c;
+      if (r < 0 || c < 0 || r === m || c === n || !parent.has(neighbor)) continue;
+      const a = find(cell);
+      const b = find(neighbor);
+      if (a !== b) {
+        parent.set(a, b);
+        islands--;
+      }
+    }
+    return islands;
+  });
+}
+```
+
+</CodeTabs>
+
+Each new cell does at most four joins, so k cells take O(k log(m × n)) time on average, or close to O(k) if you add union by size. The Python and JavaScript versions store only land, so they use O(k) space however big the grid is. The Java and C++ versions set up an array first, which adds O(m × n).
+
+Check the edges of the grid before you turn a neighbor into a number. On a grid 3 wide, row 0 has no column 3, but `0 * 3 + 3` gives you 3, which is the number of row 1, column 0.
+
+Number of Islands II needs a paid LeetCode account.
+
+## Connect everything for the least cost (LeetCode 1584)
+
+Min Cost to Connect All Points asks for the cheapest set of links that joins every point. Sort all the possible links from cheapest to most expensive, and take a link only if its two ends aren't connected yet. This is Kruskal's algorithm for a minimum spanning tree, and union-find is what makes the "aren't connected yet" check fast.
+
+<CodeTabs name="minimum-spanning-tree">
+
+```python
+class Solution:
+    def minCostConnectPoints(self, points: List[List[int]]) -> int:
+        n = len(points)
+        links = []
+        for a in range(n):
+            for b in range(a + 1, n):
+                cost = abs(points[a][0] - points[b][0]) + abs(points[a][1] - points[b][1])
+                links.append((cost, a, b))
+        links.sort()
+
+        parent = list(range(n))
+
+        def find(item):
+            while parent[item] != item:
+                parent[item] = parent[parent[item]]
+                item = parent[item]
+            return item
+
+        total = 0
+        for cost, a, b in links:
+            root_a, root_b = find(a), find(b)
+            if root_a != root_b:
+                parent[root_a] = root_b
+                total += cost
+        return total
+```
+
+```java
+class Solution {
+    private int[] parent;
+
+    public int minCostConnectPoints(int[][] points) {
+        int n = points.length;
+        parent = new int[n];
+        List<int[]> links = new ArrayList<>(); // {cost, a, b}
+        for (int a = 0; a < n; a++) {
+            parent[a] = a;
+            for (int b = a + 1; b < n; b++) {
+                int cost = Math.abs(points[a][0] - points[b][0])
+                    + Math.abs(points[a][1] - points[b][1]);
+                links.add(new int[] {cost, a, b});
+            }
+        }
+        links.sort((x, y) -> Integer.compare(x[0], y[0]));
+
+        int total = 0;
+        for (int[] link : links) {
+            int a = find(link[1]);
+            int b = find(link[2]);
+            if (a != b) {
+                parent[a] = b;
+                total += link[0];
+            }
+        }
+        return total;
+    }
+
+    private int find(int item) {
+        while (parent[item] != item) {
+            parent[item] = parent[parent[item]];
+            item = parent[item];
+        }
+        return item;
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    int minCostConnectPoints(vector<vector<int>>& points) {
+        int n = points.size();
+        vector<array<int, 3>> links; // cost, a, b
+        for (int a = 0; a < n; a++) {
+            for (int b = a + 1; b < n; b++) {
+                int cost = abs(points[a][0] - points[b][0]) + abs(points[a][1] - points[b][1]);
+                links.push_back({cost, a, b});
+            }
+        }
+        sort(links.begin(), links.end());
+
+        parent.resize(n);
+        iota(parent.begin(), parent.end(), 0);
+        int total = 0;
+        for (auto& link : links) {
+            int a = find(link[1]);
+            int b = find(link[2]);
+            if (a != b) {
+                parent[a] = b;
+                total += link[0];
+            }
+        }
+        return total;
+    }
+
+private:
+    vector<int> parent;
+
+    int find(int item) {
+        while (parent[item] != item) {
+            parent[item] = parent[parent[item]];
+            item = parent[item];
+        }
+        return item;
+    }
+};
+```
+
+```javascript
+function minCostConnectPoints(points) {
+  const n = points.length;
+  const links = [];
+  for (let a = 0; a < n; a++) {
+    for (let b = a + 1; b < n; b++) {
+      const cost =
+        Math.abs(points[a][0] - points[b][0]) + Math.abs(points[a][1] - points[b][1]);
+      links.push([cost, a, b]);
+    }
+  }
+  links.sort((x, y) => x[0] - y[0]);
+
+  const parent = Array.from({ length: n }, (_, item) => item);
+  function find(item) {
+    while (parent[item] !== item) {
+      parent[item] = parent[parent[item]];
+      item = parent[item];
+    }
+    return item;
+  }
+
+  let total = 0;
+  for (const [cost, a, b] of links) {
+    const rootA = find(a);
+    const rootB = find(b);
+    if (rootA !== rootB) {
+      parent[rootA] = rootB;
+      total += cost;
+    }
+  }
+  return total;
+}
+```
+
+</CodeTabs>
+
+The sort takes the most time. With n points there are about n²/2 links, so this is O(n² log n). Taking the cheapest safe link each time is a [greedy choice](/patterns/greedy-algorithms), and it's one that always works here.
+
+## Union-find vs. DFS and BFS
+
+<table>
+  <thead><tr><th>Question</th><th>Union-find</th><th>DFS or BFS</th></tr></thead>
+  <tbody>
+    <tr><td>Count the groups once</td><td>Works</td><td>Works, with less code</td></tr>
+    <tr><td>Count the groups after every new edge</td><td>Close to O(1) per edge</td><td>Search again each time</td></tr>
+    <tr><td>Find a path, or the shortest one</td><td>Can't</td><td>Yes, with BFS for the fewest steps</td></tr>
+    <tr><td>Follow one-way edges</td><td>Can't</td><td>Yes</td></tr>
+    <tr><td>Remove an edge</td><td>Can't</td><td>Search again</td></tr>
+  </tbody>
+</table>
+
+[BFS vs. DFS](/guides/bfs-vs-dfs) helps you choose between the other two.
+
+## Common mistakes
+
+- **Joining the items instead of their leaders.** `parent[a] = b` cuts `a` away from the rest of its group. Always join `find(a)` and `find(b)`.
+- **Comparing parents instead of leaders.** Two items can be in the same group and have different parents. Compare `find(a)` with `find(b)`.
+- **Lowering the count on every union.** Only do it when the two leaders were different.
+- **Being off by one.** Some problems number their items from 1. Make the array one longer, and don't count the unused 0 as a group.
+- **Reading a size from an item that isn't the leader.** Only `size[find(item)]` is up to date.
+
+## Union-find problems on LeetCode
+
+<table>
+  <thead><tr><th>Problem</th><th>Difficulty</th><th>What it teaches</th></tr></thead>
+  <tbody>
+    <tr><td>547. Number of Provinces</td><td>Medium</td><td>Counting groups</td></tr>
+    <tr><td>200. [Number of Islands](/course/count-islands/walkthrough)</td><td>Medium</td><td>Turning a grid into items</td></tr>
+    <tr><td>684. Redundant Connection</td><td>Medium</td><td>Finding a cycle</td></tr>
+    <tr><td>1319. Number of Operations to Make Network Connected</td><td>Medium</td><td>Counting spare edges as well as groups</td></tr>
+    <tr><td>990. Satisfiability of Equality Equations</td><td>Medium</td><td>Join everything that's equal, then check what isn't</td></tr>
+    <tr><td>721. Accounts Merge</td><td>Medium</td><td>Items that are email addresses instead of numbers</td></tr>
+    <tr><td>1584. Min Cost to Connect All Points</td><td>Medium</td><td>Kruskal's algorithm</td></tr>
+    <tr><td>947. Most Stones Removed with Same Row or Column</td><td>Medium</td><td>Working out what to join</td></tr>
+    <tr><td>305. Number of Islands II</td><td>Hard</td><td>An answer after every change (needs a paid account)</td></tr>
+    <tr><td>803. Bricks Falling When Hit</td><td>Hard</td><td>Going backward, so that removing becomes adding</td></tr>
+  </tbody>
+</table>
+
+## Questions people ask
+
+### Is union by rank better than union by size?
+
+No, they have the same time bound. Use size if the problem ever asks how many items are in a group, since you'll have the number already.
+
+### Can union-find remove a connection?
+
+Not in this form. Once two groups are joined, nothing records where the seam was. If you know all the removals in advance, start from the end and go backward, so that each removal becomes a union. Bricks Falling When Hit works that way.
+
+### What if my items are strings?
+
+Give each one a number the first time you see it, using a hash map, and run union-find on the numbers. You can also use a hash map for the parents, as the Python solution to Number of Islands II does.
+
+### Does union-find work on directed graphs?
+
+Not for "can I get from a to b?", because a union goes both ways. Use DFS or BFS there. To find a cycle in a directed graph, use DFS or a topological sort.
+
+### How do I get the size of the largest group?
+
+Use union by size and keep a running maximum. After each successful union, compare it with the size of the new leader's group.
+
+## What to practice next
+
+- [Number of Islands](/course/count-islands/walkthrough) has a union-find solution next to DFS and BFS, so you can compare all three on one problem.
+- [Graphs](/course/graphs) explains nodes, edges and connected groups from the start.
+- [The graph visualizer](/tools/graph-visualizer) lets you draw a graph and watch a search spread through one group.
+- [Graph problems](/topics/graphs) lists our other lessons and exercises on the subject.

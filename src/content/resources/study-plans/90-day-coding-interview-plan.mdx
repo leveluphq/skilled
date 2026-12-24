@@ -1,55 +1,249 @@
-Use ninety days to build a repeatable problem-solving process, review weak topics, and practice explaining a solution under time pressure. The schedule assumes about five focused sessions per week, with two days available for rest or catch-up. It is designed to fit around work: most weekday sessions take forty-five minutes, with one longer weekly review when your schedule permits.
+Three months is a comfortable amount of time to prepare for coding interviews while you work full time. This plan asks for five sessions a week: four of 45 minutes on weekdays and one of 90 minutes at the weekend. That's four and a half hours a week, with two full days off. Each session names the lesson or problem to do and the reason it's there. You should be able to write loops and functions already, but you don't need to know data structures yet.
 
-Choose one programming language for implementation. Use its [preparation guide](/interview-prep) and the corresponding language walkthroughs when checking your work. Switching languages every few days can turn an algorithm review into a syntax review. A second language belongs in the plan only when an actual interview requirement makes it necessary.
+## What the 90 days cover
 
-## Establish a baseline during days one through seven
+<table>
+  <thead><tr><th>Weeks</th><th>Topic</th><th>By the end you can</th></tr></thead>
+  <tbody>
+    <tr><td>1 to 3</td><td>Big O, arrays, hash maps, two pointers, sliding window</td><td>Turn two nested loops into one pass</td></tr>
+    <tr><td>4 to 6</td><td>Stacks, prefix sums, linked lists, binary search, sorting</td><td>Pick the structure that fits the question</td></tr>
+    <tr><td>7 to 9</td><td>Recursion, backtracking, trees, graphs</td><td>Search anything with branches</td></tr>
+    <tr><td>10 to 12</td><td>Heaps, tries, union-find, dynamic programming</td><td>Handle the topics people put off</td></tr>
+    <tr><td>13</td><td>Practice interviews</td><td>Solve a new problem out loud with a timer running</td></tr>
+  </tbody>
+</table>
 
-Attempt [Two Sum](/course/target-two-sum), [Reverse a Linked List](/course/reverse-a-linked-list), and [Valid Brackets](/course/valid-brackets) without opening their walkthroughs first. Record where each attempt stopped: understanding the contract, choosing a structure, writing the loop, handling a boundary, or explaining the cost. A failed attempt is useful evidence when it identifies a specific missing step.
+The days assume a Monday start, with Friday and Sunday off. Move them to suit your week, but keep the order. The linked problems are free here and have full solutions, and nearly all of them run in your browser. The others have their LeetCode number.
 
-Use the [problem-solving worksheet](/reference/interview-practice-worksheet) to write a small example, a baseline method, and a test before coding. Review the [complexity reference](/reference/data-structure-time-complexity) when an operation's actual cost is uncertain. Do not use total solved count as the only baseline; a memorized solution can conceal a weak explanation.
+## Month 1: arrays, strings and stacks
 
-At the end of the first week, select two weaknesses to address first. Keep the rest in a review list. Trying to fix every topic in parallel makes it difficult to tell which practice helped. The [study-plan builder](/tools/study-plan-builder) can provide a shorter sequence if the baseline shows that ninety calendar days will contain fewer sessions than expected.
+### Week 1: find out where you are
 
-## Build array and lookup fluency in weeks two and three
+<table>
+  <thead><tr><th>Day</th><th>Do this</th><th>Why</th><th>Time</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>Try [Two Sum](/course/target-two-sum/walkthrough) with a timer and no help (25 min), then write down where you got stuck (20 min)</td><td>You need a starting point. You'll do this one again on Day 90. It's fine if it goes badly.</td><td>45 min</td></tr>
+    <tr><td>2</td><td>Try [Valid Parentheses](/course/valid-brackets/walkthrough) the same way (25 min), then read its solution (20 min)</td><td>A second starting point, on a different idea.</td><td>45 min</td></tr>
+    <tr><td>3</td><td>[What Big O means](/course/big-o-time-and-space-complexity) (30 min), [complexity quiz](/tools/big-o-practice-problems) (15 min)</td><td>You'll say what every answer costs from here on.</td><td>45 min</td></tr>
+    <tr><td>4</td><td>[Arrays](/course/arrays) (25 min), Contains Duplicate (LeetCode 217) (20 min)</td><td>Learn what an array does quickly and slowly, then save time with a set.</td><td>45 min</td></tr>
+    <tr><td>6</td><td>[Two Sum](/course/target-two-sum/walkthrough) from an empty editor (30 min), [Best Time to Buy and Sell Stock](/course/best-time-to-buy-and-sell-stock/walkthrough) (35 min), [how to explain your solution](/guides/explain-your-interview-solution) (25 min)</td><td>You've read enough by now to solve both. Practice explaining from the start, and it won't feel strange later.</td><td>90 min</td></tr>
+  </tbody>
+</table>
 
-Work through [Age Sort](/course/age-sort), [Catch the Hacker](/course/catch-the-hacker), [Best Time to Buy and Sell Stock](/course/best-time-to-buy-and-sell-stock), and [Product Array](/course/product-array). Explain what the stored state means after a prefix of input. Identify whether the problem relies on bounded values, unique values, or a particular output ordering.
+### Week 2: hash maps
 
-Rotate a new problem with a delayed review of an earlier one. For each review, write the invariant before the code. If you need the walkthrough, read the smallest section that resolves the gap, close it, and rebuild the solution from the contract. Copying code into the editor and seeing green tests does not establish independent recall.
+<table>
+  <thead><tr><th>Day</th><th>Do this</th><th>Why</th><th>Time</th></tr></thead>
+  <tbody>
+    <tr><td>8</td><td>[Hash tables](/course/hash-tables) (25 min), Valid Anagram (LeetCode 242) (20 min)</td><td>How a lookup can be O(1), then your first letter counts.</td><td>45 min</td></tr>
+    <tr><td>9</td><td>[Most Frequent Element](/course/catch-the-hacker/walkthrough) (25 min), First Unique Character in a String (LeetCode 387) (20 min)</td><td>Two counting problems, until it's automatic.</td><td>45 min</td></tr>
+    <tr><td>10</td><td>[Group Anagrams](/course/group-permutations-of-palindromes/walkthrough) (45 min)</td><td>Choosing what to use as the key is the whole problem.</td><td>45 min</td></tr>
+    <tr><td>11</td><td>[Product of Array Except Self](/course/product-array/walkthrough) (45 min)</td><td>The slow answer is easy. Finding the repeated work isn't.</td><td>45 min</td></tr>
+    <tr><td>13</td><td>[Valid Sudoku](/course/valid-sudoku-board/walkthrough) (45 min), [Spiral Matrix](/course/walk-a-matrix/walkthrough) (45 min)</td><td>Two grids. One is about bookkeeping and the other is about edges.</td><td>90 min</td></tr>
+  </tbody>
+</table>
 
-Use one session to compare hash maps, counters, and sorted input. Explain why a set loses duplicate counts, why an index of zero is a valid lookup result, and why sorting stock prices destroys chronological order. Those distinctions connect several problems without requiring a new technique for each title.
+### Week 3: two pointers and sliding windows
 
-## Practice pointers and search in weeks four and five
+<table>
+  <thead><tr><th>Day</th><th>Do this</th><th>Why</th><th>Time</th></tr></thead>
+  <tbody>
+    <tr><td>15</td><td>[Two pointers](/patterns/two-pointers) (20 min), Valid Palindrome (LeetCode 125) (25 min)</td><td>Two indexes walking toward each other, in the plainest case.</td><td>45 min</td></tr>
+    <tr><td>16</td><td>Two Sum II - Input Array Is Sorted (LeetCode 167) (20 min), Container With Most Water (LeetCode 11) (25 min)</td><td>Say why each move is safe. That reason is what an interviewer listens for.</td><td>45 min</td></tr>
+    <tr><td>17</td><td>3Sum (LeetCode 15) (45 min)</td><td>Sorting plus the problem from yesterday. Skipping repeats is the hard part.</td><td>45 min</td></tr>
+    <tr><td>18</td><td>[Sliding window](/patterns/sliding-window) (20 min), Minimum Size Subarray Sum (LeetCode 209) (25 min)</td><td>Two edges that only move forward.</td><td>45 min</td></tr>
+    <tr><td>20</td><td>[Longest Substring Without Repeating Characters](/guides/longest-substring-without-repeating-characters) (45 min), redo two from your list (45 min)</td><td>The best-known window question, and your first long review.</td><td>90 min</td></tr>
+  </tbody>
+</table>
 
-Review linked-list reversal, then attempt [Mirror Delete](/course/mirror-delete) and [Combine Blockchains](/course/combine-blockchains). Draw pointers before mutating links. Check the returned head and define whether a solution consumes the original chains. Use the [pointer visualizer](/tools/linked-list-pointers) when a trace diverges from your implementation.
+### Week 4: stacks, queues and prefix sums
 
-For search, attempt [First Bad Version](/course/first-bad-version), [Shifted Search](/course/shifted-search), and [Sorted Matrix Search](/course/sorted-matrix-search). Write the candidate interval or rectangle before each update. Test the smallest nonempty input and an empty candidate set. Read the [binary-search pattern](/patterns/binary-search) when your bounds mix inclusive and exclusive conventions.
+<table>
+  <thead><tr><th>Day</th><th>Do this</th><th>Why</th><th>Time</th></tr></thead>
+  <tbody>
+    <tr><td>22</td><td>[Stacks](/course/stacks) (15 min), [Valid Parentheses](/course/valid-brackets/walkthrough) from an empty editor (30 min)</td><td>You read the solution on Day 2. See if you can write it now.</td><td>45 min</td></tr>
+    <tr><td>23</td><td>[Min Stack](/course/max-min-stack/walkthrough) (45 min)</td><td>Storing one more thing beside each value.</td><td>45 min</td></tr>
+    <tr><td>24</td><td>Evaluate Reverse Polish Notation (LeetCode 150) (25 min), Implement Queue using Stacks (LeetCode 232) (20 min)</td><td>A stack that calculates, then two stacks that act as a queue.</td><td>45 min</td></tr>
+    <tr><td>25</td><td>[Monotonic stack](/patterns/monotonic-stack) (20 min), Daily Temperatures (LeetCode 739) (25 min)</td><td>"The next larger one" always points here.</td><td>45 min</td></tr>
+    <tr><td>27</td><td>[Prefix sums](/patterns/prefix-sums) (20 min), Subarray Sum Equals K (LeetCode 560) (40 min), redo one from your list (30 min)</td><td>Running totals with a hash map, which work even with negative numbers.</td><td>90 min</td></tr>
+  </tbody>
+</table>
 
-Keep one session free for a missed day rather than pushing every missed task into tomorrow. A work schedule changes; the learning sequence can survive that change. Resume from the next uncompleted session, and preserve review intervals where possible instead of doubling the amount of new material.
+## Month 2: lists, searching, trees and graphs
 
-## Connect recursion, trees, and graphs in weeks six and seven
+### Week 5: linked lists
 
-Use [Sum Digits](/course/sum-digits) to separate recursive calls from returned values, then attempt [Generate All Permutations](/course/generate-all-permutations). Count the required output before claiming a fast algorithm. Move into [BST Validate](/course/binary-search-tree-validate), [Maximum Tree Depth](/course/binary-tree-max-depth), and [Closest Common Ancestor](/course/closest-common-ancestor-in-binary-tree).
+<table>
+  <thead><tr><th>Day</th><th>Do this</th><th>Why</th><th>Time</th></tr></thead>
+  <tbody>
+    <tr><td>29</td><td>[Linked lists](/course/linked-lists) (15 min), [Reverse Linked List](/course/reverse-a-linked-list/walkthrough) (30 min)</td><td>Draw the arrows on paper. Many of the others reuse this one.</td><td>45 min</td></tr>
+    <tr><td>30</td><td>[Merge Two Sorted Lists](/course/combine-blockchains/walkthrough) (25 min), Middle of the Linked List (LeetCode 876) (20 min)</td><td>A dummy node, then slow and fast pointers.</td><td>45 min</td></tr>
+    <tr><td>31</td><td>[Remove Nth Node From End of List](/course/mirror-delete/walkthrough) (45 min)</td><td>Two pointers a fixed distance apart, and the special case at the head.</td><td>45 min</td></tr>
+    <tr><td>32</td><td>Linked List Cycle (LeetCode 141) (20 min), Palindrome Linked List (LeetCode 234) (25 min)</td><td>The second joins three things you already know: middle, reverse, compare.</td><td>45 min</td></tr>
+    <tr><td>34</td><td>LRU Cache (LeetCode 146) (60 min), redo one from your list (30 min)</td><td>A hash map and a linked list working together. It's long, so it gets the weekend.</td><td>90 min</td></tr>
+  </tbody>
+</table>
 
-For every tree problem, specify the empty-tree convention and whether the answer is a value or an original node. A depth of zero can mean a singleton in an edge-counting contract. A fabricated node with the right value can still violate an identity-based ancestor contract.
+### Week 6: binary search and sorting
 
-Then attempt [Count Islands](/course/count-islands) and [Pilot a Rocket](/course/pilot-a-rocket). Compare depth-first component marking with breadth-first shortest routes. The [graph tool](/tools/graph-traversal) can expose discovery order and repeated visits. Include a cycle and an unreachable destination in your tests.
+<table>
+  <thead><tr><th>Day</th><th>Do this</th><th>Why</th><th>Time</th></tr></thead>
+  <tbody>
+    <tr><td>36</td><td>[Binary search](/course/searching-and-binary-search) (20 min), Binary Search (LeetCode 704) (25 min)</td><td>Write it until the edges stop being a guess.</td><td>45 min</td></tr>
+    <tr><td>37</td><td>[First Bad Version](/course/first-bad-version/walkthrough) (45 min)</td><td>Finding the first of something, which is the idea behind most binary search questions.</td><td>45 min</td></tr>
+    <tr><td>38</td><td>[Search in Rotated Sorted Array](/course/shifted-search/walkthrough) (45 min)</td><td>One half is always in order. Work out which.</td><td>45 min</td></tr>
+    <tr><td>39</td><td>[Sorting](/course/sorting) (25 min), [Counting Sort](/course/age-sort/walkthrough) (20 min)</td><td>Know merge sort and quicksort well enough to explain them, and when you can beat both.</td><td>45 min</td></tr>
+    <tr><td>41</td><td>[Merge Intervals](/course/interview-scheduler/walkthrough) (40 min), Koko Eating Bananas (LeetCode 875) (50 min)</td><td>Sort first, then binary search for an answer that isn't in any array.</td><td>90 min</td></tr>
+  </tbody>
+</table>
 
-## Learn dynamic-programming state in weeks eight and nine
+### Week 7: recursion and backtracking
 
-Attempt [Three Moves](/course/three-moves), [Vending Machine](/course/vending-machine), [Steal Packages](/course/steal-packages), and [Robot Maze](/course/robot-maze). Define one state in a complete sentence. Identify its dependencies, its base cases, and whether it stores a count, a minimum, a maximum, or a Boolean.
+<table>
+  <thead><tr><th>Day</th><th>Do this</th><th>Why</th><th>Time</th></tr></thead>
+  <tbody>
+    <tr><td>43</td><td>[Recursion](/course/recursion) (25 min), [Sum of Digits](/course/sum-digits/walkthrough) (20 min)</td><td>Everything in the next three weeks uses it.</td><td>45 min</td></tr>
+    <tr><td>44</td><td>[Backtracking](/patterns/backtracking) (20 min), Subsets (LeetCode 78) (25 min)</td><td>Take it or leave it, for every item.</td><td>45 min</td></tr>
+    <tr><td>45</td><td>[Permutations](/course/generate-all-permutations/walkthrough) (45 min)</td><td>Choose, go deeper, undo. Watch for saving the same list twice.</td><td>45 min</td></tr>
+    <tr><td>46</td><td>Combination Sum (LeetCode 39) (45 min)</td><td>The same steps, with a rule that stops you listing an answer twice.</td><td>45 min</td></tr>
+    <tr><td>48</td><td>Word Search (LeetCode 79) (45 min), a [practice interview](/tools/mock-coding-interview) on Product of Array Except Self (45 min)</td><td>Backtracking on a grid, then your halfway check. You solved that one on Day 11, so use it to practice the talking.</td><td>90 min</td></tr>
+  </tbody>
+</table>
 
-Use the [dynamic-programming visualizer](/tools/dynamic-programming) to compare repeated recursive work with memoized or bottom-up evaluation. Explain why false must be distinct from unknown in a maze memo, why unreachable coin amounts need a safe sentinel, and why zero positions have one empty move sequence in a counting problem.
+### Week 8: trees
 
-Only compress a table into rolling state after you can explain the full dependency relation. Rolling variables reduce storage but can hide an incorrect update order. Keep an independent small-input oracle or hand enumeration for cases where a plausible-looking recurrence gives the wrong answer.
+<table>
+  <thead><tr><th>Day</th><th>Do this</th><th>Why</th><th>Time</th></tr></thead>
+  <tbody>
+    <tr><td>50</td><td>[Trees](/course/trees) (20 min), [Maximum Depth of Binary Tree](/course/binary-tree-max-depth/walkthrough) (25 min)</td><td>Each node asks its children and adds one.</td><td>45 min</td></tr>
+    <tr><td>51</td><td>Invert Binary Tree (LeetCode 226) (20 min), Same Tree (LeetCode 100) (25 min)</td><td>Two short ones, so the empty tree case becomes a habit.</td><td>45 min</td></tr>
+    <tr><td>52</td><td>Binary Tree Level Order Traversal (LeetCode 102) (45 min)</td><td>The other way to walk a tree. Several later questions change one line of this.</td><td>45 min</td></tr>
+    <tr><td>53</td><td>Diameter of Binary Tree (LeetCode 543) (45 min)</td><td>Return one thing and record another, which is how the harder ones work.</td><td>45 min</td></tr>
+    <tr><td>55</td><td>[Validate Binary Search Tree](/course/binary-search-tree-validate/walkthrough) (40 min), [Lowest Common Ancestor of a Binary Tree](/course/closest-common-ancestor-in-binary-tree/walkthrough) (50 min)</td><td>The two tree questions in this plan that catch the most mistakes.</td><td>90 min</td></tr>
+  </tbody>
+</table>
 
-## Rehearse and specialize in weeks ten through twelve
+### Week 9: graphs
 
-Use the [interview rehearsal tool](/tools/interview-rehearsal) for timed attempts and the [review rubric](/reference/mock-interview-rubric) afterward. Practice clarifying the contract aloud, proposing a baseline, explaining an improvement, and testing a boundary. Record the point where time was lost rather than treating every incomplete attempt as the same failure.
+<table>
+  <thead><tr><th>Day</th><th>Do this</th><th>Why</th><th>Time</th></tr></thead>
+  <tbody>
+    <tr><td>57</td><td>[Graphs](/course/graphs) (25 min), Flood Fill (LeetCode 733) (20 min)</td><td>The words you need, then the smallest possible grid search.</td><td>45 min</td></tr>
+    <tr><td>58</td><td>[Number of Islands](/course/count-islands/walkthrough) (45 min)</td><td>Yesterday's search inside a loop. Write it with DFS and then with BFS.</td><td>45 min</td></tr>
+    <tr><td>59</td><td>[Shortest Path in an Unweighted Graph](/course/pilot-a-rocket/walkthrough) (45 min)</td><td>The fewest steps means BFS. This one also asks for the route.</td><td>45 min</td></tr>
+    <tr><td>60</td><td>Clone Graph (LeetCode 133) (45 min)</td><td>A graph with loops, so a map has to remember what you've copied.</td><td>45 min</td></tr>
+    <tr><td>62</td><td>Rotting Oranges (LeetCode 994) (40 min), Course Schedule (LeetCode 207) (50 min)</td><td>BFS from many starting points, then putting things in order.</td><td>90 min</td></tr>
+  </tbody>
+</table>
 
-For frontend interviews, add debounce, throttle, promise behavior, [autocomplete](/guides/frontend-autocomplete-design), and the [accessible component lab](/tools/accessible-components). For algorithm-heavy interviews, rotate unfamiliar input variations through the same patterns. Specialization should reflect the interview format you have confirmed, not unsupported claims about a particular employer's question list.
+## Month 3: the topics people put off, then practice
 
-## Use the final days for evidence and recovery
+### Week 10: heaps, tries and union-find
 
-Repeat the original baseline problems after enough delay that you must reason again. Compare the clarity of your contract, invariant, tests, and complexity explanation. Use [spaced review](/tools/spaced-review) for concepts that still require prompting, and keep the final sessions lighter if fatigue is making your explanations worse.
+<table>
+  <thead><tr><th>Day</th><th>Do this</th><th>Why</th><th>Time</th></tr></thead>
+  <tbody>
+    <tr><td>64</td><td>[Heaps](/patterns/heaps-and-priority-queues) (20 min), Kth Largest Element in an Array (LeetCode 215) (25 min)</td><td>Keep the `k` best without sorting everything.</td><td>45 min</td></tr>
+    <tr><td>65</td><td>Top K Frequent Elements (LeetCode 347) (45 min)</td><td>A hash map from Week 2 with this week's heap.</td><td>45 min</td></tr>
+    <tr><td>66</td><td>[Tries](/patterns/tries) (20 min), Implement Trie (Prefix Tree) (LeetCode 208) (25 min)</td><td>A tree of letters. It's short once you've seen it, and hard to invent on the spot.</td><td>45 min</td></tr>
+    <tr><td>67</td><td>[Union-find](/patterns/union-find) (20 min), Number of Provinces (LeetCode 547) (25 min)</td><td>Solve it with DFS too, and compare the two.</td><td>45 min</td></tr>
+    <tr><td>69</td><td>Merge k Sorted Lists (LeetCode 23) (50 min), redo one from your list (40 min)</td><td>Your first hard problem. It's a merge from Week 5 with a heap.</td><td>90 min</td></tr>
+  </tbody>
+</table>
 
-The plan is a schedule for practice, not a guarantee of an offer. If a topic remains weak, identify its next concrete exercise and carry that review forward. If an interview moves earlier, use the [seven-day review](/study-plans/7-day-coding-interview-review) to prioritize consolidation instead of trying to compress every remaining new topic into a few nights.
+### Week 11: dynamic programming, one number at a time
+
+<table>
+  <thead><tr><th>Day</th><th>Do this</th><th>Why</th><th>Time</th></tr></thead>
+  <tbody>
+    <tr><td>71</td><td>[Memoization](/course/memoization) (25 min), [Climbing Stairs](/course/three-moves/walkthrough) (20 min)</td><td>Recursion that remembers. Write the slow version first.</td><td>45 min</td></tr>
+    <tr><td>72</td><td>[House Robber](/course/steal-packages/walkthrough) (45 min)</td><td>Take it or skip it. Write it with recursion, then as a table.</td><td>45 min</td></tr>
+    <tr><td>73</td><td>[Coin Change](/course/vending-machine/walkthrough) (45 min)</td><td>A case where grabbing the biggest coin is wrong.</td><td>45 min</td></tr>
+    <tr><td>74</td><td>Unique Paths (LeetCode 62) (20 min), [Robot in a Grid](/course/robot-maze/walkthrough) (25 min)</td><td>The same idea on a grid.</td><td>45 min</td></tr>
+    <tr><td>76</td><td>Longest Increasing Subsequence (LeetCode 300) (45 min), redo Coin Change and House Robber (45 min)</td><td>Looking back at every earlier answer. The redos matter most this week, because this topic fades quickly.</td><td>90 min</td></tr>
+  </tbody>
+</table>
+
+### Week 12: harder dynamic programming and your weak spots
+
+<table>
+  <thead><tr><th>Day</th><th>Do this</th><th>Why</th><th>Time</th></tr></thead>
+  <tbody>
+    <tr><td>78</td><td>Word Break (LeetCode 139) (45 min)</td><td>True or false for each position, with a word filling the gap.</td><td>45 min</td></tr>
+    <tr><td>79</td><td>Longest Common Subsequence (LeetCode 1143) (45 min)</td><td>Two words and a table. Edit distance is this with another rule.</td><td>45 min</td></tr>
+    <tr><td>80</td><td>The problem you've failed most often (45 min)</td><td>It's on your list. Do it from an empty editor.</td><td>45 min</td></tr>
+    <tr><td>81</td><td>The topic you like least: one new medium problem from its [topic list](/topics) (45 min)</td><td>It's tempting to practice what you're good at.</td><td>45 min</td></tr>
+    <tr><td>83</td><td>A practice interview with a problem you haven't seen (45 min), review it with the [rubric](/reference/mock-interview-rubric) (45 min)</td><td>Ask a friend to choose it and to listen. Explaining to a person is harder than explaining to a wall.</td><td>90 min</td></tr>
+  </tbody>
+</table>
+
+### Week 13: practice interviews
+
+<table>
+  <thead><tr><th>Day</th><th>Do this</th><th>Why</th><th>Time</th></tr></thead>
+  <tbody>
+    <tr><td>85</td><td>A practice interview, medium, with a timer (45 min)</td><td>Talk the whole time, including when you're stuck.</td><td>45 min</td></tr>
+    <tr><td>86</td><td>Redo three short ones: [Reverse Linked List](/course/reverse-a-linked-list/walkthrough), [First Bad Version](/course/first-bad-version/walkthrough) and [Maximum Depth of Binary Tree](/course/binary-tree-max-depth/walkthrough) (45 min)</td><td>These should feel easy. If one doesn't, you've found tomorrow's work.</td><td>45 min</td></tr>
+    <tr><td>87</td><td>A practice interview on a tree or graph problem (45 min)</td><td>They're long enough to test your timing.</td><td>45 min</td></tr>
+    <tr><td>88</td><td>The cheat sheet for [your language](/interview-prep) (25 min), the [Big O cheat sheet](/reference/big-o-cheat-sheet) (20 min)</td><td>Small gaps, like how to sort by two things, are quick to fix now.</td><td>45 min</td></tr>
+    <tr><td>90</td><td>[Two Sum](/course/target-two-sum/walkthrough) and [Valid Parentheses](/course/valid-brackets/walkthrough) with a timer, out loud (50 min), read your notes and choose what to keep working on (40 min)</td><td>The same two as Days 1 and 2. Compare them with what you wrote then.</td><td>90 min</td></tr>
+  </tbody>
+</table>
+
+## How to run a 45-minute session
+
+- **5 minutes:** redo the main step of the last problem on paper, from memory.
+- **5 minutes:** read the new problem and work a small example by hand.
+- **20 minutes:** solve it. If you're stuck for more than 10 of those with nothing to try, read the first part of the solution and carry on.
+- **10 minutes:** test it on an empty input, one item, and repeats. Say the time and space.
+- **5 minutes:** read the full solution and write one line about what stopped you.
+
+Where a session starts with a lesson, take the reading time off the top and keep the rest in the same order.
+
+## Remembering things for three months
+
+In a plan this long, the risk is forgetting Week 2 by Week 10. So keep a list of every problem that beat you, with a date to try it again: two days later, a week later, then a month later. The weekend redos come from that list. The [flashcards](/tools/leetcode-flashcards) do the same for ideas, and take five minutes on a train.
+
+If you've written a problem from an empty editor twice, on different days, take it off.
+
+## Keeping it going with a full-time job
+
+- **Pick a time and protect it.** Before work suits many people, because nothing has gone wrong with the day yet.
+- **Make the smallest session count.** On a bad day, do 15 minutes: one easy redo. It keeps the habit alive.
+- **Don't double up.** If you miss a session, use a day off or skip its second problem.
+- **If you miss a whole week, carry on from where you stopped.** Move the end date. Don't jump ahead, since the later weeks use the earlier ones.
+- **Start applying around Week 9.** It can take weeks to get from an application to an interview, so don't wait for Day 90. Put the companies you care about most later.
+
+## If your interviews aren't only algorithms
+
+- **Frontend:** use the weekday sessions of Weeks 10 and 12 for [JavaScript coding questions](/topics/javascript), starting with [debounce](/course/debounce) and [`Promise.all`](/guides/implement-promise-all). Keep the dynamic programming in Week 11 light.
+- **System design:** from Week 9, give every second weekend session to it. [A URL shortener](/guides/url-shortener-system-design) is a good first one.
+- **Questions about your work:** write down two projects and practice telling them. [How to explain a project](/guides/how-to-explain-a-project-in-an-interview) has a worked example.
+
+## Questions people ask
+
+### Is 3 months enough to prepare for coding interviews?
+
+Yes, if you can already write code. Four and a half hours a week for 13 weeks comes to about 58 hours, which is enough to learn each main pattern and come back to it. If you're still learning to program, spend some months on that first, then start.
+
+### How many problems will I have done?
+
+This plan uses 66, not counting redos. Some people do hundreds. A smaller number that you understand and have repeated helps you more on a new problem, because there you need a pattern you know, and the exact question may be one you've never seen.
+
+### Can I finish faster?
+
+Yes. If a week feels easy, do its weekend session and move on. If you have 30 days, use the [30-day plan](/study-plans/30-day-coding-interview-plan). It keeps the core of this one and drops the rest.
+
+### What if I get an interview before I finish?
+
+Switch to the [7-day plan](/study-plans/7-day-coding-interview-review) for the last week before it. Then come back here and carry on.
+
+### Do I need to do hard problems?
+
+This plan has one, Merge k Sorted Lists. Do more only if you know the company asks them, and only once the medium ones feel steady.
+
+## What to do next
+
+- Set a timer for 25 minutes and try [Two Sum](/course/target-two-sum/walkthrough). That's Day 1.
+- [The plan builder](/tools/coding-interview-study-plan-generator) turns your own free days and minutes into a checklist.
+- [The interview worksheet](/reference/coding-interview-cheat-sheet) is one page to print and keep beside you.

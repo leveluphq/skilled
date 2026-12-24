@@ -1,71 +1,166 @@
-Review a coding attempt using observable evidence: the contract the candidate clarified, the invariant they explained, the tests they chose, and the corrections they made. This rubric supports solo practice or a partner session. It does not predict a hiring outcome or translate into a company's interview score.
+Score a mock coding interview from 1 to 4 in five areas: understanding the problem, problem solving, code, testing and communication. Write down one thing you saw or heard as the reason for each score. The rubric, questions to ask, a 45-minute plan and a printable score sheet are all below.
 
-Use three review states for each dimension: demonstrated, partial, and not yet observed. Record a concrete example before choosing a state. If a task never required a particular skill, mark that dimension unobserved instead of treating the absence as failure. The goal is a specific next practice task.
-
-## Clarification and contract handling
-
-Look for questions that change the implementation. Did the candidate establish whether an answer must contain all matching pairs or one pair? Did they confirm the meaning of empty input, duplicates, missing results, mutation, identity, and numeric or text bounds when those details mattered?
-
-Demonstrated clarification includes a short restatement of the agreed contract and an example consistent with it. Partial clarification may identify some constraints while silently importing a different familiar problem's output. Unobserved clarification means the session provided no evidence, perhaps because the problem was already fully specified and no restatement occurred.
-
-Record the exact ambiguity and its consequence. “Good communication” is too broad to guide practice. “Asked whether edges were weighted before selecting BFS” identifies an action and the algorithmic reason for it. A partner should answer consistently with the chosen task rather than inventing new constraints during grading.
-
-## Correctness and invariant reasoning
-
-Check whether the approach solves the agreed task and whether the candidate can explain why. A working sample is useful but insufficient. Ask what remains true before each iteration, why every update preserves it, and why termination gives the required result.
-
-For a valid-brackets scan, the stack should contain unmatched opening delimiters in order. For a strict BST, inherited lower and upper bounds must apply to every descendant. For product except self, the current position must be excluded from both accumulated segments. These statements are concrete enough to test against a trace.
-
-Distinguish an implementation bug from a broken approach. A missing boundary update in a sound binary-search argument needs different practice from an argument that discards valid candidates. Record how the candidate discovered and corrected the issue. A correction with an explained failing case is valuable evidence of debugging skill.
-
-## Approach selection and tradeoffs
-
-Look for a direct baseline, an identified cost, and a reason the improved method removes repeated work or stores useful information. The candidate does not need to recite every possible alternative. They should explain the choice that matters for this contract.
-
-A complement map trades additional storage for expected linear pair lookup. A two-pointer scan may need sorted input and can lose original-index meaning if sorting is introduced carelessly. A heap maintains a useful frontier order but is unnecessary when FIFO order already establishes shortest unweighted paths.
-
-Mark tradeoff reasoning partial when the chosen method works but depends on an unstated assumption. Ask one follow-up that changes that assumption: weighted edges, repeated values, streaming input, or an input-preservation rule. Observe whether the candidate can explain which part of the earlier reasoning changes.
-
-## Testing and debugging
-
-A useful test has an expected answer and a purpose. Look for ordinary examples, contract boundaries, and cases tied to plausible mistakes. A candidate should be able to say why an all-false predicate, a self-loop, a zero index, or an invalid deep BST descendant challenges their implementation.
-
-Check whether they inspect side effects as well as the return value. Did an input-preserving helper leave the original collection unchanged? Did a returned node come from the original structure when identity was required? Did output normalization preserve required duplicates?
-
-When a test fails, observe the debugging process. Tracing the state that violates an invariant is stronger evidence than changing several unrelated lines until the sample passes. The [edge-case practice](/tools/edge-case-practice) and [worksheet](/reference/interview-practice-worksheet) provide concrete prompts for a follow-up session.
-
-## Complexity and resource accounting
-
-Ask for input variables, dominant operations, and peak retained state. For graph traversal, a V-only claim can omit edge scans. For recursion, a logarithmic space claim can silently assume balance. For generated permutations, the required output can dominate both time and storage.
-
-Demonstrated analysis derives a bound from the implementation. It includes preprocessing, collection-operation costs, and a clear output-space convention. Partial analysis may name a familiar bound without connecting it to the loops or state. A correct bound reached through a mistaken explanation still deserves a follow-up.
-
-Use one changed input family to test the reasoning. A sorted array reveals early exit in bubble sort but does not remove selection sort's suffix scans. A skewed tree exposes worst-case recursion depth. The [sorting comparison](/tools/sorting-comparison) and [complexity practice](/tools/complexity-practice) make those distinctions inspectable.
-
-## Communication during the attempt
-
-Assess whether another person could follow the plan, the uncertainty, and the correction. Useful communication includes naming the retained state, explaining an invariant before coding, tracing a small example, and announcing a change in approach with a reason.
-
-Do not grade speaking style, accent, speed, or confidence as substitutes for technical evidence. A quiet candidate may provide clear written reasoning. A fluent explanation can still hide an incorrect contract. Agree on an accessible format for the practice session and review the reasoning expressed through it.
-
-A partner can ask “what does this map contain before the lookup?” or “which candidates did that boundary update discard?” Those questions probe a decision already present in the solution. Avoid rescuing the candidate by supplying the full algorithm and later treating the result as independently demonstrated.
-
-## Record a review that leads to another attempt
-
-Use the following table after the session. Quote a line, describe a test, or identify a trace step in the evidence column. Select one or two follow-ups rather than scheduling an unfocused rewrite of the whole curriculum.
+## Scoring rubric
 
 <table>
-<thead><tr><th scope="col">Dimension</th><th scope="col">Demonstrated, partial, or unobserved</th><th scope="col">Evidence</th><th scope="col">Next action</th></tr></thead>
-<tbody>
-<tr><td>Contract</td><td></td><td></td><td></td></tr>
-<tr><td>Correctness</td><td></td><td></td><td></td></tr>
-<tr><td>Approach and tradeoffs</td><td></td><td></td><td></td></tr>
-<tr><td>Testing and debugging</td><td></td><td></td><td></td></tr>
-<tr><td>Complexity</td><td></td><td></td><td></td></tr>
-<tr><td>Communication</td><td></td><td></td><td></td></tr>
-</tbody>
+  <thead><tr><th scope="col">Area</th><th scope="col">1: Not yet</th><th scope="col">2: Getting there</th><th scope="col">3: Good</th><th scope="col">4: Strong</th></tr></thead>
+  <tbody>
+    <tr><td>Understanding the problem</td><td>Starts coding without asking anything, or solves a different problem</td><td>Asks a question or two, but misses one that changes the answer</td><td>Restates the problem, asks about empty input, limits and missing answers, and gives an example</td><td>All of that, and spots something unclear in the question that you hadn't planned to mention</td></tr>
+    <tr><td>Problem solving</td><td>Has no working plan, even with hints</td><td>Reaches a slow solution, or needs a big hint for the better one</td><td>Explains the slow solution, then finds a better one with a small hint at most</td><td>Compares two good approaches, says why one fits, and gets there without hints</td></tr>
+    <tr><td>Code</td><td>Doesn't finish, or the code doesn't match the plan</td><td>Mostly works, with bugs or parts that are hard to follow</td><td>Works, with clear names and at most a small slip</td><td>Clean the first time, with sensible helper functions and good use of the language</td></tr>
+    <tr><td>Testing</td><td>Says "done" without running through anything</td><td>Checks only the example from the question, or needs to be told to test</td><td>Traces an example line by line and tries edge cases</td><td>Picks the cases most likely to break this code, and fixes any bug calmly</td></tr>
+    <tr><td>Communication</td><td>Silent, or impossible to follow</td><td>Explains when asked</td><td>Says what they're doing and why, and listens to hints</td><td>You always know where they are, what comes next and what worries them</td></tr>
+  </tbody>
 </table>
 
-For example, a missed ancestor bound suggests rebuilding a BST validator and testing a descendant that violates the root. A queue implementation with repeated front shifts suggests writing a head-index queue and testing a wide frontier. Set a later retry date and define what improvement would look like.
+Time and space complexity counts under problem solving. A 3 or 4 there needs the right cost, with a reason.
 
-The [interview rehearsal](/tools/interview-rehearsal) provides a timer, notes, and a downloadable version of its self-review checklist. Use the same rubric on a later attempt to compare specific evidence. Avoid converting the checkboxes into an unsupported pass threshold; the value is the link between an observed gap and the next exercise.
+There are 20 points. Compare the total with your own earlier mocks, and don't read it as a pass mark. Companies use their own forms and may weigh the areas differently. The areas themselves are common ground: the [Tech Interview Handbook](https://www.techinterviewhandbook.org/coding-interview-rubrics/), for example, describes communication, problem solving, technical skill and testing.
+
+## How to score fairly
+
+- Write what happened, then pick the number. "Asked if the list could be empty" is a reason. "Seemed confident" isn't.
+- Score each area by itself. Someone can explain beautifully and still have a bug.
+- Leave an area blank if the problem never tested it.
+- Don't mark down an accent, nerves or a quiet voice. Ask yourself whether you could follow the thinking.
+- A bug that the candidate finds and fixes costs very little. A bug you have to point out costs more.
+
+Hints matter, so agree on what they cost before you start:
+
+<table>
+  <thead><tr><th scope="col">Hint</th><th scope="col">Example</th><th scope="col">Effect on problem solving</th></tr></thead>
+  <tbody>
+    <tr><td>A nudge</td><td>"What work are you repeating?"</td><td>None</td></tr>
+    <tr><td>A direction</td><td>"Would sorting help?"</td><td>No higher than 3</td></tr>
+    <tr><td>The idea</td><td>"Try keeping a map from value to position"</td><td>No higher than 2</td></tr>
+    <tr><td>The solution</td><td>You explain the algorithm</td><td>1</td></tr>
+  </tbody>
+</table>
+
+## A 45-minute mock interview
+
+<table>
+  <thead><tr><th scope="col">Minutes</th><th scope="col">Candidate</th><th scope="col">Interviewer</th></tr></thead>
+  <tbody>
+    <tr><td>0 to 5</td><td>Reads the problem, asks questions, gives an example</td><td>Answer only what's asked. Don't volunteer the edge cases</td></tr>
+    <tr><td>5 to 15</td><td>Describes a slow solution, then a better one with its cost</td><td>Ask "why does that work?" once. Give a nudge after two or three minutes of no progress</td></tr>
+    <tr><td>15 to 32</td><td>Codes and talks</td><td>Stay quiet unless they're lost. Take notes with the time next to them</td></tr>
+    <tr><td>32 to 38</td><td>Traces an example and tries edge cases</td><td>Ask "how would you check this?" only if they stop</td></tr>
+    <tr><td>38 to 45</td><td>Gives time and space, answers a follow-up</td><td>Ask one follow-up from the list below</td></tr>
+  </tbody>
+</table>
+
+Then take 10 more minutes for feedback. Let the candidate go first with what went well and what they'd change. Give one thing to keep and one thing to work on, each with an example from your notes.
+
+Use a plain editor with autocomplete off, or whatever the real interview will use. Share the screen or a document, so the interviewer watches the code being written.
+
+## Mock interview questions, with follow-ups
+
+Pick one problem the candidate hasn't seen. Read our solution before the session so that you can give good hints.
+
+<table>
+  <thead><tr><th scope="col">Problem</th><th scope="col">Level</th><th scope="col">What it tests</th><th scope="col">Follow-up to ask</th></tr></thead>
+  <tbody>
+    <tr><td>[Valid Parentheses](/course/valid-brackets/walkthrough) (LeetCode 20)</td><td>Warm-up</td><td>Choosing a stack, and empty-stack checks</td><td>Return the position of the first bad bracket</td></tr>
+    <tr><td>[Best Time to Buy and Sell Stock](/course/best-time-to-buy-and-sell-stock/walkthrough) (121)</td><td>Warm-up</td><td>Getting from every pair to one pass</td><td>You can trade as often as you like</td></tr>
+    <tr><td>[Reverse Linked List](/course/reverse-a-linked-list/walkthrough) (206)</td><td>Warm-up</td><td>Moving pointers in the right order</td><td>Reverse only positions 2 to 4</td></tr>
+    <tr><td>[Two Sum](/course/target-two-sum/walkthrough) (like 1)</td><td>Warm-up</td><td>Hash map, and what to store in it</td><td>The list is sorted and you can't use extra memory</td></tr>
+    <tr><td>[Merge Intervals](/course/interview-scheduler/walkthrough) (56)</td><td>Medium</td><td>Sorting first, and the overlap check</td><td>Add one new meeting to a list that's already merged</td></tr>
+    <tr><td>[Group Anagrams](/course/group-permutations-of-palindromes/walkthrough) (like 49)</td><td>Medium</td><td>Finding a good map key</td><td>The words are very long. Can you avoid sorting them?</td></tr>
+    <tr><td>[Number of Islands](/course/count-islands/walkthrough) (200)</td><td>Medium</td><td>Seeing a grid as a graph</td><td>The grid is too large for recursion</td></tr>
+    <tr><td>[Search in Rotated Sorted Array](/course/shifted-search/walkthrough) (33)</td><td>Medium</td><td>Careful boundaries</td><td>The list can contain repeats</td></tr>
+    <tr><td>[Coin Change](/course/vending-machine/walkthrough) (322)</td><td>Medium</td><td>Why greedy fails, then dynamic programming</td><td>Count the ways to make the amount</td></tr>
+    <tr><td>[Lowest Common Ancestor](/course/closest-common-ancestor-in-binary-tree/walkthrough) (236)</td><td>Medium</td><td>Recursion that returns something useful</td><td>The tree is a binary search tree</td></tr>
+  </tbody>
+</table>
+
+The course's versions of Two Sum and Group Anagrams differ a little from LeetCode's, so agree on which one you're using.
+
+## What to say as the interviewer
+
+- To open: "Here's the problem. Take a minute to read it, and ask me anything you like."
+- When they go quiet: "What are you thinking about?"
+- When the plan is wrong: "Can you run that on this example?" Pick an example that breaks it, and let them find out.
+- When they ask "is this right?": "How could you check?"
+- When time runs short: "Tell me how you'd finish it."
+
+Try not to rescue them. A pause that feels long to you is often the moment they work it out.
+
+## Printable score sheet
+
+**Candidate and date:** <span className="worksheet-line" aria-hidden="true"></span>
+
+**Problem and language:** <span className="worksheet-line" aria-hidden="true"></span>
+
+<table>
+  <thead><tr><th scope="col">Area</th><th scope="col">Score, 1 to 4</th><th scope="col">What I saw or heard</th></tr></thead>
+  <tbody>
+    <tr><td>Understanding the problem</td><td></td><td></td></tr>
+    <tr><td>Problem solving</td><td></td><td></td></tr>
+    <tr><td>Code</td><td></td><td></td></tr>
+    <tr><td>Testing</td><td></td><td></td></tr>
+    <tr><td>Communication</td><td></td><td></td></tr>
+    <tr><td>Total out of 20</td><td></td><td></td></tr>
+  </tbody>
+</table>
+
+**Hints given, with the time:** <span className="worksheet-line" aria-hidden="true"></span>
+
+**One thing to keep doing:** <span className="worksheet-line" aria-hidden="true"></span>
+
+**One thing to practice before the next mock:** <span className="worksheet-line" aria-hidden="true"></span>
+
+## An example, filled in
+
+A made-up session on Merge Intervals, to show how short the notes can be:
+
+<table>
+  <thead><tr><th scope="col">Area</th><th scope="col">Score</th><th scope="col">What I saw or heard</th></tr></thead>
+  <tbody>
+    <tr><td>Understanding the problem</td><td>3</td><td>Restated it, and asked whether <code>{"[1, 3]"}</code> and <code>{"[3, 5]"}</code> overlap. Didn't ask if the input is sorted</td></tr>
+    <tr><td>Problem solving</td><td>3</td><td>Said comparing every pair is O(n²). Sorted by start after I asked "would an order help?". Gave O(n log n)</td></tr>
+    <tr><td>Code</td><td>3</td><td>Worked, with clear names. Forgot to add the last interval, then found it</td></tr>
+    <tr><td>Testing</td><td>2</td><td>Ran only my example. I had to ask for an edge case</td></tr>
+    <tr><td>Communication</td><td>4</td><td>I never had to ask what they were doing</td></tr>
+    <tr><td>Total</td><td>15</td><td>Practice next: write three edge cases before saying "done"</td></tr>
+  </tbody>
+</table>
+
+## What to practice after a low score
+
+<table>
+  <thead><tr><th scope="col">Low score in</th><th scope="col">Do this before the next mock</th></tr></thead>
+  <tbody>
+    <tr><td>Understanding the problem</td><td>For five problems, write only the questions, one example and the expected answer. Don't solve them</td></tr>
+    <tr><td>Problem solving</td><td>Take the [pattern quiz](/tools/leetcode-patterns-quiz), and say the slow solution out loud before every problem</td></tr>
+    <tr><td>Code</td><td>Solve problems you already know again in a plain editor, until they run the first time</td></tr>
+    <tr><td>Testing</td><td>Use [edge case practice](/tools/find-the-bug) and the [edge case checklist](/guides/coding-interview-edge-cases)</td></tr>
+    <tr><td>Communication</td><td>Record yourself explaining one solution, then compare it with [this example script](/guides/explain-your-interview-solution)</td></tr>
+  </tbody>
+</table>
+
+## Questions people ask
+
+### How do I do a mock interview by myself?
+
+Set a timer for 45 minutes, pick a problem you haven't seen, and talk out loud as if someone were there. Record it. Score yourself from the recording the next day, because you'll hear the silences and skipped steps that you don't notice while coding. Our [interview rehearsal](/tools/mock-coding-interview) gives you the timer and prompts.
+
+### What do interviewers look for in a coding interview?
+
+They want to know whether you can turn a vague question into a clear one, find a reasonable approach, write code that works, check it, and explain yourself on the way. The final code is one part of that. A nearly finished solution with clear thinking can score better than a finished one that nobody could follow.
+
+### Can I pass without finding the best solution?
+
+It depends on the company and the interviewer, so nobody can promise it. In this rubric, a working slow solution that's well explained and well tested can still score 3 in every area except problem solving. Get something correct first, then improve it.
+
+### How many mock interviews should I do?
+
+Do one early to find your weak area, then one after each week or two of practice. When two in a row turn up nothing new to fix, more mocks won't teach you much. Go back to solving problems in the area where you score lowest.
+
+### What if my partner isn't an engineer?
+
+They can still score communication and understanding. Give them the 45-minute table and the "what to say" list, and ask them to stop you whenever they lose the thread. Check the code yourself afterwards against the written solution.
+
+## What to do next
+
+Book a session, print the score sheet, and choose a problem from the table above. To prepare, read the steps in the [coding interview cheat sheet](/reference/coding-interview-cheat-sheet). If your interview is a week away, follow the [7-day plan](/study-plans/7-day-coding-interview-review).

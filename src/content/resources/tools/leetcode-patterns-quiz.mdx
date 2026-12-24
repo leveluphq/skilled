@@ -1,0 +1,74 @@
+Read a short problem and choose the pattern that solves it. After you answer, you see which words gave it away, why your choice doesn't fit if it was a different one, and which LeetCode problem it is. There are 42 problems. Start with all topics and try to name the pattern before you look at the four choices.
+
+## Why practice only the pattern
+
+In an interview nobody tells you that a problem is a sliding window. You have to see it. That's hard to practice on a list of problems sorted by topic, because the topic gives the answer away before you start.
+
+Here the problems have no titles, and all the topics are mixed when you choose **All topics**. You also don't write any code, so you can go through ten of them in the time it takes to solve one. When you miss a problem, solve it properly afterwards.
+
+## LeetCode patterns and the words that point to them
+
+<table>
+  <thead><tr><th>What the problem says</th><th>Pattern to try</th></tr></thead>
+  <tbody>
+    <tr><td>The array is sorted, and you need a pair</td><td><a href="/patterns/two-pointers">Two pointers</a></td></tr>
+    <tr><td>The longest or shortest part in a row that follows a rule</td><td><a href="/patterns/sliding-window">Sliding window</a></td></tr>
+    <tr><td>Sums between two positions, or runs that add up to k</td><td><a href="/patterns/prefix-sums">Prefix sums</a></td></tr>
+    <tr><td>O(log n), or the smallest value that is enough</td><td><a href="/patterns/binary-search">Binary search</a></td></tr>
+    <tr><td>The k largest, or the next smallest again and again</td><td><a href="/patterns/heaps-and-priority-queues">Heap</a></td></tr>
+    <tr><td>The next larger or smaller item for every item</td><td><a href="/patterns/monotonic-stack">Monotonic stack</a></td></tr>
+    <tr><td>The fewest steps, when all steps cost the same</td><td><a href="/guides/bfs-vs-dfs">BFS</a></td></tr>
+    <tr><td>Connections are added, and you ask what is connected</td><td><a href="/patterns/union-find">Union-find</a></td></tr>
+    <tr><td>Words that start with certain letters</td><td><a href="/patterns/tries">Trie</a></td></tr>
+    <tr><td>Return all subsets, orders or arrangements</td><td><a href="/patterns/backtracking">Backtracking</a></td></tr>
+    <tr><td>The most, the fewest or the number of ways, with choices that affect each other</td><td><a href="/patterns/dynamic-programming">Dynamic programming</a></td></tr>
+    <tr><td>One simple rule always makes a safe choice</td><td><a href="/patterns/greedy-algorithms">Greedy</a></td></tr>
+  </tbody>
+</table>
+
+These are starting points. One extra word can change the answer, and the quiz has several of those words in it.
+
+## Small words that change the pattern
+
+- **Negative numbers.** Runs that add up to k look like a sliding window. With negative numbers, a sum that is too big can come down again, so the window drops numbers it still needs. Use prefix sums.
+- **Sorted.** For a pair in a sorted array you need two pointers and no extra memory. Without the word "sorted", a hash map does it in one pass.
+- **Weights.** BFS finds the fewest steps. When each step has its own length, the fewest steps may not be the shortest way, and you need Dijkstra's algorithm.
+- **All of them, or how many.** To return every combination you have to build each one, so you backtrack. To count them, or to find only the best one, you can often store smaller answers and use dynamic programming.
+
+## How to find the pattern of a new problem
+
+1. **Look at what you get.** An array, a string, a grid, a tree or a list of pairs already rules out half of the patterns.
+2. **Look at what you return.** A yes or no, a number, a position, or every possible answer.
+3. **Read the limits.** If n can be 100,000, a loop inside a loop is too slow. If n is at most 20, trying every subset is fine, and that's a hint too.
+4. **Say the slow solution.** Then ask what it does again and again. If it searches, use a hash map. If it adds up the same numbers, use a window or prefix sums. If it solves the same smaller problem, store the answers.
+
+## What to do with the ones you miss
+
+Press **Retry the ones you missed** at the end of a round. Then open the link under the explanation and solve one problem with that pattern from an empty editor. A few days later, come back and do that topic again.
+
+If you confuse the same two patterns more than once, write down the word in the problem that separates them. The [flashcards](/tools/leetcode-flashcards#patterns) have a deck for exactly that.
+
+## Questions people ask
+
+### How many LeetCode patterns are there?
+
+There's no official number. Lists you find online have between about 10 and 30, because some split one pattern into several. This quiz uses 19 names, and the 12 in the table above are a good place to start.
+
+### Which patterns should I learn first?
+
+Hash maps, two pointers and sliding window. They're short, and you'll meet them in many array and string problems. Next, learn BFS and DFS, then binary search. Leave dynamic programming until recursion feels easy.
+
+### Can a problem fit more than one pattern?
+
+Yes, often. The explanations say when another choice also works, and what makes it slower or longer to write. If you find a different way that is just as fast, it's fine in an interview too.
+
+### Is knowing the patterns enough for a coding interview?
+
+It gets you started on the problem. You still have to write the code, test it and talk about it. Use [the edge case practice](/tools/find-the-bug) for the testing, and [time complexity practice](/tools/big-o-practice-problems) for the question that usually comes next.
+
+## Where to go next
+
+- [Graph interview questions by technique](/topics/graphs), for BFS, DFS, topological sort and union-find.
+- [Dynamic programming interview questions](/topics/dynamic-programming), from easy to hard.
+- [Study plan builder](/tools/coding-interview-study-plan-generator): choose your weeks and hours, and get a list of problems for each day.
+- [The whole course](/course), free, with a written solution for every problem.

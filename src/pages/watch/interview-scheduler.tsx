@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="interview-scheduler" answer={"Sort the intervals by start time and put the first one in the result. For each next interval, compare its start with the end of the last interval in the result. If it starts at or before that end, they overlap, so extend the end to the larger of the two. Otherwise add it as a new interval. Sorting dominates the cost: O(n log n) time."} />;
+  return <WatchPage slug="interview-scheduler" answer={"Sort the intervals by start time and put the first one in the result. For each next interval, compare its start with the end of the last interval in the result. If it starts at or before that end, they overlap, so extend the end to the larger of the two. Otherwise add it as a new interval. Sorting is the slow part, so it takes O(n log n) time, plus O(n) space for the result."} />;
 }

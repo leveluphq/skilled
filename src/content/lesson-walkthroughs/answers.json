@@ -1,47 +1,53 @@
 {
   "target-two-sum": {
-    "answer": "Walk the list once and keep a hash map from each number to its position. At each number, look up the target minus that number. If it is in the map, you have a pair. Then store the current number and move on. Checking the map before storing keeps a number from matching itself. Each lookup takes O(1) expected time, so the whole search takes O(n) time and O(n) space instead of comparing every pair."
+    "title": "Two Sum Solution: Hash Map, Two Pointers and Brute Force",
+    "description": "Solve LeetCode 1 in one pass with a hash map. Also covers brute force, two pointers and returning every pair, with code in 10 languages.",
+    "answer": "Walk through the list once, keeping a hash map from each number to its position, and at each number look for the one it needs, which is the target minus the current number. If it's in the map, you have a pair, and if it isn't, store the current number and move on. Return the first pair for LeetCode, or collect every pair for the course's version. Either way it takes O(n) time on average and O(n) space."
   },
   "valid-brackets": {
-    "answer": "Push every opening bracket onto a stack. When you reach a closing bracket, the top of the stack must be its matching opener, so pop it and compare. A mismatch, or a closer with an empty stack, makes the string invalid. At the end the stack must be empty. Every character is handled once, for O(n) time and O(n) space."
+    "title": "Valid Parentheses Solution: Stack Explained Step by Step",
+    "description": "Solve Valid Parentheses with a stack. See why counting brackets fails, watch a valid and an invalid string, and get the code in 10 languages.",
+    "answer": "Push every opening bracket onto a stack. When you reach a closing bracket, pop the stack and check that you got its matching opening bracket. If the types differ, or the stack is empty, the string is invalid. At the end the stack has to be empty too, or something was never closed. Every character is handled once, so it takes O(n) time and O(n) space."
   },
   "product-array": {
-    "answer": "The answer at each position is the product of everything to its left times the product of everything to its right. One pass fills the result with the products on one side, and a second pass in the other direction multiplies in the products on the other side using a single running value. That takes O(n) time and no division, so zeros need no special case."
+    "title": "Product of Array Except Self: O(n) Without Division",
+    "description": "Solve LeetCode 238 in two passes with no division. See the left and right products build up step by step, with code in 10 languages.",
+    "answer": "The answer at each position is the product of everything to its left times the product of everything to its right. Fill the result with the products from one side in the first pass. Then go back the other way with a single running product and multiply it in. That takes O(n) time and O(1) extra space, needs no division, and handles zeros without any special code."
   },
   "age-sort": {
-    "title": "Counting Sort Explained: Sort Ages in Linear Time",
-    "description": "Sort ages 0 to 100 in O(n) time with counting sort. See the worked example, edge cases, and code in Python, Java, JavaScript, C++, and six more languages.",
-    "answer": "Ages only run from 0 to 100, so count them instead of comparing them. Make an array of 101 zeros, add one to the slot for each age you read, then walk the slots from 0 to 100 and write each age out as many times as it was counted. That is O(n) time with a fixed amount of counting space. In general, counting sort takes O(n + k) time for k possible values."
+    "title": "Counting Sort Algorithm: Steps, Code and Time Complexity",
+    "description": "How counting sort works, drawn step by step. Simple and stable versions in code, its O(n + k) time, and how it compares with radix sort and bucket sort.",
+    "answer": "Counting sort sorts whole numbers from a small range by counting them. Ages only go from 0 to 100, so make 101 counts that start at 0. Go through the ages and add 1 to the count for each one. Then go from 0 to 100 and write each age as many times as it was counted. This takes O(n) time here, because the number of possible ages never changes. In general it's O(n + k) time for n items and k possible values."
   },
   "best-time-to-buy-and-sell-stock": {
-    "title": "Best Time to Buy and Sell Stock Solution in 10 Languages",
-    "description": "Find the best single trade in one pass by tracking the lowest price so far. O(n) time, O(1) space, with code in Python, Java, JavaScript, C++, and more.",
-    "answer": "Scan the prices once and remember the lowest price seen so far. For each day, the best sale is that day's price minus the lowest earlier price, so keep the largest of those profits. For [7, 1, 5, 3, 6, 4] you buy at 1 and sell at 6 for a profit of 5. If prices only fall, the answer is 0. This takes O(n) time and O(1) space."
+    "title": "Best Time to Buy and Sell Stock: Solutions for I to IV",
+    "description": "Find the best trade in one pass by tracking the lowest price so far. Step-by-step example, common mistakes, and code for versions II, III and IV.",
+    "answer": "Go through the prices once and remember the lowest one so far. On each day, selling would earn that day's price minus the lowest price before it, so keep the largest of those profits. For [9, 2, 4, 3, 8, 5] you buy at 2 and sell at 8 for a profit of 6, and if prices only fall the answer is 0. This takes O(n) time and O(1) space."
   },
   "binary-search-tree-validate": {
-    "title": "Validate a Binary Search Tree: Solution in 10 Languages",
-    "description": "Check a BST in O(n) by passing lower and upper bounds down the tree. Includes the case that parent-only checks miss, and code in 10 languages.",
-    "answer": "Give every node a lower and an upper bound. The root has no bounds. Going left makes the current value the new upper bound, and going right makes it the new lower bound. If any value falls outside its bounds, or equals one, the tree is not a binary search tree. Comparing a node only with its parent misses violations further up. Each node is visited once: O(n) time and O(h) stack space for a tree of height h."
+    "title": "Validate Binary Search Tree: Bounds and In-Order Solutions",
+    "description": "Solve LeetCode 98 with a lower and upper bound for each node, or an in-order traversal. Step-by-step drawing and tested code in 10 languages.",
+    "answer": "Give every node a lower and an upper bound. The root has none. When you go left, the current value becomes the new upper bound, and when you go right, it becomes the new lower bound. If a value is equal to a bound or outside it, the tree is not a binary search tree. Checking a node only against its parent isn't enough, because it can still break a limit set further up. This takes O(n) time and O(h) space for a tree of height h."
   },
   "binary-tree-max-depth": {
-    "title": "Maximum Depth of a Binary Tree: Solution in 10 Languages",
-    "description": "Find the maximum depth of a binary tree with a stack of nodes and depths. Covers edges versus nodes, empty trees, and code in 10 languages.",
-    "answer": "Keep a stack of pairs: a node and its depth. Start with the root at depth 0. Pop a pair, update the largest depth seen, and push the node's children one level deeper. This lesson counts edges, so a single node has depth 0 and an empty tree has depth -1. If your problem counts nodes instead, as LeetCode does, add 1. It takes O(n) time."
+    "title": "Maximum Depth of Binary Tree: Recursive, Stack and BFS",
+    "description": "Solve LeetCode 104 three ways, with a step-by-step drawing. Covers counting nodes or edges, empty trees, and tested code in 10 languages.",
+    "answer": "The depth of a tree is 1 plus the depth of its deeper side, so a short recursive function solves it. An empty tree returns 0 if you count nodes, as LeetCode does, or -1 if you count edges, as this course does. You can also use a loop: keep a stack of nodes with their depths and remember the largest depth you see. Both take O(n) time, and O(h) space for a tree of height h."
   },
   "catch-the-hacker": {
-    "title": "Most Frequent Element in an Array: Hash Map Solution",
-    "description": "Find the most frequent element in O(n) with a hash map of counts. Worked example, how it differs from majority vote, and code in 10 languages.",
-    "answer": "Count how often each value appears in a hash map, then return the value with the highest count. Building the counts takes O(n) expected time, and comparing them takes one more pass over the distinct values. The map needs space for each distinct value. The Boyer-Moore majority vote uses less space, but it only works when one value makes up more than half of the list."
+    "title": "Most Frequent Element in an Array: Python, Java, C++, JS",
+    "description": "Find the most frequent element in O(n) with a hash map. Includes the shortest code in each language, NumPy, sorting, and what to do about ties.",
+    "answer": "Go through the list once and count each value in a hash map, with the value as the key and its count as what you store. Then return the key with the highest count. This takes O(n) time on average, and O(n) space when every value is different. The well-known Boyer-Moore vote uses less space, but it only works when one value fills more than half of the list."
   },
   "closest-common-ancestor-in-binary-tree": {
-    "title": "Lowest Common Ancestor of a Binary Tree: Full Solution",
-    "description": "Find the lowest common ancestor of two nodes with one recursive pass. See the trace, the proof, and code in Python, Java, JavaScript, C++, and more.",
-    "answer": "Search the tree recursively. A call returns the current node if it is one of the two targets, and otherwise searches both children. If both sides return a node, the targets sit in different subtrees, so the current node is their lowest common ancestor. If only one side returns a node, pass that result up. This assumes both targets are in the tree. It takes O(n) time and O(h) stack space."
+    "title": "Lowest Common Ancestor of a Binary Tree, Step by Step",
+    "description": "Solve LeetCode 236 with one recursive search or parent pointers, and handle a missing node. Step-by-step drawing and code in 10 languages.",
+    "answer": "Search the tree recursively. If the current node is one of the two you're looking for, return it. Otherwise search both sides. If both sides return a node, the two are on different sides, so the current node is their lowest common ancestor. If only one side returns a node, pass it up. This works when both nodes are in the tree, and it takes O(n) time and O(h) space for a tree of height h."
   },
   "combine-blockchains": {
-    "title": "Merge Two Sorted Linked Lists: Solution in 10 Languages",
-    "description": "Merge two sorted linked lists by relinking nodes in O(n + m) time. Trace duplicates and leftovers, with code in Python, Java, JavaScript, C++, and more.",
-    "answer": "Compare the first remaining node of each list, attach the smaller one to the result, and move forward in the list it came from. When one list runs out, attach the rest of the other list in one step, because it is already sorted. Relinking the existing nodes takes O(n + m) time and constant extra space."
+    "title": "Merge Two Sorted Lists: Iterative and Recursive Solutions",
+    "description": "Merge two sorted linked lists with a dummy node or recursion. Follow each step in a drawing, with code in Python, Java, C++, JavaScript and more.",
+    "answer": "Compare the front nodes of the two lists, attach the smaller one to the end of the result, and move forward in the list it came from. When one list runs out, attach what is left of the other in one step, because it is already sorted. This changes the links between existing nodes, so it takes O(n + m) time and O(1) extra space."
   },
   "count-islands": {
     "title": "Number of Islands Solution in Python, Java, C++ and More",
@@ -49,278 +55,202 @@
     "answer": "Scan the grid cell by cell. When you find land you have not seen, add one to the count and flood-fill the whole island by visiting its up, down, left, and right neighbors and marking each one as water. Marked cells are never counted again, so each island adds exactly one. Every cell is processed a constant number of times: O(rows × columns) time, and up to the same amount of call-stack space on one long island."
   },
   "first-bad-version": {
-    "title": "First Bad Version: Binary Search Solution",
-    "description": "Find the first bad version in O(log n) calls with binary search. See why the bounds move as they do, with code in Python, Java, JavaScript, C++, and more.",
-    "answer": "Binary search for the point where versions turn bad. Check the middle version. If it is bad, the first bad version is there or earlier, so move the high end to the middle. If it is good, the answer comes later, so move the low end to one past the middle. When the two ends meet, that is the first bad version. It takes O(log n) calls and O(1) space."
+    "title": "First Bad Version: LeetCode 278 Solution Explained",
+    "description": "Find the first bad version in at most 31 calls with binary search. Code to paste into LeetCode 278, a drawn example, and why the bounds move as they do.",
+    "answer": "Use binary search to find where the versions turn from good to bad. Check the middle version. If it's good, the first bad one comes later, so move the low end to one past the middle. If it's bad, it might be the first bad one, so move the high end to the middle and keep it. When the two ends meet, that version is the answer. It takes O(log n) calls and O(1) space."
   },
   "generate-all-permutations": {
-    "title": "All Permutations of a String: Solution in 10 Languages",
-    "description": "Generate every permutation of a string with recursion. See the abc example, how duplicates behave, the n! output cost, and code in 10 languages.",
-    "answer": "Choose each character in turn as the first one, generate every permutation of the characters that are left, and put the chosen character in front of each result. An empty string has one permutation: the empty string. A string of n characters has n! permutations, so writing them all takes O(n × n!) time. Repeated letters produce repeated results unless you remove duplicates."
+    "title": "Permutations of a String and LeetCode 46: Backtracking",
+    "description": "Generate all permutations of a string or array with backtracking, swapping or a loop, and skip repeats. Step-by-step drawing, code in 10 languages.",
+    "answer": "Choose each letter in turn to go first, find every permutation of the letters that are left, and put the chosen letter in front of each one. Stop when one letter or none is left, since that has only one arrangement. A string of n letters has n! permutations, so even writing them out takes O(n × n!) time. Repeated letters give repeated results unless you skip them."
   },
   "group-permutations-of-palindromes": {
-    "title": "Group Anagrams That Can Form a Palindrome: Solution",
-    "description": "Keep the strings that can be rearranged into a palindrome, then group the anagrams. Hash map solution with a worked example and code in 10 languages.",
-    "answer": "This is two smaller problems. First keep only strings that can be rearranged into a palindrome, which means at most one character appears an odd number of times. Then group the strings that are anagrams of each other by using their sorted letters as a hash map key. With n strings of up to c characters, sorting each one makes it O(n × c log c)."
+    "title": "Group Anagrams: Sorted Key and Letter Count Solutions",
+    "description": "Solve LeetCode 49 with a hash map and a sorted or counted key, then keep only the groups that can form a palindrome. Code in 10 languages.",
+    "answer": "Sort the letters of each word and use the result as a key in a hash map. Anagrams have the same sorted letters, so they land in the same group. The course also asks you to skip any word that can't be rearranged into a palindrome, which means any word where more than one letter appears an odd number of times. With n words of up to k letters, this takes O(n × k log k) time and O(n × k) space."
   },
   "interview-scheduler": {
-    "title": "Merge Intervals Solution in Python, Java, C++ and More",
-    "description": "Merge overlapping intervals by sorting on start time. Covers touching and nested intervals, the O(n log n) cost, and code in 10 languages.",
-    "answer": "Sort the intervals by start time and put the first one in the result. For each next interval, compare its start with the end of the last interval in the result. If it starts at or before that end, they overlap, so extend the end to the larger of the two. Otherwise add it as a new interval. Sorting dominates the cost: O(n log n) time."
+    "title": "Merge Intervals Solution: Sort, Then Merge in One Pass",
+    "description": "Merge overlapping intervals by sorting on the start. See it on a timeline, learn the touching and nested cases, and get the code in 10 languages.",
+    "answer": "Sort the intervals by start time and put the first one in the result. For each next interval, compare its start with the end of the last interval in the result. If it starts at or before that end, they overlap, so extend the end to the larger of the two. Otherwise add it as a new interval. Sorting is the slow part, so it takes O(n log n) time, plus O(n) space for the result."
   },
   "max-min-stack": {
-    "title": "Min Stack and Max Stack: O(1) Solution in 10 Languages",
-    "description": "Design a stack that returns its minimum and maximum in O(1). See why duplicates must be stored, a full operation trace, and code in 10 languages.",
-    "answer": "Keep two extra stacks beside the main one: one for minimums and one for maximums. When you push a value that is less than or equal to the current minimum, push it onto the minimum stack too, and do the same for maximums with greater than or equal. When you pop a value that matches the top of either extra stack, pop that stack as well. Every operation takes O(1) time, and the stack uses O(n) space."
+    "title": "Min Stack Solution: Two Stacks, One Stack and Max Stack",
+    "description": "Build a stack that returns its minimum in O(1). Three solutions with a step-by-step drawing, the max stack version, and code in 10 languages.",
+    "answer": "Keep two extra stacks beside the main one, one for minimums and one for maximums. When you push a value that is less than or equal to the current minimum, push it onto the minimum stack too. Do the same for the maximum with greater than or equal. When you pop a value that equals the top of either extra stack, pop that stack as well. The tops are always the current minimum and maximum. Every operation takes O(1) time, and the extra stacks use O(n) space."
   },
   "mirror-delete": {
-    "title": "Remove Nth Node From End of List: One-Pass Solution",
-    "description": "Remove a node counted from the end of a linked list in one pass with two pointers. Covers removing the head, bad offsets, and code in 10 languages.",
-    "answer": "Use two pointers with a fixed gap. Move the front pointer ahead first, then move both pointers together until the front one reaches the end. The back pointer is now just before the node to remove, so link it past that node. Removing the head needs its own case. This lesson counts from zero, so k = 0 removes the last node, while LeetCode counts from one. It takes O(n) time and O(1) space."
+    "title": "Remove Nth Node From End of List: One Pass, 3 Solutions",
+    "description": "Remove the nth node from the end of a linked list in one pass with two pointers. Step-by-step drawing, a two-pass and a recursive version, 10 languages.",
+    "answer": "Use two pointers with a fixed gap. Move the front pointer ahead first, then move both together until the front one is on the last node. The back pointer is now just before the node to remove, so link it past that node. If the front pointer runs off the list just as the gap is set, remove the head. If it runs off sooner, change nothing. This lesson counts from zero, so k = 0 is the last node, while LeetCode's n starts at one. It takes O(n) time and O(1) space."
   },
   "pilot-a-rocket": {
     "title": "Shortest Path in an Unweighted Graph: BFS Solution",
-    "description": "Find and rebuild the shortest path in an unweighted graph with breadth-first search. Includes a trace, unreachable targets, and code in 10 languages.",
-    "answer": "Run a breadth-first search from the start, and record which vertex you came from the first time you reach each one. BFS explores all routes with one edge, then two edges, and so on, so the first time it reaches the target it has used the fewest edges. Follow the recorded vertices back from the target and reverse them to get the path. If the target is never reached, there is no path. It takes O(V + E) time."
+    "description": "Find the shortest path in an unweighted graph with BFS, and return the path itself. With a step-by-step drawing, tested code, and LeetCode 1091.",
+    "answer": "Run a breadth-first search (BFS) from the start, and the first time you reach each node, note which node you came from. BFS looks at everything one edge away, then two edges away, and so on, so it first reaches the target by a shortest path. Follow the notes back from the target and reverse them to get that path. If the search ends without reaching the target, there is no path. It takes O(V + E) time and O(V) space for V nodes and E edges."
   },
   "reverse-a-linked-list": {
-    "title": "Reverse a Linked List: Iterative Solution in 10 Languages",
-    "description": "Reverse a singly linked list in O(n) time and O(1) space. Follow each pointer change step by step, with code in Python, Java, JavaScript, C++, and more.",
-    "answer": "Walk the list with two pointers, previous and current. At each node, save the next node, point the current node back at previous, then move both pointers forward. When current reaches the end, previous is the new head. Saving the next node first matters, because the link to it is about to be overwritten. This takes O(n) time and O(1) space."
+    "title": "Reverse Linked List: Iterative and Recursive, Visualized",
+    "description": "Reverse a linked list with a loop or recursion. Watch every link turn around step by step, with code in Python, Java, C++, JavaScript and more.",
+    "answer": "Walk the list with two pointers, previous and current, starting with previous as null. At each node, save the next node, point the current node back at previous, then move both pointers forward. When current runs off the end, previous is the new head. This takes O(n) time and O(1) extra space. Recursion works too, but it uses O(n) space on the call stack."
   },
   "robot-maze": {
-    "title": "Robot in a Grid: Memoized Recursion in 10 Languages",
-    "description": "Decide whether a robot that moves only right and down can reach an exit. Memoized recursion with a trace, edge cases, and code in 10 languages.",
-    "answer": "Ask one question about each cell: can the robot reach an exit from here? An exit answers yes. A wall or a position outside the grid answers no. Any other cell answers yes if the cell below it or the cell to its right does. Many routes pass through the same cells, so store each answer the first time you work it out. That brings the time down from exponential to O(rows × columns)."
+    "title": "Robot in a Grid: Recursion, Memoization and DP Solutions",
+    "description": "Can a robot that moves only right and down reach the exit? Recursion, memoization, a one-row DP, and the Cracking the Coding Interview 8.2 path version.",
+    "answer": "Ask each cell one question: can the robot get to an exit from here? An exit says yes, a blocked cell or a spot outside the grid says no, and any other cell says yes if the cell below it or to its right does. Many paths pass through the same cells, so save each answer the first time you work it out. That brings the time down from exponential to O(rows × columns), with the same amount of space."
   },
   "shifted-search": {
-    "title": "Search in Rotated Sorted Array: Solution in 10 Languages",
-    "description": "Search a rotated sorted array in O(log n). See how to spot the sorted half, why duplicates break it, and code in Python, Java, JavaScript, C++, and more.",
-    "answer": "Use binary search with one extra check. Wherever you split a rotated sorted array, at least one half is still in order. Find that half by comparing its first value with the middle value. If the target falls inside the sorted half's range, search there. Otherwise search the other half. This takes O(log n) time and O(1) space, and it needs the values to be distinct."
+    "title": "Search in Rotated Sorted Array: LeetCode 33 and 81 Solutions",
+    "description": "Search a rotated sorted array in O(log n). Pictures of both cases, code to paste into LeetCode, a two-step version, and how to handle duplicates.",
+    "answer": "Use binary search, and at each step work out which half is in order. If the start value is less than or equal to the middle value, the left half is in order. Otherwise the right half is. Check whether the target is inside the range of that sorted half. If it is, search there, and if not, search the other half. Return -1 when nothing is left. This takes O(log n) time and O(1) space, and it relies on the values being unique."
   },
   "sorted-matrix-search": {
-    "title": "Search a 2D Matrix II: O(m + n) Solution in 10 Languages",
-    "description": "Search a matrix sorted by row and column in O(m + n). Start in a corner and rule out a row or column per step, with code in 10 languages.",
-    "answer": "Start in the bottom-left corner. If that value is larger than the target, the whole row to its right is too large, so move up. If it is smaller, the whole column above it is too small, so move right. Every step removes a row or a column, so a matrix with m rows and n columns takes at most O(m + n) steps and O(1) space. This lesson returns the position, or [-1, -1] if the target is missing."
+    "title": "Search a 2D Matrix II: O(m + n) Solution, LeetCode 240",
+    "description": "Search a sorted matrix from the corner in O(m + n). Drawn step by step, with LeetCode 240 code, binary search per row, and how it differs from LeetCode 74.",
+    "answer": "Start in the bottom-left corner. If that value is larger than the target, everything to its right is larger too, so move up. If it's smaller, everything above it is smaller too, so move right. Each step rules out a whole row or column, so a matrix with m rows and n columns takes at most m + n steps. That's O(m + n) time and O(1) space. The course returns the position as `[row, column]`, or `[-1, -1]` if the target isn't there."
   },
   "steal-packages": {
-    "title": "House Robber Solution in Python, Java, C++ and More",
-    "description": "Solve House Robber with two variables in O(n) time and O(1) space. Includes the recurrence, a full trace, a proof, and code in 10 languages.",
-    "answer": "At each house you either skip it and keep the best total so far, or take it and add its value to the best total from two houses back. Keep the larger of the two. Only the last two totals matter, so two variables are enough. For [2, 7, 9, 3, 1] the best is 2 + 9 + 1 = 12. This takes O(n) time and O(1) space."
+    "title": "House Robber: DP Solutions, Plus House Robber II and III",
+    "description": "Solve House Robber (LeetCode 198) step by step: recursion, memoization, a table, then two variables. With pictures, common mistakes, and II and III.",
+    "answer": "At each house, either skip it and keep the best total so far, or rob it and add its value to the best total from two houses back. Take the larger of the two. Only the last two totals matter, so two variables are enough: O(n) time and O(1) space. For [2, 7, 9, 3, 1] the best is 2 + 9 + 1 = 12."
   },
   "sum-digits": {
-    "title": "Sum of Digits With Recursion: Solution in 10 Languages",
-    "description": "Add the digits of a number with recursion. Follow the calls and returns, choose a base case that ends, and compare code in 10 languages.",
-    "answer": "The last digit of a whole number is the remainder after dividing by 10, and integer division by 10 removes it. So the sum of digits is the last digit plus the sum of digits of the rest, and the sum for 0 is 0. For 123 that is 3 + 2 + 1 = 6. There is one call per digit, so a number with d digits takes O(d) time and O(d) stack space."
+    "title": "Sum of Digits Using Recursion: Java, Python, C++ and More",
+    "description": "Add the digits of a number with recursion. See every call drawn, then the loop and string versions, negative numbers, and the time and space cost.",
+    "answer": "The last digit of a number is `n % 10`, and dividing by 10 and rounding down removes it. So the sum of the digits is the last digit plus the sum of the digits of what's left. Stop when the number is 0 and return 0. For 123 that's 3 + 2 + 1 = 6. A number with d digits takes O(d) time, and O(d) space for the calls that are waiting. A loop does the same work in O(1) space."
   },
   "three-moves": {
-    "title": "Climbing Stairs With 1, 2, or 3 Steps: Full Solution",
-    "description": "Count the ways to climb stairs taking 1, 2, or 3 steps at a time. O(n) time and O(1) space, with a trace and code in Python, Java, C++, and more.",
-    "answer": "The last move is 1, 2, or 3 steps, so the number of ways to reach step n is the sum of the ways to reach the three steps before it. There is one way to climb zero steps: do nothing. Three steps can be climbed in 4 ways. Keep only the last three totals in variables, and the answer takes O(n) time and O(1) space. The classic Climbing Stairs problem is the same with two totals."
+    "title": "Climbing Stairs: DP Solutions for 1, 2 or 3 Steps",
+    "description": "Solve Climbing Stairs (LeetCode 70) from recursion to two variables, then the version with 1, 2, or 3 steps. With drawings and a table to check answers.",
+    "answer": "The last move onto step n started 1 or 2 steps below it, so ways(n) = ways(n - 1) + ways(n - 2). If moves of 3 are allowed too, as in the course, add ways(n - 3). There is 1 way to climb zero steps, so 3 steps can be climbed in 3 ways with moves of 1 or 2, and in 4 ways with moves of 1, 2, or 3. Keep only the last two or three counts, and it takes O(n) time and O(1) space."
   },
   "valid-sudoku-board": {
-    "title": "Valid Sudoku Solution in Python, Java, C++ and More",
-    "description": "Check a Sudoku board in one pass with sets for rows, columns, and boxes. Includes how to number the boxes, tests, and code in 10 languages.",
-    "answer": "Read the board once and keep a set of seen digits for every row, every column, and every box. Skip empty cells. If a digit is already in the set for its row, column, or box, the board is invalid. Otherwise add it to all three. A valid board does not have to be solvable. For an N × N board this takes O(N²) time and O(N²) space."
+    "title": "Valid Sudoku Solution: Sets, Box Index and Bitmask",
+    "description": "Check a Sudoku board in one pass. How the box index formula works, a step-by-step drawing, a bitmask version, and code in 10 languages.",
+    "answer": "Go through the board once and remember which digits you've seen in every row, every column, and every box. Skip empty cells. If a digit is already recorded for its row, column, or box, the board is invalid, and otherwise you record it in all three. For a k × k board this takes O(k²) time and O(k²) space, and a board can be valid without being solvable."
   },
   "vending-machine": {
-    "title": "Coin Change Solution in Python, Java, C++ and More",
-    "description": "Find the fewest coins for an amount with dynamic programming. See why greedy fails, the full table, impossible amounts, and code in 10 languages.",
-    "answer": "Work out the fewest coins for every amount from 0 up to the target. Amount 0 needs no coins. For any other amount, try each coin as the last one: the count is one more than the best count for the amount that is left. Taking the largest coin first can fail: for coins 1, 3, and 4 and amount 6, the best is 3 + 3, not 4 + 1 + 1. Return -1 if the amount cannot be made. It takes O(amount × coins) time."
+    "title": "Coin Change: Recursion, Memoization, DP and BFS Solutions",
+    "description": "Solve Coin Change (LeetCode 322) step by step, from recursion to a DP table. See why greedy fails, how to return the coins, and Coin Change II.",
+    "answer": "Work out the fewest coins for every amount from 0 up to the target: try each coin as the last one, and add 1 to the best count for what is left. Amount 0 takes 0 coins, and a target you can't make returns -1. Taking the largest coin first can go wrong: for coins 1, 3, and 4 and amount 6, the best is 3 + 3, not 4 + 1 + 1. It takes O(amount × coins) time and O(amount) space."
   },
   "walk-a-matrix": {
-    "title": "Spiral Matrix Solution in Python, Java, C++ and More",
-    "description": "Print a matrix in spiral order with four shrinking boundaries. Shows how to avoid repeating the last row or column, with code in 10 languages.",
-    "answer": "Track four edges: top, bottom, left, and right. Read the top row left to right, the right column downward, the bottom row right to left, and the left column upward, moving each edge inward after you read it. Before reading the bottom row or the left column, check that one is still left, or a single leftover row or column is read twice. Every cell is read once, for O(rows × columns) time."
+    "title": "Spiral Matrix Solution: Four Boundaries, Step by Step",
+    "description": "Read a matrix in spiral order with four boundaries. A step-by-step drawing, the checks people forget, Spiral Matrix II, and code in 10 languages.",
+    "answer": "Keep four boundaries: the top and bottom rows and the left and right columns you haven't visited yet. Walk right along the top, down the right side, left along the bottom, and up the left side, moving each boundary in by one as you finish it. Before the bottom and the left side, check that a row or column is still left, or you'll read the last one twice. Every cell is read once, so it takes O(m × n) time for m rows and n columns, and O(1) space besides the answer."
   },
   "arrays": {
-    "title": "Arrays Explained: Insertion, Shifting and Cost, With Code",
-    "description": "How arrays work and what each operation costs. Trace an insertion, test the edges, and compare code in Python, Java, JavaScript, C++, and six more.",
-    "answer": "An array keeps values in order behind numeric positions. Reading or changing a value at a known position takes O(1) time. Inserting or removing anywhere but the end shifts every later value by one place, which takes O(n) time. Adding to the end of a growable array takes O(1) time on average, because it only copies everything when it runs out of room."
+    "answer": "An array stores items in order, side by side in memory, and gives each one a number called an index. Because the items sit next to each other, the computer can jump straight to any index, so reading or changing `arr[i]` takes O(1) time. Inserting or deleting in the middle takes O(n), because every item after that spot has to move. Finding a value takes O(n) too, unless the array is sorted."
   },
   "implement-an-array": {
-    "title": "Implement a Dynamic Array From Scratch in 10 Languages",
-    "description": "Build push, pop, insert, and remove yourself and see where the shifting happens. Full implementation in Python, Java, JavaScript, C++, and six more.",
-    "answer": "Track the length yourself and store each item under its position. Push writes at the current length and adds one. Pop removes the item at length minus one. Insert moves every later item one place right, starting from the end so nothing is overwritten. Remove moves every later item one place left and deletes the last slot. Push and pop take O(1) time. Insert and remove take O(n)."
+    "answer": "A dynamic array keeps its items in a fixed block of memory and tracks how many slots are in use. `push` writes to the next free slot. When there are none left, it gets a new block twice as big and copies everything over, which is rare enough that `push` is still O(1) on average. `insert` and `remove` take O(n), because they shift every item after the index."
   },
   "big-o-time-and-space-complexity": {
-    "title": "Big O Notation: Time and Space Complexity With Code",
-    "description": "Work out time and space complexity from real code. Count nested work, copied slices, and returned storage, with examples in 10 languages.",
-    "answer": "Big O describes how the work or memory an algorithm needs grows as its input grows. Count the operations as a function of n, keep the fastest-growing term, and drop constants. Look inside each operation too: copying a slice takes time in proportion to its length. The example below copies every suffix of a list, which is n + (n - 1) + ... + 1 values, or O(n²) time and space, from a single loop."
+    "answer": "Big O notation describes how the work an algorithm does grows as its input grows. O(n) means twice the input takes about twice the steps. O(1) means the number of steps stays the same no matter how big the input gets, and O(n²) means twice the input takes about four times the steps. It counts steps instead of seconds, so you can compare two solutions without caring whose computer is faster."
   },
   "hash-tables": {
-    "title": "Hash Tables Explained, With Frequency Counts in 10 Languages",
-    "description": "How hash tables find a key in O(1) expected time, what collisions cost, and how to count values. Code in Python, Java, JavaScript, C++, and more.",
-    "answer": "A hash table stores values under keys. A hash function turns each key into a storage position, so finding, adding, and removing a key take O(1) time on average. Two keys can land in the same position, called a collision, and many collisions can slow an operation down to O(n). In interviews, use one to count things, check whether you have seen a value, or look up a matching value without a second loop."
+    "answer": "A hash table stores key-value pairs and finds a value by its key in O(1) time on average. A hash function turns the key into a number, and that number picks a slot in an array, called a bucket. When two keys land in the same bucket, which is a collision, the table compares the keys to find the right one. A hash map is the same thing under another name: Python's `dict`, Java's `HashMap`, and C++'s `unordered_map` are all hash tables."
   },
   "implement-a-hash-table": {
-    "title": "Implement a Hash Table From Scratch in 10 Languages",
-    "description": "Build a hash table with separate chaining. Follow two colliding keys through get, insert, and remove, with code in Python, Java, JavaScript, C++, and more.",
-    "answer": "Create a fixed number of empty buckets. To find a key's bucket, turn the key into a number with a hash function and take the remainder after dividing by the number of buckets. Each bucket holds a list of key and value pairs, so keys that collide sit side by side. Insert replaces the value if the key is already there and adds a pair if not. Get and remove search only that one bucket."
+    "answer": "To implement a hash table, you need an array of buckets and a hash function that turns a key into an index in that array. `insert` goes to the key's bucket, replaces the value if the key is already there, and adds a new pair if it isn't. `get` and `remove` go to the same bucket and compare keys until they find a match. Each one takes O(1) time on average as long as the buckets stay short, so a full hash table adds more buckets as it fills up."
   },
   "strings": {
-    "title": "Strings in Coding Interviews: Costs and Safe Building",
-    "description": "Why adding to a string in a loop can cost O(n²), what immutability means, and how to build strings well. Code in Python, Java, JavaScript, C++, and more.",
-    "answer": "A string is a sequence of characters, and in many languages it cannot be changed after it is created. Adding to a string in a loop can copy everything built so far each time, which adds up to O(n²) work. Collect the pieces in a list or string builder and join them once at the end instead. Also ask what counts as a character: accented letters and emoji can take up more than one unit."
+    "answer": "A string is a list of characters, so most string interview questions are array questions: use two pointers, slide a window, or count the letters in a hash table. The trap is that strings can't be changed in Python, JavaScript, Java, C#, or Go. Adding to one in a loop can copy the whole string every time, which adds up to O(n²). Collect the pieces in an array or a string builder and join them once at the end, which is O(n)."
   },
   "palindromes-permutataions-anagrams": {
-    "title": "Palindrome, Permutation, and Anagram: Differences and Code",
-    "description": "Tell palindromes, permutations, and anagrams apart and pick the right data for each. Includes a two-pointer palindrome check in 10 languages.",
-    "answer": "A palindrome reads the same in both directions, so compare characters from both ends and move inward. An anagram uses the same characters in a different order, so compare how often each character appears. A permutation is any arrangement of the characters, and n different characters have n! of them. Order matters for a palindrome. For an anagram only the counts matter."
+    "answer": "A palindrome is one string that reads the same forward and backward, like `racecar`. An anagram is a pair of strings made from exactly the same letters in a different order, like `listen` and `silent`. To check for a palindrome, compare the first and last characters and move inward. To check for an anagram, count the letters in both strings and see whether the counts match, which also takes O(n) time."
   },
   "recursion": {
-    "title": "Recursion Explained With Factorial in 10 Languages",
-    "description": "Follow recursive calls down to the base case and back up. Covers stack space, common bugs, and code in Python, Java, JavaScript, C++, and more.",
-    "answer": "A recursive function solves a problem by calling itself on a smaller version of it. It needs a base case that answers directly and a step that always moves toward that base case. For factorial, factorial(0) is 1 and factorial(n) is n times factorial(n - 1). Every unfinished call waits on the call stack, so a chain of n calls uses O(n) memory even if you never create an array."
+    "answer": "Recursion is when a function calls itself to solve a smaller version of the same problem. Every recursive function needs two parts: a **base case**, which returns an answer without calling itself, and a **recursive case**, which calls the function again with an input closer to the base case. Each call waits on the call stack until the call it made returns. If the calls never reach a base case, the stack runs out of room and you get a stack overflow."
   },
   "logarithms-and-time-complexity": {
-    "title": "O(log n) Explained: Why Halving Is Logarithmic",
-    "description": "See why repeated halving takes O(log n) steps by counting them. Worked example, exact step counts, and code in Python, Java, JavaScript, C++, and more.",
-    "answer": "A logarithm counts how many times you can divide a number before reaching 1. If each step cuts the remaining input in half, n items need about log₂ n steps. Halving 13 goes 13, 6, 3, 1: three steps. Doubling the input adds only one more step, which is why binary search stays fast on huge lists: a million items take about 20 steps."
+    "answer": "O(log n) means that doubling the input adds only one more step. It happens when every step throws away a fixed share of what's left, usually half. Binary search is the best-known example: it finds a value in a million sorted items in about 20 steps, and in two million in about 21. An O(n) loop would go from a million steps to two million."
   },
   "searching-and-binary-search": {
-    "title": "Binary Search: Find the First Match, in 10 Languages",
-    "description": "Write binary search without off-by-one bugs. Handles duplicates and missing values, with a full trace and code in Python, Java, JavaScript, C++, and more.",
-    "answer": "Binary search finds a value in a sorted list by halving the range that could contain it. Look at the middle value. If it is smaller than the target, continue in the right half. Otherwise keep the middle and continue in the left half. When the range is empty, the low position is where the target would be, so check whether the value there matches. This version returns the first match when there are duplicates. It takes O(log n) time."
+    "answer": "Binary search finds an item in a sorted array by checking the middle item and throwing away the half that can't contain the target. It repeats that with the half that's left until it finds the target or runs out of items. Each check cuts the remaining items in half, so it takes **O(log n)** time: a sorted array of a million items needs at most 20 checks. It only works if the array is sorted."
   },
   "sorting": {
-    "title": "Sorting in Coding Interviews: Costs and Code",
-    "description": "What sorting costs, when a sort is stable, and how to sort a copy without changing the input. Examples in Python, Java, JavaScript, C++, and six more.",
-    "answer": "Sorting puts values in order so that other problems get easier, such as finding duplicates, merging ranges, or running a binary search. No sort that only compares values can beat O(n log n) time in the worst case. In an interview, use the built-in sort unless you are asked to write one, and say whether it changes the original list. In JavaScript, pass a comparison function for numbers, because the default sorts them as text."
+    "answer": "A sorting algorithm puts a list in order. Bubble, selection and insertion sort are simple but take **O(n²)** time, while merge, quick and heap sort take **O(n log n)** on average. Counting sort can take O(n) when the values fall in a small range. In an interview, use your language's built-in sort and count it as O(n log n). If you're asked to write one yourself, write merge sort or quick sort."
   },
   "linked-lists": {
-    "title": "Linked Lists Explained: Find the Middle With Two Pointers",
-    "description": "How linked lists differ from arrays, and how slow and fast pointers find the middle node. Trace, edge cases, and code in 10 languages.",
-    "answer": "A linked list is a chain of nodes where each node holds a value and a link to the next one. Adding or removing a node you already hold takes O(1) time, but reaching a position means walking there, which takes O(n). To find the middle in one pass, move one pointer by one node and another by two. When the fast one reaches the end, the slow one is in the middle."
+    "answer": "A linked list stores each item in a node, and each node holds a pointer to the next one. The nodes can be anywhere in memory, so adding or removing an item only changes a pointer or two and nothing has to shift. The cost is that there are no indexes: to reach an item, you start at the first node, called the head, and follow the pointers, which takes O(n). Adding to the front takes O(1)."
   },
   "pointers": {
-    "title": "Pointers and References Explained With Code in 10 Languages",
-    "description": "See the difference between changing a shared object and pointing a variable at a new one. Short trace and code in Python, Java, JavaScript, C++, and more.",
-    "answer": "A pointer, or reference, tells you where a value lives instead of holding the value itself. Two variables can refer to the same object, so a change made through one shows up through the other. Assigning a new object to one variable only moves that variable, and the other still refers to the original. Most linked-list and tree bugs come from mixing up those two actions."
+    "answer": "A **pointer** is a variable that holds the memory address of another value, so following it takes you to that value. It can be null, and you can point it at something else later. A **reference** in C++ is a second name for a variable that already exists, so it can't be null and can't be switched to another variable. In Java, Python and JavaScript, a variable for an object holds a reference to it, which is why two variables can share one object."
   },
   "implement-a-linked-list": {
-    "title": "Implement a Doubly Linked List in 10 Languages",
-    "description": "Build a doubly linked list with prepend and append. Check every link in both directions, with full code in Python, Java, JavaScript, C++, and more.",
-    "answer": "Each node stores a value, a link to the next node, and a link to the previous one. The list keeps its first node (head) and last node (tail). To append, link the new node back to the old tail, link the old tail forward to the new node, and make the new node the tail. Prepending is the mirror image at the head. Both take O(1) time, because neither one walks the list."
+    "answer": "To implement a linked list, write a small node class that holds a value and a `next` pointer. For a doubly linked list, give it a `prev` pointer too. Adding or removing an item only changes the pointers of the nodes on either side of it. A wrapper class that keeps track of the `head` and `tail` can add at either end in O(1), but reaching an item by its index still takes O(n)."
   },
   "queues": {
-    "title": "Queues Explained: First In, First Out, With Code",
-    "description": "How a queue works, why removing from the front of an array is slow, and what to use instead. Examples in Python, Java, JavaScript, C++, and six more.",
-    "answer": "A queue returns items in the order they arrived: first in, first out. You add at the back and remove from the front. Both should take O(1) time. Removing the first item of a plain array shifts everything after it, which takes O(n), so use a deque, a linked list, or an index that marks the front. Breadth-first search uses a queue to visit nearer nodes before farther ones."
+    "answer": "A queue is a data structure that gives items back in the order you added them: **first in, first out (FIFO)**. You add items at the back, called enqueue, and remove them from the front, called dequeue, both in O(1) time. A stack does the opposite and gives you the newest item first. Use a queue when things should be handled in the order they arrived, as in breadth-first search, print jobs and messages."
   },
   "stacks": {
-    "title": "Stacks Explained: Last In, First Out, With Code",
-    "description": "How a stack works, what push and pop cost, and when to reach for one. Trace and examples in Python, Java, JavaScript, C++, and six more languages.",
-    "answer": "A stack returns the most recent item first: last in, first out. Push adds to the top and pop removes from the top, both in O(1) time on average with a growable array. Use a stack when the newest unfinished thing has to be finished first, such as matching brackets, undoing actions, or exploring a tree or graph depth-first. Function calls use one too, called the call stack."
+    "answer": "A stack is a data structure where the last item you add is the first one you take out: **last in, first out (LIFO)**. You push an item onto the top and pop it off the top, both in O(1) time. To reach an item further down, you have to remove everything above it. Programs use stacks for undo, for matching brackets, for depth-first search, and for keeping track of function calls."
   },
   "implement-a-queue": {
-    "title": "Implement a Queue With a Linked List in 10 Languages",
-    "description": "Build enqueue and dequeue in O(1) with a linked list. Handles removing the last item and refilling, with code in Python, Java, JavaScript, C++, and more.",
-    "answer": "Keep links to the first and last nodes. To enqueue, attach the new node after the last one and make it the last. To dequeue, take the first node and move the first link to the node after it. Both take O(1) time. The bug to watch for is the final removal: when the queue becomes empty, clear the last link as well, or the next item gets attached to a node that is gone."
+    "answer": "To implement a queue with a linked list, keep a pointer to the first node and a pointer to the last. **Enqueue** links a new node after the last one, and **dequeue** removes the first one, so both take O(1). When the queue becomes empty, clear both pointers. You can also build a queue from an array that wraps around, called a circular buffer, or from two stacks."
   },
   "implement-a-stack": {
-    "title": "Implement a Stack With a Linked List in 10 Languages",
-    "description": "Build push, pop, and peek in O(1) with linked nodes. See what happens when the stack is empty, with code in Python, Java, JavaScript, C++, and more.",
-    "answer": "Keep one link to the top node, and let each node link to the one below it. To push, point the new node at the current top and make it the top. To pop, save the top node, move the top link to the node below, and return the saved one. Peek returns the top without moving anything. All three take O(1) time, and an empty stack is simply a top link that points to nothing."
+    "answer": "To implement a stack with a linked list, keep one pointer to the top node. **Push** creates a node that links to the old top and becomes the new top. **Pop** moves the pointer to the node underneath and returns the one it removed. Both take O(1). A stack is even shorter with a dynamic array, where you add and remove at the end, and that's fine to use in an interview unless you're asked for a linked list."
   },
   "trees": {
-    "title": "Binary Trees Explained: Height, Terms, and Code",
-    "description": "Learn tree terms and compute the height of a binary tree with recursion. Covers empty trees, array layouts, and code in 10 languages.",
-    "answer": "A tree is a set of nodes where one root has children, those children have children, and there are no loops. A binary tree allows at most two children per node. Its height is the longest path down from the root. Compute it with recursion: one plus the larger height of the two children, with -1 for an empty tree when you count edges. That visits every node once, for O(n) time."
+    "answer": "A tree is a data structure made up of connected nodes. It starts at a single **root** node, and every node can have child nodes below it. A **binary tree** is a tree where each node has at most two children, called left and right. Trees fit data that branches, like the folders on your computer, and binary trees are what search trees and heaps are built from."
   },
   "tree-traversal-in-order-pre-order-post-order": {
-    "title": "Tree Traversal: In-Order, Pre-Order, and Post-Order",
-    "description": "Compare in-order, pre-order, and post-order traversal on one tree, and learn when to use each. Code in Python, Java, JavaScript, C++, and six more.",
-    "answer": "All three visit every node and always go left before right. They differ in when they handle the node itself. Pre-order handles it before both children, in-order between them, and post-order after both. In-order gives sorted values on a binary search tree. Post-order suits work that needs the children's results first, such as height. Each takes O(n) time and O(h) stack space for a tree of height h."
+    "answer": "Tree traversal means visiting every node in a tree once. **Preorder** visits a node, then its left side, then its right side. **Inorder** goes left, node, right, and on a binary search tree that gives you the values in sorted order. **Postorder** goes left, right, node. Those three are depth-first. **Level order** is breadth-first: it goes row by row from the top."
   },
   "binary-search-trees": {
-    "title": "Binary Search Trees Explained, With Search in 10 Languages",
-    "description": "How a binary search tree keeps values in order, how search works, and why an unbalanced tree is slow. Code in Python, Java, JavaScript, C++, and more.",
-    "answer": "In a binary search tree, everything in a node's left subtree is smaller than the node, and everything in its right subtree is larger. To search, compare the target with the current node and go left or right, which rules out the other side. That takes O(h) time, where h is the height of the tree. A balanced tree has a height of about log n. Adding values that are already sorted makes a chain, and search drops to O(n)."
+    "answer": "A binary search tree (BST) is a binary tree that keeps its values in order. For every node, everything on its left is smaller and everything on its right is larger. Each comparison lets you skip one whole side, so search, insert and delete take O(log n) time when the tree is balanced. If it isn't balanced, they can slow down to O(n)."
   },
   "implement-a-binary-search-tree": {
-    "title": "Implement a Binary Search Tree in 10 Languages",
-    "description": "Build a binary search tree with insert and search. See how duplicates and insertion order shape it, with code in Python, Java, JavaScript, C++, and more.",
-    "answer": "Start at the root and compare. A smaller value goes left, and an equal or larger one goes right. Keep moving until you reach an empty spot. Insert puts the new node there, while search reports that the value is missing. Both take O(h) time for a tree of height h. This version never rebalances, so inserting values in sorted order makes a chain and O(n) operations."
+    "answer": "To implement a binary search tree, keep a pointer to the root and give each node a value, a left child and a right child. To **insert** or **search**, start at the root and go left if your value is smaller or right if it's larger, until you find the value or an empty spot. To **delete** a node with two children, replace its value with the next larger one in the tree, then delete that one. Each takes O(log n) time if the tree is balanced and O(n) if it isn't."
   },
   "graphs": {
-    "title": "Graphs Explained: Adjacency Lists and Degrees, With Code",
-    "description": "Learn how graphs are stored, when to use a list or a matrix, and how to count outgoing edges. Code in Python, Java, JavaScript, C++, and six more.",
-    "answer": "A graph is a set of vertices joined by edges. Edges can point one way (directed) or both ways (undirected). The usual way to store one is an adjacency list: for each vertex, a list of the vertices it connects to. That uses O(V + E) space and makes it quick to visit neighbors. An adjacency matrix uses O(V²) space but checks for a single edge in O(1) time."
+    "answer": "A graph is a data structure made of **nodes** (also called vertices) connected by **edges**. Edges can go one way or both ways, and they can have a weight, such as a distance or a price. In code you usually store a graph as an **adjacency list**, which gives each node a list of its neighbors. The other common choice is an **adjacency matrix**, a grid that marks which pairs of nodes are connected."
   },
   "depth-first-search": {
-    "title": "Depth-First Search (DFS): Iterative Code in 10 Languages",
-    "description": "Write DFS with an explicit stack. Trace the visiting order, handle cycles, and compare it with recursion. Code in Python, Java, JavaScript, C++, and more.",
-    "answer": "Depth-first search follows one path as far as it goes, then backs up and tries the next. Keep a stack of vertices to visit and a set of the ones already visited. Pop a vertex, skip it if it was visited, mark it, and push its neighbors. Pushing them in reverse keeps the listed order. The visited set stops cycles from looping forever. It takes O(V + E) time. Recursion does the same thing using the call stack."
+    "answer": "Depth-first search (DFS) explores a graph or tree by following one path to its end, then backing up to try the next one. It goes deep before it goes wide. It uses a stack, which can be your own or the call stack of a recursive function, and it keeps track of visited nodes so that it never goes in circles. It takes O(V + E) time for V nodes and E edges."
   },
   "breadth-first-search": {
-    "title": "Breadth-First Search (BFS): Queue Code in 10 Languages",
-    "description": "Write BFS with a queue and a visited set. See why you mark vertices when adding them, trace the layers, and compare code in 10 languages.",
-    "answer": "Breadth-first search visits everything one edge away, then two edges away, and so on. Put the start in a queue and mark it as seen. Take a vertex from the front, then add each neighbor you have not seen and mark it right away, so it is never queued twice. Because it moves outward in layers, BFS finds the path with the fewest edges when edges have no weights. It takes O(V + E) time."
+    "answer": "Breadth-first search (BFS) visits the nodes closest to the start first: everything one step away, then everything two steps away, and so on. It uses a queue to keep that order, and it keeps track of visited nodes so that nothing is added twice. Because it reaches the closest nodes first, BFS finds the **shortest path** when every edge counts the same. It takes O(V + E) time for V nodes and E edges."
   },
   "implement-a-graph": {
-    "title": "Implement a Graph With an Adjacency List in 10 Languages",
-    "description": "Build a graph with add vertex, add edge, and remove vertex, directed or undirected. Code in Python, Java, JavaScript, C++, and six more languages.",
-    "answer": "Store a map from each vertex to a list of its neighbors. Adding a vertex creates an empty list. Adding an edge puts the destination in the source's list, and an undirected graph also puts the source in the destination's list. Removing a vertex takes two steps: delete its own list, then remove it from every other list, which takes O(V + E) time."
+    "answer": "To implement a graph with an adjacency list, use a hash table where each key is a node and its value is a list of that node's neighbors. Adding a node adds an empty list. Adding an edge puts each node in the other one's list, or in only one of the lists if the graph is directed. It takes O(V + E) space for V nodes and E edges, and it's the version to use for most interview questions."
   },
   "subproblems-and-overlapping-subproblems": {
-    "title": "Overlapping Subproblems Explained With Fibonacci",
-    "description": "See how naive recursion repeats work by counting its calls, and how to tell when caching will help. Code in Python, Java, JavaScript, C++, and six more.",
-    "answer": "A subproblem is a smaller version of the problem you are solving. Subproblems overlap when the same one is needed more than once. Plain recursive Fibonacci makes 9 calls to find F(4), and many of them repeat, so the work grows exponentially. If the calls overlap, storing each answer pays off. If every call is different, as in factorial, a cache saves nothing within one calculation."
+    "answer": "A problem has **overlapping subproblems** when solving it the direct way means solving the same smaller problem more than once. To get the 5th Fibonacci number you need the 4th and the 3rd, and to get the 4th you need the 3rd again. So you save each answer the first time and look it up after that. It's one of two signs that dynamic programming will help. The other is **optimal substructure**, which means the best answer to the whole problem is made of the best answers to its smaller parts."
   },
   "memoization": {
-    "title": "Memoization Explained With Fibonacci in 10 Languages",
-    "description": "Turn exponential recursion into O(n) by caching answers. Choose the right key, handle cached zeros, and compare code in 10 languages.",
-    "answer": "Memoization stores the result of a function call so that the same input is only worked out once. Check the cache first. If the answer is not there, compute it, store it, and return it. For Fibonacci this cuts the work from exponential to O(n), because there are only n + 1 different inputs. Check whether the key exists instead of whether the value is truthy, or a cached 0 is computed again."
+    "answer": "Memoization is saving the result of a function call, so that calling the function again with the same input returns the saved answer instead of working it out again. The function checks its saved answers first, and only does the work if the input is new. It uses more memory to save time. In dynamic programming it's how you make recursion fast: plain recursive Fibonacci takes exponential time, and with memoization it takes O(n)."
   },
   "bottom-up-vs-top-down": {
-    "title": "Top-Down vs. Bottom-Up Dynamic Programming, With Code",
-    "description": "Compare memoization and tabulation on Fibonacci. See the order of work, the memory each one needs, and code in Python, Java, JavaScript, C++, and more.",
-    "answer": "Both solve each subproblem once. Top-down starts from the question you were asked, recurses, and caches the results. Bottom-up starts from the smallest case and fills in a table until it reaches the answer. Top-down works out only what it needs but uses the call stack. Bottom-up needs you to choose the order of work, avoids deep recursion, and often lets you keep just the last few values instead of the whole table."
+    "answer": "Top-down and bottom-up are the two ways to write dynamic programming. **Top-down** is recursive: start from the question you were asked, break it into smaller ones, and save each answer (memoization). **Bottom-up** is iterative: start from the smallest cases and fill in a table with a loop until you reach the answer (tabulation). Both solve each subproblem once, so the time is usually the same. Top-down can skip subproblems it doesn't need, and bottom-up avoids the call stack and can often use less memory."
   },
   "dynamic-programming": {
-    "title": "Dynamic Programming Explained With Coin Change",
-    "description": "Learn dynamic programming by solving minimum coins. Define the state, write the recurrence, handle impossible amounts, and compare code in 10 languages.",
-    "answer": "Dynamic programming solves a problem by combining stored answers to smaller versions of it. Decide what each stored answer means, work out how it depends on smaller ones, set the smallest case, and compute them in order. For the fewest coins, best[amount] is one more than the smallest best[amount - coin] over all the coins. Use it when subproblems repeat and the best answer is built from best answers to smaller parts."
+    "answer": "Dynamic programming means breaking a problem into smaller versions of itself, solving each one once, and saving the answers so you can reuse them. It works when the same smaller problems keep coming up and the full answer can be built from their answers. You can write it top-down, as recursion with saved results, or bottom-up, as a loop that fills in a table. Because nothing is solved twice, code that would take exponential time can often run in O(n) or O(n²) instead."
   },
   "why-does-javascript-get-its-own-topic": {
-    "title": "JavaScript Interview Topics: What to Study and Why",
-    "description": "What JavaScript interviews test besides algorithms: this, closures, promises, and timers. Includes runtime validation code in JavaScript and TypeScript.",
-    "answer": "Front-end and Node.js interviews often test the language as well as algorithms. Expect questions about this, closures, promises, the event loop, and small utilities such as debounce. You also need to know what happens at run time: TypeScript types disappear when the code runs, so data from a form or an API still has to be checked. The example below accepts a score only if it is a finite number from 0 to 100."
+    "answer": "For a JavaScript interview, study types and equality, scope and closures, `this`, array methods, prototypes, the event loop, promises, and browser events, in that order. Then practice writing small tools from scratch, such as `debounce`, `map`, and an event emitter. Most jobs also expect you to solve basic data structure problems, so do some of those in JavaScript too. If you've used these topics before, two weeks at an hour a day is enough to review them."
   },
   "javascript-interview-questions": {
-    "title": "JavaScript Interview Questions: Scope, Identity, and NaN",
-    "description": "Predict the output of one short JavaScript quiz on closures, var and let, object references, and NaN, then read why. Also in TypeScript.",
-    "answer": "Most tricky JavaScript questions come down to a few rules. Callbacks made in a var loop share one variable, so they all see its final value, while let creates a new one on each pass. Two names for the same object see each other's changes until one is assigned something else. Objects are compared by identity, not by contents. NaN is not equal to itself, so use Number.isNaN or Object.is to test for it."
+    "answer": "The JavaScript questions to know first are `==` vs. `===`, `var` vs. `let` vs. `const`, hoisting, closures, `this`, the event loop, promises, prototypes, and event delegation. For each one, be ready to say what it is in a sentence and show a small example. Interviewers also ask what a few lines of code print, and they ask you to write small functions such as `debounce` or `map`."
   },
   "fix-this": {
-    "title": "Fix this in JavaScript: Lost Methods and Loop Closures",
-    "description": "Why this is undefined in a callback and why every loop callback prints the same number. Two short fixes, with code in JavaScript and TypeScript.",
-    "answer": "In a regular function, this depends on how the function is called, not on where it was written. Passing presenter.getName as a callback drops the object, so this is lost. Fix it with bind or by wrapping the call in an arrow function. The other common bug is a var loop, where every callback shares one counter. Use let, which gives each pass its own."
+    "answer": "In JavaScript, `this` is the object a function is working on, and it depends on how you call the function, not where you wrote it. In `user.getName()`, `this` is `user`. Call the same function on its own and `this` is `undefined` in strict mode, or the global object otherwise. You can choose it yourself with `bind`, `call`, or `apply`, while an arrow function always uses the `this` of the code around it."
   },
   "array-methods": {
-    "title": "JavaScript Array Methods: map, filter, find, some, every",
-    "description": "Choose between map, filter, find, includes, some, and every. See what each returns, how empty arrays behave, and code in JavaScript and TypeScript.",
-    "answer": "Pick the method by the result you need. map returns a new array of the same length. filter returns the items that pass a test. find returns the first item that passes, or undefined. includes, some, and every return true or false. find, some, and every stop as soon as the answer is known. On an empty array, every returns true and some returns false. None of them changes the original array."
+    "answer": "To implement `map`, `filter`, or `reduce`, loop over the array and call the callback with the item, its index, and the array. `map` puts every result in a new array, `filter` keeps the items whose callback returns something truthy, and `reduce` passes each result into the next call. To make it a real array method, add it to `Array.prototype` with a regular `function`, where `this` is the array."
   },
   "build-a-javascript-promise": {
-    "title": "Build a JavaScript Promise From Scratch, Step by Step",
-    "description": "Build a small promise to see how settling and callbacks work, and what a real Promise adds. Working code in JavaScript and TypeScript.",
-    "answer": "A promise starts out pending and settles once, as either fulfilled or rejected. Store that state and its value, and ignore any later attempt to change it. Callbacks added before it settles wait in a list. Callbacks added afterward still run later, never straight away. The version here shows those rules with timers. A real Promise also supports chaining with then and runs its callbacks as microtasks, before any timers."
+    "answer": "To implement a promise, store a state (pending, fulfilled, or rejected), a value, and a list of waiting callbacks. The first call to `resolve` or `reject` sets the state for good and queues the callbacks. `then` saves a callback, or queues it if the promise is already settled, and returns a new promise that takes on whatever the callback returns or throws. Callbacks always run later, never in the middle of the current code."
   },
   "pub-sub-and-event-driven-programming": {
-    "title": "Build an Event Emitter (Pub/Sub) in JavaScript",
-    "description": "Write a publish-subscribe event emitter with subscribe, publish, and unsubscribe. Covers memory leaks and removal during a publish. JS and TypeScript.",
-    "answer": "Keep a map from each event name to a list of callbacks. Subscribe adds a callback and returns a function that removes it. Publish calls every callback for that event with the data. Copy the list before you loop over it, so a callback that unsubscribes partway through does not cause another one to be skipped. Always remove callbacks you no longer need, or they and everything they refer to stay in memory."
+    "answer": "To build an event emitter (or pub-sub) in JavaScript, keep a list of callbacks for each event name. Subscribing adds a callback to the list, publishing calls every callback in it with the data, and unsubscribing takes one out. Don't change a list while you're looping over it, or a callback can get skipped. Unsubscribe when you're done, because the emitter keeps every callback in memory until you do."
   },
   "debounce": {
-    "title": "Implement Debounce in JavaScript, With Cancel and Flush",
-    "description": "Write a debounce function that keeps this and the latest arguments. Includes cancel, flush, a timer trace, and code in JavaScript and TypeScript.",
-    "answer": "Debounce waits until calls stop, then runs your function once. Each call clears the previous timer and starts a new one, so only the last call in a burst gets through. Save the latest arguments and the value of this, and pass both along when the timer fires. Use it for search boxes and window resizing. If you want regular updates while the calls continue, use throttle."
+    "answer": "A debounce waits until calls stop for a set time, then runs your function once. Each call cancels the previous timer with `clearTimeout` and starts a new one with `setTimeout`, so only the last call in a burst gets through. Use it when you only care about the final result, such as searching after someone stops typing."
   },
   "throttle": {
-    "title": "Implement Throttle in JavaScript: Leading and Trailing",
-    "description": "Write a throttle function that runs at once, then at most once per wait, and never loses the last call. Code in JavaScript and TypeScript.",
-    "answer": "Throttle limits a function to one run per time window. The first call runs right away and starts a timer. Calls made during the window only save their arguments. When the timer ends, the function runs once with the latest saved arguments and a new window starts. If nothing was saved, it goes idle. Use it for scrolling or dragging, where you want steady updates. If you only want the final result, use debounce."
+    "answer": "A throttle lets your function run at most once in each time window, no matter how often it's called. The first call runs right away and starts a timer. Calls that come in while the timer is running replace each other, and when it ends, the latest one runs and a new timer starts. Use it for steady updates while something is happening, such as scrolling or dragging."
   }
 }

@@ -1,0 +1,45 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+## Six array methods on one array
+
+<LanguageTabs>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function summarize(values) {
+    return {
+        doubled: values.map(value => value * 2),
+        positives: values.filter(value => value > 0),
+        hasZero: values.includes(0),
+        firstPositive: values.find(value => value > 0) ?? null,
+        allNonNegative: values.every(value => value >= 0),
+        anyNegative: values.some(value => value < 0),
+    };
+}
+```
+
+For `[-2, 0, 3, 1]`, `doubled` is `[-4, 0, 6, 2]`, `positives` is `[3, 1]`, and `firstPositive` is 3. `find` returns `undefined` when nothing matches, and `??` turns only that into `null`, where `||` would also replace a 0.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function summarize(values: readonly number[]) {
+  return {
+    doubled: values.map(value => value * 2),
+    positives: values.filter(value => value > 0),
+    hasZero: values.includes(0),
+    firstPositive: values.find(value => value > 0) ?? null,
+    allNonNegative: values.every(value => value >= 0),
+    anyNegative: values.some(value => value < 0),
+  };
+}
+```
+
+`readonly number[]` stops this function from calling methods that change the array, such as `push` or `sort`. TypeScript knows `find` might return `undefined`, which is why its result needs a fallback.
+
+</LanguagePanel>
+
+</LanguageTabs>

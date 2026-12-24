@@ -1,0 +1,20 @@
+A function declaration is a statement that starts with `function` and a name.
+The whole function is hoisted, so you can call it above the line where it's written.
+
+A function expression makes a function as a value, usually to store in a variable or pass to another function.
+You can't call it until the line that creates it has run.
+
+```javascript
+greet(); // 'hi'
+function greet() {
+  return 'hi';
+}
+
+wave(); // ReferenceError: Cannot access 'wave' before initialization
+const wave = function () {
+  return 'bye';
+};
+```
+
+With `var wave = function () {}` the early call is a `TypeError: wave is not a function`, because `wave` exists but is still `undefined`.
+Arrow functions are always expressions.

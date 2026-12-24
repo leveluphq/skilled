@@ -117,6 +117,46 @@ export const EmptyMessageWrapper = styled.div`
   border: 1px solid ${({ theme }) => theme.color.border};
 `;
 
+export const PublicVideoWrapper = styled.div`
+  position: relative;
+  padding-bottom: 56.25%;
+  background: #111;
+
+  iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+`;
+
+/* YouTube's stills are 4:3 with bars above and below the picture, which "cover" hides. */
+export const Poster = styled.button`
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  background: #111 center / cover no-repeat;
+
+  svg {
+    box-sizing: content-box;
+    padding: 16px 14px 16px 18px;
+    border-radius: 50%;
+    fill: #17191b;
+    background: ${({ theme }) => theme.color.brand};
+    box-shadow: ${({ theme }) => theme.shadow.high};
+  }
+`;
+
 export const ShareContainer = styled.div`
   padding: 0 16px;
   margin-top: 16px;

@@ -1,8 +1,8 @@
 ```javascript
-const mirrorDelete = (head: ListNode, k: number): ListNode => {
+const mirrorDelete = (head: ListNode, k: number): ListNode | null => {
   // Create 2 pointers (follow and lead) that start at the head
-  let follow = head;
-  let lead = head;
+  let follow: ListNode = head;
+  let lead: ListNode | null = head;
 
   /*
     Since we want to delete the k node,
@@ -35,12 +35,13 @@ const mirrorDelete = (head: ListNode, k: number): ListNode => {
   // Increment until lead reaches the tail.
   // Once here, we know the node we want to delete is at k, and our follow is at k + 1.
   while (lead.next !== null) {
-    follow = follow.next;
+    // The lead pointer already passed these nodes, so `next` can't be null (the `!`)
+    follow = follow.next!;
     lead = lead.next;
   }
 
   // Delete the kth node (skip past it in our linked list)
-  follow.next = follow.next.next;
+  follow.next = follow.next!.next;
 
   // The head will be the same, but the list will not contain the node we deleted
   return head;

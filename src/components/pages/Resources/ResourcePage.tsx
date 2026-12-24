@@ -4,7 +4,6 @@ import Link from 'next/link';
 import Head from 'components/blocks/Head';
 import StructuredData from 'components/blocks/StructuredData/StructuredData';
 import { site, absoluteUrl } from 'utils/shared/site';
-import { headingId } from 'utils/shared/headings';
 import {
   programmingLanguageSubject,
   programmingLanguageLabel,
@@ -18,42 +17,20 @@ import {
   resourcePath,
 } from 'content/resources';
 import Layout from './Layout';
+import ReadingBody, { Heading } from './ReadingBody';
 import WalkthroughCards from './WalkthroughCards';
 import { getLessonWalkthrough, walkthroughPath } from 'content/lesson-walkthroughs';
 import {
   Breadcrumbs,
-  Hero,
   Eyebrow,
   Metadata,
-  ReadingLayout,
-  Article,
-  Contents,
-  TableScroll,
+  Opening,
+  ToolOpening,
   Section,
   Grid,
   Card,
   PrintActions,
 } from './styles';
-
-const textContent = (node: React.ReactNode): string =>
-  React.Children.toArray(node)
-    .map((child) =>
-      React.isValidElement(child) ? textContent(child.props.children) : String(child),
-    )
-    .join('');
-const components = {
-  h2: ({ children }: { children?: React.ReactNode }) => (
-    <h2 id={headingId(textContent(children))}>{children}</h2>
-  ),
-  h3: ({ children }: { children?: React.ReactNode }) => (
-    <h3 id={headingId(textContent(children))}>{children}</h3>
-  ),
-  table: ({ children }: { children?: React.ReactNode }) => (
-    <TableScroll>
-      <table>{children}</table>
-    </TableScroll>
-  ),
-};
 
 const PracticeCard = styled.div`
   display: flex;
@@ -75,7 +52,7 @@ const PracticeCard = styled.div`
 
 interface Props {
   resourceId: string;
-  headings: { title: string; id: string }[];
+  headings: Heading[];
   minutes: number;
   Tool?: React.ComponentType;
 }
@@ -181,15 +158,20 @@ const ResourcePage: React.FC<Props> = ({ resourceId, headings, minutes, Tool, ch
           <li aria-current="page">{resource.title}</li>
         </ol>
       </Breadcrumbs>
-      <Hero>
-        <Eyebrow>{sectionNames[resource.section]}</Eyebrow>
-        <h1>{resource.title}</h1>
-        <p>{resource.description}</p>
-        <Metadata>
-          Published <time dateTime={resource.published}>{resource.published}</time> · {minutes} min
-          read
-        </Metadata>
-      </Hero>
+      {Tool ? (
+        <ToolOpening>
+          <h1>{resource.title}</h1>
+          <p>{resource.description}</p>
+        </ToolOpening>
+      ) : (
+        <Opening>
+          <Eyebrow>{sectionNames[resource.section]}</Eyebrow>
+          <h1>{resource.title}</h1>
+          <Metadata>
+            Updated <time dateTime={resource.updated}>{resource.updated}</time> · {minutes} min read
+          </Metadata>
+        </Opening>
+      )}
       {resource.section === 'reference' && (
         <PrintActions className="print-controls">
           <button onClick={() => window.print()}>Print this reference</button>
@@ -207,28 +189,7 @@ const ResourcePage: React.FC<Props> = ({ resourceId, headings, minutes, Tool, ch
           <Tool />
         </div>
       )}
-      <ReadingLayout>
-        <Article>
-          {React.isValidElement(children)
-            ? React.cloneElement(
-                children as React.ReactElement<{ components?: typeof components }>,
-                { components },
-              )
-            : children}
-        </Article>
-        {headings.length > 0 && (
-          <Contents aria-label="On this page">
-            <p>On this page</p>
-            <ol>
-              {headings.map((h) => (
-                <li key={h.id}>
-                  <a href={`#${h.id}`}>{h.title}</a>
-                </li>
-              ))}
-            </ol>
-          </Contents>
-        )}
-      </ReadingLayout>
+      <ReadingBody headings={headings}>{children}</ReadingBody>
       {resource.section === 'interview-prep' && <WalkthroughCards language={resource.slug} />}
       {practice.length > 0 && (
         <Section id="practice" className="screen-related">
@@ -244,7 +205,7 @@ const ResourcePage: React.FC<Props> = ({ resourceId, headings, minutes, Tool, ch
           <nav aria-label="Course lessons and language walkthroughs">
             <Grid>
               {practice.map((lesson) => {
-                const reading = getLessonWalkthrough(lesson.slug, resource.language);
+                const reading = getLessonWalkthrough(lesson.slug);
                 return (
                   <PracticeCard key={lesson.slug}>
                     <Link href={`/course/${lesson.slug}`} passHref>
@@ -258,7 +219,7 @@ const ResourcePage: React.FC<Props> = ({ resourceId, headings, minutes, Tool, ch
                         <p>{lesson.description}</p>
                       </Card>
                     </Link>
-                    {reading && (
+                    {reading && !reading.kind && (
                       <Link href={walkthroughPath(reading, resource.language)}>
                         <a>
                           {resource.language

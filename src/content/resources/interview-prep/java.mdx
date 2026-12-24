@@ -1,54 +1,252 @@
-Java interview practice usually depends on choosing a small set of collections and using their contracts accurately. A short algorithm can fail because an absent map result is unboxed, a comparator overflows, or a queue operation removes from the wrong end. Prepare those operations alongside the algorithm's invariant.
+Java coding interviews lean on a small part of the library: arrays, `StringBuilder`, `HashMap`, `HashSet`, `ArrayDeque`, `PriorityQueue` and a comparator or two. This page has the exact calls for each, with the result in a comment. It also covers the places where Java gives a wrong answer without an error, such as `==` on an `Integer`, and ends with [questions to practice](#java-coding-interview-questions-to-practice).
 
-The examples use Java 17-compatible syntax and standard-library collections. They are ordinary functions inside a small class, not the exact signature of every exercise. Match the lesson's provided types and return convention before pasting an implementation into its editor.
+Everything here works on Java 17 and later unless it says otherwise. LeetCode ran Java 25 [when we checked](https://support.leetcode.com/hc/en-us/articles/360011833974-What-are-the-environments-for-the-programming-languages) in December 2026, and it adds most imports for you. In any other editor, `import java.util.*;` covers nearly everything below.
 
-## Choose collections by the next operation
+## Java cheat sheet at a glance
 
-Use an array when the size is fixed and indexed primitive values are enough. An `ArrayList` provides a resizable indexed collection of references; `ArrayList<Integer>` therefore involves boxed integer values. A `HashMap` associates a key with a value, while a `HashSet` records membership. An `ArrayDeque` supports stack or queue operations at its ends.
+<table>
+  <thead>
+    <tr><th>You want</th><th>Declare it as</th><th>Calls to know</th><th>Cost</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>A list that grows</td><td>`List<Integer> list = new ArrayList<>()`</td><td>`add`, `get`, `set`, `size`</td><td>O(1), amortized for `add`</td></tr>
+    <tr><td>Lookup by key</td><td>`Map<K, V> map = new HashMap<>()`</td><td>`put`, `getOrDefault`, `merge`, `containsKey`</td><td>O(1) on average</td></tr>
+    <tr><td>Membership</td><td>`Set<K> seen = new HashSet<>()`</td><td>`add`, `contains`</td><td>O(1) on average</td></tr>
+    <tr><td>A stack</td><td>`Deque<Integer> stack = new ArrayDeque<>()`</td><td>`push`, `pop`, `peek`</td><td>O(1) amortized</td></tr>
+    <tr><td>A queue</td><td>`Queue<Integer> queue = new ArrayDeque<>()`</td><td>`offer`, `poll`, `peek`</td><td>O(1) amortized</td></tr>
+    <tr><td>A heap</td><td>`PriorityQueue<Integer> heap = new PriorityQueue<>()`</td><td>`offer`, `poll`, `peek`</td><td>O(log n), O(1) for `peek`</td></tr>
+    <tr><td>Keys in sorted order</td><td>`TreeMap<K, V> map = new TreeMap<>()`</td><td>`floorKey`, `ceilingKey`, `firstKey`</td><td>O(log n)</td></tr>
+  </tbody>
+</table>
 
-For a FIFO queue, pair `addLast` with `removeFirst`. For a stack, pair `addLast` with `removeLast`. Choosing one pair consistently makes the processing order visible. An `ArrayDeque` cannot contain null, so enqueue only existing tree children instead of treating null as an ordinary node marker. Its end operations have amortized constant cost under the library contract. See the [ArrayDeque reference](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/ArrayDeque.html).
+## Reading input
 
-A priority queue answers a different question: which queued value has the smallest priority according to its comparator? Removing from a priority queue does not preserve arrival order. Choose it for priority-based work, and use a deque for the layers of an unweighted BFS.
+`Scanner` is the least to remember. For the input lines `4 9` (a size and a target) and `2 7 11 15`:
 
-## Preserve absence, index zero, and numeric range
+```java stdin
+Scanner in = new Scanner(System.in);
+int size = in.nextInt();
+int target = in.nextInt();
+int[] nums = new int[size];
+for (int i = 0; i < size; i++) {
+    nums[i] = in.nextInt();
+}
+System.out.println(target + " " + Arrays.toString(nums)); // 9 [2, 7, 11, 15]
+```
 
-Two Sum can use a map from earlier value to index. Look up the complement before storing the current element so one position cannot match itself. An index of zero is a valid successful result. In this implementation, a null lookup means absent because the map only stores actual integer indexes, never null values.
+`nextInt` stops before the line break, so a `nextLine` straight after it returns an empty string. Call `nextLine` once to throw that away. `Scanner` is slow for hundreds of thousands of numbers. For those, read whole lines with a `BufferedReader` and split them.
 
-The arithmetic uses long keys even though the input values and target are int. The cast happens before subtraction. An int subtraction that already overflowed cannot be repaired by assigning its result to a long afterward.
+## Arrays and lists
+
+```java snippet
+int[] nums = {5, 3, 8};
+int size = nums.length;                           // 3
+int[][] grid = new int[2][3];                     // [[0, 0, 0], [0, 0, 0]]
+int[] copy = nums.clone();                        // [5, 3, 8]
+int[] tail = Arrays.copyOfRange(nums, 1, 3);      // [3, 8]
+int largest = Arrays.stream(nums).max().getAsInt(); // 8
+
+List<Integer> list = new ArrayList<>(List.of(5, 3));
+list.add(8);
+int last = list.get(list.size() - 1);             // 8
+int[] back = list.stream().mapToInt(Integer::intValue).toArray(); // [5, 3, 8]
+```
+
+An array has `length`, a string has `length()` and a collection has `size()`. They're easy to mix up without an editor to correct you. From Java 21, `list.getLast()` and `list.removeLast()` also work.
+
+`List.of(...)` can't be changed, so wrap it in `new ArrayList<>(...)` when you need to add to it.
+
+## Strings
+
+```java snippet
+String s = "interview";
+char first = s.charAt(0);                     // 'i'
+String part = s.substring(0, 5);              // "inter"
+int offset = 'c' - 'a';                       // 2
+char letter = (char) ('a' + 2);               // 'c'
+String[] words = "two words".split(" ");      // ["two", "words"]
+
+char[] letters = "tea".toCharArray();
+Arrays.sort(letters);
+String key = new String(letters);             // "aet"
+
+StringBuilder out = new StringBuilder();
+for (int i = s.length() - 1; i >= 0; i--) {
+    out.append(s.charAt(i));
+}
+String reversed = out.toString();             // "weivretni"
+```
+
+Compare strings with `equals`, never with `==`. Strings can't be changed, so `result += c` in a loop copies the whole string each time and turns O(n) work into O(n²). Append to a `StringBuilder` and call `toString()` at the end.
+
+When a problem promises lowercase English letters, `int[] counts = new int[26]` with `counts[c - 'a']++` is shorter and faster than a map.
+
+## HashMap
+
+```java snippet
+Map<String, Integer> counts = new HashMap<>();
+for (String word : List.of("a", "b", "a")) {
+    counts.merge(word, 1, Integer::sum);
+}
+int a = counts.getOrDefault("a", 0);          // 2
+int z = counts.getOrDefault("z", 0);          // 0
+
+Map<Integer, List<String>> byLength = new HashMap<>();
+for (String word : List.of("fig", "kiwi", "pea")) {
+    byLength.computeIfAbsent(word.length(), k -> new ArrayList<>()).add(word);
+}
+List<String> threes = byLength.get(3);        // ["fig", "pea"]
+```
+
+`merge` counts and `computeIfAbsent` groups. Those two lines replace most of the `if (map.containsKey(...))` blocks people write. Loop with `for (var entry : counts.entrySet())`, then `entry.getKey()` and `entry.getValue()`. The order is not the order you added things in. Use a `LinkedHashMap` if you need that.
+
+A `TreeMap` keeps its keys sorted, so it can answer "what is the closest key below this one?":
+
+```java snippet
+TreeMap<Integer, String> bookings = new TreeMap<>();
+bookings.put(9, "Ann");
+bookings.put(13, "Bob");
+Integer before = bookings.floorKey(12);       // 9
+Integer after = bookings.ceilingKey(12);      // 13
+Integer nothing = bookings.floorKey(8);       // null
+```
+
+## HashSet
+
+```java snippet
+Set<Integer> seen = new HashSet<>();
+boolean isNew = seen.add(7);                  // true
+boolean isNewAgain = seen.add(7);             // false
+
+record Cell(int row, int col) {}
+Set<Cell> visited = new HashSet<>();
+visited.add(new Cell(0, 1));
+boolean found = visited.contains(new Cell(0, 1)); // true
+```
+
+`add` tells you whether the value was new, so `if (seen.add(x))` checks and stores in one step. A `record` (Java 16 and later) compares by its fields, which makes it a good key for grid positions.
+
+## Stacks and queues
+
+```java snippet
+Deque<Integer> stack = new ArrayDeque<>();
+stack.push(1);
+stack.push(2);
+int top = stack.pop();                        // 2
+
+Queue<Integer> queue = new ArrayDeque<>();
+queue.offer(1);
+queue.offer(2);
+int front = queue.poll();                     // 1
+int next = queue.peek();                      // 2
+```
+
+On an empty deque, `poll` and `peek` return `null`, while `pop` and `remove` throw an exception. An `ArrayDeque` can't hold `null`, so check a tree child before you add it to the queue.
+
+## PriorityQueue (heap)
+
+```java snippet
+PriorityQueue<Integer> smallest = new PriorityQueue<>(List.of(5, 1, 4));
+int least = smallest.poll();                  // 1
+
+PriorityQueue<Integer> largest = new PriorityQueue<>(Comparator.reverseOrder());
+largest.addAll(List.of(5, 1, 4));
+int most = largest.poll();                    // 5
+
+PriorityQueue<int[]> byCost = new PriorityQueue<>(
+    (x, y) -> Integer.compare(x[1], y[1]));
+byCost.offer(new int[] {7, 30});
+byCost.offer(new int[] {8, 10});
+int[] cheapest = byCost.poll();               // [8, 10]
+```
+
+Only `poll` comes out in order. Printing a `PriorityQueue` or looping over it shows the heap's internal order. [Java PriorityQueue with a comparator](/guides/java-priority-queue) has more cases, including ties and custom classes.
+
+## Sorting with a comparator
+
+```java snippet
+int[] nums = {5, 3, 8};
+Arrays.sort(nums);
+
+int[][] intervals = {{8, 10}, {1, 3}, {2, 6}};
+Arrays.sort(intervals, (x, y) -> Integer.compare(x[0], y[0]));
+int[] earliest = intervals[0];                // [1, 3]
+
+List<String> words = new ArrayList<>(List.of("pear", "fig", "apple", "kiwi"));
+words.sort(Comparator.comparingInt(String::length).reversed()
+    .thenComparing(Comparator.naturalOrder()));
+String order = words.toString();              // ["apple", "kiwi", "pear", "fig"]
+```
+
+A comparator needs objects, so `Arrays.sort(nums, comparator)` doesn't compile for an `int[]`. To go from high to low, sort it and read it backwards, or copy it into an `Integer[]`.
+
+## Integer limits
+
+```java snippet
+int max = Integer.MAX_VALUE;                  // 2147483647
+int wrapped = max + 1;                        // -2147483648
+long wrong = max * 2;                         // -2 (overflowed as an int)
+long right = max * 2L;                        // 4294967294
+int quotient = -7 / 2;                        // -3
+int remainder = -7 % 3;                       // -1
+int positive = Math.floorMod(-7, 3);          // 2
+```
+
+Overflow is silent in Java. Make one side a `long` before you add or multiply. Doing it when you store the result is too late. In a binary search, write `low + (high - low) / 2`, because `low + high` can pass the maximum.
+
+## Binary search
+
+```java snippet
+int[] nums = {1, 3, 3, 5};
+int found = Arrays.binarySearch(nums, 5);     // 3
+int missing = Arrays.binarySearch(nums, 4);   // -4
+int insertAt = -(missing + 1);                // 3
+```
+
+A negative result means the value isn't there, and `-(result + 1)` is where it would go. If the value appears more than once, Java may return any of its positions. For the first one, write the loop:
+
+```java snippet
+static int lowerBound(int[] nums, int target) {
+    int low = 0, high = nums.length;
+    while (low < high) {
+        int middle = low + (high - low) / 2;
+        if (nums[middle] >= target) high = middle;
+        else low = middle + 1;
+    }
+    return low;
+}
+// lowerBound(new int[] {1, 3, 3, 5}, 3) returns 1
+```
+
+## Two Sum and BFS in Java
+
+Learn these two by heart: a `HashMap` that remembers what you've passed, and a queue that visits a graph level by level. A lot of other questions are one of them with a twist.
 
 ```java
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 
 final class JavaInterview {
-    static Optional<int[]> twoSum(int[] values, int target) {
-        Map<Long, Integer> previous = new HashMap<>();
-        for (int index = 0; index < values.length; index++) {
-            long complement = (long) target - values[index];
-            Integer earlier = previous.get(complement);
-            if (earlier != null) return Optional.of(new int[] {earlier, index});
-            previous.put((long) values[index], index);
+    static Optional<int[]> twoSum(int[] nums, int target) {
+        Map<Long, Integer> seen = new HashMap<>();
+        for (int i = 0; i < nums.length; i++) {
+            Integer earlier = seen.get((long) target - nums[i]);
+            if (earlier != null) return Optional.of(new int[] {earlier, i});
+            seen.put((long) nums[i], i);
         }
         return Optional.empty();
     }
 
     static List<Integer> bfsOrder(Map<Integer, List<Integer>> graph, int start) {
-        ArrayDeque<Integer> queue = new ArrayDeque<>();
+        Queue<Integer> queue = new ArrayDeque<>();
         Set<Integer> seen = new HashSet<>();
         List<Integer> order = new ArrayList<>();
+        queue.offer(start);
         seen.add(start);
-        queue.addLast(start);
         while (!queue.isEmpty()) {
-            int node = queue.removeFirst();
+            int node = queue.poll();
             order.add(node);
             for (int neighbor : graph.getOrDefault(node, List.of())) {
-                if (seen.add(neighbor)) queue.addLast(neighbor);
+                if (seen.add(neighbor)) queue.offer(neighbor);
             }
         }
         return order;
@@ -56,36 +254,103 @@ final class JavaInterview {
 }
 ```
 
-Both functions assume non-null inputs and, for the graph, non-null neighbor lists and labels. A missing adjacency key means no outgoing edges. The returned BFS order follows each neighbor list's order and includes the start even if it has no listed neighbors. No iteration over the map's keys determines the traversal.
+In `twoSum`, `earlier` is an `Integer` so it can be `null` when the number hasn't been seen. The `long` keys only matter when `target - nums[i]` could leave the `int` range. LeetCode's limits for this problem are small enough that `Map<Integer, Integer>` is fine there.
 
-Two Sum takes expected O(n) time and O(n) map storage under the usual well-dispersed hash model. BFS takes expected O(V + E) work over the reachable vertices and examined edges, with O(V) visited and queue storage. [HashMap's documentation](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/HashMap.html) qualifies its basic-operation cost by hash dispersion and does not promise map iteration order.
+## Common Java mistakes in interviews
 
-## Keep equality separate from object identity
+### Comparing Integer objects with ==
 
-Use value equality for boxed values and strings when the problem asks whether their contents match. Comparing two `Integer` objects with `==` compares references when neither side is being unboxed. Small examples may appear to work because some boxed values are cached. A test using larger values can expose the mistaken identity assumption.
+```java snippet
+Integer a = 1000, b = 1000;
+boolean same = a == b;                        // false
+boolean equal = a.equals(b);                  // true
+```
 
-The null check above deliberately asks whether a lookup returned an object. After that check, placing the `Integer` into the primitive result array unboxes it safely. If a map's valid values include null, `get` alone cannot distinguish absence from a present null; use the map's presence operation when that distinction belongs to the contract.
+Java reuses the objects for -128 to 127, so `==` seems to work on small tests and then fails on a bigger one. This comes up whenever you compare two values straight out of a `Map<K, Integer>` or a `Deque<Integer>`.
 
-For composite keys, choose an immutable representation with consistent equality and hashing. Mutating fields used in a key's hash after insertion can make lookups fail even though the object remains in the map. Arrays also do not automatically become content-based keys merely because they contain the same numbers.
+### Subtracting in a comparator
 
-## Write comparators without subtraction overflow
+`(a, b) -> a - b` is wrong when the difference overflows. With `a` as `Integer.MIN_VALUE` and `b` as 1, the result is a large positive number, so the smallest value sorts last. `Integer.compare(a, b)` is always right.
 
-Use `Integer.compare(a, b)` or `Long.compare(a, b)` for numeric comparison. A comparator returning `a - b` can overflow and reverse the intended ordering. Reversing the subtraction does not solve that problem for a descending comparator.
+### Reading a missing key into an int
 
-Java's `PriorityQueue` exposes a minimum under its chosen order. To keep the K largest stream values, a size-K minimum heap exposes the weakest retained value for replacement. Iterating over the queue is not a sorted-output operation; repeatedly removing its head or sorting a separate result has a different cost. The [PriorityQueue reference](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/PriorityQueue.html) specifies its ordering and operation bounds.
+`int count = map.get(key);` throws `NullPointerException` when the key isn't there, because Java can't turn `null` into an `int`. Use `getOrDefault`.
 
-For sorted arrays or intervals, state whether sorting may mutate the caller's input. Copying an array first changes the space budget. A shallow copy of a collection still refers to the same mutable element objects, which matters when interval fields are edited after sorting.
+### Removing by index when you meant the value
 
-## Define the text unit before counting characters
+On a `List<Integer>`, `list.remove(1)` removes position 1. To remove the number 1, write `list.remove(Integer.valueOf(1))`.
 
-Java strings use UTF-16. `length` and `charAt` describe code units; some Unicode code points use two code units. A fixed-size alphabet table is appropriate when an exercise promises lowercase English letters. It is not automatically correct for arbitrary text containing supplementary characters.
+### Using an array as a key
 
-For code-point processing, use a code-point-aware traversal or convert with `codePoints().toArray()` when the allocation is acceptable. That conversion makes indexing convenient but adds storage. Code points still differ from user-perceived grapheme clusters, so clarify which unit a palindrome, frequency count, or substring length should use.
+Two arrays with the same numbers are different keys, because arrays compare by identity. Use a `record`, `List.of(row, col)`, or a single number such as `row * cols + col`.
 
-Recursion is another runtime consideration. A correct recursive DFS can exhaust the call stack on a long chain. Practice the explicit deque or stack form and include its retained frontier in the memory analysis rather than treating recursion as free.
+### Storing the path you're still changing
 
-## Practice a sequence with observable failure cases
+In backtracking, `result.add(path)` stores the same list over and over. Write `result.add(new ArrayList<>(path))`.
 
-Start with [Two Sum](/course/target-two-sum), [bracket matching](/course/valid-brackets), and [BFS](/course/breadth-first-search). Test repeated values, no pair, index zero, a cyclic graph, an isolated start, and extreme int values whose complement does not fit in int. Compare returned pair validity with a direct two-loop reference.
+### Changing a collection while you loop over it
 
-Then implement a boundary search and a top-K heap. Explain the difference between absent and zero, value and identity, queue order and priority order, and arithmetic width before running the tests. Use the [complexity reference](/reference/data-structure-time-complexity) to state collection assumptions and the [study-plan builder](/tools/study-plan-builder) to reserve time for another attempt without the previous code open.
+Removing from a list or map inside a for-each loop usually throws `ConcurrentModificationException`. Use `list.removeIf(x -> x < 0)`, or collect what to remove and do it after the loop.
+
+## Java coding interview questions to practice
+
+These cover the collections above. Each link opens our explanation on the Java code.
+
+<table>
+  <thead>
+    <tr><th>Question</th><th>LeetCode</th><th>What it makes you write in Java</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>[Two Sum](/course/target-two-sum/walkthrough#java)</td><td>1</td><td>`HashMap` lookups that can be `null`</td></tr>
+    <tr><td>[Valid Parentheses](/course/valid-brackets/walkthrough#java)</td><td>20</td><td>`Deque<Character>`, with an empty check before `pop`</td></tr>
+    <tr><td>[Product of Array Except Self](/course/product-array/walkthrough#java)</td><td>238</td><td>Two passes over an `int[]`</td></tr>
+    <tr><td>[Merge Two Sorted Lists](/course/combine-blockchains/walkthrough#java)</td><td>21</td><td>Node references and a dummy head</td></tr>
+    <tr><td>[Min Stack](/course/max-min-stack/walkthrough#java)</td><td>155 (ours tracks the maximum too)</td><td>A class with its own state</td></tr>
+    <tr><td>[Merge Intervals](/course/interview-scheduler/walkthrough#java)</td><td>56</td><td>Sorting an `int[][]`, then `list.toArray(new int[0][])`</td></tr>
+    <tr><td>[Search in Rotated Sorted Array](/course/shifted-search/walkthrough#java)</td><td>33</td><td>A binary search with an overflow-safe middle</td></tr>
+    <tr><td>[Lowest Common Ancestor](/course/closest-common-ancestor-in-binary-tree/walkthrough#java)</td><td>236</td><td>Recursion that returns a node or `null`</td></tr>
+    <tr><td>[Number of Islands](/course/count-islands/walkthrough#java)</td><td>200</td><td>A `char[][]` grid, where land is `'1'` and not `1`</td></tr>
+    <tr><td>[Permutations](/course/generate-all-permutations/walkthrough#java)</td><td>46 (ours uses the letters of a string)</td><td>Backtracking with a copied `ArrayList`</td></tr>
+    <tr><td>[Coin Change](/course/vending-machine/walkthrough#java)</td><td>322</td><td>A table filled with `amount + 1`, since `Integer.MAX_VALUE + 1` wraps around</td></tr>
+  </tbody>
+</table>
+
+## Questions people ask
+
+### Is Java good for coding interviews?
+
+Yes. It takes more typing than Python, but the types catch mistakes and the collections cover almost everything. `TreeMap` is a real advantage, since Python and JavaScript have no sorted map in their standard libraries. Pick Java if it's the language you write every week.
+
+### Should I use Stack or ArrayDeque?
+
+`ArrayDeque`. The [documentation for `Stack`](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Stack.html) itself says to prefer `Deque`. `Stack` still works, so use it if that's what you remember under pressure, and mention that you know the newer choice.
+
+### What should experienced Java developers prepare?
+
+The same problems, plus the reasons behind the collections. Be ready to explain how `HashMap` finds a key, why `equals` and `hashCode` must agree, and what changes when several threads share a map. A common way to test this is an LRU cache (LeetCode 146). `LinkedHashMap` can do most of the work:
+
+```java snippet
+class LruCache<K, V> extends LinkedHashMap<K, V> {
+    private final int limit;
+
+    LruCache(int limit) {
+        super(16, 0.75f, true);
+        this.limit = limit;
+    }
+
+    @Override
+    protected boolean removeEldestEntry(Map.Entry<K, V> eldest) {
+        return size() > limit;
+    }
+}
+```
+
+The `true` tells it to order entries by last use instead of by insertion. An interviewer may then ask you to build it from a `HashMap` and a doubly linked list, so practice that version as well.
+
+### Can I use streams in an interview?
+
+Yes, for short steps such as summing or converting a list to an array. For the main algorithm a plain loop is easier to explain and debug, and it lets you return early.
+
+## What to do next
+
+Write three snippets from memory: counting with `merge`, a max heap, and sorting an `int[][]` by its second column. Check them against this page. Then work down the table, one question at a time, and use the [time complexity cheat sheet](/reference/big-o-cheat-sheet) to state the cost of each answer before you look at ours.

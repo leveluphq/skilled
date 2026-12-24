@@ -1,41 +1,194 @@
-A hash table helps when an algorithm repeatedly asks whether a value has appeared, how often it appears, or which earlier position contains it. The speedup comes from replacing repeated scans with maintained lookup state. The table's meaning should be explicit before you write the loop.
+Hash table interview questions come in two kinds. Coding questions ask you to replace a slow search with a lookup, by keeping counts, positions or "have I seen this?" in a hash map or set. Short questions ask how a hash table works and what happens when two keys collide. Both are here: the problems in the order to do them, then the answers to say out loud.
 
-Read [Hash Tables](/course/hash-tables) for the representation and collision concepts, then [Implement a Hash Table](/course/implement-a-hash-table) to connect the interface to storage. The later exercises use maps as part of a larger solution.
+## Hash table interview questions list
 
-## Decide whether you need a map or a set
+The linked problems have a full solution here, with the code in several languages.
 
-A set records membership. A map associates a value with each key. If the question only asks whether a node has been discovered, a set can express that directly. If it asks for a count or an original index, a map retains the extra information.
+<table>
+  <thead><tr><th>Problem</th><th>LeetCode</th><th>Level</th><th>Technique</th><th>The idea</th></tr></thead>
+  <tbody>
+    <tr><td>Contains Duplicate</td><td>217</td><td>Easy</td><td>Set</td><td>Add each value. If it's already in the set, you're done.</td></tr>
+    <tr><td>[Two Sum](/course/target-two-sum/walkthrough)</td><td>1</td><td>Easy</td><td>Value to position</td><td>Look up `target - number` before you store the current number, so it can't match itself. The course version asks for every pair.</td></tr>
+    <tr><td>[Most Frequent Element](/course/catch-the-hacker/walkthrough)</td><td>None</td><td>Easy</td><td>Value to count</td><td>Count everything, then return the value with the largest count.</td></tr>
+    <tr><td>Valid Anagram</td><td>242</td><td>Easy</td><td>Letter counts</td><td>Count up for one word and down for the other. Every count must end at 0.</td></tr>
+    <tr><td>First Unique Character in a String</td><td>387</td><td>Easy</td><td>Letter counts, two passes</td><td>Count first, then walk the string again and stop at the first letter with a count of 1.</td></tr>
+    <tr><td>Isomorphic Strings</td><td>205</td><td>Easy</td><td>Two maps</td><td>Map each letter forward and backward, so two letters can't turn into the same one.</td></tr>
+    <tr><td>[Group Anagrams](/course/group-permutations-of-palindromes/walkthrough)</td><td>49</td><td>Medium</td><td>A key for each group</td><td>Words with the same letters get the same key: the sorted word, or its 26 letter counts. The course version also asks which words can become a palindrome.</td></tr>
+    <tr><td>[Valid Sudoku](/course/valid-sudoku-board/walkthrough)</td><td>36</td><td>Medium</td><td>One set for each rule</td><td>Keep the digits seen in each row, column and box.</td></tr>
+    <tr><td>Longest Consecutive Sequence</td><td>128</td><td>Medium</td><td>Set, then count from the start</td><td>Only start counting at a number whose left neighbor is missing.</td></tr>
+    <tr><td>Top K Frequent Elements</td><td>347</td><td>Medium</td><td>Counts, then a heap or buckets</td><td>Count first. Then pick the `k` largest counts without sorting everything.</td></tr>
+    <tr><td>[Longest Substring Without Repeating Characters](/guides/longest-substring-without-repeating-characters)</td><td>3</td><td>Medium</td><td>Sliding window with a map</td><td>Remember where each character was last seen, and jump the left edge past it.</td></tr>
+    <tr><td>Subarray Sum Equals K</td><td>560</td><td>Medium</td><td>Running total to count</td><td>Look up how many earlier totals equal `total - k`.</td></tr>
+    <tr><td>Copy List with Random Pointer</td><td>138</td><td>Medium</td><td>Old node to new node</td><td>Make a copy of every node first, then connect the copies through the map.</td></tr>
+    <tr><td>Insert Delete GetRandom O(1)</td><td>380</td><td>Medium</td><td>Map and array</td><td>The map gives positions, the array gives a random pick. To delete, swap with the last item.</td></tr>
+    <tr><td>LRU Cache</td><td>146</td><td>Medium</td><td>Map and doubly linked list</td><td>The map finds a node in O(1), and the list keeps the order of use.</td></tr>
+    <tr><td>Design HashMap</td><td>706</td><td>Easy</td><td>Array of buckets</td><td>Build the hash table itself. [Our lesson](/course/implement-a-hash-table) walks through it.</td></tr>
+  </tbody>
+</table>
 
-Be clear about key equality. Two objects with equal-looking fields may still be different keys in a language's map implementation. A grid coordinate may need a stable tuple or encoded representation. A string normalization rule can change which entries belong to the same group.
+## How to tell when a question needs a hash table
 
-Expected constant-time operations are a common model for hash tables, but collisions, resizing, and the cost of hashing a key still matter. The [complexity reference](/reference/data-structure-time-complexity) preserves those qualifications.
+Listen for what you would have to search for again and again. If your first idea is "for each item, look through the rest", a hash table usually removes the inner loop.
 
-## Build frequency state with a simple invariant
+<table>
+  <thead><tr><th>You need to know</th><th>Store</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td>Have I seen this?</td><td>A set of values</td><td>Contains Duplicate</td></tr>
+    <tr><td>How many times has it appeared?</td><td>Value to count</td><td>[Most Frequent Element](/course/catch-the-hacker/walkthrough)</td></tr>
+    <tr><td>Where did I see it?</td><td>Value to position</td><td>[Two Sum](/course/target-two-sum/walkthrough)</td></tr>
+    <tr><td>Which things belong together?</td><td>A shared key to a list</td><td>[Group Anagrams](/course/group-permutations-of-palindromes/walkthrough)</td></tr>
+    <tr><td>What was the answer last time?</td><td>Input to answer</td><td>[Memoization](/course/memoization)</td></tr>
+  </tbody>
+</table>
 
-In [Catch the Hacker](/course/catch-the-hacker), the map can store how often each email has appeared in the processed prefix. Each new entry increments one count. A later pass, or a maintained best-so-far value, can identify the desired frequency result under the problem's tie rule.
+You pay for the speed with O(n) memory, and you lose any sorted order. If the question needs the smallest, the nearest or everything in a range, look at sorting, a [heap](/patterns/heaps-and-priority-queues) or a balanced tree instead.
 
-Test one unique entry, repeated equal values, several keys with the same count, and a duplicate appearing late. Clarify how ties should be handled instead of allowing iteration order to decide silently.
+## Worked example: Longest Consecutive Sequence
 
-For grouped text, a frequency vector or another canonical key can represent a character relationship. State the alphabet and key construction cost. A key built by sorting every string adds sorting work even if the final dictionary lookup is fast.
+LeetCode 128 gives you unsorted numbers and asks for the longest run of consecutive values. For `[10, 4, 20, 1, 3, 2]` the answer is 4, because 1, 2, 3 and 4 are all there. Sorting makes this easy at O(n log n). The question asks for O(n).
 
-## Preserve original indices in Two Sum
+By hand, you'd look for 1, then 2, then 3, then 4, and stop when 5 is missing. A set makes each of those looks O(1). The trouble is counting the same run again from 2, and again from 3. So only start at the beginning of a run: a number whose left neighbor isn't in the set.
 
-[Target Two Sum](/course/target-two-sum) stores earlier indices by value. At index i, calculate the complement and check whether an earlier entry supplies it. Only then insert the current value.
+<Steps title="Finding the longest run in 10, 4, 20, 1, 3, 2" frames={[
+  { text: 'Put every number in a set, then look at each one. 9 is not in the set, so 10 starts a run. 11 is missing, so that run has length 1.', rows: [{ cells: [10, 4, 20, 1, 3, 2], on: [0] }], values: { run: '10', longest: 1 } },
+  { text: '3 is in the set, so 4 is not the start of a run. Skip it.', rows: [{ cells: [10, 4, 20, 1, 3, 2], on: [1], off: [0] }], values: { longest: 1 } },
+  { text: '19 is missing, so 20 starts a run. 21 is missing too, so its length is 1.', rows: [{ cells: [10, 4, 20, 1, 3, 2], on: [2], off: [0, 1] }], values: { run: '20', longest: 1 } },
+  { text: '0 is missing, so 1 starts a run. 2, 3 and 4 are all in the set and 5 is not. The length is 4.', rows: [{ cells: [10, 4, 20, 1, 3, 2], on: [3], done: [1, 4, 5], off: [0, 2] }], values: { run: '1, 2, 3, 4', longest: 4 } },
+  { text: '2 is in the set, so skip 3. 1 is in the set, so skip 2. The answer is 4.', rows: [{ cells: [10, 4, 20, 1, 3, 2], done: [1, 3, 4, 5], off: [0, 2] }], values: { longest: 4 } }
+]} />
 
-That update order prevents reusing the same array position. It still permits equal values at different positions, as `[3, 3]` with target 6 demonstrates. Index zero must remain a valid result, so a truthiness check on the stored index is insufficient.
+If you're not sure why each lookup is so fast, watch a few keys land in their buckets in the [hash table visualizer](/tools/hash-table-visualizer).
 
-The [worked interview explanation](/guides/explain-your-interview-solution) compares this with pair enumeration and derives the map's correctness argument. Practice explaining what the map contains before each iteration, not only that lookups are faster.
+<CodeTabs name="longest-consecutive">
 
-## Handle collisions when implementing the structure
+```python
+class Solution:
+    def longestConsecutive(self, nums: List[int]) -> int:
+        seen = set(nums)
+        longest = 0
+        for num in seen:
+            if num - 1 in seen:
+                continue
+            end = num
+            while end + 1 in seen:
+                end += 1
+            longest = max(longest, end - num + 1)
+        return longest
+```
 
-A hash function maps many possible keys into a limited storage range, so different keys can reach the same location. A custom table needs a collision strategy and a way to compare keys after locating that storage region.
+```java
+class Solution {
+    public int longestConsecutive(int[] nums) {
+        Set<Integer> seen = new HashSet<>();
+        for (int num : nums) {
+            seen.add(num);
+        }
+        int longest = 0;
+        for (int num : seen) {
+            if (seen.contains(num - 1)) {
+                continue;
+            }
+            int end = num;
+            while (seen.contains(end + 1)) {
+                end++;
+            }
+            longest = Math.max(longest, end - num + 1);
+        }
+        return longest;
+    }
+}
+```
 
-Replacement, deletion, and resizing must preserve future lookups. A deletion strategy that breaks a probing chain can make a still-present entry appear absent. A resize that copies buckets without recomputing placement can leave entries in positions that the new lookup rule never checks.
+```cpp
+class Solution {
+public:
+    int longestConsecutive(vector<int>& nums) {
+        unordered_set<int> seen(nums.begin(), nums.end());
+        int longest = 0;
+        for (int num : seen) {
+            if (seen.count(num - 1)) {
+                continue;
+            }
+            int end = num;
+            while (seen.count(end + 1)) {
+                end++;
+            }
+            longest = max(longest, end - num + 1);
+        }
+        return longest;
+    }
+};
+```
 
-Use a small deliberately collision-heavy test to inspect those behaviors. Average-looking random inputs may not exercise the representation's difficult cases.
+```javascript
+function longestConsecutive(nums) {
+  const seen = new Set(nums);
+  let longest = 0;
+  for (const num of seen) {
+    if (seen.has(num - 1)) continue;
+    let end = num;
+    while (seen.has(end + 1)) end++;
+    longest = Math.max(longest, end - num + 1);
+  }
+  return longest;
+}
+```
 
-## Reuse the idea in graphs and dynamic programming
+</CodeTabs>
 
-A graph's visited set records discoveries so cycles do not restart exploration. A memoization table records completed answers so repeated subproblems do not repeat work. Each structure uses a different definition of “seen.” In-progress recursive states may need to be distinguished from completed states when detecting cycles.
+It has a loop inside a loop, but it takes O(n) time on average. The inner loop only runs from the start of a run, so each number is counted once and skipped at most once. Loop over the set and not the original list. If the list held the same starting number many times, you would count the same run many times.
 
-When a cached answer can be zero, false, or an empty result, use a presence check that preserves it. Keep a cache's lifetime aligned with the input whose answers it stores. Then analyze both the number of distinct keys and the cost of producing each value.
+## What order to do them in
+
+1. **One lookup.** Contains Duplicate, Two Sum, Most Frequent Element and Valid Anagram. Say what the key is and what the value is before you write the loop.
+2. **Choosing the key.** Group Anagrams and Valid Sudoku. The work is in deciding what two things must share.
+3. **A map with something else.** Longest Consecutive Sequence, Top K Frequent Elements, Longest Substring Without Repeating Characters and Subarray Sum Equals K.
+4. **Designing a structure.** Design HashMap, Insert Delete GetRandom O(1), then LRU Cache.
+
+## Common mistakes
+
+- **Storing before you look up.** In Two Sum with a target of 6, storing the 3 first lets it match itself.
+- **Treating 0 as missing.** In JavaScript, `if (map.get(x))` fails when the stored index or count is 0. Use `map.has(x)`. In Python, use `x in seen`.
+- **Using a list as a key.** Python raises an error for a list, so use a tuple. In JavaScript, two arrays with the same items are different `Map` keys, so join them into a string.
+- **Building a key that isn't unique.** The counts 1 and 11 joined without a separator look the same as 11 and 1. Put a comma or `#` between them.
+- **Ignoring the cost of the key.** Hashing a string of length `k` takes O(k), and sorting it first takes O(k log k).
+
+## Questions people ask
+
+### How does a hash table work?
+
+It stores its items in an array. A hash function turns the key into a number, and that number is reduced to a position in the array, often with a remainder. To look something up, it does the same calculation and goes straight to that position. It then compares the key it finds there with yours, because another key could have landed in the same place.
+
+### What is a hash collision, and how is it handled?
+
+A collision is when two different keys land in the same position. It can't be avoided completely, since there are more possible keys than positions. There are two common fixes:
+
+- **Chaining.** Each position holds a small list, and colliding items go in the same list.
+- **Open addressing.** If the position is taken, look at other positions in a fixed order until there is a free one.
+
+### Why is a hash table O(1) on average but O(n) in the worst case?
+
+With a good hash function and enough space, each position holds only a few items, so a lookup checks only a few keys. If every key lands in one position, a lookup has to go through all of them.
+
+<Picture src="/images/hashtable-bad-function.png" alt="Six keys and a table with nine positions. The key grass goes to position 0. Every other key, from sky to lemon, goes to position 1, which has to hold all their values in one long chain." width={2316} height={1132} caption="A bad hash function sends nearly every key to one position, and the lookup becomes a walk along a list." />
+
+In an interview you can say "O(1) on average" and move on. Mention the worst case if you're asked.
+
+### What are the load factor and rehashing?
+
+The load factor is the number of items divided by the number of positions. As it rises, collisions become more common. When it passes a limit, the table makes a bigger array and puts every item in its new position, which is called rehashing. Java's `HashMap` does this at 0.75 by default. One resize takes O(n), but it happens rarely enough that adding an item is still O(1) when averaged over many adds.
+
+### What is the difference between HashMap and Hashtable in Java?
+
+Both store keys and values. `Hashtable` is the old class: every method is synchronized, and it doesn't allow a null key or null values. `HashMap` isn't synchronized, and it allows one null key and any number of null values. Use `HashMap` by default, and `ConcurrentHashMap` when several threads share it. A `HashSet` holds only keys, with no values.
+
+### Does a hash map keep its items in order?
+
+It depends on the language. Python dictionaries keep insertion order since version 3.7, and so does a JavaScript `Map`. Java's `HashMap`, C++'s `unordered_map` and Go's `map` make no promise. Java has `LinkedHashMap` for insertion order and `TreeMap` for sorted keys.
+
+## What to practice next
+
+- [Two Sum](/course/target-two-sum/walkthrough) first, then [Group Anagrams](/course/group-permutations-of-palindromes/walkthrough). Together they cover most of what a map is used for.
+- [The hash table lesson](/course/hash-tables) explains hashing from the start, and [Implement a Hash Table](/course/implement-a-hash-table) has you build one.
+- [Prefix sums](/patterns/prefix-sums) covers Subarray Sum Equals K, and [heaps](/patterns/heaps-and-priority-queues) covers the top `k` questions.
+- [Python collections](/reference/python-collections) has `Counter` and `defaultdict`, which shorten most of these in Python.

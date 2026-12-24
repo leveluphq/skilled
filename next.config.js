@@ -20,6 +20,7 @@ const withBundleAnalyzer = require('@next/bundle-analyzer')({
 });
 
 const walkthroughs = require('./src/content/lesson-walkthroughs/catalog.json');
+const moved = require('./src/content/resources/moved.json');
 
 const date = new Date();
 
@@ -70,9 +71,11 @@ const nextConfig = {
     OPEN_ALL_LESSONS: process.env.OPEN_ALL_LESSONS || '',
   },
   async redirects() {
-    // These lessons had a page per language, which are now tabs on one page.
-    const merged = walkthroughs.filter((page) => page.languages);
-    const languages = [...new Set(merged.flatMap((page) => page.languages))];
+    // Every language had its own page once, and each concept had a second page beside its lesson.
+    const slugs = (pages) => pages.map((page) => page.lesson).join('|');
+    const problems = slugs(walkthroughs.filter((page) => !page.kind));
+    const concepts = slugs(walkthroughs.filter((page) => page.kind));
+    const languages = [...new Set(walkthroughs.flatMap((page) => page.languages))].join('|');
     return [
       // The course was sold until it became free and open source.
       ...['/pricing', '/checkout'].map((source) => ({
@@ -80,9 +83,28 @@ const nextConfig = {
         destination: '/',
         permanent: true,
       })),
+      ...[
+        ['/guides/count-islands-python', '/course/count-islands/walkthrough#python'],
+        ['/guides/javascript-event-emitter', '/course/pub-sub-and-event-driven-programming'],
+        [
+          '/guides/go-unicode-sliding-window',
+          '/guides/longest-substring-without-repeating-characters',
+        ],
+        ...Object.entries(moved),
+      ].map(([source, destination]) => ({ source, destination, permanent: true })),
       {
-        source: `/course/:lesson(${merged.map((page) => page.lesson).join('|')})/:language(${languages.join('|')})`,
+        source: `/course/:lesson(${problems})/:language(${languages})`,
         destination: '/course/:lesson/walkthrough#:language',
+        permanent: true,
+      },
+      {
+        source: `/course/:lesson(${concepts})/:language(${languages})`,
+        destination: '/course/:lesson#:language',
+        permanent: true,
+      },
+      {
+        source: `/course/:lesson(${concepts})/walkthrough`,
+        destination: '/course/:lesson',
         permanent: true,
       },
     ];

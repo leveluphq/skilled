@@ -1,0 +1,57 @@
+{
+  "solutions": {
+    "template": {
+      "method": "searchInsert",
+      "params": ["int[]", "int"],
+      "returns": "int",
+      "cases": [
+        {"args": [[1, 3, 5, 6], 5], "expected": 2},
+        {"args": [[1, 3, 5, 6], 2], "expected": 1},
+        {"args": [[1, 3, 5, 6], 7], "expected": 4},
+        {"args": [[1, 3, 5, 6], 0], "expected": 0},
+        {"args": [[2, 4, 4, 4, 7, 9], 4], "expected": 1},
+        {"args": [[], 3], "expected": 0},
+        {"args": [[4], 4], "expected": 0},
+        {"args": [[4], 5], "expected": 1},
+        {"args": [[2, 2, 2], 2], "expected": 0},
+        {"args": [[2, 2, 2], 3], "expected": 3},
+        {"args": [[-5, -1, 0, 8], -1], "expected": 1}
+      ]
+    },
+    "first-and-last": {
+      "method": "searchRange",
+      "params": ["int[]", "int"],
+      "returns": "int[]",
+      "cases": [
+        {"args": [[5, 7, 7, 8, 8, 10], 8], "expected": [3, 4]},
+        {"args": [[5, 7, 7, 8, 8, 10], 6], "expected": [-1, -1]},
+        {"args": [[], 0], "expected": [-1, -1]},
+        {"args": [[1], 1], "expected": [0, 0]},
+        {"args": [[1], 2], "expected": [-1, -1]},
+        {"args": [[2, 2, 2], 2], "expected": [0, 2]},
+        {"args": [[1, 2, 3], 3], "expected": [2, 2]},
+        {"args": [[1, 2, 3], 1], "expected": [0, 0]},
+        {"args": [[2, 4, 4, 4, 7, 9], 4], "expected": [1, 3]},
+        {"args": [[1, 2], 0], "expected": [-1, -1]}
+      ]
+    },
+    "on-the-answer": {
+      "method": "minEatingSpeed",
+      "params": ["int[]", "int"],
+      "returns": "int",
+      "cases": [
+        {"args": [[3, 6, 7, 11], 8], "expected": 4},
+        {"args": [[30, 11, 23, 4, 20], 5], "expected": 30},
+        {"args": [[30, 11, 23, 4, 20], 6], "expected": 23},
+        {"args": [[1], 1], "expected": 1},
+        {"args": [[1, 1, 1], 10], "expected": 1},
+        {"args": [[9], 2], "expected": 5},
+        {"args": [[9], 9], "expected": 1},
+        {"args": [[5, 5, 5], 7], "expected": 3},
+        {"args": [[1000000000], 2], "expected": 500000000},
+        {"args": [[1000000000, 1000000000, 1000000000], 1000000000], "expected": 4},
+        {"args": [[805306368, 805306368, 805306368], 1000000000], "expected": 3}
+      ]
+    }
+  }
+}

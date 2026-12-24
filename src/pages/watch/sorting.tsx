@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="sorting" answer={"Sorting puts values in order so that other problems get easier, such as finding duplicates, merging ranges, or running a binary search. A general comparison sort takes O(n log n) time at best. In an interview, use the built-in sort unless you are asked to write one, and say whether it changes the original list. In JavaScript, pass a comparison function for numbers, because the default sorts them as text."} />;
+  return <WatchPage slug="sorting" answer={"A sorting algorithm puts a list in order. Bubble, selection and insertion sort are simple but take **O(n²)** time, while merge, quick and heap sort take **O(n log n)** on average. Counting sort can take O(n) when the values fall in a small range. In an interview, use your language's built-in sort and count it as O(n log n). If you're asked to write one yourself, write merge sort or quick sort."} />;
 }

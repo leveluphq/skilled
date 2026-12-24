@@ -38,7 +38,7 @@ So you need the number before the current `n` to find the solution, but then you
 This logic continues until you reach the base case.
 
 The image below is a visual for factorial recursion.
-Each of the steps where you change the input the value to `factorial` is solving a different subproblem.
+Each of the steps where you change the input value to `factorial` is solving a different subproblem.
 You combine them by multiplying each current number by the result of the subproblem before it to eventually calculate `4!`.
 
 <Image src="/images/recursion-demo.gif" alt="Nested factorial calls wait for the base case, then return results as the call stack unwinds." width={600} height={241} />
@@ -85,9 +85,9 @@ If we look at `fib(7)`, we can see the repeated calculations:
 
 <Image src="/images/memofib.png" isVisuAlgo alt="A Fibonacci recursion tree highlights subproblem results that memoization can reuse." width={1804} height={1182} />
 
-The items highlighted in blue are repetitive functions calls that use the same input multiple times.
+The items highlighted in blue are repeated function calls that use the same input multiple times.
 These are the **overlapping subproblems**.
-When visualizing the recursive calls as a tree, the branching is a sign that we'll have subproblems that overlap.
+When visualizing the recursive calls as a tree, the branching is a sign that we might have subproblems that overlap.
 
 On the other hand, when calculating the factorial, we have subproblems, but we don't have overlapping subproblems.
 Every time we call `factorial`, we pass it a new value that we haven't calculated the subproblem answer for.

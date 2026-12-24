@@ -1,74 +1,233 @@
-A deep clone needs a data contract. Copying an object graph can mean preserving cycles, preserving shared references, copying prototypes, running getters, transferring buffers, or keeping property descriptors. Those choices are observable. An interview answer should name the supported data before presenting a recursive function as a universal clone.
-
-For application data that fits its supported types, use the platform's structured-clone operation. A JSON stringify-and-parse round trip has different behavior and loses information. For a focused implementation exercise, the code below copies ordinary same-realm records and arrays, preserves cycles and aliases, and rejects functions, accessors, and unsupported object prototypes.
-
-## Distinguish a tree from an object graph
-
-Suppose two properties both refer to one child object. A correct graph copy under this contract makes those two properties refer to one copied child. It should not create two independent children, and neither copied property should point back to the original child. Sharing is part of the graph's structure.
-
-A cycle adds another requirement. If `source.self === source`, then `copy.self === copy` should hold. Recursing without a table of previously copied objects will never finish. A visited set alone can detect the repeat but cannot tell the algorithm which copied object to reuse. Store an original-to-copy map instead.
+To deep clone an object in JavaScript, call `structuredClone(value)`. It copies nested objects, arrays, dates, Maps and Sets, handles objects that point back to themselves, and is built into every current browser and Node 17 or later. It throws an error if there is a function anywhere inside, and class instances come back as plain objects. For those cases, use the recursive version further down.
 
 ```javascript
-function cloneDataGraph(value) {
-  const copies = new Map();
-  function copy(input) {
-    if (typeof input === 'function') throw new TypeError('Functions are outside the data contract');
-    if (input === null || typeof input !== 'object') return input;
-    if (copies.has(input)) return copies.get(input);
-    const array = Array.isArray(input);
-    const prototype = Object.getPrototypeOf(input);
-    if (array ? prototype !== Array.prototype : prototype !== Object.prototype && prototype !== null)
-      throw new TypeError('Expected an ordinary record or array');
-    const output = array ? [] : Object.create(prototype);
-    copies.set(input, output);
-    for (const key of Reflect.ownKeys(input)) {
-      const descriptor = Object.getOwnPropertyDescriptor(input, key);
-      if (!Object.prototype.hasOwnProperty.call(descriptor, 'value'))
-        throw new TypeError('Accessors are outside the data contract');
-      Object.defineProperty(output, key, { ...descriptor, value: copy(descriptor.value) });
-    }
-    return output;
+const user = { name: 'Ada', address: { city: 'London' } };
+
+const copy = structuredClone(user);
+copy.address.city = 'Paris';
+
+console.log(user.address.city); // London
+console.log(copy.address.city); // Paris
+```
+
+## Deep copy vs. shallow copy
+
+A variable that holds an object really holds a pointer to it. Copying the outer object with `{ ...user }`, `Object.assign({}, user)`, `[...list]` or `list.slice()` copies those pointers, so anything nested is still shared. That is a shallow copy.
+
+```javascript
+const shallow = { ...user };
+shallow.name = 'Grace';
+shallow.address.city = 'Rome';
+
+console.log(user.name); // Ada
+console.log(user.address.city); // Rome
+```
+
+Changing `name` was safe because the copy has its own `name`. Changing the city was not, because both objects point to the same address.
+
+<Steps title="What a shallow copy shares" frames={[
+  { text: 'The user object has an address property. That property points to a second object, addr.', graph: { nodes: { user: [18, 10], addr: [18, 48] }, edges: [['user', 'addr']], directed: true, on: ['user'] }, values: { 'user.address.city': 'London' } },
+  { text: 'A shallow copy makes a new outer object and copies each property as it is. The address property is a pointer, so both objects now point to the same addr.', graph: { nodes: { user: [18, 10], copy: [78, 10], addr: [18, 48] }, edges: [['user', 'addr'], ['copy', 'addr']], directed: true, on: ['copy'] }, values: { 'user.address.city': 'London', 'copy.address.city': 'London' } },
+  { text: 'Set the city through the copy. There is only one addr, so the original changes too.', graph: { nodes: { user: [18, 10], copy: [78, 10], addr: [18, 48] }, edges: [['user', 'addr'], ['copy', 'addr']], directed: true, on: ['addr'] }, values: { 'user.address.city': 'Rome', 'copy.address.city': 'Rome' } },
+  { text: 'A deep clone also makes a new address, addr2, for the copy. Now a change to one side never reaches the other.', graph: { nodes: { user: [18, 10], copy: [78, 10], addr: [18, 48], addr2: [78, 48] }, edges: [['user', 'addr'], ['copy', 'addr2']], directed: true, done: ['copy', 'addr2'] }, values: { 'user.address.city': 'London', 'copy.address.city': 'Rome' } }
+]} />
+
+## structuredClone vs. JSON vs. recursion
+
+We cloned each kind of value below in Node 24. The JSON column is `JSON.parse(JSON.stringify(value))`. The last column is the `deepClone` function from the next section.
+
+<table>
+  <thead style={{ whiteSpace: 'nowrap' }}><tr><th>What's inside</th><th>JSON</th><th>`structuredClone`</th><th>`deepClone`</th></tr></thead>
+  <tbody>
+    <tr><td>Nested objects and arrays</td><td>Copied</td><td>Copied</td><td>Copied</td></tr>
+    <tr><td>`Date`</td><td>Becomes a string</td><td>Copied</td><td>Copied</td></tr>
+    <tr><td>`Map` and `Set`</td><td>Become `{}`</td><td>Copied</td><td>Copied</td></tr>
+    <tr><td>`undefined`</td><td>Property disappears</td><td>Kept</td><td>Kept</td></tr>
+    <tr><td>`NaN` and `Infinity`</td><td>Become `null`</td><td>Kept</td><td>Kept</td></tr>
+    <tr><td>`BigInt`</td><td>Throws a `TypeError`</td><td>Copied</td><td>Copied</td></tr>
+    <tr><td>A circular reference</td><td>Throws a `TypeError`</td><td>Copied</td><td>Copied</td></tr>
+    <tr><td>Functions</td><td>Property disappears</td><td>Throws a `DataCloneError`</td><td>Same function, shared</td></tr>
+    <tr><td>Class instances</td><td>Become plain objects</td><td>Become plain objects</td><td>Keep their class</td></tr>
+    <tr><td>Private `#fields`</td><td>Lost</td><td>Lost</td><td>Lost, so methods that use them throw</td></tr>
+    <tr><td>Symbol keys</td><td>Lost</td><td>Lost</td><td>Copied</td></tr>
+    <tr><td>`RegExp`</td><td>Becomes `{}`</td><td>Copied</td><td>Copied</td></tr>
+    <tr><td>Typed arrays, such as `Uint8Array`</td><td>Become plain objects</td><td>Copied</td><td>Not supported</td></tr>
+    <tr><td>DOM nodes</td><td>Become `{}`</td><td>Throws a `DataCloneError`</td><td>Not supported</td></tr>
+  </tbody>
+</table>
+
+The JSON trick is fine for data that came from JSON in the first place, such as an API response. Everything else is a gamble, because most of its failures are silent:
+
+```javascript
+const event = {
+  when: new Date(0),
+  note: undefined,
+  score: NaN,
+  tags: new Set(['js']),
+};
+
+console.log(JSON.parse(JSON.stringify(event)));
+// { when: '1970-01-01T00:00:00.000Z', score: null, tags: {} }
+```
+
+`structuredClone` keeps all four of those values. When it meets a function or a DOM node it throws, so you find out straight away. Its own silent losses are the class of an instance and symbol keys.
+
+## Write a deep clone function
+
+An interviewer who asks you to write this wants it without `structuredClone`. First think about how you'd copy a nested object by hand. You'd make an empty object, go through the keys, and copy each value. When a value is itself an object, you'd do the same thing again for that one. "Do the same thing again" is recursion.
+
+```javascript
+function simpleClone(value) {
+  if (value === null || typeof value !== 'object') return value;
+
+  const copy = Array.isArray(value) ? [] : {};
+  for (const key of Object.keys(value)) {
+    copy[key] = simpleClone(value[key]);
   }
-  return copy(value);
+  return copy;
+}
+
+const order = { id: 7, items: [{ sku: 'A1', qty: 2 }] };
+const orderCopy = simpleClone(order);
+orderCopy.items[0].qty = 99;
+
+console.log(order.items[0].qty); // 2
+```
+
+The first line is the base case. Numbers, strings, booleans and `undefined` can't be changed in place, so returning them is already a copy. `null` needs its own check because `typeof null` is `'object'`.
+
+Write that version first and then name what it misses: circular references, dates, Maps, Sets and class instances.
+
+### Handle circular references
+
+If a child points to its parent and the parent points to its child, `simpleClone` goes around the loop until the call stack runs out. We need to remember which objects we have already copied. A `Map` from each original to its copy does that. When we meet an object a second time, we return the copy we already made.
+
+```javascript
+function deepClone(value, copies = new Map()) {
+  if (value === null || typeof value !== 'object') return value;
+  if (copies.has(value)) return copies.get(value);
+
+  let copy;
+  if (Array.isArray(value)) copy = [];
+  else if (value instanceof Date) copy = new Date(value);
+  else if (value instanceof RegExp) copy = new RegExp(value);
+  else if (value instanceof Map) copy = new Map();
+  else if (value instanceof Set) copy = new Set();
+  else copy = Object.create(Object.getPrototypeOf(value));
+
+  // Record the copy before looking inside, or a loop never ends.
+  copies.set(value, copy);
+
+  if (value instanceof Map) {
+    for (const [key, item] of value) {
+      copy.set(deepClone(key, copies), deepClone(item, copies));
+    }
+  }
+  if (value instanceof Set) {
+    for (const item of value) copy.add(deepClone(item, copies));
+  }
+  for (const key of Reflect.ownKeys(value)) {
+    copy[key] = deepClone(value[key], copies);
+  }
+  return copy;
 }
 ```
 
-## Allocate before descending
+`Object.create(Object.getPrototypeOf(value))` makes an empty object of the same class, so methods still work on the copy. `Reflect.ownKeys` includes symbol keys, which `Object.keys` leaves out.
 
-The map entry is inserted immediately after allocating the empty output. Descending into `input.self` can then find the output object even though its properties are still being filled. Inserting only after all children are copied would be too late for a cycle.
+Typed arrays, promises and DOM nodes keep their data somewhere other than normal properties, so this function can't copy them. In an interview, say which types you support and offer to throw an error for the rest.
 
-For `source = { left: child, right: child }`, the left branch creates the child's copy and records it. The right branch retrieves that same object. A test should assert both `copy.left === copy.right` and `copy.left !== child`. Deeply equal values alone cannot establish either identity requirement.
+```javascript
+class User {
+  constructor(name) {
+    this.name = name;
+    this.joined = new Date(0);
+  }
+  greet() {
+    return `Hi, ${this.name}`;
+  }
+}
 
-The table lasts for one top-level call. Separate calls produce independent copies. Keeping a global map would retain old graphs and could return stale copies after the source had changed. The local map also lets all temporary original-to-copy entries become collectible after the call finishes.
+const parent = new User('Ada');
+const child = new User('Byron');
+parent.child = child;
+child.parent = parent;
 
-For a concrete identity check, create one child with score 3 and place it under two parent keys. After copying, change the copied child's score to 8. Both copied keys should observe 8, while both original keys should still observe 3. This tests graph structure rather than merely comparing serialized values.
+const family = deepClone(parent);
 
-## Copy properties without invoking getters
+console.log(family.greet()); // Hi, Ada
+console.log(family === parent); // false
+console.log(family.child.parent === family); // true
+console.log(family.joined instanceof Date); // true
+```
 
-`Reflect.ownKeys` includes string and symbol keys, including non-enumerable properties. Reading property descriptors lets the clone inspect ordinary data properties without invoking getters. An accessor causes an explicit rejection. Spreading the source into a new object would read enumerable values and could execute getters as a side effect.
+<Steps title="Cloning a parent and child that point to each other" frames={[
+  { text: 'Clone parent, drawn as P. It is not in the copies map, so make an empty copy P2 and record it straight away.', graph: { nodes: { P: [15, 12], C: [15, 46], P2: [75, 12] }, edges: [['P', 'C'], ['C', 'P']], directed: true, on: ['P2'] }, values: { copies: 'P → P2' } },
+  { text: 'Go through the properties of P. Its child property holds C, which is not in the map, so make C2 and record that too.', graph: { nodes: { P: [15, 12], C: [15, 46], P2: [75, 12], C2: [75, 46] }, edges: [['P', 'C'], ['C', 'P']], directed: true, done: ['P2'], on: ['C2'] }, values: { copies: 'P → P2, C → C2' } },
+  { text: 'Go through the properties of C. Its parent property points back to P. The map already has P, so use P2 and stop. This is where the simple version would loop forever.', graph: { nodes: { P: [15, 12], C: [15, 46], P2: [75, 12], C2: [75, 46] }, edges: [['P', 'C'], ['C', 'P'], ['C2', 'P2']], directed: true, on: ['P2'], done: ['C2'] }, values: { copies: 'P → P2, C → C2' } },
+  { text: 'C2 is finished, so it becomes the child of P2. The two copies point to each other, and neither points to an original.', graph: { nodes: { P: [15, 12], C: [15, 46], P2: [75, 12], C2: [75, 46] }, edges: [['P', 'C'], ['C', 'P'], ['P2', 'C2'], ['C2', 'P2']], directed: true, done: ['P2', 'C2'] }, values: { copies: 'P → P2, C → C2' } }
+]} />
 
-`Object.defineProperty` also handles an own key named `__proto__` as data. Assigning that key with ordinary bracket assignment on a normal object can instead interact with an inherited setter. Preserving a null prototype avoids adding inherited object methods to a record that originally had none.
+The same map fixes a quieter problem. If two properties hold the same object, the copy should also have one object in both places. Without the map you'd get two.
 
-For arrays, own indexes and the length descriptor are copied. Missing indexes stay missing, preserving sparse holes rather than filling them with undefined. Additional own data properties and symbol properties follow the same rule. The code preserves individual property flags but does not reproduce whether the whole source object was made nonextensible. Object integrity is another policy beyond this data-graph contract.
+Each object and each property is visited once, so this takes O(n) time and O(n) space for n properties in total. The call stack grows with the depth of the nesting. [Clone Graph, LeetCode 133](https://leetcode.com/problems/clone-graph/), is this same function with neighbors in place of properties.
 
-## Know which objects need a different mechanism
+## Do you need a deep clone?
 
-Date, Map, Set, typed arrays, DOM nodes, class instances, and promises are rejected here because their prototypes are outside the accepted set. Their internal state cannot be recreated by blindly copying ordinary own properties. A Date's timestamp, for example, is not merely an enumerable `time` field waiting for a loop to find it.
+Often you want to change one nested value without touching the original, for example in React state or a Redux reducer. Copy only the objects on the path to the change, and share the rest:
 
-The same-realm restriction is deliberate. An ordinary object from another frame has another realm's Object prototype, so this small implementation rejects it. Proxies can run traps during reflection, and this code is intended for trusted ordinary data, not as a way to inspect hostile objects without executing anything.
+```javascript
+const state = {
+  user: { name: 'Ada', address: { city: 'London' } },
+  posts: [1, 2, 3],
+};
 
-See the platform's [structuredClone documentation](https://developer.mozilla.org/en-US/docs/Web/API/Window/structuredClone) for supported cloning and transfer behavior. Its transfer option can detach an original transferable resource, which is a different consequence from leaving all original data usable. Select that operation based on the real payload rather than expanding this exercise into a partial platform implementation.
+const next = {
+  ...state,
+  user: { ...state.user, address: { ...state.user.address, city: 'Oslo' } },
+};
 
-## Why JSON is a separate serialization contract
+console.log(state.user.address.city); // London
+console.log(next.user.address.city); // Oslo
+console.log(next.posts === state.posts); // true
+```
 
-JSON does not preserve object identity or cycles. It also changes or omits values that do not fit its data model, and its serialization hooks can run user code. A JSON round trip can be appropriate when the desired boundary is explicitly JSON-compatible data. It should not be described as an equivalent replacement for graph cloning.
+This does less work than a deep clone. It also keeps `posts` as the same array, so code that compares with `===` can tell that the posts didn't change. [JavaScript equality](/guides/javascript-equality) explains that comparison.
 
-Primitive values need no recursive copy under this exercise. Null, strings, numbers, Booleans, undefined, bigint, and symbols retain their value. An object containing a function rejects when that property is reached. A failed clone does not mutate the original, although temporary output allocations may already exist before the failure.
+## Common mistakes
 
-## Test structure, descriptors, and boundaries
+- **Trusting spread with nested data.** `{ ...obj }` and `[...arr]` copy one level.
+- **Forgetting `null`.** `typeof null` is `'object'`, so a clone function without that check crashes on `Object.keys(null)`.
+- **Recording the copy too late.** Put it in the map before you copy the properties. If you do it after, a circular reference never finds it.
+- **Passing the function straight to `map`.** `list.map(structuredClone)` throws, because `map` sends the index as a second argument and `structuredClone` expects options there. `list.map(deepClone)` breaks for the same reason. Write `list.map((item) => structuredClone(item))`.
+- **Cloning untrusted JSON by hand.** `JSON.parse` can create a key named `__proto__`, and `copy[key] = value` then changes the copy's prototype instead of adding a property. `structuredClone` copies that key safely. [The prototype chain](/guides/javascript-prototypes) shows why that assignment is special.
 
-Test a nested record, an array, a sparse array, null, a null-prototype record, and a symbol-keyed data property. Include a self-cycle and two properties sharing one child. Change the copied child and check that the original child remains unchanged while the copy's aliases still refer to each other.
+## Questions people ask
 
-Add a getter with a counter and confirm the operation rejects without calling the getter. Test a non-enumerable nonwritable property and an own `__proto__` data property. Date and custom class instances should reject clearly. For a complexity discussion, use the number of distinct objects and own properties: each is processed once, with O(V + E) graph work and O(V) mapping storage, plus recursive depth and the output graph.
+### How do I deep copy an array in JavaScript?
 
-For a related traversal with different repeat semantics, read the [array-flattening guide](/guides/javascript-flatten-arrays). A repeated nested array should be expanded twice there, while this clone intentionally preserves shared identity. Reusing one global visited-set rule for both problems would silently change one of their contracts.
+The same way: `structuredClone(array)`. If the array holds only numbers, strings or other primitives, `[...array]` is enough, because there is nothing nested to share.
+
+### Why does structuredClone throw a DataCloneError?
+
+Something inside the value can't be copied. The usual causes are a function, a DOM node, a symbol used as a value, a promise or a `WeakMap`. The message names it, for example `()=>1 could not be cloned.` Remove that property first, or use a recursive clone that shares functions.
+
+### Is structuredClone faster than JSON?
+
+It depends on the data. In a quick test on Node 24, JSON was about twice as fast on 1,000 small records, and `structuredClone` was two to three times as fast on an array of 100,000 decimals. Both finished in a few milliseconds. Pick by which types you need, and measure if cloning ever shows up in a profile.
+
+### What does lodash cloneDeep do differently?
+
+`_.cloneDeep` keeps the class of an instance and copies symbol keys, like the function above, and it supports typed arrays too. A function inside the object is shared instead of throwing. It's a good choice if lodash is already in your project. Otherwise `structuredClone` saves you a dependency.
+
+### Can a deep clone overflow the stack?
+
+Yes. An array nested 20,000 levels deep made `structuredClone`, JSON, lodash and our function all throw a `RangeError` in Node 24. Real data is almost never that deep. If yours can be, replace the recursion with your own stack, as in [flattening an array without recursion](/guides/javascript-flatten-arrays).
+
+## What to practice next
+
+- [Flatten a nested array](/guides/javascript-flatten-arrays) is the same recursion on a simpler structure.
+- [Recursion](/course/recursion) covers base cases and the call stack from the start.
+- [Pointers](/course/pointers) explains why two variables can share one object.
+- [The JavaScript output quiz](/tools/javascript-output-questions) has a shallow copy question among its twelve snippets.
+- [JavaScript interview questions](/course/javascript-interview-questions) covers immutability and the other topics that come up next to this one.

@@ -1,0 +1,37 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+## A sample question: check a score before you use it
+
+<LanguageTabs>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function parseScore(value) {
+    if (typeof value !== 'number' || !Number.isFinite(value))
+        return null;
+    if (value < 0 || value > 100)
+        return null;
+    return value;
+}
+```
+
+The task is to return the score if it's a real number from 0 to 100, and `null` if it isn't. `typeof NaN` is `'number'`, so the type check alone isn't enough, and `Number.isFinite` rules out `NaN` and `Infinity`.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function parseScore(value: unknown): number | null {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return null;
+  if (value < 0 || value > 100) return null;
+  return value;
+}
+```
+
+TypeScript's types are gone by the time the code runs, so data from a form or an API still has to be checked. Typing the input as `unknown` makes the compiler insist that you check it first.
+
+</LanguagePanel>
+
+</LanguageTabs>

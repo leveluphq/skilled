@@ -61,24 +61,19 @@ const languageKey = '@@skilled/preferred-language';
       monitor(page);
       for (const width of [320, 768, 1440]) {
         await page.setViewportSize({ width, height: 900 });
-        assert.equal(
-          (
-            await page.goto(base + '/guides/count-islands-python', { waitUntil: 'networkidle' })
-          ).status(),
-          200,
-        );
+        const guide = await page.goto(base + '/guides/bfs-vs-dfs', { waitUntil: 'networkidle' });
+        assert.equal(guide.status(), 200);
         const practice = page.getByRole('navigation', {
           name: 'Course lessons and language walkthroughs',
         });
-        assert(await practice.locator('a[href="/course/count-islands"]').count());
         await noOverflow(page, 'Guide at ' + width);
         await enterLink(
           page,
-          practice.locator('a[href="/course/count-islands/walkthrough#python"]'),
-          '/course/count-islands/walkthrough#python',
+          practice.locator('a[href="/course/count-islands/walkthrough"]'),
+          '/course/count-islands/walkthrough',
         );
         // Without JavaScript the links keep the page's first language.
-        const shown = javaScriptEnabled ? 'python' : 'javascript';
+        const shown = javaScriptEnabled ? 'rust' : 'python';
         const trail = page.getByRole('navigation', { name: 'Reading sequence' });
         assert(await trail.locator('a[rel="prev"]').count());
         const previous = await trail.locator('a[rel="prev"]').getAttribute('href');
@@ -90,7 +85,7 @@ const languageKey = '@@skilled/preferred-language';
             'none',
           );
         }
-        await noOverflow(page, 'Python reading at ' + width);
+        await noOverflow(page, 'Solution at ' + width);
         if (javaScriptEnabled) await preference(page);
         if (javaScriptEnabled)
           await trail
@@ -107,12 +102,7 @@ const languageKey = '@@skilled/preferred-language';
           await videoReadings
             .locator('..')
             .screenshot({ path: path.join(out, `video-readings-${width}.png`) });
-        await enterLink(page, videoReadings.locator('a'), '/course/debounce/walkthrough');
-        const next = page
-          .getByRole('navigation', { name: 'Reading sequence' })
-          .locator('a[rel="next"]');
-        assert.equal(await next.getAttribute('href'), '/course/throttle/walkthrough#javascript');
-        await enterLink(page, next, '/course/throttle/walkthrough#javascript');
+        await enterLink(page, videoReadings.locator('a'), '/course/debounce');
         if (javaScriptEnabled) await preference(page);
         results.push({
           width,
@@ -138,11 +128,11 @@ const languageKey = '@@skilled/preferred-language';
           await page.goto(base + '/course/' + lesson, { waitUntil: 'networkidle' });
           if (lesson === 'target-two-sum')
             await page.getByRole('button', { name: 'Solution Video', exact: true }).click();
-          const fallback = page
-            .getByRole('link', { name: 'Watch the free lesson video', exact: true })
-            .filter({ visible: true });
-          await fallback.first().waitFor({ state: 'visible' });
-          assert.equal(await fallback.first().getAttribute('href'), '/watch/' + lesson);
+          const poster = page
+            .getByRole('button', { name: /^Play video: / })
+            .filter({ visible: true })
+            .first();
+          await poster.waitFor({ state: 'visible' });
           const duplicateIds = await page.evaluate(() => {
             const ids = Array.from(document.querySelectorAll('[id]'), (node) => node.id);
             return ids.filter((id, index) => ids.indexOf(id) !== index);
@@ -157,19 +147,13 @@ const languageKey = '@@skilled/preferred-language';
             await page.getByRole('button', { name: 'Solution Video', exact: true }).click();
             await page.screenshot({ path: path.join(out, 'course-video-fallback-mobile.png') });
           }
-          let destination = '/watch/' + lesson;
-          if (lesson === 'target-two-sum') {
-            const chapter = page.locator(`a[href^="/watch/${lesson}?t="]:visible`).last();
-            destination = await chapter.getAttribute('href');
-            await chapter.click();
-          } else await fallback.first().click();
-          await page.waitForURL(base + destination, { waitUntil: 'networkidle' });
+          await poster.click();
+          assert(await page.locator('iframe[src*="youtube-nocookie.com/embed/"]:visible').count());
           await preference(page);
           results.push({
             path: '/course/' + lesson,
             videoApiStatus: 503,
-            publicWatchFallback: true,
-            chapterFallback: lesson === 'target-two-sum',
+            publicVideoFallback: true,
             uniqueIds: true,
           });
         }

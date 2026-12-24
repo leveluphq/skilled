@@ -1,0 +1,22 @@
+{
+  "method": "longestPalindrome",
+  "params": ["string"],
+  "returns": "string",
+  "compare": "exact",
+  "cases": [
+    {"args": ["cabbad"], "expected": "abba"},
+    {"args": ["racecar"], "expected": "racecar"},
+    {"args": ["a"], "expected": "a"},
+    {"args": ["aa"], "expected": "aa"},
+    {"args": ["aaaa"], "expected": "aaaa"},
+    {"args": ["cbbd"], "expected": "bb"},
+    {"args": ["xabay"], "expected": "aba"},
+    {"args": ["forgeeksskeegfor"], "expected": "geeksskeeg"},
+    {"args": ["bananas"], "expected": "anana"},
+    {"args": ["abb"], "expected": "bb"},
+    {"args": ["aab"], "expected": "aa"},
+    {"args": ["abcdedcbx"], "expected": "bcdedcb"},
+    {"args": ["noon"], "expected": "noon"},
+    {"args": ["a1221b"], "expected": "1221"}
+  ]
+}

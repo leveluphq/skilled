@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="valid-brackets" answer={"Push every opening bracket onto a stack. When you reach a closing bracket, the top of the stack must be its matching opener, so pop it and compare. A mismatch, or a closer with an empty stack, makes the string invalid. At the end the stack must be empty. Every character is handled once, for O(n) time and O(n) space."} />;
+  return <WatchPage slug="valid-brackets" answer={"Push every opening bracket onto a stack. When you reach a closing bracket, pop the stack and check that you got its matching opening bracket. If the types differ, or the stack is empty, the string is invalid. At the end the stack has to be empty too, or something was never closed. Every character is handled once, so it takes O(n) time and O(n) space."} />;
 }

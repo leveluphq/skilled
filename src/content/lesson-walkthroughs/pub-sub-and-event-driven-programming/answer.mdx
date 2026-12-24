@@ -1,0 +1,3 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+To build an event emitter (or pub-sub) in JavaScript, keep a list of callbacks for each event name. Subscribing adds a callback to the list, publishing calls every callback in it with the data, and unsubscribing takes one out. Don't change a list while you're looping over it, or a callback can get skipped. Unsubscribe when you're done, because the emitter keeps every callback in memory until you do.

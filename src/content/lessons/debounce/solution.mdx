@@ -6,7 +6,7 @@ import DebounceCommented from './code/DebounceCommented';
 
 <Section>
 
-Let's dive in and see what a debounce looks like:
+Let's see what a debounce looks like:
 
 <DebounceSolution />
 
@@ -29,14 +29,14 @@ Our `executedFunction` spreads over the parameters (`...args`) to allow for the 
 We declare a callback function named `later` which is the function that is executed after the end of the debounce timer.
 This is what will be called after the `setTimeout` expires.
 
-Next, we `clearTimeout` which had prevented the callback from being executed and thus restarts the debounce.
-Then we (re-)declare `timeout` which starts the debounce waiting period.
+Next, we call `clearTimeout`, which cancels the callback that was waiting to run.
+Then we set `timeout` again, which starts a new waiting period.
 If the full `wait` time elapses before another event, then we execute the `later` callback function.
 This in turn calls `func(...args)`.
 
 There is a more advanced version of this where we can pass an `immediate` flag to debounce.
-Currently we always wait until the end of the debounce to execute the callback,
-but with `immediate`, you can change it such that the function executes at the leading edge and won't allow you to execute again until it has delayed calling long enough to deplete the timer.
+Currently we always wait until the end of the debounce to execute the callback.
+With `immediate`, the function runs on the first call instead, and it won't run again until the calls have stopped for the full `wait` time.
 
 Common scenarios for a debounce are resize, scroll, and keyup/keydown events.
 In addition, you should consider wrapping any interaction that triggers excessive calculations or API calls with a debounce.

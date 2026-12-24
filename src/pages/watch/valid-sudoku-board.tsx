@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="valid-sudoku-board" answer={"Read the board once and keep a set of seen digits for every row, every column, and every box. Skip empty cells. If a digit is already in the set for its row, column, or box, the board is invalid. Otherwise add it to all three. A valid board does not have to be solvable. For an N × N board this takes O(N²) time and O(N²) space."} />;
+  return <WatchPage slug="valid-sudoku-board" answer={"Go through the board once and remember which digits you've seen in every row, every column, and every box. Skip empty cells. If a digit is already recorded for its row, column, or box, the board is invalid, and otherwise you record it in all three. For a k × k board this takes O(k²) time and O(k²) space, and a board can be valid without being solvable."} />;
 }

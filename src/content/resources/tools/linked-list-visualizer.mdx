@@ -1,0 +1,120 @@
+Press Play to watch 7 go into the list, one link at a time. Then choose another operation, type your own list of up to 16 numbers, and switch between singly and doubly linked to see which arrows change. The line of code that's running is marked beside the drawing, in Python, Java, C++ or JavaScript.
+
+## How a linked list works
+
+Each box is a node. It holds a value and a link to the next node, drawn as an arrow. The last node links to `null`, which means there is nothing after it.
+
+An array can jump straight to position 3. A linked list can't, because its nodes can be anywhere in memory. All you're given is the head, so you follow one arrow after another until you get there.
+
+That's why the tool counts two things under the drawing. "Moves along the list" is the walking. "Links written" is how many arrows were changed. In most operations the walking is the slow part, and only a few links change.
+
+## Insert into a linked list
+
+To put a node at an index, walk to the node just before that index. We call it `prev`. Then change two links, in this order:
+
+1. Point the new node at the node after `prev`.
+2. Point `prev` at the new node.
+
+Swap the two and you lose the rest of the list. Once `prev` points at the new node, nothing remembers where the next one was.
+
+Inserting **at the head** needs no walk. Point the new node at the old head, and it becomes the new head. Inserting **at the tail** has to walk the whole list first, unless the list keeps a tail pointer as well.
+
+## Delete a node from a linked list
+
+Point the node before it at the node after it. That's the only link a singly linked list has to change. Nothing leads to the deleted node any more, so it's out of the list.
+
+The catch is that a singly linked node doesn't know what comes before it. So `prev` follows one step behind `current` during the walk, and it's ready when `current` finds the value. The head has no node before it, so deleting it just moves the head along by one.
+
+## Search a linked list
+
+Start at the head, compare, and move on until the value turns up or you reach `null`. You can't jump to the middle the way binary search does in an array, even if the list is sorted. If the value is in the last node, or isn't there at all, you look at every node.
+
+## Reverse a linked list
+
+Reversing doesn't move any node. It turns every arrow around. Three pointers do it: `prev`, `current` and `next`.
+
+At each node, save the next one, point `current` back at `prev`, then move both along. Watch the first turn closely. The moment 3 stops pointing at 8, the pointer called `next` is the only thing that still knows where the rest of the list is. When `current` runs off the end, `prev` is the new head.
+
+For the full solution with the recursive version, see [Reverse Linked List](/course/reverse-a-linked-list/walkthrough).
+
+## Find the middle with slow and fast pointers
+
+Start two pointers at the head. Each turn, `slow` moves one node and `fast` moves two. When `fast` reaches the end it has covered twice the distance, so `slow` is halfway. It takes one pass, and you never need to know the length. With an even number of nodes, this version stops on the second of the two middle ones.
+
+## Detect a cycle (Floyd's algorithm)
+
+Choose which node the last one points at, and the list becomes a loop with no `null` to stop at. The same slow and fast pointers find it. If there's an end, `fast` reaches it. If there's a loop, both pointers end up inside it, and `fast` gets one node closer to `slow` on every turn until they meet.
+
+The tool then finds where the loop begins. Send `slow` back to the head and move both one node at a time. They meet again on the first node of the loop. [The reason is below](#why-do-the-pointers-meet-at-the-start-of-the-cycle).
+
+## Remove the nth node from the end
+
+Give `fast` a head start of `n` nodes, then move both pointers together. The gap stays the same, so when `fast` is on the last node, `slow` is just before the one to remove. One link skips it.
+
+The case to test is when `n` is the length of the list, because then the node to remove is the head. See [Remove Nth Node From End of List](/course/mirror-delete/walkthrough) for the code people write in interviews.
+
+## Merge two sorted linked lists
+
+Compare the front of both lists, attach the smaller node to the end of the merged list, and move along in the list it came from. When one list runs out, a single link attaches everything left in the other.
+
+The grey node with 0 in it is a dummy. It isn't part of the answer. It's there so that the first real node has something to be attached to, and the code doesn't need a special case for it. The [Merge Two Sorted Lists](/course/combine-blockchains/walkthrough) page has the recursive version too.
+
+## Singly vs doubly linked list
+
+A doubly linked node also has a link to the node before it, drawn with a dashed arrow. That lets you walk backward, and delete a node without searching for the one before it. You pay with an extra link in every node, and with more links to keep right: inserting 7 in the middle writes two links in a singly linked list and four in a doubly linked one.
+
+Our doubly linked list keeps a `tail` pointer as well, as most of them do.
+
+## What to try
+
+- **Insert at the tail in both kinds of list.** With five nodes, the singly linked list makes 4 moves to reach the end. The doubly linked one makes none, because `tail` is already there. Now load **Long list** and try both again.
+- **Remove the 2nd node from the end in both.** Press **Use my list** before each one, so that both start from 3, 8, 5, 1, 9. The singly linked version makes 6 moves with its two pointers. The doubly linked version starts at the tail and makes 1.
+- **Merge 1, 2, 3, 4 with 5, 6, 7, 8.** It writes only 5 links, because the whole second list is attached at once. Then merge 1, 3, 5, 7 with 2, 4, 6, 8. The lists take turns, and it writes 8.
+
+## Linked list time complexity
+
+`n` is the number of nodes, and `m` is the number in the second list. The singly linked list here keeps only its head. The doubly linked one keeps its head and tail.
+
+<table>
+  <thead><tr><th>Operation</th><th>Singly linked</th><th>Doubly linked</th></tr></thead>
+  <tbody>
+    <tr><td>Insert or delete at the head</td><td>O(1)</td><td>O(1)</td></tr>
+    <tr><td>Insert at the tail</td><td>O(n)</td><td>O(1)</td></tr>
+    <tr><td>Delete the tail</td><td>O(n)</td><td>O(1)</td></tr>
+    <tr><td>Insert or delete at an index</td><td>O(n)</td><td>O(n)</td></tr>
+    <tr><td>Delete a node you already have</td><td>O(n)</td><td>O(1)</td></tr>
+    <tr><td>Search</td><td>O(n)</td><td>O(n)</td></tr>
+    <tr><td>Reverse, find the middle, find a cycle</td><td>O(n)</td><td>O(n)</td></tr>
+    <tr><td>Merge two sorted lists</td><td>O(n + m)</td><td>O(n + m)</td></tr>
+  </tbody>
+</table>
+
+None of these needs more than a few pointers of extra memory, so they all use O(1) extra space. A tail pointer would make inserting at the tail O(1) in a singly linked list too. It wouldn't help with deleting the tail, because you still need the node before it.
+
+## Questions people ask
+
+### Can I use my own list?
+
+Yes. Type the numbers under **Your list**, separated by commas, and press **Use my list**. Every operation then works on it, and on whatever the operation before left behind. **Copy a link** gives you an address that opens the tool with that list, for a classmate or your notes.
+
+### How do I draw a circular linked list?
+
+Open **Cycle** and make the last node point at index 0. That's a circular linked list: the tail leads back to the head, and nothing links to `null`. When you walk around one, stop when you're back at the node you started from.
+
+### Why do the pointers meet at the start of the cycle?
+
+When they first meet, `fast` has made twice as many moves as `slow`. The extra moves were spent going around the loop, so the number of moves `slow` made is a whole number of laps.
+
+Now send `slow` back to the head. If both made that same number of moves again, `slow` would be back at the meeting point, and so would the other pointer, after its whole laps. They move at the same speed, so they must have been side by side ever since `slow` stepped into the loop. That first step is the start of the cycle.
+
+### Which languages have a linked list built in?
+
+Java has `LinkedList`, which is doubly linked. C++ has `std::list`, which is doubly linked, and `std::forward_list`, which is singly linked. Python and JavaScript don't come with a linked list class, and what Python calls a `list` is an array that grows.
+
+## Where to go next
+
+- [Linked lists lesson](/course/linked-lists): the idea from the start. Then [build one yourself](/course/implement-a-linked-list) in the editor.
+- [Pointers lesson](/course/pointers): what a pointer holds in memory, and what happens when two of them lead to the same object.
+- [Linked list interview questions](/topics/linked-lists): what to practice, in order.
+- [Stack and queue visualizer](/tools/stack-and-queue-visualizer): see a queue built from a linked list.
+- [Hash table visualizer](/tools/hash-table-visualizer): short linked lists are one way to deal with two keys in the same place.

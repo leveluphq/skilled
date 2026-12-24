@@ -24,7 +24,7 @@ After doing this for all 101 valid ages, we will have a completely sorted soluti
 </p>
 
 We add an additional data structure of <BigO.n /> for the solution array.
-Our array where we keep the count of scores is actually <BigO.constant /> since the max size it can be is 100 items, but the solution array causes us to have <BigO.n /> space since it must hold all the items.
+Our array where we keep the count of ages is actually <BigO.constant /> since it always has 101 items, but the solution array causes us to have <BigO.n /> space since it must hold all the items.
 
 It requires <BigO.n /> time to build this array of counts and <BigO.n /> time to create the output array.
 Since these are sequential loops, our time complexity is just <BigO.n />.

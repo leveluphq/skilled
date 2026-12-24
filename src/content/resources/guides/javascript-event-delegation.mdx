@@ -1,0 +1,212 @@
+Event delegation means putting one event listener on a parent element instead of one on every child. When a child is clicked, the event travels up through its parents, so the parent's listener runs. Inside it, `event.target.closest(selector)` tells you which child was clicked. One listener covers the whole list, including items you add later.
+
+```html
+<ul id="todos">
+  <li>Buy milk <button type="button"><span>✕</span> Delete</button></li>
+  <li>Walk the dog <button type="button"><span>✕</span> Delete</button></li>
+</ul>
+```
+
+```javascript
+const list = document.querySelector('#todos');
+
+list.addEventListener('click', (event) => {
+  const button = event.target.closest('button');
+  if (!button) return; // the click was somewhere else in the list
+
+  button.closest('li').remove();
+});
+```
+
+Every Delete button now works, and there is one listener. A new item needs no setup:
+
+```javascript
+const newItem = '<li>Call mom <button type="button">Delete</button></li>';
+list.insertAdjacentHTML('beforeend', newItem);
+console.log(list.children.length); // 3
+
+list.lastElementChild.querySelector('button').click();
+console.log(list.children.length); // 2
+```
+
+## How event delegation works
+
+It relies on event bubbling. After an event happens on an element, the browser offers it to that element's parent, then to the parent's parent, and so on up to the document. Each one can have a listener. You can watch it happen:
+
+```javascript
+const path = [];
+const icon = list.querySelector('span');
+const button = icon.closest('button');
+const item = icon.closest('li');
+
+for (const element of [document.body, list, item, button, icon]) {
+  element.addEventListener('mousedown', () => path.push(element.tagName));
+}
+
+icon.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+console.log(path.join(' > ')); // SPAN > BUTTON > LI > UL > BODY
+```
+
+The listeners were added from the outside in, and they still ran from the inside out. The order comes from how the elements are nested.
+
+<Steps title="A click on the ✕ of a to-do item" frames={[
+  { text: 'The user clicks the ✕. It is a span inside the button, so the span is the event target.', list: { nodes: ['span', 'button', 'li', 'ul', 'body'], pointers: { target: 0 }, on: [0] } },
+  { text: 'The span has no listener. The event bubbles up to the button, then to the li. Neither of those has one either.', list: { nodes: ['span', 'button', 'li', 'ul', 'body'], pointers: { target: 0 }, on: [1, 2], done: [0] } },
+  { text: 'The event reaches the ul, which has our listener, so it runs. The target is still the span. The ul is called currentTarget.', list: { nodes: ['span', 'button', 'li', 'ul', 'body'], pointers: { target: 0, currentTarget: 3 }, on: [3], done: [0, 1, 2] } },
+  { text: 'The listener calls closest("button") on the target. It checks the span itself, which is not a button, then its parent, which is. That is the button to act on.', list: { nodes: ['span', 'button', 'li', 'ul', 'body'], pointers: { target: 0, closest: 1, currentTarget: 3 }, on: [1] } },
+  { text: 'From the button, closest("li") finds the item, and the listener removes it.', list: { nodes: ['span', 'button', 'li', 'ul', 'body'], pointers: { target: 0, currentTarget: 3 }, on: [2] } }
+]} />
+
+Before it bubbles up, an event also travels down from the window to the target. That is the capture phase, and listeners ignore it unless you ask for it with `{ capture: true }`.
+
+## Why you need closest()
+
+A common first attempt checks the target directly:
+
+```javascript
+const findButton = (target) => (target.tagName === 'BUTTON' ? target : null);
+
+console.log(findButton(icon)); // null
+console.log(icon.closest('button').tagName); // BUTTON
+```
+
+It works until someone clicks the icon or a bold word inside the button. The target is the deepest element under the pointer, so it's the `span` and not the `button`. `closest` starts at the target and walks up until something matches the selector, so it handles both.
+
+`closest` doesn't stop at your list, though. If the list itself sits inside something that matches the selector, a click on an empty part of the list finds that outer element. Check `list.contains(match)` when that could happen.
+
+## Handle several actions with one listener
+
+Put the name of the action on each button in a `data-` attribute, and look it up in an object:
+
+```html
+<ul id="tasks">
+  <li>
+    <span>Write tests</span>
+    <button type="button" data-action="done">Done</button>
+    <button type="button" data-action="copy">Copy</button>
+  </li>
+</ul>
+```
+
+```javascript
+const tasks = document.querySelector('#tasks');
+
+const actions = {
+  done: (item) => item.classList.toggle('done'),
+  copy: (item) => item.after(item.cloneNode(true)),
+};
+
+tasks.addEventListener('click', (event) => {
+  const button = event.target.closest('button[data-action]');
+  if (!button) return;
+
+  actions[button.dataset.action](button.closest('li'));
+});
+
+tasks.querySelector('[data-action="copy"]').click();
+tasks.lastElementChild.querySelector('[data-action="done"]').click();
+console.log([...tasks.children].map((item) => item.className)); // [ '', 'done' ]
+```
+
+The copied item had working buttons straight away. `cloneNode` doesn't copy listeners, so with a listener on each button the copy would have done nothing.
+
+## One listener per item vs. event delegation
+
+<table>
+  <thead><tr><th></th><th>A listener on each item</th><th>One listener on the parent</th></tr></thead>
+  <tbody>
+    <tr><td>Listeners for 1,000 rows</td><td>1,000</td><td>1</td></tr>
+    <tr><td>Rows added later</td><td>Need a listener each time</td><td>Already work</td></tr>
+    <tr><td>Finding what was clicked</td><td>You already have it</td><td>`event.target.closest(selector)`</td></tr>
+    <tr><td>Events that don't bubble</td><td>Work</td><td>Need a different event, or the capture phase</td></tr>
+    <tr><td>A child calls `stopPropagation()`</td><td>That child's own listeners still run</td><td>The parent never hears about it</td></tr>
+    <tr><td>Best for</td><td>A few fixed controls</td><td>Lists, tables, menus and anything that changes</td></tr>
+  </tbody>
+</table>
+
+For a single Save button, put the listener on the button.
+
+## Events that don't bubble
+
+Delegation needs the event to reach the parent. These don't bubble, which we checked in Chromium 161:
+
+<table>
+  <thead><tr><th>Doesn't bubble</th><th>Use on the parent instead</th></tr></thead>
+  <tbody>
+    <tr><td>`focus`</td><td>`focusin`</td></tr>
+    <tr><td>`blur`</td><td>`focusout`</td></tr>
+    <tr><td>`mouseenter`</td><td>`mouseover`</td></tr>
+    <tr><td>`mouseleave`</td><td>`mouseout`</td></tr>
+    <tr><td>`scroll` on an element, `load`, `error`, `invalid`, `toggle`</td><td>The same event with `{ capture: true }`</td></tr>
+  </tbody>
+</table>
+
+`click`, `input`, `change`, `submit`, `keydown` and the mouse button events all bubble.
+
+`mouseover` isn't an exact swap for `mouseenter`. It fires again each time the pointer moves onto another element inside the same row. If that matters, remember the last row and do nothing when it hasn't changed.
+
+## Write a reusable delegate function
+
+This makes a good interview exercise. The function takes the parent, the event type, a selector and a handler, and it returns a function that removes the listener.
+
+```javascript
+function delegate(parent, type, selector, handler) {
+  const listener = (event) => {
+    const match = event.target.closest(selector);
+    if (match && parent.contains(match)) handler(event, match);
+  };
+
+  parent.addEventListener(type, listener);
+  return () => parent.removeEventListener(type, listener);
+}
+
+const clicked = [];
+const stop = delegate(list, 'click', 'li', (event, match) => {
+  clicked.push(match.firstChild.data.trim());
+});
+
+list.children[0].click();
+stop();
+list.children[1].click();
+console.log(clicked); // [ 'Buy milk' ]
+```
+
+`removeEventListener` needs the same function you added, which is why `listener` has a name here. The returned function can still reach it because of a [closure](/guides/javascript-closures).
+
+## Common mistakes
+
+- **Comparing `event.target` with the button.** Anything inside the button breaks it. Use `closest`.
+- **Calling `stopPropagation()` in a child.** The event never reaches the parent, so delegation stops working for that child, often in someone else's code.
+- **Using `event.currentTarget` after an `await`.** The browser sets it to `null` once the event is over. Save it in a variable first.
+- **Making a `div` clickable.** Keyboard users can't reach it. A real `button` can be focused, and pressing Enter on it sends a click, so the delegated listener handles the keyboard too.
+- **Putting everything on `document`.** The listener then runs for every click on the page. Use the closest parent that never gets replaced.
+
+## Questions people ask
+
+### What is the difference between event bubbling and event delegation?
+
+Bubbling is what the browser does: it passes an event from the target up through its parents. Delegation is what you do with it: you listen on a parent and work out which child the event came from.
+
+### What is the difference between target and currentTarget?
+
+`event.target` is the deepest element the event happened on. `event.currentTarget` is the element whose listener is running. With delegation, the first is a child and the second is the parent.
+
+### Does React use event delegation?
+
+Yes. When you write `onClick` on a thousand rows, React doesn't add a thousand click listeners. Since version 17 it attaches most events once, at the root element your app renders into. Before that it used `document`. So in React you can put the handler on each item.
+
+### Is event delegation faster?
+
+It saves time and memory when you'd otherwise add hundreds or thousands of listeners, and when rows come and go often. With ten buttons you won't notice. Less setup code is usually the better reason to use it.
+
+### Does a disabled button trigger the parent's listener?
+
+No. A click on a disabled button sends no click event, so there is nothing to bubble.
+
+## What to practice next
+
+- [Pub-sub and event-driven programming](/course/pub-sub-and-event-driven-programming) has you build a small event system of your own.
+- [Debounce vs. throttle](/guides/debounce-vs-throttle) helps when a delegated `input` or `mousemove` fires too often.
+- [Design an autocomplete](/guides/autocomplete-system-design) is a frontend interview question about a list of results that keeps changing.
+- [The event loop](/guides/javascript-event-loop) explains when a listener runs compared with timers and promises.
+- [JavaScript interview questions](/course/javascript-interview-questions) includes bubbling and delegation, with answers.

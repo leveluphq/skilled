@@ -4,7 +4,7 @@
  * which should appear only alongside a video the learner can actually watch.
  */
 import * as React from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { ThemeProvider } from 'styled-components';
 import { themeMap, ThemeNames } from 'style/theme';
 import LessonVideo from '../LessonVideo';
@@ -50,9 +50,11 @@ describe('LessonVideo changes since recording', () => {
           endTimeSeconds: chapter.end,
         })),
       });
-      expect(screen.getByRole('link', { name: 'Watch the free lesson video' })).toHaveAttribute(
-        'href',
-        `/watch/${video.slug}`,
+      // Nothing loads from YouTube until someone presses play.
+      expect(container.querySelector('iframe')).toBeNull();
+      fireEvent.click(screen.getByRole('button', { name: /^Play / }));
+      expect(container.querySelector('iframe')!.src).toContain(
+        `youtube-nocookie.com/embed/${video.videoId}`,
       );
       expect(screen.queryByText('Log in to watch videos')).toBeNull();
       expect(
@@ -71,10 +73,10 @@ describe('LessonVideo changes since recording', () => {
       emptyMessage: 'Custom video message',
     });
     expect(screen.getByText('Custom video message')).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Watch the free lesson video' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Play / })).toBeNull();
     unmount();
     renderVideo({ url: null, slug: 'knapsack' });
-    expect(screen.queryByRole('link', { name: 'Watch the free lesson video' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Play / })).toBeNull();
     expect(screen.getByRole('button', { name: /Code Walkthrough/ })).toBeDisabled();
   });
 

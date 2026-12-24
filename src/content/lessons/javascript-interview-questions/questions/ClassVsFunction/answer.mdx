@@ -1,0 +1,24 @@
+A `class` still uses prototypes. It's mostly a cleaner way to write a constructor function and put methods on its `prototype`.
+There are a few real differences:
+
+- Calling a class without `new` throws an error. A constructor function just runs as a plain function.
+- The code inside a class is always in strict mode.
+- You can't use a class above the line that declares it. A function declaration is hoisted and ready to use.
+- Class methods don't show up in a `for...in` loop. Methods you assign to `prototype` do.
+- Classes can have private fields such as `#count`, which code outside the class can't read.
+
+```javascript
+class User {
+  #loginCount = 0;
+
+  login() {
+    this.#loginCount += 1;
+    return this.#loginCount;
+  }
+}
+
+const user = new User();
+user.login(); // 1
+
+User(); // TypeError: Class constructor User cannot be invoked without 'new'
+```

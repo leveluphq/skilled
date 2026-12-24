@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="queues" answer={"A queue returns items in the order they arrived: first in, first out. You add at the back and remove from the front. Both should take O(1) time. Removing the first item of a plain array shifts everything after it, which takes O(n), so use a deque, a linked list, or an index that marks the front. Breadth-first search uses a queue to visit nearer nodes before farther ones."} />;
+  return <WatchPage slug="queues" answer={"A queue is a data structure that gives items back in the order you added them: **first in, first out (FIFO)**. You add items at the back, called enqueue, and remove them from the front, called dequeue, both in O(1) time. A stack does the opposite and gives you the newest item first. Use a queue when things should be handled in the order they arrived, as in breadth-first search, print jobs and messages."} />;
 }

@@ -1,0 +1,23 @@
+An iterator is an object with a `next()` method that returns `{ value, done }`.
+An object is iterable when it has a `[Symbol.iterator]` method that returns an iterator. That's what lets it work with `for...of` and spread.
+
+A generator function, written `function*`, is the short way to make one.
+It pauses at each `yield` and carries on from there the next time you call `next()`.
+
+```javascript
+function* range(start, end) {
+  for (let num = start; num <= end; num++) {
+    yield num;
+  }
+}
+
+const numbers = range(1, 2);
+numbers.next(); // { value: 1, done: false }
+numbers.next(); // { value: 2, done: false }
+numbers.next(); // { value: undefined, done: true }
+
+[...range(1, 4)]; // [1, 2, 3, 4]
+```
+
+The values are made one at a time, when you ask for them.
+That's useful for a long list you might not need all of, or for a sequence that never ends.

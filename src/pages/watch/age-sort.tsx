@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="age-sort" answer={"Ages only run from 0 to 100, so count them instead of comparing them. Make an array of 101 zeros, add one to the slot for each age you read, then walk the slots from 0 to 100 and write each age out as many times as it was counted. That is O(n) time with a fixed amount of counting space. In general, counting sort takes O(n + k) time for k possible values."} />;
+  return <WatchPage slug="age-sort" answer={"Counting sort sorts whole numbers from a small range by counting them. Ages only go from 0 to 100, so make 101 counts that start at 0. Go through the ages and add 1 to the count for each one. Then go from 0 to 100 and write each age as many times as it was counted. This takes O(n) time here, because the number of possible ages never changes. In general it's O(n + k) time for n items and k possible values."} />;
 }

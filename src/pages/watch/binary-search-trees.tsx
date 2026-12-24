@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="binary-search-trees" answer={"In a binary search tree, everything in a node's left subtree is smaller than the node, and everything in its right subtree is larger. To search, compare the target with the current node and go left or right, which rules out the other side. That takes O(h) time, where h is the height of the tree. A balanced tree has a height of about log n. Adding values that are already sorted makes a chain, and search drops to O(n)."} />;
+  return <WatchPage slug="binary-search-trees" answer={"A binary search tree (BST) is a binary tree that keeps its values in order. For every node, everything on its left is smaller and everything on its right is larger. Each comparison lets you skip one whole side, so search, insert and delete take O(log n) time when the tree is balanced. If it isn't balanced, they can slow down to O(n)."} />;
 }

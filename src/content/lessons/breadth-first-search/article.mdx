@@ -17,10 +17,6 @@ import cons from './cons';
 
 <ProsCons pros={pros} cons={cons} />
 
-
-Breadth-first search (BFS) traverses by checking the nodes closest to a parent before moving on.
-BFS is used when we want to find the **shortest path** or **closest neighbors**.
-
 Key concepts:
 
 - Use a queue
@@ -31,22 +27,22 @@ Key concepts:
 > I highly recommend watching the video to visualize BFS, understand why we use a queue, and gain a strong intuition with how it works.
 
 BFS is implemented using a queue data structure.
-Because we access the items in FIFO order, we visit all the edges of a given node first and then progress onward.
+Because we access the items in FIFO order, we visit all the neighbors of a given node first and then progress onward.
 
-BFS can be seen commonly in the real-world.
-For example, on Facebook we are recommended friends.
-What they do is create a graph of all the users and recommend the people closest to your friends since you are also more likely to be friends with them.
-The same thought process happens when Netflix recommends shows or Amazon recommends products - the closer the match is to you based on similar people, the more likely it's a fit.
+It's easy to see where this helps in the real world.
+For example, think about how Facebook could recommend friends.
+You can picture all the users as a graph, and the people closest to you, such as the friends of your friends, are the ones you're most likely to know.
+The same thought process works for Netflix recommending shows or Amazon recommending products: the closer the match is to you based on similar people, the more likely it's a fit.
 
 To implement BFS, we will use a graph node that stores `data` and its `edges`.
-The `edges` variable is just an array of pointers to its sibling nodes.
+The `edges` variable is just an array of pointers to its neighbors.
 We will also assume our graph is undirected.
 
 Nodes will take the following form:
 
 <GraphNode />
 
-We perform BFS iteratively by using a queue data structure. The full code can be found in this <a href="https://repl.it/@TreyHuffine/Implement-BFS-JavaScript#index.js" target="_blank" rel="noopener noreferrer">REPL</a>.
+We perform BFS iteratively by using a queue data structure.
 
 <BFS />
 

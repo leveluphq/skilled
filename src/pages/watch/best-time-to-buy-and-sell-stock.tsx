@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="best-time-to-buy-and-sell-stock" answer={"Scan the prices once and remember the lowest price seen so far. For each day, the best sale is that day's price minus the lowest earlier price, so keep the largest of those profits. For [7, 1, 5, 3, 6, 4] you buy at 1 and sell at 6 for a profit of 5. If prices only fall, the answer is 0. This takes O(n) time and O(1) space."} />;
+  return <WatchPage slug="best-time-to-buy-and-sell-stock" answer={"Go through the prices once and remember the lowest one so far. On each day, selling would earn that day's price minus the lowest price before it, so keep the largest of those profits. For [9, 2, 4, 3, 8, 5] you buy at 2 and sell at 8 for a profit of 6, and if prices only fall the answer is 0. This takes O(n) time and O(1) space."} />;
 }

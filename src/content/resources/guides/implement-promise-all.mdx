@@ -1,107 +1,276 @@
-`Promise.all` combines several asynchronous results into one promise. The implementation becomes easier to reason about once you separate three orders: the order inputs are listed, the order operations finish, and the order values must appear in the result.
+To write a `Promise.all` polyfill, return a new promise, save each result at the same position as its input, and resolve once a counter of unfinished inputs reaches zero. Reject as soon as any input rejects. Wrap every input in `Promise.resolve` so that plain values work too, and handle an empty list, which should give you an empty array.
 
-The result follows input order. If the second request finishes first, its value still belongs at index one. That requirement is why pushing each completed value into an array is the wrong starting point for an implementation.
-
-This guide builds a small userland implementation, explains its contract, and tests the cases that tend to expose incomplete solutions. It accepts an iterable and uses the native `Promise` constructor. It does not attempt the constructor-subclass and species behavior of the full language implementation.
-
-## Write down the contract
-
-For each input, accept either a promise, a thenable, or an ordinary value. Produce a promise that fulfills with the collected values when all inputs fulfill. Reject when an input rejects or when obtaining the inputs throws.
-
-An empty iterable fulfills with an empty array. It should not remain pending while waiting for a callback that will never exist. A nonempty result array must preserve positions even when completion order changes.
-
-Promise resolution does not mean that every network request or file operation runs in parallel. Those operations are often started before their promises reach this function. The aggregator observes the promises; it does not invent a scheduler, a concurrency limit, or a cancellation policy.
-
-The native API's behavior is specified in the [ECMAScript Promise.all algorithms](https://tc39.es/ecma262/multipage/control-abstraction-objects.html#sec-promise.all). The implementation below deliberately covers a smaller teaching contract while preserving the everyday behavior this exercise usually asks about.
-
-## A complete teaching implementation
+## Promise.all polyfill
 
 ```javascript
-function collectAll(iterable) {
+function promiseAll(iterable) {
   return new Promise((resolve, reject) => {
     const items = [...iterable];
-    if (items.length === 0) {
-      resolve([]);
+    const results = new Array(items.length);
+    let waiting = items.length;
+
+    if (waiting === 0) {
+      resolve(results);
       return;
     }
-
-    const results = new Array(items.length);
-    let remaining = items.length;
 
     items.forEach((item, index) => {
       Promise.resolve(item).then((value) => {
         results[index] = value;
-        remaining -= 1;
-        if (remaining === 0) resolve(results);
+        waiting -= 1;
+        if (waiting === 0) resolve(results);
       }, reject);
+    });
+  });
+}
+
+// As a polyfill, only fill the gap when it's missing:
+if (!Promise.all) Promise.all = promiseAll;
+```
+
+Here it is with three pretend requests. The user takes the longest, but still comes first in the result:
+
+```javascript
+const request = (ms, value) =>
+  new Promise((resolve) => setTimeout(() => resolve(value), ms));
+
+promiseAll([request(300, 'user'), request(100, 'posts'), request(200, 'likes')]).then(
+  (results) => console.log(results),
+);
+```
+
+Output:
+
+```text
+[ 'user', 'posts', 'likes' ]
+```
+
+## How Promise.all works
+
+Before you write any code, list what the real one does. In an interview, say this list out loud and check it with your interviewer.
+
+<table>
+  <thead><tr><th>Input</th><th>What `Promise.all` does</th></tr></thead>
+  <tbody>
+    <tr><td>Every promise fulfills</td><td>Fulfills with an array of the values, in the order of the inputs</td></tr>
+    <tr><td>One promise rejects</td><td>Rejects right away with that reason, without waiting for the rest</td></tr>
+    <tr><td>Several promises reject</td><td>Rejects with the reason that came first in time</td></tr>
+    <tr><td>Plain values, such as `7` or `null`</td><td>Treats them as already finished</td></tr>
+    <tr><td>An empty array</td><td>Fulfills with an empty array</td></tr>
+    <tr><td>A `Set`, a string or a generator</td><td>Works, because it accepts anything you can loop over</td></tr>
+    <tr><td>Something you can't loop over, such as `42`</td><td>Rejects with a `TypeError`</td></tr>
+  </tbody>
+</table>
+
+## Build it step by step
+
+Think about how you'd do this by hand. You send three friends to three shops and wait at home. They come back in any order. You need two things: a shelf with a labeled spot for each friend, so the shopping ends up in the right place, and a count of who is still out. When the count reaches zero, you're done. If one of them calls to say it all went wrong, you stop waiting.
+
+In code, the shelf is an array called `results`, the labels are the indexes, and the count is `waiting`.
+
+<Steps title="Three requests that finish out of order" frames={[
+  { text: 'Three requests are already running. They will take 300, 100 and 200 ms. The results array has an empty spot for each one, and three are still waiting.', rows: [{ label: 'Input', cells: ['user', 'posts', 'likes'], on: [0,1,2] }, { label: 'Results', cells: ['', '', ''], indexes: true }], values: { time: '0 ms', waiting: 3 } },
+  { text: 'After 100 ms the second request finishes first. Its value goes to index 1, because it was the second input. Two are still waiting.', rows: [{ label: 'Input', cells: ['user', 'posts', 'likes'], on: [0,2], done: [1] }, { label: 'Results', cells: ['', 'posts', ''], indexes: true, done: [1] }], values: { time: '100 ms', waiting: 2 } },
+  { text: 'After 200 ms the third request finishes. Its value goes to index 2. One is still waiting.', rows: [{ label: 'Input', cells: ['user', 'posts', 'likes'], on: [0], done: [1,2] }, { label: 'Results', cells: ['', 'posts', 'likes'], indexes: true, done: [1,2] }], values: { time: '200 ms', waiting: 1 } },
+  { text: 'After 300 ms the first request finishes and fills index 0. Nothing is waiting any more, so the promise resolves with the whole array, in the order of the inputs.', rows: [{ label: 'Input', cells: ['user', 'posts', 'likes'], done: [0,1,2] }, { label: 'Results', cells: ['user', 'posts', 'likes'], indexes: true, done: [0,1,2] }], values: { time: '300 ms', waiting: 0 } }
+]} />
+
+Each part of the code answers one line of the table above:
+
+1. **`[...iterable]`** turns any list into an array, so you know how many items there are. If the input can't be looped over, this line throws. A throw inside `new Promise(...)` becomes a rejection, which is what we want.
+2. **`waiting === 0` at the start** handles the empty list. Without it, no callback ever runs and the promise never finishes.
+3. **`Promise.resolve(item)`** turns a plain value into a promise and leaves a real promise alone. Calling `.then` on the number `7` would throw.
+4. **`results[index] = value`** puts the value in its own spot. Each callback remembers its own `index`, which is a [closure](/guides/javascript-closures).
+5. **`reject` as the second argument to `.then`** passes on the first failure. Later calls to `resolve` or `reject` do nothing, because a promise can only settle once. You don't need a flag for that.
+
+We compared this version with the built-in one on every row of the table, along with array holes and objects that have their own `then` method. The results were the same. Only the wording of the `TypeError` for a bad input was different.
+
+## Promise.all with async/await
+
+You can also write each item's work as an `async` function. Some people find this easier to explain:
+
+```javascript
+function promiseAllAwait(iterable) {
+  return new Promise((resolve, reject) => {
+    const items = [...iterable];
+    const results = new Array(items.length);
+    let waiting = items.length;
+    if (waiting === 0) resolve(results);
+
+    items.forEach(async (item, index) => {
+      try {
+        results[index] = await item;
+        waiting -= 1;
+        if (waiting === 0) resolve(results);
+      } catch (error) {
+        reject(error);
+      }
     });
   });
 }
 ```
 
-The spread operation consumes the iterable once. It also gives the implementation a known length and stable indices. If obtaining those items throws inside the promise executor, the constructor converts that exception into rejection of the returned promise.
+`await` accepts plain values, so you don't need `Promise.resolve` here.
 
-This buffering choice differs from the native algorithm's incremental iterator processing. In particular, this teaching version consumes the iterable before attaching its handlers. It is suitable for finite iterables and ordinary exercise inputs. Do not describe it as a specification-complete polyfill or use an infinite iterable with it.
-
-`Promise.resolve` normalizes ordinary values and assimilates thenables. Calling `.then` directly on every input would fail for an input such as `42`. Reimplementing thenable assimilation by hand would add behavior that the native promise machinery already handles for us.
-
-Each fulfillment callback closes over its original `index`. The `remaining` counter measures unfinished inputs, not the number of occupied array slots observed by a truthiness check. Values such as `undefined`, `false`, `0`, and an empty string are successful results.
-
-## Trace out-of-order completion
-
-Imagine the input positions are `[profile, settings, permissions]`. Settings finishes first, permissions second, and profile last. After the first completion, the result has a value at index one and two unfinished inputs. After the second, indices one and two have values. The final completion fills index zero and resolves the array.
-
-At no point should the implementation sort by completion time. Sorting afterward would also require retaining each input's original index, which the fixed-position assignment already handles directly.
-
-A useful invariant is: after each successful callback, every completed input has its value stored at its original position, and `remaining` equals the number of inputs whose fulfillment callbacks have not completed. When `remaining` reaches zero, every position has been assigned.
-
-The executor itself runs synchronously, but handlers registered with `.then` run asynchronously. Even if all inputs are plain values, the nonempty path completes through promise handlers. The empty path calls `resolve` immediately; a caller's `.then` handler still does not interrupt the current synchronous stack.
-
-## Understand rejection and cancellation
-
-Passing `reject` as the rejection handler settles the aggregate promise when an observed input rejects. Calling `resolve` later has no effect on an already settled promise. That makes an extra mutable “settled” flag unnecessary for this implementation's output behavior.
-
-The other operations continue. If three requests are in flight and the first one fails, this aggregator does not stop the remaining two. A cancellation system needs cooperation from the underlying operation, such as abortable requests, and a policy for when to trigger it.
-
-Also distinguish rejection order from input order. When several inputs reject at different times, the first rejection observed by the aggregator determines its rejection. It does not wait for the lowest-index failing input.
-
-If the application needs the outcome of every operation even when some fail, the appropriate contract resembles `Promise.allSettled`. If it needs the first successful result, that resembles `Promise.any`. State the desired behavior before choosing an aggregation method.
-
-## Test with promises you control
-
-Promises with externally held resolve functions let a test choose the completion order without relying on real timers.
+What doesn't work is a simple loop that awaits one promise at a time:
 
 ```javascript
-async function checkCompletionOrder() {
-  let resolveFirst;
-  let resolveSecond;
-  const first = new Promise((resolve) => { resolveFirst = resolve; });
-  const second = new Promise((resolve) => { resolveSecond = resolve; });
-  const result = collectAll([first, second, 7]);
-
-  resolveSecond('second');
-  resolveFirst('first');
-  return await result;
+async function awaitEach(promises) {
+  const results = [];
+  for (const promise of promises) results.push(await promise);
+  return results;
 }
-// Result: ['first', 'second', 7]
 ```
 
-Test the empty case, one plain value, mixed inputs, a `Set`, an input that rejects, and an iterable that throws. Include a promise that fulfills with `undefined`, because an implementation that counts truthy results will get that case wrong.
+It looks right and gives the right answer when everything succeeds. Now make the first promise take 300 ms and the second fail after 100 ms. The loop is still waiting for the first one, so nobody is listening when the second one fails. In Node, that stops the whole program with an unhandled rejection, even if you put a `.catch` on the result. `Promise.all` would have passed the error to your `.catch` after 100 ms.
 
-Test a thenable whose `then` method throws or attempts to resolve twice. The promise returned by `Promise.resolve` provides the expected one-settlement behavior. Your result counter should be attached to that normalized promise, not directly to an arbitrary thenable that could call a raw callback repeatedly.
+## Common mistakes
 
-A sparse array is another useful boundary. Array iteration produces an `undefined` value for a hole. The spread operation materializes the position, and this implementation returns an array with that value. Be explicit about whether an exercise accepts arrays only or all finite iterables.
+**Using `push` for the results.** Values then arrive in the order they finish:
 
-## Complexity and retained state
+```javascript
+function pushAll(promises) {
+  return new Promise((resolve, reject) => {
+    const results = [];
+    promises.forEach((promise) => {
+      promise.then((value) => {
+        results.push(value);
+        if (results.length === promises.length) resolve(results);
+      }, reject);
+    });
+  });
+}
 
-Let n be the number of inputs. The aggregator performs O(n) setup work and O(n) bookkeeping across successful completions, excluding the work performed by the asynchronous operations and any user-supplied iterator or thenable code. It retains O(n) references for the input snapshot and result array.
+pushAll([request(300, 'user'), request(100, 'posts'), request(200, 'likes')]).then(
+  (results) => console.log(results),
+);
+```
 
-That memory analysis deserves a qualification: holding a reference to a large object can keep that object alive, even though the aggregator treats the reference as one entry. The algorithmic model counts entries; actual retained bytes depend on their contents.
+Output:
 
-The wall-clock duration is not the sum of every promise's duration when the operations have already started concurrently. It depends on when the required outcomes become available. Big O of the aggregator's bookkeeping is a different question from latency of the underlying operations.
+```text
+[ 'posts', 'likes', 'user' ]
+```
 
-## Useful follow-up exercises
+**Checking `results.length` instead of counting.** This one is harder to spot. If you start with `[]` and set `results[2]`, the length becomes 3 at once, even though the first two spots are empty. When the last input finishes first, the promise resolves far too early:
 
-Implement a concurrency limiter that accepts task functions. A task function can be started later, which makes a concurrency policy possible. Passing already-created promises cannot generally defer the operations that created them.
+```javascript
+function lengthAll(promises) {
+  return new Promise((resolve, reject) => {
+    const results = [];
+    promises.forEach((promise, index) => {
+      promise.then((value) => {
+        results[index] = value;
+        if (results.length === promises.length) resolve(results);
+      }, reject);
+    });
+  });
+}
 
-Then write an `allSettled` variant and compare the result shape and rejection behavior. Add tests before changing the implementation. Practice the underlying promise behavior in [Build a JavaScript Promise](/course/build-a-javascript-promise), and use the [event-loop guide](/guides/javascript-event-loop) to trace when the handlers execute.
+lengthAll([request(300, 'user'), request(200, 'posts'), request(100, 'likes')]).then(
+  (results) => console.log(results),
+);
+```
+
+Output:
+
+```text
+[ <2 empty items>, 'likes' ]
+```
+
+**Counting only truthy results.** `undefined`, `0`, `false` and an empty string are all real results. Count the callbacks, not the values.
+
+**Forgetting the empty list.** `promiseAll([])` has to finish. Without the early return, nothing ever calls `resolve`, and code that awaits it hangs.
+
+**Passing functions instead of promises.** `Promise.all([load])` gives you back the function. Call it: `Promise.all([load()])`.
+
+## Time and space complexity
+
+For n inputs, the function does O(n) work and keeps O(n) results. That doesn't include the work the promises do themselves.
+
+The waiting time is a separate question. If all the requests are already running, you wait about as long as the slowest one, not for all of them added together. In the example above, that was 300 ms instead of 600 ms.
+
+## Follow-ups: allSettled, race and any
+
+Interviewers often ask for one of these next. Each is a small change to the same idea.
+
+`Promise.allSettled` never rejects. It waits for everything and tells you how each one ended:
+
+```javascript
+function promiseAllSettled(iterable) {
+  const outcomes = [...iterable].map((item) =>
+    Promise.resolve(item).then(
+      (value) => ({ status: 'fulfilled', value }),
+      (reason) => ({ status: 'rejected', reason }),
+    ),
+  );
+  return promiseAll(outcomes);
+}
+```
+
+`Promise.race` settles with whichever input settles first, whether it worked or failed:
+
+```javascript
+function promiseRace(iterable) {
+  return new Promise((resolve, reject) => {
+    for (const item of iterable) Promise.resolve(item).then(resolve, reject);
+  });
+}
+```
+
+`Promise.any` is `Promise.all` turned around. The first success wins, and it only rejects once everything has failed:
+
+```javascript
+function promiseAny(iterable) {
+  return new Promise((resolve, reject) => {
+    const items = [...iterable];
+    const errors = new Array(items.length);
+    let waiting = items.length;
+    const fail = () => reject(new AggregateError(errors, 'All promises were rejected'));
+    if (waiting === 0) fail();
+
+    items.forEach((item, index) => {
+      Promise.resolve(item).then(resolve, (error) => {
+        errors[index] = error;
+        waiting -= 1;
+        if (waiting === 0) fail();
+      });
+    });
+  });
+}
+```
+
+<table>
+  <thead><tr><th>Method</th><th>Fulfills when</th><th>Rejects when</th><th>With an empty list</th></tr></thead>
+  <tbody>
+    <tr><td>`Promise.all`</td><td>All fulfill</td><td>The first one rejects</td><td>Fulfills with `[]`</td></tr>
+    <tr><td>`Promise.allSettled`</td><td>All have settled</td><td>Never, for a list it can read</td><td>Fulfills with `[]`</td></tr>
+    <tr><td>`Promise.race`</td><td>The first one to settle fulfilled</td><td>The first one to settle rejected</td><td>Never settles</td></tr>
+    <tr><td>`Promise.any`</td><td>The first one fulfills</td><td>All reject</td><td>Rejects with an `AggregateError`</td></tr>
+  </tbody>
+</table>
+
+## Questions people ask
+
+### Does Promise.all run promises in parallel?
+
+It doesn't run them at all. The requests start when you call `fetch` or your own function, before `Promise.all` sees anything. It only waits for the results. If you need to start a few at a time, you need a [concurrency limit](/guides/javascript-concurrency-limit).
+
+### What happens to the other promises when one rejects?
+
+They carry on, and their results are ignored. A promise can't be cancelled from outside. To stop a `fetch`, pass it an `AbortController` signal and call `abort()` yourself.
+
+### Does Promise.all keep the order?
+
+Yes. The results are in the order of the inputs, no matter which finished first.
+
+### Is this a complete polyfill?
+
+It behaves the same in everyday use. The version in the [language specification](https://tc39.es/ecma262/multipage/control-abstraction-objects.html#sec-promise.all) also supports subclasses of `Promise`, and it reads the inputs one at a time instead of copying them first. Every current browser has `Promise.all` built in, so people write it today to learn and to pass interviews.
+
+## What to practice next
+
+- [Build a JavaScript promise](/course/build-a-javascript-promise): write `then` and `catch` yourself, one level below this exercise.
+- [Limit promise concurrency](/guides/javascript-concurrency-limit): the usual next question, where only a few tasks may run at once.
+- [The JavaScript event loop](/guides/javascript-event-loop): when the `.then` callbacks run.
+- [JavaScript output quiz](/tools/javascript-output-questions): guess what short promise examples print.

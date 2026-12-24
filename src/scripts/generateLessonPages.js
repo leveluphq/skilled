@@ -23,15 +23,31 @@ const LessonPage: NextPage<StaticProps> = (props) => (
 export default withApollo(LessonPage, { ssr: false });
 `;
 
-const generateFileContent = (slug) => {
+// The answer, code and chapter that contentgen:walkthroughs composes for a concept lesson.
+const readingImports = (slug) => `
+import Answer from 'content/lesson-walkthroughs/${slug}/answer.mdx';
+import Code from 'content/lesson-walkthroughs/${slug}/code.mdx';
+import Chapter from 'content/lesson-walkthroughs/${slug}/chapter.mdx';`;
+
+const generateFileContent = (slug, reading) => {
   return `${FILE_NOTE}
 ${FILE_NOTE}
 ${FILE_NOTE}
 
-${FILE_IMPORTS}
-import Component from 'content/lessons/${slug}';
+${FILE_IMPORTS}${reading ? "\nimport { ContentProps } from 'content/props';" : ''}
+import ${reading ? 'Lesson' : 'Component'} from 'content/lessons/${slug}';${
+    reading ? readingImports(slug) : ''
+  }
 
-const SLUG = '${slug}'
+const SLUG = '${slug}'${
+    reading
+      ? `
+const reading = { kind: '${reading.kind}', languages: ${JSON.stringify(
+          reading.languages,
+        )}, Answer, Code, Chapter };
+const Component: React.FC<ContentProps> = (props) => <Lesson {...props} reading={reading} />;`
+      : ''
+  }
 
 export const getStaticProps: GetStaticProps = async function () {
   const lesson = await getLessonBySlug(SLUG);
@@ -52,51 +68,14 @@ ${FOOTER}
 `;
 };
 
-const FILE_HEADER = `${FILE_NOTE}
-${FILE_NOTE}
-${FILE_NOTE}
-${FILE_NOTE}
-
-${FILE_IMPORTS}`;
-
 const ignoreFileFilter = (file) => {
   return !IGNORE_FILES.includes(file);
 };
 
-const buildLine = (slug, isPublic) => {
-  return `'${slug}': dynamic(() => import('../lessons/${slug}${
-    isPublic ? `/public` : ''
-  }'), { loading: LoadingLesson }),`;
-};
-
-const buildFile = (slugs) => {
-  const lessons = `export const lessonImports: LessonImport = {
-  ${slugs
-    .filter(ignoreFileFilter)
-    .map((slug) => buildLine(slug))
-    .join('\n  ')}
-}`;
-  const public = `export const publicLessonImports: LessonImport = {
-  ${slugs
-    .filter(ignoreFileFilter)
-    .map((slug) => buildLine(slug, true))
-    .join('\n  ')}
-}`;
-
-  // NOTE: Leaving out all rhe dynamic imports
-  const file = `
-export const lessonSlugs = [
-  ${slugs
-    .filter(ignoreFileFilter)
-    .map((s) => `'${s}',`)
-    .join('\n  ')}
-];`;
-
-  return file;
-};
-
 const generateStaticLessonPage = () => {
   console.log('+++++ GENERATING LESSON SLUGS +++++');
+  const catalogFile = path.join(__dirname, '../content/lesson-walkthroughs/catalog.json');
+  const readings = JSON.parse(fs.readFileSync(catalogFile, 'utf8')).filter((page) => page.kind);
   const slugFolder = path.join(__dirname, LESSON_LOCATION);
   const lessons = fs.readdirSync(slugFolder).filter(ignoreFileFilter);
 
@@ -104,11 +83,15 @@ const generateStaticLessonPage = () => {
 
   lessons.forEach((slug) => {
     const outputFile = path.join(__dirname, GENERATED_FILE_LOCATION, `${slug}.tsx`);
-    const file = generateFileContent(slug);
+    const file = generateFileContent(
+      slug,
+      readings.find((page) => page.lesson === slug),
+    );
     fs.writeFileSync(outputFile, file);
   });
 
   console.log('----- LESSON SLUGS WRITTEN -----');
 };
 
-generateStaticLessonPage();
+if (require.main === module) generateStaticLessonPage();
+module.exports = { generate: generateStaticLessonPage };

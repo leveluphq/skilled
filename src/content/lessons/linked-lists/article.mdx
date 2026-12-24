@@ -26,13 +26,12 @@ import cons from './cons';
 
 <Section>
 
-Linked lists are a low-level data structure that are simple, lightweight, and flexible.
+Linked lists are a low-level data structure that is simple, lightweight, and flexible.
 They are commonly used to implement other data structures like stacks/queues or bucketing for hash tables.
 We use linked lists when the most important consideration is operations at the head and tail where we want fast prepends/appends/reads of these values.
 
-Linked list nodes are stored in arbitrary memory slots,
-and each item in the linked list uses a <ConceptModal content={<PointersConcept />}>pointer</ConceptModal>
-to indicate the element that comes after it.
+Everything in a linked list is held together by <ConceptModal content={<PointersConcept />}>pointers</ConceptModal>,
+so make sure you're comfortable with those first.
 
 Very often for linked list interview questions, you are just given a head node as an input.
 This means to perform any operation, you need to start from the front and must iterate through the linked list at <BigO.n /> time, touching each node to find the next value.

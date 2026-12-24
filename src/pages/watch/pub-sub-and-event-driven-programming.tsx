@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="pub-sub-and-event-driven-programming" answer={"Keep a map from each event name to a list of callbacks. Subscribe adds a callback and returns a function that removes it. Publish calls every callback for that event with the data. Copy the list before you loop over it, so a callback that unsubscribes partway through does not cause another one to be skipped. Always remove callbacks you no longer need, or they and everything they refer to stay in memory."} />;
+  return <WatchPage slug="pub-sub-and-event-driven-programming" answer={"To build an event emitter (or pub-sub) in JavaScript, keep a list of callbacks for each event name. Subscribing adds a callback to the list, publishing calls every callback in it with the data, and unsubscribing takes one out. Don't change a list while you're looping over it, or a callback can get skipped. Unsubscribe when you're done, because the emitter keeps every callback in memory until you do."} />;
 }

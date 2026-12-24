@@ -1,0 +1,253 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+## Find the middle of a linked list in 10 languages
+
+<LanguageTabs>
+
+<LanguagePanel language="python">
+
+```python
+from typing import Optional
+
+def middle_value(values: list[int]) -> Optional[int]:
+    class ListNode:
+        def __init__(self, value, next_node=None):
+            self.value = value
+            self.next = next_node
+    head = None
+    for value in reversed(values):
+        head = ListNode(value, head)
+    slow = fast = head
+    while fast is not None and fast.next is not None:
+        slow = slow.next
+        fast = fast.next.next
+    return None if slow is None else slow.value
+```
+
+Python has no built-in linked list, so this builds one. It starts from the last value, so that each new node can point at the one made before it.
+
+</LanguagePanel>
+
+<LanguagePanel language="java">
+
+```java
+import java.util.*;
+
+class MiddleValueExample {
+static Integer middleValue(List<Integer> values) {
+    class ListNode {
+        int value;
+        ListNode next;
+        ListNode(int value, ListNode next) { this.value = value; this.next = next; }
+    }
+    ListNode head = null;
+    for (int index = values.size() - 1; index >= 0; index--) head = new ListNode(values.get(index), head);
+    ListNode slow = head, fast = head;
+    while (fast != null && fast.next != null) { slow = slow.next; fast = fast.next.next; }
+    return slow == null ? null : slow.value;
+}
+}
+```
+
+The result is an `Integer` and not an `int`, so an empty list can return `null`.
+
+</LanguagePanel>
+
+<LanguagePanel language="cpp">
+
+```cpp
+#include <vector>
+#include <optional>
+#include <memory>
+#include <utility>
+
+std::optional<int> middleValue(const std::vector<int>& values) {
+    struct ListNode {
+        int value;
+        std::unique_ptr<ListNode> next;
+        ListNode(int value, std::unique_ptr<ListNode> next)
+            : value(value), next(std::move(next)) {}
+    };
+    std::unique_ptr<ListNode> head;
+    for (auto it = values.rbegin(); it != values.rend(); ++it) {
+        head = std::make_unique<ListNode>(*it, std::move(head));
+    }
+    auto slow = head.get();
+    auto fast = head.get();
+    while (fast && fast->next) { slow = slow->next.get(); fast = fast->next->next.get(); }
+    return slow ? std::optional<int>(slow->value) : std::nullopt;
+}
+```
+
+Each node owns the next one through a `unique_ptr`, so the list frees its own memory. `slow` and `fast` are plain pointers that only look.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function middleValue(values) {
+    class ListNode {
+        value;
+        next;
+        constructor(value, next = null) {
+            this.value = value;
+            this.next = next;
+        }
+    }
+    let head = null;
+    for (let index = values.length - 1; index >= 0; index--)
+        head = new ListNode(values[index], head);
+    let slow = head;
+    let fast = head;
+    while (fast !== null && fast.next !== null) {
+        slow = slow.next;
+        fast = fast.next.next;
+    }
+    return slow === null ? null : slow.value;
+}
+```
+
+An empty list returns `null`. Compare the result with `=== null`, because a middle value of 0 is falsy too.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function middleValue(values: readonly number[]): number | null {
+  class ListNode {
+    constructor(public value: number, public next: ListNode | null = null) {}
+  }
+  let head: ListNode | null = null;
+  for (let index = values.length - 1; index >= 0; index--) head = new ListNode(values[index], head);
+  let slow = head;
+  let fast = head;
+  while (fast !== null && fast.next !== null) {
+    slow = slow!.next;
+    fast = fast.next.next;
+  }
+  return slow === null ? null : slow.value;
+}
+```
+
+`slow!` tells the compiler that `slow` isn't null. That's safe, because `fast` has already been past every node that `slow` visits.
+
+</LanguagePanel>
+
+<LanguagePanel language="csharp">
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+public static class MiddleValueExample {
+private sealed class ListNode {
+    public int Value;
+    public ListNode Next;
+    public ListNode(int value, ListNode next) { Value = value; Next = next; }
+}
+public static int? MiddleValue(List<int> values) {
+    ListNode head = null;
+    for (int index = values.Count - 1; index >= 0; index--) head = new ListNode(values[index], head);
+    ListNode slow = head, fast = head;
+    while (fast != null && fast.Next != null) { slow = slow.Next; fast = fast.Next.Next; }
+    return slow == null ? null : slow.Value;
+}
+}
+```
+
+`int?` can hold a number or `null`, so an empty list and a middle value of 0 don't get mixed up.
+
+</LanguagePanel>
+
+<LanguagePanel language="go">
+
+```go
+func MiddleValue(values []int) *int {
+    type node struct { value int; next *node }
+    var head *node
+    for index := len(values)-1; index >= 0; index-- { head = &node{values[index], head} }
+    slow, fast := head, head
+    for fast != nil && fast.next != nil {
+        slow = slow.next
+        fast = fast.next.next
+    }
+    if slow == nil { return nil }
+    answer := slow.value
+    return &answer
+}
+```
+
+The function returns a pointer so that `nil` can mean an empty list. Go keeps `answer` alive after the function returns, so this is safe.
+
+</LanguagePanel>
+
+<LanguagePanel language="kotlin">
+
+```kotlin
+fun middleValue(values: List<Int>): Int? {
+    class ListNode(val value: Int, val next: ListNode?)
+    var head: ListNode? = null
+    for (index in values.indices.reversed()) head = ListNode(values[index], head)
+    var slow = head
+    var fast = head
+    while (fast != null && fast.next != null) {
+        slow = slow?.next
+        fast = fast.next.next
+    }
+    return slow?.value
+}
+```
+
+`slow?.next` gives you null when `slow` is null, so there's nothing to crash. The loop condition already checked `fast` and `fast.next`, so those need no `?`.
+
+</LanguagePanel>
+
+<LanguagePanel language="swift">
+
+```swift
+func middleValue(_ values: [Int]) -> Int? {
+    class ListNode {
+        let value: Int
+        let next: ListNode?
+        init(_ value: Int, _ next: ListNode?) { self.value = value; self.next = next }
+    }
+    var head: ListNode?
+    for value in values.reversed() { head = ListNode(value, head) }
+    var slow = head
+    var fast = head
+    while let node = fast, let next = node.next {
+        slow = slow?.next
+        fast = next.next
+    }
+    return slow?.value
+}
+```
+
+`while let node = fast, let next = node.next` checks both links and unwraps them in one line. `ListNode` is a class because a struct can't contain another one of itself.
+
+</LanguagePanel>
+
+<LanguagePanel language="rust">
+
+```rust
+fn middle_value(values: &[i32]) -> Option<i32> {
+    struct ListNode { value: i32, next: Option<Box<ListNode>> }
+    let mut head = None;
+    for &value in values.iter().rev() { head = Some(Box::new(ListNode { value, next: head })); }
+    let (mut slow, mut fast) = (head.as_deref(), head.as_deref());
+    while let Some(node) = fast {
+        let Some(next) = node.next.as_deref() else { break; };
+        slow = slow.and_then(|node| node.next.as_deref());
+        fast = next.next.as_deref();
+    }
+    slow.map(|node| node.value)
+}
+```
+
+`as_deref()` borrows the next node without moving it out of its `Box`, so both pointers can walk the list and leave it whole.
+
+</LanguagePanel>
+
+</LanguageTabs>

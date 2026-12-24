@@ -1,0 +1,3 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+A dynamic array keeps its items in a fixed block of memory and tracks how many slots are in use. `push` writes to the next free slot. When there are none left, it gets a new block twice as big and copies everything over, which is rare enough that `push` is still O(1) on average. `insert` and `remove` take O(n), because they shift every item after the index.

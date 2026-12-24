@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="fix-this" answer={"In a regular function, this depends on how the function is called, not on where it was written. Passing presenter.getName as a callback drops the object, so this is lost. Fix it with bind or by wrapping the call in an arrow function. The other common bug is a var loop, where every callback shares one counter. Use let, which gives each pass its own."} />;
+  return <WatchPage slug="fix-this" answer={"In JavaScript, `this` is the object a function is working on, and it depends on how you call the function, not where you wrote it. In `user.getName()`, `this` is `user`. Call the same function on its own and `this` is `undefined` in strict mode, or the global object otherwise. You can choose it yourself with `bind`, `call`, or `apply`, while an arrow function always uses the `this` of the code around it."} />;
 }

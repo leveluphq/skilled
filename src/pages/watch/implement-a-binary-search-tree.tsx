@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="implement-a-binary-search-tree" answer={"Start at the root and compare. A smaller value goes left, and an equal or larger one goes right. Keep moving until you reach an empty spot. Insert puts the new node there, while search reports that the value is missing. Both take O(h) time for a tree of height h. This version never rebalances, so inserting values in sorted order makes a chain and O(n) operations."} />;
+  return <WatchPage slug="implement-a-binary-search-tree" answer={"To implement a binary search tree, keep a pointer to the root and give each node a value, a left child and a right child. To **insert** or **search**, start at the root and go left if your value is smaller or right if it's larger, until you find the value or an empty spot. To **delete** a node with two children, replace its value with the next larger one in the tree, then delete that one. Each takes O(log n) time if the tree is balanced and O(n) if it isn't."} />;
 }

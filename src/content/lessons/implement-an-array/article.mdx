@@ -7,13 +7,14 @@ import Push from './code/Push';
 import Pop from './code/Pop';
 import Insert from './code/Insert';
 import Remove from './code/Remove';
-import ArrayComplete from './code/ArrayComplete';
 
 <Section>
 
-We will implement an array using an object, and it will have the methods `get`, `push`, `pop`, `insert`, and `remove`.
-We will also need to track the `length` of the array. Calling `get`, `push`, `pop`, and `length` should all
-take <BigO.constant /> time, and `insert`/`remove` will take <BigO.n /> time.
+We'll start with the part of an array you can see: the methods `get`, `push`, `pop`, `insert`, and `remove`, and a `length` that stays correct.
+To keep the focus there, we'll store the items in an object (a hash table) that stands in for the computer's memory.
+Once that works, we'll swap the object for a fixed block of memory that has to grow.
+
+Calling `get`, `push`, `pop`, and `length` should all take <BigO.constant /> time, and `insert`/`remove` will take <BigO.n /> time.
 
 The reason `insert` and `remove` require <BigO.n /> time is that we need to shift the items to re-index them to their new spot in the array.
 
@@ -29,7 +30,7 @@ In the constructor, we initialize our `length` to 0 and the array's `data` to an
 
 <SubsectionHeader>get(index)</SubsectionHeader>
 
-This will be the most simple method in our object. Since we are storing the array in a hash table with the index as the key, we will just return the value set for that index.
+This is the simplest method in our object. Since we are storing the array in a hash table with the index as the key, we will just return the value set for that index.
 
 <Get />
 
@@ -68,6 +69,8 @@ Notice that we start at the end of the array since this is where the empty spot 
 We increment inward until we have shifted all items from the end to the index.
 Now the new item can be added at that index.
 
+Our `insert` only accepts an index that already holds an item. To add to the end, use `push`.
+
 <Insert />
 
 </Section>
@@ -90,8 +93,8 @@ Once we reach the end of the array, we delete the last item since our length has
 
 <SubsectionHeader>Complete Array Implementation</SubsectionHeader>
 
-You can use the <a href="https://repl.it/@TreyHuffine/Arrays-Implement-JavaScript" target="_blank" rel="noopener noreferrer">implementation in a REPL</a> or see the completed code below:
+Here is the completed code:
 
-<ArrayComplete />
+{props.code}
 
 </Section>

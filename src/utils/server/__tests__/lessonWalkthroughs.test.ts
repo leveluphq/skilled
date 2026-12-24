@@ -1,9 +1,6 @@
-import {
-  lessonWalkthroughs as catalog,
-  walkthroughLanguages,
-} from 'content/lesson-walkthroughs';
+import { lessonWalkthroughs as catalog } from 'content/lesson-walkthroughs';
 import policy from 'content/lesson-walkthroughs/coverage.json';
-import { readFileSync } from 'fs';
+import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 
 it('validates every edited walkthrough and keeps its generated public route current', () => {
@@ -11,24 +8,23 @@ it('validates every edited walkthrough and keeps its generated public route curr
   const entries = validateWalkthroughs();
   expect(entries).toHaveLength(catalog.length);
   expect(catalog.length).toBeGreaterThan(0);
-  for (const slug of new Set(catalog.map((page) => page.lesson))) {
-    expect(
-      catalog
-        .filter((page) => page.lesson === slug)
-        .flatMap(walkthroughLanguages)
-        .sort(),
-    ).toEqual(
-      policy
-        .find((entry) => entry.lesson === slug)!
-        .languages.slice()
-        .sort(),
+  for (const page of catalog)
+    expect([...page.languages].sort()).toEqual(
+      [...policy.find((entry) => entry.lesson === page.lesson)!.languages].sort(),
     );
-  }
   for (const { page, info } of entries) {
-    const route = readFileSync(
-      join(process.cwd(), 'src/pages/course', page.lesson, `${page.language || 'walkthrough'}.tsx`),
-      'utf8',
-    );
+    const pages = join(process.cwd(), 'src/pages/course');
+    const solution = join(pages, page.lesson, 'walkthrough.tsx');
+    if (page.kind) {
+      // A concept is explained on its lesson page, so a second page would compete with it.
+      const lesson = readFileSync(join(pages, `${page.lesson}.tsx`), 'utf8');
+      for (const part of ['answer', 'code', 'chapter'])
+        expect(lesson).toContain(`content/lesson-walkthroughs/${page.lesson}/${part}.mdx`);
+      expect(lesson).toContain(JSON.stringify(page.languages));
+      expect(existsSync(solution)).toBe(false);
+      continue;
+    }
+    const route = readFileSync(solution, 'utf8');
     expect(route).toContain(JSON.stringify(page));
     expect(route).toContain(`headings={${JSON.stringify(info.headings)}}`);
     expect(route).toContain(`minutes={${info.minutes}}`);

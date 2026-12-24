@@ -1,0 +1,18 @@
+{
+  "method": "isPalindrome",
+  "params": ["string"],
+  "returns": "bool",
+  "pythonNames": { "isPalindrome": "is_palindrome" },
+  "cases": [
+    { "args": ["racecar"], "expected": true },
+    { "args": ["noon"], "expected": true },
+    { "args": ["a"], "expected": true },
+    { "args": [""], "expected": true },
+    { "args": ["ab"], "expected": false },
+    { "args": ["aa"], "expected": true },
+    { "args": ["abca"], "expected": false },
+    { "args": ["racecat"], "expected": false },
+    { "args": ["Noon"], "expected": false },
+    { "args": ["abcdba"], "expected": false }
+  ]
+}

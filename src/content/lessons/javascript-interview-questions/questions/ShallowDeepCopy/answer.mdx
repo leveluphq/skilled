@@ -1,0 +1,21 @@
+A shallow copy makes a new outer object, but anything nested inside is still shared with the original.
+A deep copy makes a new copy of every level.
+
+```javascript
+const user = { name: 'Jeni', address: { city: 'Austin' } };
+
+const shallow = { ...user };
+shallow.address.city = 'Denver';
+console.log(user.address.city); // Denver (the original changed too)
+
+const deep = structuredClone(user);
+deep.address.city = 'Boston';
+console.log(user.address.city); // Denver (the original is safe)
+```
+
+Spread, `Object.assign`, and `slice` all make shallow copies.
+`structuredClone` is built in and handles dates, maps, sets, and objects that refer to themselves.
+It throws an error if it finds a function, and a class instance comes back as a plain object.
+
+The older trick is `JSON.parse(JSON.stringify(obj))`. It turns dates into strings and drops functions and `undefined`.
+See [how to write a deep clone yourself](/guides/javascript-deep-clone), which is a common follow-up.

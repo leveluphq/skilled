@@ -1,0 +1,35 @@
+{
+  "method": "permute",
+  "params": ["int[]"],
+  "returns": "int[][]",
+  "compare": "unordered",
+  "cases": [
+    { "args": [[1, 2, 3]], "expected": [[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]] },
+    { "args": [[0, 1]], "expected": [[0, 1], [1, 0]] },
+    { "args": [[1]], "expected": [[1]] },
+    { "args": [[]], "expected": [[]] },
+    { "args": [[1, 1]], "expected": [[1, 1], [1, 1]] },
+    { "args": [[-1, 5, 0, 7]], "expected": [
+      [-1, 5, 0, 7], [-1, 5, 7, 0], [-1, 0, 5, 7], [-1, 0, 7, 5], [-1, 7, 5, 0], [-1, 7, 0, 5],
+      [5, -1, 0, 7], [5, -1, 7, 0], [5, 0, -1, 7], [5, 0, 7, -1], [5, 7, -1, 0], [5, 7, 0, -1],
+      [0, -1, 5, 7], [0, -1, 7, 5], [0, 5, -1, 7], [0, 5, 7, -1], [0, 7, -1, 5], [0, 7, 5, -1],
+      [7, -1, 5, 0], [7, -1, 0, 5], [7, 5, -1, 0], [7, 5, 0, -1], [7, 0, -1, 5], [7, 0, 5, -1]
+    ] }
+  ],
+  "solutions": {
+    "unique": {
+      "method": "uniquePermutations",
+      "params": ["string"],
+      "returns": "string[]",
+      "compare": "exact",
+      "cases": [
+        { "args": ["bob"], "expected": ["bbo", "bob", "obb"] },
+        { "args": ["dev"], "expected": ["dev", "dve", "edv", "evd", "vde", "ved"] },
+        { "args": ["aabb"], "expected": ["aabb", "abab", "abba", "baab", "baba", "bbaa"] },
+        { "args": ["aaa"], "expected": ["aaa"] },
+        { "args": ["a"], "expected": ["a"] },
+        { "args": [""], "expected": [""] }
+      ]
+    }
+  }
+}

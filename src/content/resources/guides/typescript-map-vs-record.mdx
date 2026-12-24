@@ -1,0 +1,254 @@
+Use a `Map` when keys are added and removed while your program runs, or when they aren't strings. Use a `Record` when you know the keys as you write the code, or when the data comes from JSON or goes to it. Use a `Set` when you only need to know whether something is there. `Record` is only a type: when the program runs, it's a plain object.
+
+```typescript
+// A Map: keys come and go.
+const stock = new Map<string, number>();
+stock.set('apple', 3);
+console.log(stock.get('apple')); // 3
+
+// A Record: you know every key.
+const prices: Record<'small' | 'large', number> = { small: 3, large: 5 };
+console.log(prices.small); // 3
+
+// A Set: is it in there or not?
+const tags = new Set<string>(['new', 'sale', 'new']);
+console.log(tags.has('sale')); // true
+console.log(tags.size); // 2
+```
+
+## TypeScript Map vs. Record vs. Set
+
+<table>
+  <thead><tr><th></th><th>`Map<K, V>`</th><th>`Record<K, V>`</th><th>`Set<T>`</th></tr></thead>
+  <tbody>
+    <tr><td>Stores</td><td>Keys with values</td><td>Keys with values</td><td>Values, each one once</td></tr>
+    <tr><td>At runtime</td><td>A `Map` object</td><td>A plain object</td><td>A `Set` object</td></tr>
+    <tr><td>Keys can be</td><td>Anything, including objects</td><td>Strings and symbols. Numbers turn into strings</td><td>Anything, including objects</td></tr>
+    <tr><td>TypeScript checks that every key is there</td><td>No</td><td>Yes, if you list the keys</td><td>No</td></tr>
+    <tr><td>Reading a missing key</td><td>Typed as `V | undefined`</td><td>Typed as `V` for `string` keys, unless you turn on a stricter option</td><td>`has` returns `false`</td></tr>
+    <tr><td>Size</td><td>`map.size`</td><td>`Object.keys(record).length`</td><td>`set.size`</td></tr>
+    <tr><td>Order</td><td>The order you added them</td><td>Whole numbers first, then the order you added them</td><td>The order you added them</td></tr>
+    <tr><td>`JSON.stringify`</td><td>Gives `{}`, so convert it first</td><td>Works</td><td>Gives `{}`, so convert it first</td></tr>
+  </tbody>
+</table>
+
+## The Map type in TypeScript
+
+Write the key type and the value type in angle brackets: `Map<string, number>`. When you create an empty map, always write them. A bare `new Map()` is a `Map<any, any>`, and TypeScript stops checking what you put in it.
+
+If you start with values, TypeScript works out the types for you:
+
+```typescript
+const ages = new Map([
+  ['Ada', 36],
+  ['Linus', 54],
+]);
+ages.set('Grace', 85);
+ages.delete('Linus');
+console.log(ages.has('Linus')); // false
+
+const lines: string[] = [];
+for (const [name, age] of ages) {
+  lines.push(`${name} is ${age}`);
+}
+console.log(lines); // [ 'Ada is 36', 'Grace is 85' ]
+```
+
+### Why `map.get()` returns undefined
+
+`ages.get('Ada')` has the type `number | undefined`, because no type can promise that the key is there. You have to handle the missing case:
+
+- `ages.get(name) ?? 0` uses a default. Use `??` and not `||`, because `||` also replaces a stored `0` or an empty string.
+- `const age = ages.get(name); if (age !== undefined) { ... }` runs only when there is a value.
+
+Checking `ages.has(name)` first doesn't help TypeScript. It doesn't connect that check to the `get` on the next line, so you still see "possibly undefined". Call `get` once and check the result.
+
+## The Record type
+
+`Record<K, V>` is a short way to write an object type where every value has the same type. It is at its best when `K` is a list of exact names, because then TypeScript tells you when you forget one.
+
+```typescript
+type Status = 'todo' | 'doing' | 'done';
+
+const labels: Record<Status, string> = {
+  todo: 'To do',
+  doing: 'In progress',
+  done: 'Done',
+};
+console.log(labels.doing); // In progress
+```
+
+Add `'blocked'` to `Status` and this object stops compiling until you give it a label. A `Map` can't do that. If some keys may be missing on purpose, use `Partial<Record<Status, string>>`.
+
+### Watch out for `Record<string, V>`
+
+With `string` as the key, TypeScript believes that every string has a value:
+
+```typescript
+const scores: Record<string, number> = { ada: 10 };
+const missing = scores['nobody'];
+console.log(missing); // undefined
+```
+
+By default `missing` has the type `number`, which is wrong. Turn on `noUncheckedIndexedAccess` in `tsconfig.json` and it becomes `number | undefined`. That option isn't part of `strict`, so you have to add it yourself.
+
+There is a second trap when the keys come from a user or a file. A plain object already has some properties, such as `constructor`:
+
+```typescript
+const counts: Record<string, number> = {};
+for (const word of ['a', 'constructor']) {
+  counts[word] = (counts[word] ?? 0) + 1;
+}
+console.log(counts['a']); // 1
+console.log(typeof counts['constructor']); // string
+```
+
+The count for "constructor" isn't 1. It's a piece of text that starts with `function Object()`, because the lookup found the built-in property and added 1 to it. A `Map` starts out truly empty, so this can't happen.
+
+## The Set type
+
+`Set<string>` holds each string once. Use it to remove duplicates or to remember what you have already seen.
+
+```typescript
+const visited = new Set<string>();
+visited.add('home');
+visited.add('about');
+visited.add('home');
+console.log(visited.size); // 2
+
+const unique = [...new Set([3, 1, 3, 2, 1])];
+console.log(unique); // [ 3, 1, 2 ]
+```
+
+Checking `set.has(x)` takes about the same time however big the set is. `array.includes(x)` may have to look at every item, so swap a large array for a set when you check it in a loop.
+
+## Convert between Map, Record, Set and array
+
+<table>
+  <thead><tr><th>From</th><th>To</th><th>Code</th></tr></thead>
+  <tbody>
+    <tr><td>Map</td><td>Array of pairs</td><td>`[...map]`</td></tr>
+    <tr><td>Map</td><td>Array of keys or values</td><td>`[...map.keys()]` or `[...map.values()]`</td></tr>
+    <tr><td>Map with string keys</td><td>Object</td><td>`Object.fromEntries(map)`</td></tr>
+    <tr><td>Object</td><td>Map</td><td>`new Map(Object.entries(object))`</td></tr>
+    <tr><td>Map</td><td>JSON text</td><td>`JSON.stringify([...map])`</td></tr>
+    <tr><td>JSON text</td><td>Map</td><td>`new Map(JSON.parse(text))`</td></tr>
+    <tr><td>Array</td><td>Set</td><td>`new Set(array)`</td></tr>
+    <tr><td>Set</td><td>Array</td><td>`[...set]`</td></tr>
+  </tbody>
+</table>
+
+```typescript
+const cart = new Map<string, number>([['tea', 2], ['milk', 1]]);
+console.log(JSON.stringify(cart)); // {}
+console.log(JSON.stringify([...cart])); // [["tea",2],["milk",1]]
+console.log(Object.fromEntries(cart)); // { tea: 2, milk: 1 }
+```
+
+`JSON.parse` returns `any`, so TypeScript won't notice if the text has a different shape from the one you expect. If TypeScript complains about spreading a `Map` or a `Set`, set `target` to `ES2015` or later.
+
+## Two functions worth knowing for interviews
+
+**Count things.** Many hash map questions start with this.
+
+```typescript
+function countItems<T>(items: readonly T[]): Map<T, number> {
+  const counts = new Map<T, number>();
+  for (const item of items) {
+    counts.set(item, (counts.get(item) ?? 0) + 1);
+  }
+  return counts;
+}
+```
+
+**Group things.** Get the group, create it if it isn't there, then add to it.
+
+```typescript
+function groupBy<T, K>(items: readonly T[], keyOf: (item: T) => K): Map<K, T[]> {
+  const groups = new Map<K, T[]>();
+  for (const item of items) {
+    const key = keyOf(item);
+    const group = groups.get(key);
+    if (group) {
+      group.push(item);
+    } else {
+      groups.set(key, [item]);
+    }
+  }
+  return groups;
+}
+```
+
+```typescript
+console.log(countItems(['a', 'b', 'a'])); // Map(2) { 'a' => 2, 'b' => 1 }
+console.log(groupBy([1, 2, 3, 4], (n) => n % 2)); // Map(2) { 1 => [ 1, 3 ], 0 => [ 2, 4 ] }
+```
+
+`groupBy` with sorted letters as the key is the whole solution to [Group Anagrams](/course/group-permutations-of-palindromes/walkthrough).
+
+## Common mistakes
+
+### Using an object or array as a key and expecting it to match
+
+Two arrays with the same numbers are different keys, because JavaScript compares objects by identity and not by what's in them. TypeScript gives you no warning.
+
+```typescript
+const seenPairs = new Set<[number, number]>();
+seenPairs.add([2, 5]);
+console.log(seenPairs.has([2, 5])); // false
+
+const seenCells = new Set<string>();
+seenCells.add(`${2},${5}`);
+console.log(seenCells.has('2,5')); // true
+```
+
+For a grid, use a string like `'2,5'` or a single number such as `row * columns + column`. The comma matters: without it, row 1 column 23 and row 12 column 3 would both be `'123'`.
+
+### Mixing up number keys and string keys
+
+A `Record<number, string>` stores its keys as strings, so `Object.keys` gives you strings back. A `Map` keeps them apart: `map.get(1)` and `map.get('1')` are different entries.
+
+### Setting a Map value with square brackets
+
+`map['apple'] = 3` puts a property on the object and doesn't add an entry. `map.size` won't change. Use `map.set('apple', 3)`.
+
+### Counting on the order of a Record
+
+Keys that look like whole numbers come first, from smallest to largest, whatever order you wrote them in.
+
+```typescript
+const byId: Record<string, string> = { b: 'last', 10: 'second', 2: 'first' };
+console.log(Object.keys(byId)); // [ '2', '10', 'b' ]
+```
+
+If order matters, use a `Map` or an array.
+
+## Questions people ask
+
+### Is a Map faster than a plain object?
+
+It depends on what you do with it. A `Map` is built for adding and removing entries often. For a small object with fixed keys you won't notice a difference, so choose by what the code needs to say.
+
+### Is Map the same as the array map() function?
+
+No, they only share a name. `array.map()` makes a new array by changing each item, and it gives you the index as a second argument: `names.map((name, index) => index + ': ' + name)`. `Map` is a collection of keys and values.
+
+### Should I use a Record or an interface?
+
+Use an interface when each property has its own type, such as a user with a name and an age. Use a `Record` when every value has the same type.
+
+### How do I make a Map that can't be changed?
+
+Type it as `ReadonlyMap<K, V>`, which hides `set`, `delete` and `clear`. There is a `ReadonlySet<T>` too. Only TypeScript enforces this. Code that still has the original map can change it.
+
+### Can I use an enum as the key of a Record?
+
+Yes. `Record<Color, string>`, where `Color` is an enum, must have an entry for every member, just as with a list of names.
+
+## What to practice next
+
+- [Two Sum](/course/target-two-sum/walkthrough) is the first problem to solve with a `Map`.
+- [Valid Sudoku](/course/valid-sudoku-board/walkthrough) is a good test of `Set` and of choosing a key.
+- [Hash tables](/course/hash-tables) explains why these lookups are fast.
+- [The TypeScript interview guide](/interview-prep/typescript) covers the rest of the language you'll need.
+- [JavaScript queues](/guides/javascript-queue) shows the one common collection the language doesn't give you.

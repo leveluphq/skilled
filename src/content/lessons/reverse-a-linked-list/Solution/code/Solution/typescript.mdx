@@ -1,6 +1,6 @@
 ```javascript
-const reverseLinkedList = (head: ListNode): ListNode => {
-  let previousNode = null;
+const reverseLinkedList = (head: ListNode | null): ListNode | null => {
+  let previousNode: ListNode | null = null;
   let currentNode = head;
 
   while (currentNode !== null) {

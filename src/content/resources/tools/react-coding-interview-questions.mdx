@@ -1,0 +1,654 @@
+These are ten React coding interview questions where you build a small component, the kind that's also called a machine coding round. Pick one above, read what it has to do, and build it in your own editor before you look down here. Each one has a finished version you can click through, and its full code is below. Start with the stopwatch, because effects and cleanup come back in the harder ones.
+
+The code uses function components and hooks, with no libraries and no CSS to copy. It runs in React 17 and later.
+
+## The ten questions, and what each one tests
+
+<table>
+  <thead><tr><th>Question</th><th>Level</th><th>Time</th><th>What it tests</th></tr></thead>
+  <tbody>
+    <tr><td>[Stopwatch](#stopwatch-in-react)</td><td>Easy</td><td>20 min</td><td>`useEffect` with cleanup</td></tr>
+    <tr><td>[Todo list](#todo-list-in-react)</td><td>Easy</td><td>25 min</td><td>Forms, lists and keys</td></tr>
+    <tr><td>[Accordion](#accordion-in-react)</td><td>Easy</td><td>20 min</td><td>Choosing one piece of state</td></tr>
+    <tr><td>[Star rating](#star-rating-in-react)</td><td>Easy</td><td>20 min</td><td>Hover and saved state together</td></tr>
+    <tr><td>[Tabs](#tabs-in-react)</td><td>Medium</td><td>30 min</td><td>Refs, focus and arrow keys</td></tr>
+    <tr><td>[Modal dialog](#modal-dialog-in-react)</td><td>Medium</td><td>30 min</td><td>Keeping React and the browser in step</td></tr>
+    <tr><td>[File explorer](#file-explorer-in-react)</td><td>Medium</td><td>30 min</td><td>A component that renders itself</td></tr>
+    <tr><td>[Tic-tac-toe](#tic-tac-toe-in-react)</td><td>Medium</td><td>30 min</td><td>Working things out from one state</td></tr>
+    <tr><td>[Table](#table-with-search-and-sorting-in-react)</td><td>Medium</td><td>35 min</td><td>Search and sorting without extra state</td></tr>
+    <tr><td>[Autocomplete](#autocomplete-in-react)</td><td>Hard</td><td>45 min</td><td>Waiting, and answers in the wrong order</td></tr>
+  </tbody>
+</table>
+
+The times are what we'd plan for a first try, with a few minutes to talk at the start and the end.
+
+## How to work through a React question
+
+1. **Ask about the edges first.** Can two sections be open? What happens with empty text? Five minutes of questions saves you a rewrite.
+2. **Write down the state before any JSX.** For each value, ask whether you can work it out from something you already have. If you can, it isn't state.
+3. **Get the plain version working.** Buttons, clicks, correct output. Tell the interviewer that the keyboard comes next.
+4. **Then add the keyboard and the names for screen readers.** Real `button` and `input` elements give you most of it.
+5. **Try to break it.** Click fast, submit nothing, delete the first item, press Escape.
+
+## Stopwatch in React
+
+Build a stopwatch with start, stop and reset. The interval only tells React to draw again. The time itself comes from the clock, so a late tick doesn't make the stopwatch slow.
+
+```jsx
+import { useEffect, useState } from 'react';
+
+export default function Stopwatch() {
+  const [elapsed, setElapsed] = useState(0);
+  const [startedAt, setStartedAt] = useState(null);
+  const isRunning = startedAt !== null;
+
+  useEffect(() => {
+    if (startedAt === null) return undefined;
+    const timer = setInterval(() => setElapsed(Date.now() - startedAt), 50);
+    return () => clearInterval(timer);
+  }, [startedAt]);
+
+  // Starting again carries on from the time that is already there.
+  const start = () => setStartedAt(Date.now() - elapsed);
+  const stop = () => setStartedAt(null);
+  const reset = () => {
+    setStartedAt(null);
+    setElapsed(0);
+  };
+
+  return (
+    <div>
+      <p role="timer">{(elapsed / 1000).toFixed(1)} seconds</p>
+      <button type="button" onClick={isRunning ? stop : start}>
+        {isRunning ? 'Stop' : 'Start'}
+      </button>
+      <button type="button" onClick={reset}>
+        Reset
+      </button>
+    </div>
+  );
+}
+```
+
+`Date.now() - elapsed` in `start` is what lets it carry on after a stop. It pretends the clock started earlier, by the time already shown. A common bug here is starting the interval in the click handler. Click twice and there are two of them, and only one ever gets cleared.
+
+## Todo list in React
+
+Build a list where you add, tick and delete tasks. The form handles both the button and the Enter key.
+
+```jsx
+import { useRef, useState } from 'react';
+
+export default function TodoList() {
+  const [todos, setTodos] = useState([]);
+  const [text, setText] = useState('');
+  const nextId = useRef(1);
+
+  const add = (event) => {
+    event.preventDefault();
+    if (!text.trim()) return;
+    setTodos([...todos, { id: nextId.current, text: text.trim(), done: false }]);
+    nextId.current += 1;
+    setText('');
+  };
+  const toggle = (id) =>
+    setTodos(todos.map((todo) => (todo.id === id ? { ...todo, done: !todo.done } : todo)));
+  const remove = (id) => setTodos(todos.filter((todo) => todo.id !== id));
+
+  return (
+    <div>
+      <form onSubmit={add}>
+        <label htmlFor="new-todo">New task</label>
+        <input id="new-todo" value={text} onChange={(event) => setText(event.target.value)} />
+        <button type="submit">Add</button>
+      </form>
+      <ul>
+        {todos.map((todo) => (
+          <li key={todo.id}>
+            <label>
+              <input type="checkbox" checked={todo.done} onChange={() => toggle(todo.id)} />
+              {todo.text}
+            </label>
+            <button
+              type="button"
+              aria-label={`Delete ${todo.text}`}
+              onClick={() => remove(todo.id)}
+            >
+              Delete
+            </button>
+          </li>
+        ))}
+      </ul>
+      <p>{todos.filter((todo) => !todo.done).length} left to do</p>
+    </div>
+  );
+}
+```
+
+The number left is counted while rendering. If you keep it in its own state, every handler has to remember to update it, and one day one of them won't. The `id` matters too: with the index as the key, deleting the first task makes React match the wrong rows, and anything a row keeps by itself ends up next to the wrong task.
+
+## Accordion in React
+
+Show a list of questions where one answer is open at a time. One `openId` in state is enough for that rule. Three separate booleans could all be true at once.
+
+```jsx
+import { useState } from 'react';
+
+const sections = [
+  { id: 'shipping', title: 'When will it arrive?', text: 'In two to four working days.' },
+  { id: 'returns', title: 'Can I send it back?', text: 'Yes, within 30 days.' },
+  { id: 'payment', title: 'How can I pay?', text: 'By card or bank transfer.' },
+];
+
+export default function Accordion() {
+  const [openId, setOpenId] = useState(null);
+
+  return (
+    <div>
+      {sections.map(({ id, title, text }) => {
+        const isOpen = id === openId;
+        return (
+          <section key={id}>
+            <h3>
+              <button
+                type="button"
+                aria-expanded={isOpen}
+                aria-controls={`${id}-panel`}
+                onClick={() => setOpenId(isOpen ? null : id)}
+              >
+                {title}
+              </button>
+            </h3>
+            <p id={`${id}-panel`} hidden={!isOpen}>
+              {text}
+            </p>
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+```
+
+The question is a `button` inside a heading. That gives you focus, Enter and Space, and people who move through a page by its headings still find it. `aria-controls` points at the panel, so the panel stays in the page and `hidden` takes it out of view.
+
+## Star rating in React
+
+Build five stars that fill when you hover and stay filled when you click. The trick is to keep two values and show the hover when there is one: `hovered || rating`.
+
+```jsx
+import { useState } from 'react';
+
+export default function StarRating() {
+  const [rating, setRating] = useState(0);
+  const [hovered, setHovered] = useState(0);
+  const shown = hovered || rating;
+
+  return (
+    <div role="group" aria-label="Rating" onMouseLeave={() => setHovered(0)}>
+      {[1, 2, 3, 4, 5].map((star) => (
+        <button
+          key={star}
+          type="button"
+          aria-label={star === 1 ? '1 star' : `${star} stars`}
+          aria-pressed={star === rating}
+          onMouseEnter={() => setHovered(star)}
+          onClick={() => setRating(star === rating ? 0 : star)}
+        >
+          {star <= shown ? '★' : '☆'}
+        </button>
+      ))}
+      <p>{rating ? `You gave it ${rating} of 5` : 'No rating yet'}</p>
+    </div>
+  );
+}
+```
+
+`onMouseLeave` sits on the group. If every star had its own, moving across the gap between two stars would make them flash empty.
+
+## Tabs in React
+
+Build tabs that also work with the arrow keys. Tab moves into the row and out again, and the arrows move inside it. That's why only the selected tab has `tabIndex={0}`.
+
+```jsx
+import { useRef, useState } from 'react';
+
+const tabs = [
+  { id: 'overview', label: 'Overview', text: 'A light tent for two people.' },
+  { id: 'size', label: 'Size', text: '210 cm long and 130 cm wide.' },
+  { id: 'reviews', label: 'Reviews', text: 'Easy to put up, even in the wind.' },
+];
+
+export default function Tabs() {
+  const [selected, setSelected] = useState(0);
+  const buttons = useRef([]);
+
+  const onKeyDown = (event) => {
+    const next = {
+      ArrowRight: (selected + 1) % tabs.length,
+      ArrowLeft: (selected - 1 + tabs.length) % tabs.length,
+      Home: 0,
+      End: tabs.length - 1,
+    }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    setSelected(next);
+    buttons.current[next].focus();
+  };
+
+  return (
+    <div>
+      <div role="tablist" aria-label="Product details" onKeyDown={onKeyDown}>
+        {tabs.map(({ id, label }, index) => (
+          <button
+            key={id}
+            ref={(element) => {
+              buttons.current[index] = element;
+            }}
+            type="button"
+            role="tab"
+            id={`${id}-tab`}
+            aria-controls={`${id}-panel`}
+            aria-selected={index === selected}
+            tabIndex={index === selected ? 0 : -1}
+            onClick={() => setSelected(index)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {tabs.map(({ id, text }, index) => (
+        <div
+          key={id}
+          role="tabpanel"
+          id={`${id}-panel`}
+          aria-labelledby={`${id}-tab`}
+          tabIndex={0}
+          hidden={index !== selected}
+        >
+          {text}
+        </div>
+      ))}
+    </div>
+  );
+}
+```
+
+The keys are a small lookup and not a chain of `if`s, so adding one is one line. `preventDefault` stops Home and End from scrolling the page. The refs are needed because changing the state doesn't move the focus. You have to do that yourself.
+
+## Modal dialog in React
+
+Build a dialog that asks before something is deleted. The browser's `dialog` element does the hard parts when you open it with `showModal()`: it keeps the page behind it out of reach, closes on Escape and gives the focus back.
+
+```jsx
+import { useEffect, useRef, useState } from 'react';
+
+function Modal({ isOpen, title, onClose, children }) {
+  const dialog = useRef(null);
+
+  useEffect(() => {
+    if (isOpen) dialog.current.showModal();
+    else dialog.current.close();
+  }, [isOpen]);
+
+  // The browser closes the dialog on Escape, and onClose tells React about it.
+  return (
+    <dialog ref={dialog} aria-labelledby="modal-title" onClose={onClose}>
+      <h3 id="modal-title">{title}</h3>
+      {children}
+      <button type="button" onClick={onClose}>
+        Cancel
+      </button>
+    </dialog>
+  );
+}
+
+export default function DeleteAccount() {
+  const [isOpen, setIsOpen] = useState(false);
+  const [isDeleted, setIsDeleted] = useState(false);
+
+  const confirm = () => {
+    setIsDeleted(true);
+    setIsOpen(false);
+  };
+
+  return (
+    <div>
+      <button type="button" onClick={() => setIsOpen(true)}>
+        Delete account
+      </button>
+      <p>{isDeleted ? 'Account deleted.' : 'Your account is safe.'}</p>
+      <Modal isOpen={isOpen} title="Delete your account?" onClose={() => setIsOpen(false)}>
+        <p>You can&apos;t undo this.</p>
+        <button type="button" onClick={confirm}>
+          Yes, delete it
+        </button>
+      </Modal>
+    </div>
+  );
+}
+```
+
+The effect copies React's state to the browser. `onClose` copies it back the other way when someone presses Escape. Leave that out, and React still thinks the dialog is open. The next click on "Delete account" sets `isOpen` to true again, nothing has changed, and the dialog never comes back.
+
+## File explorer in React
+
+Show folders inside folders, as deep as the data goes. `Entry` renders a `FileList`, and `FileList` renders entries, so the depth takes care of itself.
+
+```jsx
+import { useState } from 'react';
+
+const files = [
+  {
+    name: 'src',
+    children: [
+      { name: 'components', children: [{ name: 'Button.js' }, { name: 'Modal.js' }] },
+      { name: 'App.js' },
+    ],
+  },
+  { name: 'public', children: [{ name: 'index.html' }] },
+  { name: 'package.json' },
+];
+
+function Entry({ entry }) {
+  const [isOpen, setIsOpen] = useState(false);
+  if (!entry.children) return <li>{entry.name}</li>;
+
+  return (
+    <li>
+      <button type="button" aria-expanded={isOpen} onClick={() => setIsOpen(!isOpen)}>
+        {isOpen ? '▾' : '▸'} {entry.name}
+      </button>
+      {isOpen && <FileList entries={entry.children} />}
+    </li>
+  );
+}
+
+function FileList({ entries }) {
+  return (
+    <ul>
+      {entries.map((entry) => (
+        <Entry key={entry.name} entry={entry} />
+      ))}
+    </ul>
+  );
+}
+
+export default function FileExplorer() {
+  return <FileList entries={files} />;
+}
+```
+
+Each folder has its own `isOpen`. Close a folder and its children leave the page, and their state goes with them, so they're closed again next time. Say that before the interviewer does. If they want it remembered, move the open paths to one `Set` in `FileExplorer`.
+
+## Tic-tac-toe in React
+
+Build the game for two players. It's tempting to store the player, the winner and the board. Store only the board. The number of marks tells you whose turn it is, and the eight lines tell you who won.
+
+```jsx
+import { useState } from 'react';
+
+const lines = [
+  [0, 1, 2],
+  [3, 4, 5],
+  [6, 7, 8],
+  [0, 3, 6],
+  [1, 4, 7],
+  [2, 5, 8],
+  [0, 4, 8],
+  [2, 4, 6],
+];
+const emptyBoard = Array(9).fill('');
+
+const findWinner = (board) => {
+  const line = lines.find(
+    ([a, b, c]) => board[a] && board[a] === board[b] && board[a] === board[c],
+  );
+  return line ? board[line[0]] : '';
+};
+
+export default function TicTacToe() {
+  const [board, setBoard] = useState(emptyBoard);
+  const winner = findWinner(board);
+  const moves = board.filter(Boolean).length;
+  const player = moves % 2 ? 'O' : 'X';
+
+  const play = (index) => {
+    if (board[index] || winner) return;
+    setBoard(board.map((cell, at) => (at === index ? player : cell)));
+  };
+
+  let status = `Next: ${player}`;
+  if (winner) status = `${winner} wins`;
+  else if (moves === 9) status = 'Draw';
+
+  return (
+    <div>
+      <p role="status">{status}</p>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 64px)', gap: 4 }}>
+        {board.map((cell, index) => (
+          <button
+            key={index}
+            type="button"
+            style={{ height: 64 }}
+            aria-label={`Row ${Math.floor(index / 3) + 1}, column ${(index % 3) + 1}: ${cell || 'empty'}`}
+            onClick={() => play(index)}
+          >
+            {cell}
+          </button>
+        ))}
+      </div>
+      <button type="button" onClick={() => setBoard(emptyBoard)}>
+        New game
+      </button>
+    </div>
+  );
+}
+```
+
+Check the winner before the draw, because the ninth move can fill the board and win at the same time. The index is fine as a key in this one, since the cells never move.
+
+## Table with search and sorting in React
+
+Show people in a table with a search box and columns you can sort. The state is the search text and the sort order. The rows follow from those two and the data.
+
+```jsx
+import { useState } from 'react';
+
+const users = [
+  { id: 1, name: 'Mia', city: 'Lisbon', age: 34 },
+  { id: 2, name: 'Ade', city: 'Lagos', age: 9 },
+  { id: 3, name: 'Noor', city: 'Dhaka', age: 27 },
+  { id: 4, name: 'Li', city: 'Lima', age: 41 },
+];
+const columns = ['name', 'city', 'age'];
+
+export default function UserTable() {
+  const [search, setSearch] = useState('');
+  const [sort, setSort] = useState({ column: 'name', isUp: true });
+
+  // Worked out on every render, so it can never disagree with the state.
+  const rows = users
+    .filter((user) => `${user.name} ${user.city}`.toLowerCase().includes(search.toLowerCase()))
+    .sort((a, b) => {
+      const [x, y] = [a[sort.column], b[sort.column]];
+      const order = typeof x === 'number' ? x - y : x.localeCompare(y);
+      return sort.isUp ? order : -order;
+    });
+
+  const sortBy = (column) => setSort({ column, isUp: column === sort.column ? !sort.isUp : true });
+
+  return (
+    <div>
+      <label htmlFor="user-search">Search</label>
+      <input id="user-search" value={search} onChange={(event) => setSearch(event.target.value)} />
+      <table>
+        <thead>
+          <tr>
+            {columns.map((column) => {
+              const direction = sort.isUp ? 'ascending' : 'descending';
+              return (
+                <th
+                  key={column}
+                  scope="col"
+                  aria-sort={column === sort.column ? direction : undefined}
+                >
+                  <button type="button" onClick={() => sortBy(column)}>
+                    {column} {column === sort.column && (sort.isUp ? '▲' : '▼')}
+                  </button>
+                </th>
+              );
+            })}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((user) => (
+            <tr key={user.id}>
+              {columns.map((column) => (
+                <td key={column}>{user[column]}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {rows.length === 0 && <p>Nobody matches “{search}”.</p>}
+    </div>
+  );
+}
+```
+
+Two things go wrong here a lot. `sort` changes the array it's called on, so calling it on the original data or on a prop is a bug. Here `filter` has already made a new array. And without a compare function, `sort` compares numbers as text, which puts 9 after 41.
+
+## Autocomplete in React
+
+Suggest cities while someone types, with data from a slow server. This is the hard one, because there are two problems with time. You don't want a request for every letter, and an old answer can arrive after a newer one.
+
+```jsx
+import { useEffect, useState } from 'react';
+
+const cities = ['Berlin', 'Bern', 'Bergen', 'Bogota', 'Boston', 'Lagos', 'Lima', 'Lisbon'];
+
+// Stands in for a server. Some answers take longer than others.
+const searchCities = (text) =>
+  new Promise((resolve) => {
+    const matches = cities.filter((city) => city.toLowerCase().startsWith(text.toLowerCase()));
+    setTimeout(() => resolve(matches), 200 + Math.random() * 600);
+  });
+
+export default function Autocomplete() {
+  const [text, setText] = useState('');
+  const [options, setOptions] = useState([]);
+  const [active, setActive] = useState(-1);
+  const [isOpen, setIsOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen || !text.trim()) {
+      setOptions([]);
+      return undefined;
+    }
+    let isCurrent = true;
+    const timer = setTimeout(async () => {
+      const found = await searchCities(text.trim());
+      // An old search can finish after a newer one. Ignore it.
+      if (!isCurrent) return;
+      setOptions(found);
+      setActive(-1);
+    }, 300);
+    return () => {
+      isCurrent = false;
+      clearTimeout(timer);
+    };
+  }, [text, isOpen]);
+
+  const choose = (city) => {
+    setText(city);
+    setIsOpen(false);
+  };
+  const onKeyDown = (event) => {
+    if (event.key === 'Escape') setIsOpen(false);
+    if (event.key === 'Enter' && options[active]) {
+      event.preventDefault();
+      choose(options[active]);
+    }
+    const move = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+    if (!move || !options.length) return;
+    event.preventDefault();
+    setActive(Math.min(options.length - 1, Math.max(0, active + move)));
+  };
+
+  return (
+    <div>
+      <label htmlFor="city">City</label>
+      <input
+        id="city"
+        role="combobox"
+        autoComplete="off"
+        aria-autocomplete="list"
+        aria-expanded={options.length > 0}
+        aria-controls="city-options"
+        aria-activedescendant={options[active] && `city-${active}`}
+        value={text}
+        onChange={(event) => {
+          setText(event.target.value);
+          setIsOpen(true);
+        }}
+        onKeyDown={onKeyDown}
+        onBlur={() => setIsOpen(false)}
+      />
+      <ul id="city-options" role="listbox" aria-label="Cities">
+        {options.map((city, index) => (
+          <li
+            key={city}
+            id={`city-${index}`}
+            role="option"
+            aria-selected={index === active}
+            // Keeps the focus in the input, so its blur doesn't close the list first.
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => choose(city)}
+          >
+            {city}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+```
+
+The cleanup solves both. Every new letter clears the old timer, so only a pause of 300 ms starts a search. If a search is already on its way, `isCurrent` is false by the time its answer arrives, and the answer is dropped.
+
+<Steps title="Why the old answer has to be ignored" frames={[
+  { text: 'Someone types b and waits. After 300 ms the first search starts.', rows: [{ label: 'searches', cells: ['b'], on: [0] }], values: { 'in the box': 'b', list: 'empty' } },
+  { text: 'The server is slow. Meanwhile they type e, so React runs the cleanup of the first effect. Its isCurrent is false from now on.', rows: [{ label: 'searches', cells: ['b'], off: [0] }], values: { 'in the box': 'be', list: 'empty' } },
+  { text: 'After another 300 ms the second search starts. Now two answers are on their way.', rows: [{ label: 'searches', cells: ['b', 'be'], on: [1], off: [0] }], values: { 'in the box': 'be', list: 'empty' } },
+  { text: 'The second answer arrives first. Its isCurrent is true, so the list shows it.', rows: [{ label: 'searches', cells: ['b', 'be'], done: [1], off: [0] }], values: { 'in the box': 'be', list: 'Berlin, Bern, Bergen' } },
+  { text: 'Then the first answer arrives, with Bogota and Boston in it. It is out of date, so the code ignores it and the list stays right.', rows: [{ label: 'searches', cells: ['b', 'be'], done: [1], off: [0] }], values: { 'in the box': 'be', list: 'Berlin, Bern, Bergen' } },
+]} />
+
+The mouse needs care as well. Pressing on an option takes the focus away from the input, `onBlur` closes the list, and the click lands on nothing. `preventDefault` in `onMouseDown` keeps the focus where it is. For caching, errors and the bigger design, read [designing an autocomplete](/guides/autocomplete-system-design).
+
+## Questions people ask
+
+### What is a machine coding round?
+
+It's an interview where you build something small that works, such as a component or a tiny app, with a time limit. You're judged on whether it runs, how the code is organized and what you do about edge cases. The questions on this page are common sizes for the shorter kind.
+
+### Do I need TypeScript in a React interview?
+
+Use it if the job does and you're quick with it. If you'd spend your time fighting types, ask whether JavaScript is fine. For components this small, the types you need are the props and the values in state.
+
+### Can I use libraries or look things up?
+
+Ask at the start. Usually the point is to see you build it, so a component library would skip the question. Looking up the name of an attribute is a different matter, and saying "I'd check the docs for this" is an honest answer.
+
+### Should I style the component?
+
+Only enough to see what is going on, unless you're asked for more. Get it working, then ask whether the interviewer would like to see styles or the keyboard next.
+
+### What else comes up in a React interview?
+
+Talking questions about hooks, rendering and state, and plain JavaScript: closures, promises and `this`. Practice those with the [JavaScript output questions](/tools/javascript-output-questions), and write a [debounce](/tools/debounce-throttle-visualizer) by hand at least once.
+
+## Where to go next
+
+Rebuild the one you found hardest tomorrow, from an empty file. Then try [event delegation](/guides/javascript-event-delegation), which explains how one click handler can serve a long list, and [closures](/guides/javascript-closures), which explains why an effect can still see an old value.

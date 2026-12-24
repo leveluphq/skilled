@@ -11,17 +11,17 @@ it('does nothing on unconfigured deployments and never sends arbitrary paths or 
   const push = jest.fn();
   (window as any).dataLayer = { push };
   delete process.env.GOOGLE_TAG_MANAGER_ID;
-  learningEvent('tool_interaction', '/tools/sorting-comparison');
+  learningEvent('tool_interaction', '/tools/sorting-visualizer');
   expect(push).not.toHaveBeenCalled();
   process.env.GOOGLE_TAG_MANAGER_ID = 'GTM-TEST';
-  learningEvent('practice_open', '/tools/interview-rehearsal', '/course/target-two-sum');
+  learningEvent('practice_open', '/tools/mock-coding-interview', '/course/target-two-sum');
   expect(push).toHaveBeenCalledWith({
     event: 'learning_practice_open',
-    learning_page: '/tools/interview-rehearsal',
+    learning_page: '/tools/mock-coding-interview',
     learning_target: '/course/target-two-sum',
   });
-  learningEvent('tool_interaction', '/tools/sorting-comparison?email=private@example.com');
-  learningEvent('practice_open', '/tools/interview-rehearsal', '/auth/private');
+  learningEvent('tool_interaction', '/tools/sorting-visualizer?email=private@example.com');
+  learningEvent('practice_open', '/tools/mock-coding-interview', '/auth/private');
   expect(push).toHaveBeenCalledTimes(1);
 });
 

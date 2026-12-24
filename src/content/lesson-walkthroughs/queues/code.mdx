@@ -1,0 +1,177 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+## Queue code in 10 languages
+
+<LanguageTabs>
+
+<LanguagePanel language="python">
+
+```python
+from collections import deque
+
+def fifo_order(values: list[int]) -> list[int]:
+    queue = deque(values)
+    output = []
+    while queue:
+        output.append(queue.popleft())
+    return output
+```
+
+`popleft()` takes O(1). Don't use `pop(0)` on a list as a queue, because it moves every other item over by one.
+
+</LanguagePanel>
+
+<LanguagePanel language="java">
+
+```java
+import java.util.*;
+
+class FifoOrderExample {
+static List<Integer> fifoOrder(List<Integer> values) {
+    Deque<Integer> queue = new ArrayDeque<>(values);
+    List<Integer> output = new ArrayList<>();
+    while (!queue.isEmpty()) output.add(queue.removeFirst());
+    return output;
+}
+}
+```
+
+On an empty queue, `removeFirst()` throws an error and `pollFirst()` returns `null`. An `ArrayDeque` can't hold `null` values.
+
+</LanguagePanel>
+
+<LanguagePanel language="cpp">
+
+```cpp
+#include <vector>
+#include <deque>
+
+std::vector<int> fifoOrder(const std::vector<int>& values) {
+    std::deque<int> queue(values.begin(), values.end());
+    std::vector<int> output;
+    while (!queue.empty()) { output.push_back(queue.front()); queue.pop_front(); }
+    return output;
+}
+```
+
+`pop_front()` returns nothing, so read `front()` first. `std::queue` is a wrapper around a `deque` with only the queue operations.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function fifoOrder(values) {
+    const queue = [...values];
+    const output = [];
+    let head = 0;
+    while (head < queue.length)
+        output.push(queue[head++]);
+    return output;
+}
+```
+
+Moving `head` forward avoids `shift()`, which can move every item that's left. The used items stay in memory until the array is gone, which is fine inside one function.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function fifoOrder(values: readonly number[]): number[] {
+  const queue = [...values];
+  const output: number[] = [];
+  let head = 0;
+  while (head < queue.length) output.push(queue[head++]);
+  return output;
+}
+```
+
+Moving `head` forward avoids `shift()`, which can move every item that's left. `readonly` on the input means the function has to make its own copy to use as the queue.
+
+</LanguagePanel>
+
+<LanguagePanel language="csharp">
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+public static class FifoOrderExample {
+public static List<int> FifoOrder(List<int> values) {
+    var queue = new Queue<int>(values);
+    var output = new List<int>();
+    while (queue.Count > 0) output.Add(queue.Dequeue());
+    return output;
+}
+}
+```
+
+`Dequeue()` throws an error on an empty queue. Check `Count` first, or use `TryDequeue`.
+
+</LanguagePanel>
+
+<LanguagePanel language="go">
+
+```go
+func FifoOrder(values []int) []int {
+    queue := append([]int{}, values...)
+    output := make([]int, 0, len(queue))
+    for head := 0; head < len(queue); head++ { output = append(output, queue[head]) }
+    return output
+}
+```
+
+Go has no queue type, so a slice does the job. You'll also see `queue = queue[1:]`, which is shorter and leaves the old items in memory for a while.
+
+</LanguagePanel>
+
+<LanguagePanel language="kotlin">
+
+```kotlin
+fun fifoOrder(values: List<Int>): List<Int> {
+    val queue = java.util.ArrayDeque<Int>(values)
+    val output = mutableListOf<Int>()
+    while (queue.isNotEmpty()) output.add(queue.removeFirst())
+    return output
+}
+```
+
+This uses Java's `ArrayDeque`. Kotlin also has its own `ArrayDeque`, with the same `removeFirst()`, and you don't need to import it.
+
+</LanguagePanel>
+
+<LanguagePanel language="swift">
+
+```swift
+func fifoOrder(_ values: [Int]) -> [Int] {
+    let queue = values
+    var head = 0
+    var output: [Int] = []
+    while head < queue.count { output.append(queue[head]); head += 1 }
+    return output
+}
+```
+
+Swift has no built-in queue, and `removeFirst()` on an array moves every item that's left. This keeps a `head` index to avoid that.
+
+</LanguagePanel>
+
+<LanguagePanel language="rust">
+
+```rust
+use std::collections::VecDeque;
+
+fn fifo_order(values: &[i32]) -> Vec<i32> {
+    let mut queue: VecDeque<i32> = values.iter().copied().collect();
+    let mut output = Vec::new();
+    while let Some(value) = queue.pop_front() { output.push(value); }
+    output
+}
+```
+
+`pop_front()` returns an `Option`, so the `while let` loop stops by itself when the queue is empty.
+
+</LanguagePanel>
+
+</LanguageTabs>

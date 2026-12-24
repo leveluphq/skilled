@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="robot-maze" answer={"Ask one question about each cell: can the robot reach an exit from here? An exit answers yes. A wall or a position outside the grid answers no. Any other cell answers yes if the cell below it or the cell to its right does. Many routes pass through the same cells, so store each answer the first time you work it out. That brings the time down from exponential to O(rows × columns)."} />;
+  return <WatchPage slug="robot-maze" answer={"Ask each cell one question: can the robot get to an exit from here? An exit says yes, a blocked cell or a spot outside the grid says no, and any other cell says yes if the cell below it or to its right does. Many paths pass through the same cells, so save each answer the first time you work it out. That brings the time down from exponential to O(rows × columns), with the same amount of space."} />;
 }

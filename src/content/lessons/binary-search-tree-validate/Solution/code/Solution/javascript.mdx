@@ -11,7 +11,7 @@ const recursiveValidate = (root, lowerBound, upperBound) => {
   }
 
   // When we traverse left, the current node's value must be the newest upper bound
-  // This ensures it's always strictly decreaseing from the current node
+  // This ensures it's always strictly decreasing from the current node
   const isValidLeft = recursiveValidate(root.left, lowerBound, root.data);
 
   // When we traverse right, the current node's value must be the newest lower bound

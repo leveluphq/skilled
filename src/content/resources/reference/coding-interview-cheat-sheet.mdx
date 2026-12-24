@@ -1,0 +1,191 @@
+In a coding interview, work in this order: understand the problem, try a small example, say the slow solution, find the pattern that beats it, then code, test and give the cost. This page has each step with what to say, a table from clue to pattern, and the complexity you need for each input size. There's also a blank worksheet to print and fill in.
+
+## The steps, in order
+
+The minutes add up to 40, which leaves a little room in a 45-minute interview.
+
+<table>
+  <thead><tr><th scope="col">Step</th><th scope="col">Minutes</th><th scope="col">Do this</th><th scope="col">Say this</th></tr></thead>
+  <tbody>
+    <tr><td>1. Understand</td><td>5</td><td>Repeat the problem. Ask about empty input, repeats, negatives, size and what to return when there's no answer</td><td>"So I'm given... and I return... Can the list be empty?"</td></tr>
+    <tr><td>2. Example</td><td>3</td><td>Work through one small input by hand and write down the answer</td><td>"For this input I'd expect 5, because..."</td></tr>
+    <tr><td>3. Slow solution</td><td>3</td><td>Describe the obvious way and its cost. Don't code it</td><td>"I could check every pair. That's O(n²)."</td></tr>
+    <tr><td>4. Better plan</td><td>7</td><td>Find the repeated work, pick a pattern, and check the plan on your example</td><td>"I keep searching for the same thing, so I'll store it in a map."</td></tr>
+    <tr><td>5. Code</td><td>14</td><td>Write it top to bottom with clear names. Say what each block does</td><td>"This loop moves the right edge of the window."</td></tr>
+    <tr><td>6. Test</td><td>5</td><td>Trace your example line by line, then try the edge cases</td><td>"With one item the loop never runs, and I return 0."</td></tr>
+    <tr><td>7. Cost</td><td>3</td><td>Give time and extra space, and say what you'd improve</td><td>"O(n) time, and O(n) space for the map."</td></tr>
+  </tbody>
+</table>
+
+## Which pattern to try
+
+Read the problem for these clues. They're a first guess, so check the idea on a small example before you code it.
+
+<table>
+  <thead><tr><th scope="col">Clue in the problem</th><th scope="col">Try</th><th scope="col">Usual time</th></tr></thead>
+  <tbody>
+    <tr><td>Sorted input, find a value or where it belongs</td><td>[Binary search](/patterns/binary-search)</td><td>O(log n)</td></tr>
+    <tr><td>"Smallest speed, size or day that works"</td><td>[Binary search](/patterns/binary-search) on the answer</td><td>O(n log range)</td></tr>
+    <tr><td>Sorted input, find a pair, or compare both ends</td><td>[Two pointers](/patterns/two-pointers)</td><td>O(n)</td></tr>
+    <tr><td>Longest or shortest stretch in a row that fits a rule</td><td>[Sliding window](/patterns/sliding-window)</td><td>O(n)</td></tr>
+    <tr><td>Sum of a range, or count subarrays with sum k</td><td>[Prefix sums](/patterns/prefix-sums), often with a hash map</td><td>O(n)</td></tr>
+    <tr><td>Pairs, repeats, counts, "seen before"</td><td>[Hash map or set](/course/hash-tables)</td><td>O(n)</td></tr>
+    <tr><td>Top k, kth largest, merge k sorted lists</td><td>[Heap](/patterns/heaps-and-priority-queues)</td><td>O(n log k)</td></tr>
+    <tr><td>Next greater or smaller item</td><td>[Monotonic stack](/patterns/monotonic-stack)</td><td>O(n)</td></tr>
+    <tr><td>Brackets, nesting, undo</td><td>[Stack](/course/stacks)</td><td>O(n)</td></tr>
+    <tr><td>Overlapping meetings or ranges</td><td>Sort by start, then [merge](/course/interview-scheduler/walkthrough)</td><td>O(n log n)</td></tr>
+    <tr><td>Fewest steps, level by level</td><td>[BFS](/guides/bfs-vs-dfs)</td><td>O(V + E)</td></tr>
+    <tr><td>Islands, groups, "can I reach it?"</td><td>[DFS or BFS](/guides/bfs-vs-dfs)</td><td>O(V + E)</td></tr>
+    <tr><td>Connections added over time</td><td>[Union-find](/patterns/union-find)</td><td>Close to O(1) each</td></tr>
+    <tr><td>Tasks that must come before others</td><td>Topological sort</td><td>O(V + E)</td></tr>
+    <tr><td>All subsets, orders or combinations</td><td>[Backtracking](/patterns/backtracking)</td><td>O(n × 2ⁿ) or O(n × n!)</td></tr>
+    <tr><td>Number of ways, or cheapest way, with repeated smaller problems</td><td>[Dynamic programming](/patterns/dynamic-programming)</td><td>States × choices</td></tr>
+    <tr><td>Words that share a beginning</td><td>[Trie](/patterns/tries)</td><td>O(word length)</td></tr>
+    <tr><td>Loop in a linked list, or its middle</td><td>Slow and fast [pointers](/topics/linked-lists)</td><td>O(n)</td></tr>
+  </tbody>
+</table>
+
+## What the input size tells you
+
+Online judges usually allow somewhere around 100 million simple steps. That turns the largest n in the constraints into a hint about the solution.
+
+<table>
+  <thead><tr><th scope="col">Largest n</th><th scope="col">Slowest cost that should pass</th><th scope="col">Steps at that size</th><th scope="col">Think of</th></tr></thead>
+  <tbody>
+    <tr><td>10</td><td>O(n!)</td><td>3.6 million</td><td>Every order</td></tr>
+    <tr><td>20</td><td>O(2ⁿ)</td><td>1 million</td><td>Every subset, backtracking</td></tr>
+    <tr><td>500</td><td>O(n³)</td><td>125 million</td><td>Three loops, DP over ranges</td></tr>
+    <tr><td>5,000</td><td>O(n²)</td><td>25 million</td><td>Two loops, a DP table</td></tr>
+    <tr><td>1,000,000</td><td>O(n log n)</td><td>20 million</td><td>Sorting, a heap, binary search in a loop</td></tr>
+    <tr><td>100,000,000</td><td>O(n)</td><td>100 million</td><td>One pass</td></tr>
+    <tr><td>More than that</td><td>O(log n) or O(1)</td><td>About 60 or fewer</td><td>Binary search, a formula</td></tr>
+  </tbody>
+</table>
+
+These are rough, and they assume a fast language such as C++ or Java. In Python, aim for about a tenth as many steps. If n is 100,000 and your plan is O(n²), that's 10 billion steps, so look for something better before you write any code.
+
+## Data structure costs to know by heart
+
+<table>
+  <thead><tr><th scope="col">Structure</th><th scope="col">Fast at</th><th scope="col">Slow at</th></tr></thead>
+  <tbody>
+    <tr><td>Array</td><td>Read by position O(1), add at the end O(1)</td><td>Add or remove at the front O(n), search O(n)</td></tr>
+    <tr><td>Hash map or set</td><td>Find, add, remove O(1) on average</td><td>Anything about order</td></tr>
+    <tr><td>Stack, queue</td><td>Add and remove O(1)</td><td>Search O(n)</td></tr>
+    <tr><td>Heap</td><td>See the smallest O(1), add or remove it O(log n)</td><td>Find anything else O(n)</td></tr>
+    <tr><td>Balanced search tree</td><td>Find, add, remove, next in order O(log n)</td><td>Nothing much, but it's never O(1)</td></tr>
+    <tr><td>Linked list</td><td>Add or remove beside a node you hold O(1)</td><td>Reach position i O(n)</td></tr>
+    <tr><td>Sorting</td><td>O(n log n) once</td><td>Sorting again inside a loop</td></tr>
+  </tbody>
+</table>
+
+The [full Big O cheat sheet](/reference/big-o-cheat-sheet) has the average and worst cases.
+
+## Edge cases to test
+
+<table>
+  <thead><tr><th scope="col">Input</th><th scope="col">Try</th></tr></thead>
+  <tbody>
+    <tr><td>Any list</td><td>Empty, one item, two items, all the same, already sorted, reversed</td></tr>
+    <tr><td>Numbers</td><td>0, negatives, the largest allowed value, a sum too big for 32 bits</td></tr>
+    <tr><td>Text</td><td>Empty, one letter, repeated letters, capitals, spaces</td></tr>
+    <tr><td>Linked list</td><td>No nodes, one node, change the head, change the tail</td></tr>
+    <tr><td>Tree</td><td>No root, one node, one long chain</td></tr>
+    <tr><td>Graph or grid</td><td>One cell, a loop, a part nothing connects to</td></tr>
+    <tr><td>Answer</td><td>None exists, more than one exists, it's at the very start or end</td></tr>
+  </tbody>
+</table>
+
+## What to say when you're stuck
+
+- "Let me go back to my example and do it by hand." Then watch what your eyes do. That's often the algorithm.
+- "The slow part is this search. What could I store so I don't repeat it?"
+- "What if the input were sorted?" Sorting costs O(n log n), and it often opens up two pointers or binary search.
+- "I'm choosing between a heap and sorting. I'd like to think for a minute." Short silences are fine when people know what you're doing.
+- "Here's where I am, and here's what I can't see yet. Am I going the right way?" A clear question gets a more useful hint than "I'm stuck".
+
+[How to explain your thought process](/guides/explain-your-interview-solution) has a full example script.
+
+## A worksheet, filled in
+
+Here are the steps on [Best Time to Buy and Sell Stock](/course/best-time-to-buy-and-sell-stock/walkthrough): given a list of daily prices, buy on one day and sell on a later one for the most profit.
+
+<table>
+  <thead><tr><th scope="col">Step</th><th scope="col">Notes</th></tr></thead>
+  <tbody>
+    <tr><td>Understand</td><td>List of prices in, one number out. Return 0 if no trade makes money. Up to 100,000 prices</td></tr>
+    <tr><td>Example</td><td><code>{"[7, 1, 5, 3, 6, 4]"}</code> gives 5: buy at 1, sell at 6</td></tr>
+    <tr><td>Slow solution</td><td>Try every pair of days, O(n²). For 100,000 prices that's about 5 billion pairs, so it's too slow</td></tr>
+    <tr><td>Repeated work</td><td>For each selling day, I search all the earlier days for the lowest price</td></tr>
+    <tr><td>Better plan</td><td>Remember the lowest price so far. On each day, profit is today's price minus that</td></tr>
+    <tr><td>Test</td><td>One price gives 0. Falling prices <code>{"[5, 4, 3]"}</code> give 0</td></tr>
+    <tr><td>Cost</td><td>O(n) time, O(1) extra space</td></tr>
+  </tbody>
+</table>
+
+## Printable practice worksheet
+
+Print this page and fill in one copy for each problem. Keep the ones where you got stuck, and try those problems again a few days later.
+
+**Problem:** <span className="worksheet-line" aria-hidden="true"></span>
+
+**What goes in, what comes out, and what if there's no answer?** <span className="worksheet-line" aria-hidden="true"></span>
+
+**Largest input, and the cost I need:** <span className="worksheet-line" aria-hidden="true"></span>
+
+**Small example and its answer:** <span className="worksheet-line" aria-hidden="true"></span>
+
+**Slow solution and its cost:** <span className="worksheet-line" aria-hidden="true"></span>
+
+**What work does it repeat?** <span className="worksheet-line" aria-hidden="true"></span>
+
+**Clue, and the pattern to try:** <span className="worksheet-line" aria-hidden="true"></span>
+
+**My plan in one or two sentences:** <span className="worksheet-line" aria-hidden="true"></span>
+
+Trace the plan on the small example, one row per step:
+
+<table>
+  <thead><tr><th scope="col">Step</th><th scope="col">Current item</th><th scope="col">What I'm storing</th><th scope="col">Best answer so far</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td></td><td></td><td></td></tr>
+    <tr><td>2</td><td></td><td></td><td></td></tr>
+    <tr><td>3</td><td></td><td></td><td></td></tr>
+    <tr><td>4</td><td></td><td></td><td></td></tr>
+  </tbody>
+</table>
+
+**Edge cases I tested:** <span className="worksheet-line" aria-hidden="true"></span>
+
+**Time and extra space:** <span className="worksheet-line" aria-hidden="true"></span>
+
+**What tripped me up, and the date I'll try it again:** <span className="worksheet-line" aria-hidden="true"></span>
+
+## Questions people ask
+
+### Can I download this cheat sheet as a PDF?
+
+Yes. Press the print button at the top of the page and choose "Save as PDF" as the printer. To print only the worksheet, enter its page numbers in the print window.
+
+### Can I use a cheat sheet during a coding interview?
+
+Ask before you assume. Some interviewers let you look up syntax, and many expect you to work without notes. Use this page while you practice, and put it away for your last few mock interviews.
+
+### What should I learn first?
+
+Start with hash maps, two pointers, sliding window, binary search, and BFS and DFS, because each is short and turns up in many problems. Then add heaps, backtracking and dynamic programming. The [30-day study plan](/study-plans/30-day-coding-interview-plan) puts them in order with a problem for each day.
+
+### How long should I try before looking at the solution?
+
+A good rule while practicing is to stop after 10 minutes without a new idea, or about 40 minutes in total. Read only as far as the first hint, close the page, and finish it yourself. Then write the solution again from memory another day.
+
+### What if no pattern fits?
+
+Solve it by hand for a tiny input, then a slightly bigger one, and look at what you reused. If nothing comes, code the slow solution. A correct slow solution that you can explain is a much better place to be than half of a clever one.
+
+## What to practice next
+
+- [Pattern quiz](/tools/leetcode-patterns-quiz): read a problem, name the pattern, see why.
+- [Interview rehearsal](/tools/mock-coding-interview): a timer and prompts for doing the steps out loud.
+- [Mock interview rubric](/reference/mock-interview-rubric): score yourself, or have a friend do it.
+- [Edge case practice](/tools/find-the-bug): find the input that breaks the code.

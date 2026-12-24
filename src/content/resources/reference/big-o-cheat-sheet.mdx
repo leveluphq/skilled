@@ -1,0 +1,212 @@
+Arrays read any position in O(1). Hash tables find, add and remove a key in O(1) on average. Heaps and balanced trees add and remove in O(log n), and the best general-purpose sorts take O(n log n). The tables below give the average and worst case for each common data structure, sorting algorithm and graph algorithm, plus the space they need.
+
+In every table, n is the number of items stored. Where a cell has one cost, the average and worst case are the same.
+
+## Data structure operations
+
+<table>
+  <thead><tr><th scope="col">Structure</th><th scope="col">Get by position</th><th scope="col">Search</th><th scope="col">Insert</th><th scope="col">Delete</th><th scope="col">Space</th></tr></thead>
+  <tbody>
+    <tr><td>Dynamic array (<code>list</code>, <code>ArrayList</code>, <code>vector</code>)</td><td>O(1)</td><td>O(n)</td><td>O(n), or O(1)\* at the end</td><td>O(n), or O(1) at the end</td><td>O(n)</td></tr>
+    <tr><td>Sorted array</td><td>O(1)</td><td>O(log n)</td><td>O(n)</td><td>O(n)</td><td>O(n)</td></tr>
+    <tr><td>Singly linked list</td><td>O(n)</td><td>O(n)</td><td>O(1) at the head or after a node you hold</td><td>O(1) at the head or after a node you hold</td><td>O(n)</td></tr>
+    <tr><td>Doubly linked list</td><td>O(n)</td><td>O(n)</td><td>O(1) at either end or beside a node you hold</td><td>O(1) at either end or for a node you hold</td><td>O(n)</td></tr>
+    <tr><td>Stack</td><td>Top only, O(1)</td><td>O(n)</td><td>O(1)\* on top</td><td>O(1) from the top</td><td>O(n)</td></tr>
+    <tr><td>Queue</td><td>Front only, O(1)</td><td>O(n)</td><td>O(1)\* at the back</td><td>O(1) from the front</td><td>O(n)</td></tr>
+    <tr><td>Hash table (<code>dict</code>, <code>HashMap</code>, <code>Map</code>)</td><td>No positions</td><td>O(1) average, O(n) worst</td><td>O(1)\* average, O(n) worst</td><td>O(1) average, O(n) worst</td><td>O(n)</td></tr>
+    <tr><td>Binary search tree</td><td>No positions</td><td>O(log n) average, O(n) worst</td><td>O(log n) average, O(n) worst</td><td>O(log n) average, O(n) worst</td><td>O(n)</td></tr>
+    <tr><td>Balanced tree (AVL, red-black, B-tree)</td><td>No positions</td><td>O(log n)</td><td>O(log n)</td><td>O(log n)</td><td>O(n)</td></tr>
+    <tr><td>Binary heap</td><td>Smallest only, O(1)</td><td>O(n)</td><td>O(1) average, O(log n) worst</td><td>O(log n) for the smallest</td><td>O(n)</td></tr>
+    <tr><td>Skip list</td><td>No positions</td><td>O(log n) average, O(n) worst</td><td>O(log n) average, O(n) worst</td><td>O(log n) average, O(n) worst</td><td>O(n) average, O(n log n) worst</td></tr>
+    <tr><td>Trie, for a word of L letters</td><td>No positions</td><td>O(L)</td><td>O(L)</td><td>O(L)</td><td>O(total letters stored)</td></tr>
+  </tbody>
+</table>
+
+\* Amortized, which means averaged over many calls. Now and then the array underneath is full, and that one insert copies everything into a bigger array, which takes O(n).
+
+A few of these costs come with a catch:
+
+- **Hash table, O(n) worst case.** It happens when many keys land in the same bucket. With a good hash function it's so rare that interviewers accept O(1), but say "on average". In Java 8 and later, a crowded `HashMap` bucket turns into a small balanced tree, so the worst case is O(log n) when the keys can be compared, as `String` and `Integer` can.
+- **Hashing a string isn't free.** Looking up a word of L letters takes O(L), because the whole word has to be read.
+- **Linked list, O(1) insert and delete.** That's only the pointer change. Finding the place first is O(n), so deleting "the node with value 7" is O(n) in total.
+- **Binary search tree, O(log n) average.** That assumes keys arrive in random order. Insert 1, 2, 3, 4, 5 into a plain tree and you get a chain, which is as slow as a linked list.
+
+## Array vs. linked list vs. deque
+
+"Insert" hides the question that matters most: insert where?
+
+<table>
+  <thead><tr><th scope="col">Operation</th><th scope="col">Dynamic array</th><th scope="col">Circular array (deque)</th><th scope="col">Singly linked list with a tail pointer</th><th scope="col">Doubly linked list</th></tr></thead>
+  <tbody>
+    <tr><td>Add at the front</td><td>O(n)</td><td>O(1)\*</td><td>O(1)</td><td>O(1)</td></tr>
+    <tr><td>Add at the end</td><td>O(1)\*</td><td>O(1)\*</td><td>O(1)</td><td>O(1)</td></tr>
+    <tr><td>Remove from the front</td><td>O(n)</td><td>O(1)</td><td>O(1)</td><td>O(1)</td></tr>
+    <tr><td>Remove from the end</td><td>O(1)</td><td>O(1)</td><td>O(n)</td><td>O(1)</td></tr>
+    <tr><td>Insert at position i</td><td>O(n)</td><td>O(n)</td><td>O(n)</td><td>O(n)</td></tr>
+    <tr><td>Remove a node you already hold</td><td>No nodes</td><td>No nodes</td><td>O(n), to find the node before it</td><td>O(1)</td></tr>
+  </tbody>
+</table>
+
+This is why a queue should never be a plain array that you remove from the front of. Every removal slides all the other items over by one.
+
+## Sorting algorithms
+
+<table>
+  <thead><tr><th scope="col">Algorithm</th><th scope="col">Best</th><th scope="col">Average</th><th scope="col">Worst</th><th scope="col">Extra space</th><th scope="col">Stable</th></tr></thead>
+  <tbody>
+    <tr><td>Bubble sort</td><td>O(n)</td><td>O(n²)</td><td>O(n²)</td><td>O(1)</td><td>Yes</td></tr>
+    <tr><td>Insertion sort</td><td>O(n)</td><td>O(n²)</td><td>O(n²)</td><td>O(1)</td><td>Yes</td></tr>
+    <tr><td>Selection sort</td><td>O(n²)</td><td>O(n²)</td><td>O(n²)</td><td>O(1)</td><td>No</td></tr>
+    <tr><td>Merge sort</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n)</td><td>Yes</td></tr>
+    <tr><td>Quicksort</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n²)</td><td>O(log n) average, O(n) worst</td><td>No</td></tr>
+    <tr><td>Heapsort</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n log n)</td><td>O(1)</td><td>No</td></tr>
+    <tr><td>Timsort</td><td>O(n)</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n)</td><td>Yes</td></tr>
+    <tr><td>Introsort</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n log n)</td><td>O(log n)</td><td>No</td></tr>
+    <tr><td>Shell sort</td><td>O(n log n)</td><td>Depends on the gaps</td><td>O(n²) with the original gaps</td><td>O(1)</td><td>No</td></tr>
+    <tr><td>Counting sort, values in a range of size k</td><td>O(n + k)</td><td>O(n + k)</td><td>O(n + k)</td><td>O(n + k)</td><td>Yes</td></tr>
+    <tr><td>Radix sort, d digits in base k</td><td>O(d(n + k))</td><td>O(d(n + k))</td><td>O(d(n + k))</td><td>O(n + k)</td><td>Yes</td></tr>
+    <tr><td>Bucket sort, k buckets</td><td>O(n + k)</td><td>O(n + k)</td><td>O(n²)</td><td>O(n + k)</td><td>If each bucket's sort is</td></tr>
+  </tbody>
+</table>
+
+These are the textbook versions, sorting distinct values. A **stable** sort keeps equal items in the order they started in. That matters when you sort people by name and then by age, and want people of the same age to stay in name order.
+
+- **Bubble sort's O(n) best case** needs the version that stops as soon as a pass makes no swaps.
+- **Quicksort's space** is the call stack. An unlucky pivot every time makes the recursion n calls deep. Recursing only into the smaller half, and looping over the larger one, keeps it at O(log n) even in the worst case.
+- **Selection sort isn't stable** because its swap can jump an item over its equal. Sort `[2a, 2b, 1]`: the first swap puts `1` in front and sends `2a` behind `2b`.
+- **Counting sort is only fast when k is small.** Sorting ten numbers between 1 and a billion this way needs a billion counters.
+
+Watch the simple sorts run side by side in the [sorting comparison](/tools/sorting-visualizer), or build a counting sort in [Age Sort](/course/age-sort).
+
+## What your language's built-in sort does
+
+<table>
+  <thead><tr><th scope="col">Language</th><th scope="col">Call</th><th scope="col">Algorithm</th><th scope="col">Worst case</th><th scope="col">Stable</th></tr></thead>
+  <tbody>
+    <tr><td>Python</td><td><code>sorted(a)</code>, <code>a.sort()</code></td><td>Timsort</td><td>O(n log n)</td><td>Yes</td></tr>
+    <tr><td>JavaScript</td><td><code>a.sort(compare)</code></td><td>Timsort in Chrome and Node.js</td><td>O(n log n) there. The language doesn't promise a cost</td><td>Yes, since ES2019</td></tr>
+    <tr><td>Java, objects</td><td><code>Collections.sort(list)</code>, <code>{"Arrays.sort(T[])"}</code></td><td>Timsort</td><td>O(n log n)</td><td>Yes</td></tr>
+    <tr><td>Java, primitives</td><td><code>{"Arrays.sort(int[])"}</code></td><td>Dual-pivot quicksort</td><td>O(n log n) since Java 14, O(n²) before</td><td>Doesn't matter, equal numbers look the same</td></tr>
+    <tr><td>C++</td><td><code>sort(begin, end)</code></td><td>Usually introsort</td><td>O(n log n)</td><td>No. Use <code>{"stable_sort"}</code></td></tr>
+    <tr><td>C#</td><td><code>Array.Sort</code>, <code>List.Sort</code></td><td>Introsort</td><td>O(n log n)</td><td>No. Use LINQ's <code>OrderBy</code></td></tr>
+    <tr><td>Go</td><td><code>slices.Sort</code>, <code>sort.Slice</code></td><td>Pattern-defeating quicksort</td><td>O(n log n)</td><td>No. Use <code>slices.SortStableFunc</code></td></tr>
+    <tr><td>Kotlin</td><td><code>list.sorted()</code></td><td>Timsort on the JVM</td><td>O(n log n)</td><td>Yes</td></tr>
+    <tr><td>Swift</td><td><code>a.sort()</code></td><td>Timsort</td><td>O(n log n)</td><td>Yes</td></tr>
+    <tr><td>Rust</td><td><code>v.sort()</code></td><td>Driftsort</td><td>O(n log n)</td><td>Yes. <code>{"sort_unstable"}</code> isn't</td></tr>
+  </tbody>
+</table>
+
+If you sort in your solution, count its space too. Timsort can use O(n) extra memory. C++'s `sort` needs only O(log n) for its recursion, and Java's `int[]` sort is usually counted the same way. Since version 3.11, Python picks which pieces to merge with a rule called Powersort. The costs in the table didn't change.
+
+## Graphs
+
+V is the number of vertices and E is the number of edges. The degree of a vertex is how many neighbors it has.
+
+<table>
+  <thead><tr><th scope="col">Operation</th><th scope="col">Adjacency list</th><th scope="col">Adjacency matrix</th></tr></thead>
+  <tbody>
+    <tr><td>Space</td><td>O(V + E)</td><td>O(V²)</td></tr>
+    <tr><td>Is there an edge from u to v?</td><td>O(degree of u)</td><td>O(1)</td></tr>
+    <tr><td>Add an edge</td><td>O(1)\*</td><td>O(1)</td></tr>
+    <tr><td>Remove an edge</td><td>O(degree of u)</td><td>O(1)</td></tr>
+    <tr><td>List the neighbors of u</td><td>O(degree of u)</td><td>O(V)</td></tr>
+    <tr><td>Visit everything with BFS or DFS</td><td>O(V + E)</td><td>O(V²)</td></tr>
+  </tbody>
+</table>
+
+Use the list unless the graph is small or nearly every pair is connected. If you need fast edge checks as well, keep each vertex's neighbors in a hash set, and the check becomes O(1) on average.
+
+## Common algorithms
+
+<table>
+  <thead><tr><th scope="col">Algorithm</th><th scope="col">Time</th><th scope="col">Extra space</th><th scope="col">Good to know</th></tr></thead>
+  <tbody>
+    <tr><td>[Binary search](/patterns/binary-search)</td><td>O(log n)</td><td>O(1), or O(log n) if recursive</td><td>Needs sorted input</td></tr>
+    <tr><td>[BFS and DFS](/guides/bfs-vs-dfs)</td><td>O(V + E)</td><td>O(V)</td><td>On a grid, O(rows × columns)</td></tr>
+    <tr><td>Tree traversal</td><td>O(n)</td><td>O(height)</td><td>The height is log n if balanced and n if it's a chain</td></tr>
+    <tr><td>Topological sort</td><td>O(V + E)</td><td>O(V)</td><td>Only for directed graphs with no cycles</td></tr>
+    <tr><td>Dijkstra with a binary heap</td><td>O((V + E) log V)</td><td>O(V + E)</td><td>No negative weights</td></tr>
+    <tr><td>Bellman-Ford</td><td>O(V × E)</td><td>O(V)</td><td>Allows negative weights</td></tr>
+    <tr><td>Floyd-Warshall</td><td>O(V³)</td><td>O(V²)</td><td>Every pair of vertices</td></tr>
+    <tr><td>Kruskal's minimum spanning tree</td><td>O(E log E)</td><td>O(V + E)</td><td>Uses [union-find](/patterns/union-find)</td></tr>
+    <tr><td>Union-find, each join or lookup</td><td>O(α(V))\*, which is close to O(1)</td><td>O(V)</td><td>With path compression and union by size or rank</td></tr>
+    <tr><td>Building a heap from a list</td><td>O(n)</td><td>O(1)</td><td>Pushing one at a time is O(n log n) in the worst case</td></tr>
+    <tr><td>[Top k with a heap](/patterns/heaps-and-priority-queues)</td><td>O(n log k)</td><td>O(k)</td><td>Beats sorting when k is small</td></tr>
+    <tr><td>Quickselect</td><td>O(n) average, O(n²) worst</td><td>O(1)</td><td>Finds the kth smallest without sorting</td></tr>
+    <tr><td>[All subsets](/patterns/backtracking)</td><td>O(n × 2ⁿ)</td><td>O(n), plus the output</td><td>Copying each subset is the extra n</td></tr>
+    <tr><td>[All permutations](/course/generate-all-permutations/walkthrough)</td><td>O(n × n!)</td><td>O(n), plus the output</td><td>10 items already have 3,628,800 orders</td></tr>
+  </tbody>
+</table>
+
+## Big O chart, from fastest to slowest
+
+<Picture src="/images/big-o-full.svg" alt="Growth curves on one chart. O(1) and O(log n) stay flat along the bottom, O(n) rises slowly, O(n log n) a little faster, and O(n squared), O(2 to the n) and O(n factorial) shoot up almost straight away." width={800} height={500} caption="The shape of each curve, not drawn to scale." />
+
+<table>
+  <thead><tr><th scope="col">Big O</th><th scope="col">Name</th><th scope="col">n = 10</th><th scope="col">n = 1,000</th><th scope="col">n = 1,000,000</th><th scope="col">Looks like</th></tr></thead>
+  <tbody>
+    <tr><td>O(1)</td><td>Constant</td><td>1</td><td>1</td><td>1</td><td>Read an array item, look up a key</td></tr>
+    <tr><td>O(log n)</td><td>Logarithmic</td><td>3</td><td>10</td><td>20</td><td>Halve what's left each time</td></tr>
+    <tr><td>O(n)</td><td>Linear</td><td>10</td><td>1,000</td><td>1,000,000</td><td>One loop</td></tr>
+    <tr><td>O(n log n)</td><td>Linearithmic</td><td>33</td><td>9,966</td><td>19,931,569</td><td>Sort</td></tr>
+    <tr><td>O(n²)</td><td>Quadratic</td><td>100</td><td>1,000,000</td><td>1,000,000,000,000</td><td>A loop inside a loop</td></tr>
+    <tr><td>O(2ⁿ)</td><td>Exponential</td><td>1,024</td><td>A 302-digit number</td><td>Hopeless</td><td>Try every subset</td></tr>
+    <tr><td>O(n!)</td><td>Factorial</td><td>3,628,800</td><td>A 2,568-digit number</td><td>Hopeless</td><td>Try every order</td></tr>
+  </tbody>
+</table>
+
+Drag the input size yourself in the [Big O explorer](/tools/big-o-calculator).
+
+## Lines that cost more than they look
+
+These all fit on one line, so it's easy to count them as O(1). Put one inside a loop and an O(n) solution can become O(n²).
+
+<table>
+  <thead><tr><th scope="col">Language</th><th scope="col">Line</th><th scope="col">Real cost</th><th scope="col">Use instead</th></tr></thead>
+  <tbody>
+    <tr><td>Python</td><td><code>{"x in my_list"}</code></td><td>O(n)</td><td>A <code>set</code></td></tr>
+    <tr><td>Python</td><td><code>{"my_list.pop(0)"}</code>, <code>{"my_list.insert(0, x)"}</code></td><td>O(n)</td><td><code>deque</code> with <code>popleft()</code> and <code>appendleft(x)</code></td></tr>
+    <tr><td>Python</td><td><code>{"my_list[1:]"}</code></td><td>O(n), it copies</td><td>Pass an index</td></tr>
+    <tr><td>JavaScript</td><td><code>queue.shift()</code></td><td>Up to O(n)</td><td>An index that moves forward</td></tr>
+    <tr><td>JavaScript</td><td><code>{"result = [...result, x]"}</code></td><td>O(n), it copies</td><td><code>result.push(x)</code></td></tr>
+    <tr><td>JavaScript</td><td><code>Math.max(...nums)</code>, <code>nums.includes(x)</code></td><td>O(n)</td><td>A running maximum, a <code>Set</code></td></tr>
+    <tr><td>Java</td><td><code>linkedList.get(i)</code></td><td>O(n)</td><td><code>ArrayList</code></td></tr>
+    <tr><td>Java</td><td><code>arrayList.remove(0)</code>, <code>arrayList.contains(x)</code></td><td>O(n)</td><td><code>ArrayDeque</code>, <code>HashSet</code></td></tr>
+    <tr><td>Java</td><td><code>text += c</code></td><td>O(length), it copies</td><td><code>StringBuilder</code></td></tr>
+    <tr><td>C++</td><td><code>v.erase(v.begin())</code></td><td>O(n)</td><td><code>deque</code> with <code>{"pop_front()"}</code></td></tr>
+    <tr><td>C++</td><td>A <code>vector</code> parameter without <code>{"&"}</code></td><td>O(n), it copies</td><td><code>{"const vector<int>&"}</code></td></tr>
+  </tbody>
+</table>
+
+## Questions people ask
+
+### Is a hash table lookup really O(1)?
+
+On average, yes. The key is turned into a position in an array, and reading that position takes the same time however many keys there are. The worst case is O(n), when every key ends up in one bucket. In an interview, say "O(1) on average" and carry on.
+
+### What does amortized mean?
+
+It means averaged over a run of operations. Appending to a full array of 8 items copies all 8 into an array of, say, 16, but the 7 appends after that copy nothing. Spread the big copy over the cheap appends and each one costs a small constant amount, so n appends cost O(n) in total.
+
+### What is the fastest sorting algorithm?
+
+No sort that works by comparing items can beat O(n log n) in the worst case. Merge sort, heapsort, Timsort and introsort all reach it. Counting sort and radix sort can go faster because they don't compare, but they only work on numbers in a limited range or keys of limited length. In an interview, call your language's built-in sort unless you're asked to write one.
+
+### Is O(log n) base 2 or base 10?
+
+It makes no difference to Big O. Changing the base multiplies the answer by a fixed number, and Big O ignores fixed multipliers. In practice it's nearly always base 2, because the algorithm halves something. [Logarithms and time complexity](/course/logarithms-and-time-complexity) shows why.
+
+### Can I get this cheat sheet as a PDF?
+
+Yes. Press the print button at the top of this page and choose "Save as PDF" where you'd pick a printer. The menus are left out of the printed version.
+
+### Do I need to memorize all of this?
+
+No. Learn the rows for arrays, hash tables, heaps and balanced trees, plus "sorting is O(n log n)". You can work out most of the rest by asking how many items the operation has to touch. [How to calculate time complexity](/guides/how-to-calculate-time-complexity) goes through that step by step.
+
+## What to practice next
+
+- Test yourself with the [complexity practice](/tools/big-o-practice-problems), short problems with explained answers.
+- Pick the right structure for a problem with [which data structure to use](/reference/which-data-structure-to-use).
+- See the same operations written in ten languages in [data structure syntax](/reference/programming-language-operations).
+- Learn how the ideas fit together in [Big O time and space complexity](/course/big-o-time-and-space-complexity) and [hash tables](/course/hash-tables).

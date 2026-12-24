@@ -1,0 +1,362 @@
+Given a string, return the length of the longest run of neighboring characters with no repeats: for `"abcabcbb"` it is 3, from `"abc"`. Slide a window along the string and remember where you last saw each character. When a character repeats inside the window, move the start of the window to just after its earlier copy. That takes one pass, so O(n) time.
+
+This is LeetCode 3, and it's a good first problem for learning the [sliding window](/patterns/sliding-window) pattern.
+
+## LeetCode 3 solution
+
+This is the version to know, in LeetCode's format.
+
+<CodeTabs name="last-seen">
+
+```python
+class Solution:
+    def lengthOfLongestSubstring(self, s: str) -> int:
+        last_seen = {}
+        start = 0
+        best = 0
+        for end, char in enumerate(s):
+            if char in last_seen and last_seen[char] >= start:
+                start = last_seen[char] + 1
+            last_seen[char] = end
+            best = max(best, end - start + 1)
+        return best
+```
+
+```java
+class Solution {
+    public int lengthOfLongestSubstring(String s) {
+        Map<Character, Integer> lastSeen = new HashMap<>();
+        int start = 0;
+        int best = 0;
+        for (int end = 0; end < s.length(); end++) {
+            char c = s.charAt(end);
+            if (lastSeen.containsKey(c) && lastSeen.get(c) >= start) {
+                start = lastSeen.get(c) + 1;
+            }
+            lastSeen.put(c, end);
+            best = Math.max(best, end - start + 1);
+        }
+        return best;
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    int lengthOfLongestSubstring(string s) {
+        unordered_map<char, int> lastSeen;
+        int start = 0;
+        int best = 0;
+        for (int end = 0; end < (int)s.size(); end++) {
+            auto found = lastSeen.find(s[end]);
+            if (found != lastSeen.end() && found->second >= start) {
+                start = found->second + 1;
+            }
+            lastSeen[s[end]] = end;
+            best = max(best, end - start + 1);
+        }
+        return best;
+    }
+};
+```
+
+```javascript
+function lengthOfLongestSubstring(s) {
+  const lastSeen = new Map();
+  let start = 0;
+  let best = 0;
+  for (let end = 0; end < s.length; end++) {
+    const char = s[end];
+    if (lastSeen.has(char) && lastSeen.get(char) >= start) {
+      start = lastSeen.get(char) + 1;
+    }
+    lastSeen.set(char, end);
+    best = Math.max(best, end - start + 1);
+  }
+  return best;
+}
+```
+
+</CodeTabs>
+
+## How to solve Longest Substring Without Repeating Characters
+
+Try it by hand on `"tmmzuxt"`. You would read from the left and keep going while every letter is new: t, m. Then you hit a second m. You can't keep both, so the first m has to go, and so does everything before it. Your new stretch starts at the second m, and you carry on from there.
+
+You never went back to the beginning. That is the whole trick. The stretch you are looking at is a **window** with two ends:
+
+- `end` moves forward one character at a time.
+- `start` moves forward only when the new character is already in the window.
+
+To know where `start` should go, keep a map from each character to the last index where you saw it. When a character repeats, jump `start` to one past that index.
+
+There is one catch. The map also remembers characters that have already left the window. If the last index is before `start`, that copy is gone, and you should ignore it. Watch for this at the last step.
+
+<Steps title="The longest substring of tmmzuxt" frames={[
+  { text: 't is new. The window is just t, so the best length is 1.', rows: [{ cells: ['t','m','m','z','u','x','t'], indexes: true, pointers: { start: 0, end: 0 }, on: [0] }], values: { 'last seen': 't 0', best: 1 } },
+  { text: 'm is new. The window grows to tm, and the best length is 2.', rows: [{ cells: ['t','m','m','z','u','x','t'], indexes: true, pointers: { start: 0, end: 1 }, done: [0], on: [1] }], values: { 'last seen': 't 0, m 1', best: 2 } },
+  { text: 'Another m. We last saw it at index 1, which is inside the window, so start jumps to index 2. The window is just the second m.', rows: [{ cells: ['t','m','m','z','u','x','t'], indexes: true, pointers: { start: 2, end: 2 }, off: [0,1], on: [2] }], values: { 'last seen': 't 0, m 2', best: 2 } },
+  { text: 'z is new. The window is mz, which ties the best length of 2.', rows: [{ cells: ['t','m','m','z','u','x','t'], indexes: true, pointers: { start: 2, end: 3 }, off: [0,1], done: [2], on: [3] }], values: { 'last seen': 't 0, m 2, z 3', best: 2 } },
+  { text: 'u and x are new too. The window is mzux, so the best length is 4.', rows: [{ cells: ['t','m','m','z','u','x','t'], indexes: true, pointers: { start: 2, end: 5 }, off: [0,1], done: [2,3,4], on: [5] }], values: { 'last seen': 't 0, m 2, z 3, u 4, x 5', best: 4 } },
+  { text: 'We have seen t before, at index 0. But the window starts at index 2, so that t already left. Keep start where it is. The window is mzuxt, and the answer is 5.', rows: [{ cells: ['t','m','m','z','u','x','t'], indexes: true, pointers: { start: 2, end: 6 }, off: [0,1], done: [2,3,4,5], on: [6] }], values: { 'last seen': 't 6, m 2, z 3, u 4, x 5', best: 5 } }
+]} />
+
+Type in your own text and watch the window move in the [sliding window visualizer](/tools/sliding-window-visualizer).
+
+## Sliding window with a set
+
+This version is easier to come up with, and it's the one to write if the map version doesn't come to you. Keep the characters of the window in a set. When the new character is already there, remove characters from the left until it isn't.
+
+<CodeTabs name="window-set">
+
+```python
+class Solution:
+    def lengthOfLongestSubstring(self, s: str) -> int:
+        window = set()
+        start = 0
+        best = 0
+        for end, char in enumerate(s):
+            while char in window:
+                window.remove(s[start])
+                start += 1
+            window.add(char)
+            best = max(best, end - start + 1)
+        return best
+```
+
+```java
+class Solution {
+    public int lengthOfLongestSubstring(String s) {
+        Set<Character> window = new HashSet<>();
+        int start = 0;
+        int best = 0;
+        for (int end = 0; end < s.length(); end++) {
+            while (window.contains(s.charAt(end))) {
+                window.remove(s.charAt(start));
+                start++;
+            }
+            window.add(s.charAt(end));
+            best = Math.max(best, end - start + 1);
+        }
+        return best;
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    int lengthOfLongestSubstring(string s) {
+        unordered_set<char> window;
+        int start = 0;
+        int best = 0;
+        for (int end = 0; end < (int)s.size(); end++) {
+            while (window.count(s[end])) {
+                window.erase(s[start]);
+                start++;
+            }
+            window.insert(s[end]);
+            best = max(best, end - start + 1);
+        }
+        return best;
+    }
+};
+```
+
+```javascript
+function lengthOfLongestSubstring(s) {
+  const window = new Set();
+  let start = 0;
+  let best = 0;
+  for (let end = 0; end < s.length; end++) {
+    while (window.has(s[end])) {
+      window.delete(s[start]);
+      start++;
+    }
+    window.add(s[end]);
+    best = Math.max(best, end - start + 1);
+  }
+  return best;
+}
+```
+
+</CodeTabs>
+
+It is also the version that carries over to other problems. "At most two different characters" or "at most k replacements" use the same loop with a different reason to shrink.
+
+## Brute force
+
+Start at every index and walk right until a character repeats. Say this one first in an interview, then explain what it wastes: after finding that `"abc"` has no repeats, it starts again at b and checks `"bc"` from nothing.
+
+<CodeTabs name="brute-force">
+
+```python
+class Solution:
+    def lengthOfLongestSubstring(self, s: str) -> int:
+        best = 0
+        for start in range(len(s)):
+            seen = set()
+            for end in range(start, len(s)):
+                if s[end] in seen:
+                    break
+                seen.add(s[end])
+                best = max(best, end - start + 1)
+        return best
+```
+
+```java
+class Solution {
+    public int lengthOfLongestSubstring(String s) {
+        int best = 0;
+        for (int start = 0; start < s.length(); start++) {
+            Set<Character> seen = new HashSet<>();
+            for (int end = start; end < s.length(); end++) {
+                if (!seen.add(s.charAt(end))) {
+                    break;
+                }
+                best = Math.max(best, end - start + 1);
+            }
+        }
+        return best;
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    int lengthOfLongestSubstring(string s) {
+        int best = 0;
+        for (int start = 0; start < (int)s.size(); start++) {
+            unordered_set<char> seen;
+            for (int end = start; end < (int)s.size(); end++) {
+                if (!seen.insert(s[end]).second) {
+                    break;
+                }
+                best = max(best, end - start + 1);
+            }
+        }
+        return best;
+    }
+};
+```
+
+```javascript
+function lengthOfLongestSubstring(s) {
+  let best = 0;
+  for (let start = 0; start < s.length; start++) {
+    const seen = new Set();
+    for (let end = start; end < s.length; end++) {
+      if (seen.has(s[end])) break;
+      seen.add(s[end]);
+      best = Math.max(best, end - start + 1);
+    }
+  }
+  return best;
+}
+```
+
+</CodeTabs>
+
+## Time and space complexity
+
+n is the length of the string, and k is the number of different characters that can appear.
+
+<table>
+  <thead><tr><th>Approach</th><th>Time</th><th>Extra space</th></tr></thead>
+  <tbody>
+    <tr><td>Window with last seen index</td><td>O(n), one step per character</td><td>O(min(n, k))</td></tr>
+    <tr><td>Window with a set</td><td>O(n), up to two steps per character</td><td>O(min(n, k))</td></tr>
+    <tr><td>Brute force</td><td>O(n × min(n, k))</td><td>O(min(n, k))</td></tr>
+  </tbody>
+</table>
+
+The set version has a `while` inside a `for`, but it isn't O(n²). Each character goes into the set once and comes out at most once, so the `while` loop runs at most n times in total.
+
+The window can never hold more than k characters. LeetCode's strings only use English letters, digits, symbols and spaces, so k is under 100 and you can call the space O(1) if you say why. It also means brute force stops early from every start. For strings with an unlimited set of characters it is O(n²).
+
+If you know the text is plain ASCII, an array of 128 numbers can replace the map and is faster in practice. The time complexity stays the same.
+
+## Common mistakes
+
+- **Moving `start` backward.** Without the `>= start` check, `"abba"` gives 3 instead of 2. The last a was seen at index 0, so `start` would jump back to 1 and let both b's in.
+- **Emptying the window on a repeat.** For `"dvdf"`, starting over at the second d gives 2. The answer is 3, from `"vdf"`. Only drop characters up to the earlier copy.
+- **Only updating the best at a repeat.** Then `"abc"` gives 0, because nothing ever repeats. Update it on every step.
+- **Finding a subsequence.** For `"pwwkew"` the answer is 3, from `"wke"`. `"pwke"` has 4 different letters, but it skips one, so it isn't a substring.
+- **Forgetting to save the new index.** Store the character's position on every step, including when it repeats.
+
+## Unicode, and a solution in Go
+
+LeetCode's inputs are plain ASCII, so one character is one position in the string. For other text, ask your interviewer what counts as a character, because languages disagree about an emoji:
+
+<table>
+  <thead><tr><th>Language</th><th>What `s[i]` or `charAt(i)` gives you</th><th>🙂 takes up</th></tr></thead>
+  <tbody>
+    <tr><td>Python</td><td>A code point, which is one Unicode character</td><td>1</td></tr>
+    <tr><td>Java, JavaScript</td><td>A UTF-16 unit</td><td>2</td></tr>
+    <tr><td>Go, C++ with UTF-8 text</td><td>A byte</td><td>4</td></tr>
+  </tbody>
+</table>
+
+So `"🙂🙂"` gives 1 in Python and 2 in JavaScript with the code above. In JavaScript, run the loop over `[...s]` instead. In Java, use `s.codePoints().toArray()`.
+
+Go makes the difference easy to see. `len` counts bytes, and `range` walks through whole characters, which Go calls runes. But the index that `range` gives you is still a byte position:
+
+```go
+text := "a🙂b"
+offsets := []int{}
+for offset := range text {
+    offsets = append(offsets, offset)
+}
+fmt.Println(len(text))                    // 6
+fmt.Println(utf8.RuneCountInString(text)) // 3
+fmt.Println(offsets)                      // [0 1 5]
+```
+
+If you used those offsets to measure the window, `"a🙂b"` would come out as 6 instead of 3. Count the runes yourself:
+
+```go
+func lengthOfLongestSubstring(s string) int {
+    lastSeen := make(map[rune]int)
+    start, best, position := 0, 0, 0
+    for _, char := range s {
+        if last, ok := lastSeen[char]; ok && last >= start {
+            start = last + 1
+        }
+        lastSeen[char] = position
+        best = max(best, position-start+1)
+        position++
+    }
+    return best
+}
+```
+
+This is in LeetCode's format, and it works for any valid UTF-8 text. The built-in `max` needs Go 1.21 or later.
+
+Even code points aren't always what a reader sees as one character. An é can be stored as a plain e followed by a separate accent, and many emoji are several code points joined together. If that matters, split the text with a library first and run the same window over the pieces.
+
+## Questions people ask
+
+### How do I return the substring instead of its length?
+
+Save where the best window started. Whenever `end - start + 1` beats `best`, also set `best_start = start`. At the end, return the piece of `s` that starts at `best_start` and is `best` characters long.
+
+### What if the string arrives as a stream?
+
+The last seen version already works. It never looks back at old characters, so you only keep the map, `start`, `best` and a counter for the current position. The memory depends on how many different characters there are, not on how long the stream runs. The set version also has to store the window itself, in order, to know which character to remove next.
+
+### Is this sliding window or two pointers?
+
+Both names are used. `start` and `end` are two pointers, and the part between them is the window. People usually say sliding window when you care about everything between the pointers, as you do here. [Two pointers](/patterns/two-pointers) more often means comparing the two ends.
+
+### Which problems are similar?
+
+LeetCode 340 asks for the longest substring with at most k distinct characters, and LeetCode 424 lets you replace k characters. Both use the set version's loop, with counts instead of a set. LeetCode 76, Minimum Window Substring, turns it around and looks for the shortest window that has everything you need.
+
+## What to practice next
+
+- [The sliding window pattern](/patterns/sliding-window) covers fixed and changing windows, and how to tell when one will work.
+- [Best Time to Buy and Sell Stock](/course/best-time-to-buy-and-sell-stock/walkthrough) is an easier one-pass problem with the same "best so far" idea.
+- [Group Anagrams](/course/group-permutations-of-palindromes/walkthrough) is more practice with strings and hash maps.
+- [String interview questions](/topics/strings) lists the rest in a good order.

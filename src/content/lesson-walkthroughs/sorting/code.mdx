@@ -1,0 +1,146 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+## How to sort an array in 10 languages
+
+<LanguageTabs>
+
+<LanguagePanel language="python">
+
+```python
+def sort_copy(values: list[int]) -> list[int]:
+    return sorted(values)
+```
+
+`sorted` gives you a new list. `values.sort()` sorts the list itself and returns `None`.
+
+</LanguagePanel>
+
+<LanguagePanel language="java">
+
+```java
+import java.util.*;
+
+class SortCopyExample {
+static List<Integer> sortCopy(List<Integer> values) {
+    List<Integer> copy = new ArrayList<>(values);
+    copy.sort(Integer::compare);
+    return copy;
+}
+}
+```
+
+Copying the list first leaves the caller's list alone. For largest first, use `copy.sort(Comparator.reverseOrder())`.
+
+</LanguagePanel>
+
+<LanguagePanel language="cpp">
+
+```cpp
+#include <vector>
+#include <algorithm>
+
+std::vector<int> sortCopy(const std::vector<int>& values) {
+    auto copy = values;
+    std::sort(copy.begin(), copy.end());
+    return copy;
+}
+```
+
+`auto copy = values` copies the whole vector. `std::sort` may reorder equal items, so use `std::stable_sort` when their order matters.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function sortCopy(values) {
+    return [...values].sort((left, right) => left - right);
+}
+```
+
+Always pass the comparison function for numbers. Without it, `sort()` compares them as text and puts 10 before 2.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function sortCopy(values: readonly number[]): number[] {
+  return [...values].sort((left, right) => left - right);
+}
+```
+
+Always pass the comparison function for numbers. Without it, `sort()` compares them as text and puts 10 before 2. `readonly` makes the compiler stop you from sorting the caller's array by accident.
+
+</LanguagePanel>
+
+<LanguagePanel language="csharp">
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+public static class SortCopyExample {
+public static List<int> SortCopy(List<int> values) {
+    var copy = new List<int>(values);
+    copy.Sort();
+    return copy;
+}
+}
+```
+
+`List.Sort()` may reorder equal items. `values.OrderBy(value => value).ToList()` keeps their order.
+
+</LanguagePanel>
+
+<LanguagePanel language="go">
+
+```go
+import "sort"
+
+func SortCopy(values []int) []int {
+    result := append([]int{}, values...)
+    sort.Ints(result)
+    return result
+}
+```
+
+`append([]int{}, values...)` makes a real copy. With `result := values`, both slices would share one array, and sorting would change the caller's data.
+
+</LanguagePanel>
+
+<LanguagePanel language="kotlin">
+
+```kotlin
+fun sortCopy(values: List<Int>): List<Int> = values.sorted()
+```
+
+`sorted()` returns a new list. `sort()` changes a `MutableList` in place, and `sortedDescending()` puts the largest first.
+
+</LanguagePanel>
+
+<LanguagePanel language="swift">
+
+```swift
+func sortCopy(_ values: [Int]) -> [Int] { values.sorted() }
+```
+
+`sorted()` returns a new array, and `sort()` changes the array itself. For largest first, use `values.sorted(by: >)`.
+
+</LanguagePanel>
+
+<LanguagePanel language="rust">
+
+```rust
+fn sort_copy(values: &[i32]) -> Vec<i32> {
+    let mut copy = values.to_vec();
+    copy.sort();
+    copy
+}
+```
+
+`sort()` keeps equal items in order. For plain numbers that doesn't matter, and `sort_unstable()` is usually faster.
+
+</LanguagePanel>
+
+</LanguageTabs>

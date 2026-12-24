@@ -1,13 +1,18 @@
 import ClosureExample from './code/ClosureExample';
 
+A closure is a function that keeps access to the variables around it, even after the outer function has finished.
 Closures can be confusing for newer developers, but once the concept "clicks", they become very intuitive.
 The two features of JavaScript that enable closures are:
 
 1. Lexical scoping (variables take on values based on where they were declared)
-2. Functions as first-class citizens (specifically, a function is almost always returned as a value from another function to create the closure)
+2. Functions as first-class citizens (a function can be returned from another function, or passed to one, like any other value)
 
-The key to forming a closure is **returning a function from another function**.
+The most common way to use one is **returning a function from another function**.
 This returned function now has access to all the variables of the outer function because it is part of its scope.
 The values of the variables persist, and can be both read and updated.
 
 <ClosureExample />
+
+Callbacks, event handlers, and timers use closures too, since they run later and still need the variables around them.
+The usual reasons to reach for a closure are keeping a value private and remembering something between calls, which is how [debounce](/course/debounce) holds on to its timer.
+There are more examples in [JavaScript closures explained](/guides/javascript-closures).

@@ -1,0 +1,165 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+## An O(log n) loop in 10 languages
+
+<LanguageTabs>
+
+<LanguagePanel language="python">
+
+```python
+def halving_steps(n: int) -> int:
+    steps = 0
+    while n > 1:
+        n //= 2
+        steps += 1
+    return steps
+```
+
+`//` divides and drops the fraction. With a single `/`, `n` becomes a decimal and the count can come out one too high.
+
+</LanguagePanel>
+
+<LanguagePanel language="java">
+
+```java
+import java.util.*;
+
+class HalvingStepsExample {
+static int halvingSteps(int n) {
+    int steps = 0;
+    while (n > 1) { n /= 2; steps++; }
+    return steps;
+}
+}
+```
+
+Dividing two `int` values already drops the fraction, so there's nothing to round.
+
+</LanguagePanel>
+
+<LanguagePanel language="cpp">
+
+```cpp
+int halvingSteps(int n) {
+    int steps = 0;
+    while (n > 1) { n /= 2; ++steps; }
+    return steps;
+}
+```
+
+Dividing two `int` values already drops the fraction, so there's nothing to round.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function halvingSteps(n) {
+    let steps = 0;
+    while (n > 1) {
+        n = Math.floor(n / 2);
+        steps++;
+    }
+    return steps;
+}
+```
+
+`/` can give you a decimal in JavaScript, so `Math.floor` brings `n` back to a whole number.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function halvingSteps(n: number): number {
+  let steps = 0;
+  while (n > 1) {
+    n = Math.floor(n / 2);
+    steps++;
+  }
+  return steps;
+}
+```
+
+Every number in TypeScript can hold a decimal, so `Math.floor` brings `n` back to a whole number after the division.
+
+</LanguagePanel>
+
+<LanguagePanel language="csharp">
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+public static class HalvingStepsExample {
+public static int HalvingSteps(int n) {
+    int steps = 0;
+    while (n > 1) { n /= 2; steps++; }
+    return steps;
+}
+}
+```
+
+Dividing two `int` values already drops the fraction, so there's nothing to round.
+
+</LanguagePanel>
+
+<LanguagePanel language="go">
+
+```go
+func HalvingSteps(n int) int {
+    steps := 0
+    for n > 1 { n /= 2; steps++ }
+    return steps
+}
+```
+
+Go has no `while`. A `for` with only a condition does the same job, and dividing two `int` values drops the fraction.
+
+</LanguagePanel>
+
+<LanguagePanel language="kotlin">
+
+```kotlin
+fun halvingSteps(number: Int): Int {
+    var n = number
+    var steps = 0
+    while (n > 1) { n /= 2; steps++ }
+    return steps
+}
+```
+
+You can't change a parameter in Kotlin, so we copy `number` into a `var` first.
+
+</LanguagePanel>
+
+<LanguagePanel language="swift">
+
+```swift
+func halvingSteps(_ number: Int) -> Int {
+    var n = number
+    var steps = 0
+    while n > 1 { n /= 2; steps += 1 }
+    return steps
+}
+```
+
+You can't change a parameter in Swift, so we copy `number` into a `var` first.
+
+</LanguagePanel>
+
+<LanguagePanel language="rust">
+
+```rust
+fn halving_steps(mut n: i32) -> i32 {
+    let mut steps = 0;
+    while n > 1 { n /= 2; steps += 1; }
+    steps
+}
+```
+
+`mut n` lets the function change its own copy of the number. `n.ilog2()` is the built-in version, and it panics if `n` is 0 or less.
+
+</LanguagePanel>
+
+</LanguageTabs>

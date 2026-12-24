@@ -32,6 +32,9 @@ import {
 const getIsoboxMinBarWidth = (hasContinue: boolean, name?: string | null) =>
   1010 + (hasContinue ? 125 : 0) + Math.max(0, (name || '').length - 12) * 9;
 
+// Without Isobox the bar needs 140px less. Below that the star button drops its words.
+const ISOBOX_WIDTH = 140;
+
 // NOTE: This feels like an anti-pattern, but using simply using a closure was the easiest way I could get this to work.
 let isFirstLoad = true;
 
@@ -48,6 +51,11 @@ const Navbar: React.FC<Props> = (props) => {
   const isLoadingViewer = !viewer && !props.error && props.loading;
   const { href } = getActiveLessonSlug(viewer);
   const showContinue = Boolean(href && !hideContinue);
+  const isoboxMinBarWidth = getIsoboxMinBarWidth(showContinue, viewer?.name);
+  const starRoom = {
+    sidebar: Boolean(props.sidebar),
+    minBarWidth: isoboxMinBarWidth - ISOBOX_WIDTH,
+  };
   const [handleLoaded, setHandleLoaded] = React.useState(false);
 
   React.useEffect(() => {
@@ -105,7 +113,7 @@ const Navbar: React.FC<Props> = (props) => {
                   target="_blank"
                   rel="noopener noreferrer"
                   sidebar={props.sidebar}
-                  minBarWidth={getIsoboxMinBarWidth(showContinue, viewer?.name)}
+                  minBarWidth={isoboxMinBarWidth}
                   onFocus={handleNavbarFocus}
                   onBlur={handleNavbarBlur}
                 >
@@ -116,6 +124,7 @@ const Navbar: React.FC<Props> = (props) => {
             </Section>
             <Section>
               <StarButton
+                {...starRoom}
                 href={site.sourceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -123,7 +132,7 @@ const Navbar: React.FC<Props> = (props) => {
                 onBlur={handleNavbarBlur}
               >
                 <LogoGithub16 />
-                <StarButtonText>Star on GitHub</StarButtonText>
+                <StarButtonText {...starRoom}>Star on GitHub</StarButtonText>
               </StarButton>
               <AuthSection
                 {...props}

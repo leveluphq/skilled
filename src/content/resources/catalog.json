@@ -2,64 +2,64 @@
   {
     "section": "guides",
     "slug": "debounce-vs-throttle",
-    "title": "Debounce vs. throttle in JavaScript",
-    "description": "Build both functions, compare leading and trailing calls, and test timing behavior with an interactive event timeline.",
+    "title": "Debounce vs. Throttle: Differences, Examples and React",
+    "description": "Debounce runs once after events stop. Throttle runs at a steady rate. See both on the same keypresses, with code, a when-to-use table and React hooks.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "debounce",
       "throttle"
     ],
     "related": [
-      "tools/debounce-throttle",
+      "tools/debounce-throttle-visualizer",
       "guides/javascript-event-loop",
-      "interview-prep/javascript"
+      "guides/javascript-closures"
     ],
     "language": "javascript"
   },
   {
     "section": "guides",
     "slug": "implement-promise-all",
-    "title": "Implement Promise.all in JavaScript",
-    "description": "Write a Promise.all implementation that preserves input order, handles empty iterables, and rejects correctly.",
+    "title": "Promise.all Polyfill: Implement It Step by Step",
+    "description": "A short Promise.all polyfill that behaves like the real one, drawn step by step, with common bugs and versions of allSettled, race and any.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "build-a-javascript-promise"
     ],
     "related": [
+      "guides/javascript-concurrency-limit",
       "guides/javascript-event-loop",
-      "interview-prep/typescript",
-      "guides/debounce-vs-throttle"
+      "guides/javascript-exponential-backoff"
     ],
     "language": "javascript"
   },
   {
     "section": "guides",
     "slug": "javascript-event-loop",
-    "title": "The JavaScript event loop, explained with execution traces",
-    "description": "Trace synchronous code, promise microtasks, timers, and async functions. Work through examples before checking their output.",
+    "title": "JavaScript Event Loop Explained, With Step-by-Step Diagrams",
+    "description": "Step through the call stack, microtasks and tasks, one line at a time. Includes async/await, Node.js, and six interview questions with answers.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "build-a-javascript-promise",
       "javascript-interview-questions"
     ],
     "related": [
+      "tools/javascript-event-loop-visualizer",
+      "tools/javascript-output-questions",
       "guides/implement-promise-all",
-      "guides/debounce-vs-throttle",
-      "interview-prep/javascript",
-      "tools/javascript-output-quiz"
+      "guides/debounce-vs-throttle"
     ],
     "language": "javascript"
   },
   {
     "section": "guides",
     "slug": "bfs-vs-dfs",
-    "title": "BFS vs. DFS: choosing a graph traversal",
-    "description": "Compare queues, stacks, shortest paths, visited sets, and memory costs with worked graph and grid examples.",
+    "title": "BFS vs. DFS: Differences, When to Use Each, and Code",
+    "description": "Compare BFS and DFS in one table, watch both search the same graph, and copy tested code in Python, Java, C++ and JavaScript. Includes when to use each.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "breadth-first-search",
       "depth-first-search",
@@ -67,112 +67,114 @@
       "pilot-a-rocket"
     ],
     "related": [
-      "tools/graph-traversal",
+      "tools/graph-visualizer",
       "topics/graphs",
-      "reference/data-structure-time-complexity"
+      "reference/big-o-cheat-sheet"
     ]
   },
   {
     "section": "guides",
-    "slug": "big-o-time-space-complexity",
-    "title": "Big O time and space complexity with worked examples",
-    "description": "Analyze loops, nested work, recursion, and auxiliary memory. Learn to state assumptions and distinguish worst-case from amortized cost.",
+    "slug": "how-to-calculate-time-complexity",
+    "title": "How to Calculate Time Complexity, With Examples",
+    "description": "Work out the time complexity of loops, nested loops, binary search and recursive functions in four steps, with code in Python, Java, C++ and JavaScript.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "big-o-time-and-space-complexity",
       "logarithms-and-time-complexity"
     ],
     "related": [
-      "tools/big-o",
-      "reference/data-structure-time-complexity",
+      "tools/big-o-calculator",
+      "reference/big-o-cheat-sheet",
       "patterns/two-pointers"
     ]
   },
   {
     "section": "guides",
     "slug": "explain-your-interview-solution",
-    "title": "How to explain a coding interview solution",
-    "description": "A worked Two Sum interview: clarify the contract, develop a baseline, justify a hash map, test edge cases, and explain complexity.",
+    "title": "How to Explain Your Thought Process in a Coding Interview",
+    "description": "What to say at each step of a coding interview, with a full Two Sum script, a hand trace, and what to say when you're stuck.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "target-two-sum"
     ],
     "related": [
-      "study-plans/30-day-coding-interview-plan",
-      "patterns/two-pointers",
-      "interview-prep/python"
+      "guides/coding-interview-edge-cases",
+      "tools/mock-coding-interview",
+      "reference/mock-interview-rubric"
     ]
   },
   {
     "section": "patterns",
     "slug": "sliding-window",
-    "title": "Sliding window: fixed and variable windows",
-    "description": "Derive a window invariant, update state in constant time, and recognize when negative values or a different condition break the approach.",
+    "title": "Sliding Window Algorithm: Templates, Examples and Problems",
+    "description": "Sliding window templates for fixed, longest, shortest and exactly-k problems, with step-by-step drawings, code in four languages and practice problems.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
+      "best-time-to-buy-and-sell-stock",
       "strings",
       "arrays"
     ],
     "related": [
+      "guides/longest-substring-without-repeating-characters",
       "patterns/two-pointers",
-      "topics/arrays",
-      "guides/big-o-time-space-complexity",
       "patterns/prefix-sums",
-      "tools/pattern-quiz",
-      "guides/go-unicode-sliding-window"
+      "patterns/monotonic-stack",
+      "topics/arrays",
+      "tools/leetcode-patterns-quiz"
     ]
   },
   {
     "section": "patterns",
     "slug": "two-pointers",
-    "title": "Two pointers: sorted pairs, partitions, and in-place work",
-    "description": "Understand why moving a pointer is safe. Work through sorted Two Sum, palindrome checks, and duplicate removal.",
+    "title": "Two Pointers Technique: Patterns, Code and Problems",
+    "description": "The four kinds of two pointers, how to tell which one a problem needs, why each move is safe, and code for Two Sum II, 3Sum, Move Zeroes and more.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
-      "target-two-sum",
-      "reverse-a-linked-list",
-      "strings"
+      "mirror-delete",
+      "combine-blockchains",
+      "target-two-sum"
     ],
     "related": [
       "patterns/sliding-window",
-      "topics/arrays",
-      "guides/explain-your-interview-solution",
       "patterns/binary-search",
-      "tools/pattern-quiz"
+      "tools/linked-list-visualizer",
+      "topics/arrays",
+      "tools/leetcode-patterns-quiz"
     ]
   },
   {
     "section": "patterns",
     "slug": "dynamic-programming",
-    "title": "Dynamic programming: states, transitions, and evaluation order",
-    "description": "Build a recurrence from choices, define a complete state, and compare memoization with tabulation through a worked non-adjacent-sum problem.",
+    "title": "Dynamic Programming Patterns for LeetCode, With Code",
+    "description": "Ten dynamic programming patterns: the clue that gives each one away, a solution in Python, Java, C++ and JavaScript, and LeetCode problems to practice.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
-      "memoization",
+      "dynamic-programming",
       "bottom-up-vs-top-down",
       "steal-packages",
-      "dynamic-programming"
+      "vending-machine",
+      "three-moves"
     ],
     "related": [
+      "tools/dynamic-programming-visualizer",
       "topics/dynamic-programming",
-      "topics/recursion",
-      "guides/big-o-time-space-complexity",
       "patterns/backtracking",
-      "tools/pattern-quiz"
+      "patterns/greedy-algorithms",
+      "guides/how-to-calculate-time-complexity"
     ]
   },
   {
     "section": "interview-prep",
     "slug": "javascript",
-    "title": "JavaScript coding interview preparation",
-    "description": "Practice the data structures, language behavior, asynchronous utilities, and testing habits that support clear JavaScript interview solutions.",
+    "title": "JavaScript Coding Interview Cheat Sheet (With a Heap)",
+    "description": "Map, Set, sorting, queues and binary search in tested JavaScript snippets, plus a heap you can write from memory and the mistakes that cost people time.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "javascript-interview-questions",
       "target-two-sum",
@@ -184,17 +186,17 @@
       "guides/javascript-event-loop",
       "study-plans/30-day-coding-interview-plan",
       "guides/javascript-queue",
-      "tools/javascript-output-quiz"
+      "tools/javascript-output-questions"
     ],
     "language": "javascript"
   },
   {
     "section": "interview-prep",
     "slug": "typescript",
-    "title": "TypeScript coding interview preparation",
-    "description": "Use precise types for maps, trees, unions, and asynchronous functions while keeping your interview implementation readable and testable.",
+    "title": "TypeScript Coding Interview Cheat Sheet and Questions",
+    "description": "Typed maps, sets, trees and a heap in snippets that compile in strict mode, six TypeScript coding questions with answers, and problems to practice.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "target-two-sum",
       "implement-a-binary-search-tree",
@@ -203,18 +205,18 @@
     "related": [
       "interview-prep/javascript",
       "guides/implement-promise-all",
-      "reference/data-structure-time-complexity",
-      "guides/typescript-collections"
+      "reference/big-o-cheat-sheet",
+      "guides/typescript-map-vs-record"
     ],
     "language": "typescript"
   },
   {
     "section": "interview-prep",
     "slug": "python",
-    "title": "Python coding interview preparation",
-    "description": "Choose lists, dictionaries, sets, deque, and heaps deliberately. Practice readable Python solutions with clear time and memory analysis.",
+    "title": "Python Coding Interview Cheat Sheet and Questions",
+    "description": "Dicts, sets, deque, heapq, sorting and bisect for a Python coding interview, in short tested snippets, with common mistakes and questions to practice.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "target-two-sum",
       "count-islands",
@@ -225,18 +227,17 @@
       "guides/bfs-vs-dfs",
       "patterns/dynamic-programming",
       "study-plans/30-day-coding-interview-plan",
-      "reference/python-collections",
-      "guides/count-islands-python"
+      "reference/python-collections"
     ],
     "language": "python"
   },
   {
     "section": "study-plans",
     "slug": "7-day-coding-interview-review",
-    "title": "A seven-day coding interview review plan",
-    "description": "A focused review for developers who already know the basics: daily objectives, selected exercises, timed rehearsals, and a final preparation checklist.",
+    "title": "7-Day Coding Interview Study Plan",
+    "description": "Have a coding interview in a week? 12 problems over 7 days, about 75 minutes a weekday, with the reason for each one and what to skip if time is short.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "target-two-sum",
       "valid-brackets",
@@ -246,18 +247,18 @@
     "related": [
       "study-plans/30-day-coding-interview-plan",
       "guides/explain-your-interview-solution",
-      "tools/graph-traversal",
-      "tools/study-plan-builder",
-      "tools/pattern-quiz"
+      "tools/mock-coding-interview",
+      "reference/coding-interview-cheat-sheet",
+      "tools/coding-interview-study-plan-generator"
     ]
   },
   {
     "section": "study-plans",
     "slug": "30-day-coding-interview-plan",
-    "title": "A 30-day coding interview study plan",
-    "description": "A day-by-day sequence through data structures, algorithms, language practice, review sessions, and mock interviews using the existing course.",
+    "title": "30-Day Coding Interview Study Plan, Day by Day",
+    "description": "A 30-day coding interview plan with 33 exact problems, 45 to 60 minutes a weekday and Sundays off. See what to do each day, why, and how to catch up.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "arrays",
       "hash-tables",
@@ -266,20 +267,20 @@
       "dynamic-programming"
     ],
     "related": [
-      "interview-prep/javascript",
-      "interview-prep/python",
-      "guides/explain-your-interview-solution",
-      "tools/study-plan-builder",
-      "tools/pattern-quiz"
+      "study-plans/7-day-coding-interview-review",
+      "study-plans/90-day-coding-interview-plan",
+      "tools/coding-interview-study-plan-generator",
+      "tools/leetcode-flashcards",
+      "guides/explain-your-interview-solution"
     ]
   },
   {
     "section": "reference",
-    "slug": "data-structure-time-complexity",
-    "title": "Data structure time complexity reference",
-    "description": "Compare arrays, hash maps, linked lists, stacks, queues, trees, and heaps with worst-case, expected, and amortized costs explained.",
+    "slug": "big-o-cheat-sheet",
+    "title": "Big O Cheat Sheet: Data Structures and Sorting Algorithms",
+    "description": "Average and worst case time and space for every common data structure, sort and graph algorithm, with a Big O chart. Free to print or save as a PDF.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "arrays",
       "hash-tables",
@@ -289,90 +290,102 @@
       "binary-search-trees"
     ],
     "related": [
-      "tools/big-o",
-      "guides/big-o-time-space-complexity",
+      "tools/big-o-calculator",
+      "guides/how-to-calculate-time-complexity",
       "guides/bfs-vs-dfs"
     ]
   },
   {
     "section": "tools",
-    "slug": "debounce-throttle",
-    "title": "Debounce and throttle visualizer",
-    "description": "Send events and compare immediate, debounced, and throttled callbacks. Adjust the wait and leading/trailing options and inspect exact timelines.",
+    "slug": "debounce-throttle-visualizer",
+    "title": "Debounce vs. Throttle Visualizer: Live Demo",
+    "description": "Type, move or press, and see when a debounced and a throttled function run on the same timeline. Change the wait and the leading and trailing calls.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "debounce",
       "throttle"
     ],
     "related": [
       "guides/debounce-vs-throttle",
-      "guides/javascript-event-loop",
-      "interview-prep/javascript"
+      "tools/javascript-event-loop-visualizer",
+      "guides/autocomplete-system-design",
+      "guides/javascript-closures"
     ],
     "language": "javascript"
   },
   {
     "section": "tools",
-    "slug": "big-o",
-    "title": "Big O complexity explorer",
-    "description": "Compare growth functions across input sizes with a logarithmic chart, exact operation estimates where representable, and worked algorithm examples.",
+    "slug": "big-o-calculator",
+    "title": "Big O Calculator and Graph: Find Your Code's Complexity",
+    "description": "Paste a JavaScript function to measure its time complexity and see it on a graph. For Python, Java and C++, look up common code and its Big O.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
-      "big-o-time-and-space-complexity",
-      "logarithms-and-time-complexity"
+      "logarithms-and-time-complexity",
+      "sorting",
+      "searching-and-binary-search",
+      "target-two-sum",
+      "recursion"
     ],
     "related": [
-      "guides/big-o-time-space-complexity",
-      "reference/data-structure-time-complexity",
-      "patterns/sliding-window"
+      "tools/big-o-practice-problems",
+      "guides/how-to-calculate-time-complexity",
+      "reference/big-o-cheat-sheet",
+      "tools/recursion-visualizer",
+      "topics/essential-concepts"
     ]
   },
   {
     "section": "tools",
-    "slug": "graph-traversal",
-    "title": "BFS and DFS graph traversal visualizer",
-    "description": "Edit an adjacency list and step through breadth-first or depth-first traversal. Inspect the frontier, visited nodes, parents, and reachable paths.",
+    "slug": "graph-visualizer",
+    "title": "Graph Visualizer: BFS, DFS, Dijkstra and Topological Sort",
+    "description": "Paste an edge list, drag the nodes where you want them, and watch BFS, DFS, Dijkstra, topological sort and more run one step at a time.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "breadth-first-search",
       "depth-first-search",
+      "implement-a-graph",
       "pilot-a-rocket",
       "count-islands"
     ],
     "related": [
+      "tools/pathfinding-visualizer",
       "guides/bfs-vs-dfs",
       "topics/graphs",
-      "tools/tree-traversal"
+      "patterns/union-find",
+      "tools/binary-tree-visualizer"
     ]
   },
   {
     "section": "tools",
-    "slug": "tree-traversal",
-    "title": "Binary tree traversal visualizer",
-    "description": "Build a binary tree from level-order values and step through preorder, inorder, postorder, and breadth-first traversal.",
+    "slug": "binary-tree-visualizer",
+    "title": "Binary Tree Visualizer From an Array, With Traversals",
+    "description": "Paste a LeetCode array to draw your binary tree. Then watch an inorder, preorder, postorder or level order traversal, step by step with the code.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "tree-traversal-in-order-pre-order-post-order",
-      "binary-search-trees",
-      "binary-tree-max-depth"
+      "binary-tree-max-depth",
+      "binary-search-tree-validate",
+      "closest-common-ancestor-in-binary-tree"
     ],
     "related": [
+      "tools/binary-search-tree-visualizer",
+      "tools/heap-visualizer",
+      "tools/graph-visualizer",
       "topics/trees",
-      "tools/graph-traversal",
       "guides/bfs-vs-dfs"
     ]
   },
   {
     "section": "topics",
     "slug": "arrays",
-    "title": "Arrays and matrix interview practice",
-    "description": "Learn array invariants, in-place work, prefix/suffix products, and matrix traversal through a curated sequence of lessons and exercises.",
+    "title": "Array Interview Questions, With Solutions in 10 Languages",
+    "description": "19 array and matrix questions in the order to do them, with LeetCode numbers, the technique behind each, and solutions in Python, Java, C++ and more.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "arrays",
       "implement-an-array",
@@ -384,31 +397,35 @@
     "related": [
       "patterns/two-pointers",
       "patterns/sliding-window",
-      "patterns/prefix-sums"
+      "patterns/prefix-sums",
+      "tools/sliding-window-visualizer",
+      "topics/hashtables"
     ]
   },
   {
     "section": "topics",
     "slug": "essential-concepts",
-    "title": "Big O and algorithm analysis",
-    "description": "Practice reasoning about input size, loops, recursion, and auxiliary memory before comparing the efficiency of interview solutions.",
+    "title": "Time Complexity Interview Questions With Answers",
+    "description": "18 code snippets with their Big O and the reason, from simple loops to recursion, plus how to explain time and space complexity out loud.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "big-o-time-and-space-complexity"
     ],
     "related": [
-      "tools/big-o",
-      "guides/big-o-time-space-complexity"
+      "guides/how-to-calculate-time-complexity",
+      "reference/big-o-cheat-sheet",
+      "tools/big-o-practice-problems",
+      "tools/big-o-calculator"
     ]
   },
   {
     "section": "topics",
     "slug": "hashtables",
-    "title": "Hash tables and frequency counting",
-    "description": "Use hash maps and sets to count frequencies, track previously seen values, and trade additional memory for faster lookups.",
+    "title": "Hash Table and Hash Map Interview Questions",
+    "description": "16 hash map problems with LeetCode numbers and the idea behind each, plus clear answers on collisions, load factor, O(1) lookups and HashMap vs. Hashtable.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "hash-tables",
       "implement-a-hash-table",
@@ -416,55 +433,60 @@
       "target-two-sum"
     ],
     "related": [
-      "reference/data-structure-time-complexity",
-      "study-plans/30-day-coding-interview-plan",
+      "tools/hash-table-visualizer",
+      "patterns/prefix-sums",
       "reference/python-collections",
-      "guides/typescript-collections"
+      "guides/typescript-map-vs-record",
+      "guides/longest-substring-without-repeating-characters"
     ]
   },
   {
     "section": "topics",
     "slug": "strings",
-    "title": "Strings and text interview problems",
-    "description": "Practice text traversal, character counts, palindromes, and anagrams while making the character model and input constraints explicit.",
+    "title": "String Interview Questions: Palindromes, Anagrams and More",
+    "description": "19 string questions with LeetCode numbers and the technique for each, a worked palindrome solution, and answers on immutability and StringBuilder.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "strings",
       "palindromes-permutataions-anagrams",
       "group-permutations-of-palindromes"
     ],
     "related": [
-      "reference/data-structure-time-complexity",
-      "study-plans/30-day-coding-interview-plan",
-      "patterns/tries"
+      "guides/longest-substring-without-repeating-characters",
+      "patterns/sliding-window",
+      "patterns/tries",
+      "patterns/backtracking",
+      "topics/hashtables"
     ]
   },
   {
     "section": "topics",
     "slug": "recursion",
-    "title": "Recursion and recursive problem solving",
-    "description": "Define base cases, trace recursive calls, and understand return values and shared state through progressively harder exercises.",
+    "title": "Recursion Interview Questions, From Easy to Hard",
+    "description": "16 recursion problems with LeetCode numbers, how to write a recursive function in three steps, and answers on stack overflow, tail recursion and Big O.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "recursion",
       "sum-digits",
       "generate-all-permutations"
     ],
     "related": [
-      "reference/data-structure-time-complexity",
-      "study-plans/30-day-coding-interview-plan",
-      "patterns/backtracking"
+      "tools/recursion-visualizer",
+      "patterns/backtracking",
+      "topics/dynamic-programming",
+      "topics/trees",
+      "guides/how-to-calculate-time-complexity"
     ]
   },
   {
     "section": "topics",
     "slug": "searching-and-sorting",
-    "title": "Searching and sorting interview practice",
-    "description": "Learn binary-search invariants, sorted-input reasoning, and sorting tradeoffs with targeted interview problems.",
+    "title": "Binary Search and Sorting Interview Questions",
+    "description": "25 binary search and sorting questions with LeetCode numbers, how to spot each kind, a worked example, and a table comparing the main sorts.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "logarithms-and-time-complexity",
       "searching-and-binary-search",
@@ -476,19 +498,21 @@
       "first-bad-version"
     ],
     "related": [
-      "reference/data-structure-time-complexity",
-      "study-plans/30-day-coding-interview-plan",
       "patterns/binary-search",
-      "patterns/greedy-algorithms"
+      "tools/binary-search-visualizer",
+      "tools/sorting-visualizer",
+      "patterns/greedy-algorithms",
+      "patterns/heaps-and-priority-queues",
+      "guides/cpp-lower-bound-upper-bound"
     ]
   },
   {
     "section": "topics",
     "slug": "linked-lists",
-    "title": "Linked lists and pointer techniques",
-    "description": "Trace pointer updates, preserve reachability, and practice reversing lists and joining chains without losing nodes.",
+    "title": "Linked List Interview Questions and How to Solve Them",
+    "description": "18 linked list questions with LeetCode numbers, the three moves that solve most of them, drawings of each step, and code in four languages.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "linked-lists",
       "pointers",
@@ -498,17 +522,19 @@
       "mirror-delete"
     ],
     "related": [
-      "reference/data-structure-time-complexity",
-      "study-plans/30-day-coding-interview-plan"
+      "tools/linked-list-visualizer",
+      "patterns/two-pointers",
+      "topics/stacks-and-queues",
+      "reference/big-o-cheat-sheet"
     ]
   },
   {
     "section": "topics",
     "slug": "stacks-and-queues",
-    "title": "Stacks and queues for coding interviews",
-    "description": "Choose last-in-first-out or first-in-first-out processing for bracket matching, traversal, and state tracking.",
+    "title": "Stack and Queue Interview Questions, With Solutions",
+    "description": "20 stack and queue questions with LeetCode numbers, what waits on the stack in each, how to tell which one you need, and a queue built from two stacks.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "queues",
       "stacks",
@@ -518,20 +544,20 @@
       "valid-brackets"
     ],
     "related": [
-      "reference/data-structure-time-complexity",
-      "study-plans/30-day-coding-interview-plan",
+      "tools/stack-and-queue-visualizer",
       "patterns/monotonic-stack",
       "guides/javascript-queue",
-      "reference/python-collections"
+      "patterns/heaps-and-priority-queues",
+      "topics/graphs"
     ]
   },
   {
     "section": "topics",
     "slug": "trees",
-    "title": "Trees and binary search trees",
-    "description": "Practice recursive contracts, traversal order, binary-search-tree bounds, and ancestor relationships with a structured learning path.",
+    "title": "Binary Tree Interview Questions, With Solutions",
+    "description": "21 binary tree and BST questions with LeetCode numbers, in the order to do them, and the two patterns behind most of them, drawn and coded.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "trees",
       "tree-traversal-in-order-pre-order-post-order",
@@ -542,7 +568,8 @@
       "closest-common-ancestor-in-binary-tree"
     ],
     "related": [
-      "tools/tree-traversal",
+      "tools/binary-tree-visualizer",
+      "tools/binary-search-tree-visualizer",
       "guides/bfs-vs-dfs",
       "patterns/heaps-and-priority-queues",
       "patterns/tries"
@@ -551,10 +578,10 @@
   {
     "section": "topics",
     "slug": "graphs",
-    "title": "Graphs, traversal, and shortest paths",
-    "description": "Represent relationships, track visited nodes, choose BFS or DFS, and solve graph and grid interview problems.",
+    "title": "Graph Interview Questions: LeetCode List by Technique",
+    "description": "21 graph questions with LeetCode numbers, the technique for each, the order to do them in, and Course Schedule solved step by step in four languages.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "graphs",
       "depth-first-search",
@@ -566,21 +593,20 @@
     ],
     "related": [
       "guides/bfs-vs-dfs",
-      "tools/graph-traversal",
-      "interview-prep/python",
-      "guides/count-islands-python",
+      "tools/graph-visualizer",
+      "tools/pathfinding-visualizer",
+      "patterns/union-find",
       "guides/javascript-queue",
-      "guides/rust-graph-traversal",
-      "patterns/union-find"
+      "guides/rust-graph-traversal"
     ]
   },
   {
     "section": "topics",
     "slug": "dynamic-programming",
-    "title": "Dynamic programming interview practice",
-    "description": "Connect subproblems, memoization, tabulation, and state design with worked interview exercises.",
+    "title": "Dynamic Programming Interview Questions, Easy to Hard",
+    "description": "19 dynamic programming questions with LeetCode numbers, what to store and how to fill it in for each, and Longest Common Subsequence drawn step by step.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "subproblems-and-overlapping-subproblems",
       "memoization",
@@ -592,17 +618,19 @@
     ],
     "related": [
       "patterns/dynamic-programming",
+      "tools/dynamic-programming-visualizer",
       "topics/recursion",
-      "patterns/greedy-algorithms"
+      "patterns/greedy-algorithms",
+      "patterns/backtracking"
     ]
   },
   {
     "section": "topics",
     "slug": "javascript",
-    "title": "JavaScript interview utilities and concepts",
-    "description": "Practice promises, closures, array methods, event emitters, debounce, and throttle with guides and coding lessons.",
+    "title": "JavaScript Coding Interview Questions, With Solutions",
+    "description": "21 JavaScript functions to build in interviews, from debounce to Promise.all and deep equal, with LeetCode numbers and tested solutions.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "why-does-javascript-get-its-own-topic",
       "javascript-interview-questions",
@@ -614,37 +642,40 @@
       "throttle"
     ],
     "related": [
-      "interview-prep/javascript",
+      "guides/javascript-closures",
+      "guides/implement-promise-all",
       "guides/debounce-vs-throttle",
-      "tools/debounce-throttle",
-      "tools/javascript-output-quiz"
+      "guides/javascript-event-loop",
+      "tools/javascript-output-questions",
+      "interview-prep/javascript"
     ],
     "language": "javascript"
   },
   {
     "section": "patterns",
     "slug": "prefix-sums",
-    "title": "Prefix sums: range queries and signed subarray counts",
-    "description": "Build prefix arrays and frequency maps, count target-sum subarrays with negative values, and test boundary and numeric assumptions.",
+    "title": "Prefix Sum: Algorithm, Code and LeetCode Patterns",
+    "description": "How prefix sums work, step by step, with code for range sums, Subarray Sum Equals K, difference arrays and 2D sums, plus practice problems.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "product-array",
-      "target-two-sum"
+      "hash-tables"
     ],
     "related": [
       "patterns/sliding-window",
       "topics/arrays",
-      "tools/pattern-quiz"
+      "topics/hashtables",
+      "tools/leetcode-patterns-quiz"
     ]
   },
   {
     "section": "patterns",
     "slug": "binary-search",
-    "title": "Binary search: lower bounds, upper bounds, and first true",
-    "description": "Use a half-open boundary invariant to handle duplicates, missing answers, monotone predicates, and binary-search edge cases.",
+    "title": "Binary Search Template: First True, Lower and Upper Bound",
+    "description": "One binary search template for lower bound, upper bound, first and last position, and searching for an answer, with the off-by-one bugs to avoid.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "searching-and-binary-search",
       "first-bad-version",
@@ -653,117 +684,128 @@
     "related": [
       "topics/searching-and-sorting",
       "patterns/two-pointers",
-      "tools/pattern-quiz",
-      "guides/cpp-search-boundaries"
+      "tools/leetcode-patterns-quiz",
+      "guides/cpp-lower-bound-upper-bound"
     ]
   },
   {
     "section": "patterns",
     "slug": "backtracking",
-    "title": "Backtracking: subsets, permutations, and pruning",
-    "description": "Model a decision tree, restore shared state, copy independent results, and justify pruning with worked subset and permutation code.",
+    "title": "Backtracking Algorithm: Template, Examples and Complexity",
+    "description": "The backtracking template, drawn step by step, with code for subsets, permutations, combination sum, N-Queens and word search, and the time each takes.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "recursion",
-      "generate-all-permutations"
+      "generate-all-permutations",
+      "robot-maze"
     ],
     "related": [
-      "topics/recursion",
       "patterns/dynamic-programming",
-      "tools/pattern-quiz",
-      "patterns/tries"
+      "tools/recursion-visualizer",
+      "topics/recursion",
+      "patterns/tries",
+      "tools/leetcode-patterns-quiz"
     ]
   },
   {
     "section": "patterns",
     "slug": "monotonic-stack",
-    "title": "Monotonic stacks: next greater values and stock spans",
-    "description": "Trace unresolved indexes, choose strict or non-strict comparisons, and prove linear total work with tested next-greater and span implementations.",
+    "title": "Monotonic Stack: Template, Next Greater Element, Problems",
+    "description": "A monotonic stack template you can remember, drawn step by step for Daily Temperatures and Largest Rectangle in Histogram, with practice problems.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "stacks",
-      "implement-a-stack",
-      "max-min-stack"
+      "max-min-stack",
+      "valid-brackets"
     ],
     "related": [
-      "topics/stacks-and-queues",
       "patterns/sliding-window",
-      "tools/pattern-quiz"
+      "patterns/heaps-and-priority-queues",
+      "topics/stacks-and-queues",
+      "tools/leetcode-patterns-quiz"
     ]
   },
   {
     "section": "patterns",
     "slug": "heaps-and-priority-queues",
-    "title": "Heaps and priority queues: keep the K largest stream values",
-    "description": "Implement a numeric min-heap, choose the right top-K orientation, and separate heap order, sorted output, and update costs.",
+    "title": "Heap Data Structure and Priority Queues, With Code",
+    "description": "How a heap works, drawn step by step, with code in four languages, why heapify is O(n), priority queue vs. heap, and templates for top K and medians.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "trees",
-      "binary-search-trees"
+      "binary-search-trees",
+      "combine-blockchains",
+      "interview-scheduler"
     ],
     "related": [
+      "guides/java-priority-queue",
+      "reference/python-collections",
       "topics/trees",
-      "patterns/binary-search",
-      "tools/pattern-quiz",
-      "guides/java-priority-queue"
+      "reference/big-o-cheat-sheet",
+      "tools/leetcode-patterns-quiz"
     ]
   },
   {
     "section": "tools",
-    "slug": "study-plan-builder",
-    "title": "Coding interview study-plan builder",
-    "description": "Build a time-budgeted learning schedule with course links, rotating review, local completion marks, and a downloadable Markdown checklist.",
+    "slug": "coding-interview-study-plan-generator",
+    "title": "Coding Interview Study Plan Generator with LeetCode Problems",
+    "description": "Pick your interview date and hours a week. Get a day-by-day plan with LeetCode problems, review days and mock interviews to print or add to a calendar.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "big-o-time-and-space-complexity",
-      "target-two-sum"
+      "target-two-sum",
+      "count-islands",
+      "steal-packages"
     ],
     "related": [
       "study-plans/7-day-coding-interview-review",
       "study-plans/30-day-coding-interview-plan",
-      "tools/pattern-quiz"
+      "study-plans/90-day-coding-interview-plan",
+      "tools/mock-coding-interview",
+      "tools/leetcode-patterns-quiz"
     ]
   },
   {
     "section": "tools",
-    "slug": "pattern-quiz",
-    "title": "Coding interview pattern quiz with answer explanations",
-    "description": "Practice choosing algorithms from constraints in 12 questions, compare alternatives, retry missed prompts, and study worked pattern guides.",
+    "slug": "leetcode-patterns-quiz",
+    "title": "LeetCode Patterns Quiz: Pick the Pattern for 42 Problems",
+    "description": "Read a short problem and pick the pattern that solves it. See which words give it away, why the others don't fit, and which LeetCode problem it is.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
-      "first-bad-version",
-      "breadth-first-search",
-      "generate-all-permutations"
+      "target-two-sum",
+      "count-islands",
+      "interview-scheduler",
+      "valid-brackets"
     ],
     "related": [
-      "patterns/prefix-sums",
-      "patterns/binary-search",
-      "tools/study-plan-builder",
-      "patterns/greedy-algorithms",
-      "patterns/union-find",
-      "patterns/tries"
+      "patterns/two-pointers",
+      "patterns/sliding-window",
+      "patterns/dynamic-programming",
+      "tools/leetcode-flashcards",
+      "tools/big-o-practice-problems",
+      "tools/find-the-bug"
     ]
   },
   {
     "section": "interview-prep",
     "slug": "java",
-    "title": "Java coding interview preparation: collections, numbers, and traversal",
-    "description": "Prepare with HashMap, ArrayDeque, safe comparators, UTF-16 text, and tested Java implementations of Two Sum and graph traversal.",
+    "title": "Java Coding Interview Cheat Sheet and Questions",
+    "description": "HashMap, ArrayDeque, PriorityQueue, comparators and binary search in short tested Java snippets, with the mistakes to avoid and questions to practice.",
     "language": "java",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "target-two-sum",
       "valid-brackets",
       "breadth-first-search"
     ],
     "related": [
-      "reference/data-structure-time-complexity",
+      "reference/big-o-cheat-sheet",
       "patterns/heaps-and-priority-queues",
       "guides/explain-your-interview-solution",
       "guides/java-priority-queue"
@@ -772,11 +814,11 @@
   {
     "section": "interview-prep",
     "slug": "cpp",
-    "title": "C++ coding interview preparation: STL, ownership, and boundaries",
-    "description": "Use vectors, hash maps, queues, and priority queues while handling iterator invalidation, integer overflow, and safe index boundaries.",
+    "title": "C++ Coding Interview Cheat Sheet and Questions",
+    "description": "The STL calls you need in a coding interview: vector, unordered_map, priority_queue, sort and lower_bound, with tested snippets, traps and questions.",
     "language": "cpp",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "target-two-sum",
       "first-bad-version",
@@ -785,18 +827,18 @@
     "related": [
       "patterns/binary-search",
       "patterns/heaps-and-priority-queues",
-      "reference/data-structure-time-complexity",
-      "guides/cpp-search-boundaries"
+      "reference/big-o-cheat-sheet",
+      "guides/cpp-lower-bound-upper-bound"
     ]
   },
   {
     "section": "interview-prep",
     "slug": "go",
-    "title": "Go coding interview preparation: slices, maps, and text",
-    "description": "Practice Go slice ownership, map presence checks, byte and rune boundaries, and queue-based graph traversal with worked code.",
+    "title": "Go (Golang) Coding Interview Cheat Sheet and Questions",
+    "description": "Slices, maps, runes, container/heap and sort.Slice in short tested Go snippets, the append trap drawn step by step, and coding questions to practice.",
     "language": "go",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "target-two-sum",
       "breadth-first-search",
@@ -805,18 +847,18 @@
     "related": [
       "topics/graphs",
       "patterns/backtracking",
-      "reference/data-structure-time-complexity",
-      "guides/go-unicode-sliding-window"
+      "reference/big-o-cheat-sheet",
+      "guides/longest-substring-without-repeating-characters"
     ]
   },
   {
     "section": "interview-prep",
     "slug": "rust",
-    "title": "Rust coding interview preparation: borrowing and collections",
-    "description": "Write interview algorithms with borrowed slices, explicit Option results, HashMap entries, VecDeque, and min-heap priority through Reverse.",
+    "title": "Rust Coding Interview Cheat Sheet and Questions",
+    "description": "HashMap, VecDeque, BinaryHeap, sorting and list nodes in Rust snippets that compile, the borrow checker errors you'll meet, and questions to practice.",
     "language": "rust",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "target-two-sum",
       "breadth-first-search",
@@ -832,95 +874,74 @@
   {
     "section": "reference",
     "slug": "python-collections",
-    "title": "Python collections for interviews: dict, Counter, deque, and heapq",
-    "description": "Choose Python collections by operation, write counts and adjacency lists, and test queue, heap, missing-key, and copying behavior.",
+    "title": "Python Collections Cheat Sheet: Counter, deque and heapq",
+    "description": "Counter, defaultdict, deque and heapq in one place: every call you need, what it returns and what it costs, with tested examples and common mistakes.",
     "language": "python",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "target-two-sum",
-      "breadth-first-search",
-      "valid-brackets"
+      "group-permutations-of-palindromes",
+      "breadth-first-search"
     ],
     "related": [
       "interview-prep/python",
-      "guides/count-islands-python",
-      "reference/data-structure-time-complexity"
+      "patterns/heaps-and-priority-queues",
+      "reference/big-o-cheat-sheet"
     ]
   },
   {
     "section": "guides",
     "slug": "javascript-queue",
-    "title": "Implement a JavaScript queue for BFS without repeated shift calls",
-    "description": "Build a FIFO queue with bounded compaction, distinguish empty results from undefined values, and use it in a cyclic graph traversal.",
+    "title": "JavaScript Queue Implementation, and Why shift() Is Slow",
+    "description": "Copy a fast JavaScript queue class, see why shift() slows down on long arrays with measured times, and compare it with a linked list.",
     "language": "javascript",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "implement-a-queue",
       "breadth-first-search"
     ],
     "related": [
-      "interview-prep/javascript",
+      "tools/stack-and-queue-visualizer",
       "guides/bfs-vs-dfs",
-      "tools/graph-traversal"
+      "guides/javascript-concurrency-limit"
     ]
   },
   {
     "section": "guides",
-    "slug": "typescript-collections",
-    "title": "TypeScript collections: missing values, keys, and readonly contracts",
-    "description": "Model lookup presence explicitly, handle unchecked indexes, preserve zero and undefined, and write a typed frequency counter and graph BFS.",
+    "slug": "typescript-map-vs-record",
+    "title": "TypeScript Map vs. Record vs. Set: Which One to Use",
+    "description": "Choose between Map, Record and Set in TypeScript with one table and short examples. Covers missing keys, converting to arrays and JSON, and common traps.",
     "language": "typescript",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "target-two-sum",
-      "breadth-first-search",
-      "array-methods"
+      "valid-sudoku-board",
+      "hash-tables"
     ],
     "related": [
       "interview-prep/typescript",
       "guides/javascript-queue",
-      "reference/data-structure-time-complexity"
-    ]
-  },
-  {
-    "section": "guides",
-    "slug": "count-islands-python",
-    "title": "Count islands in Python with iterative flood fill",
-    "description": "Solve a four-neighbor binary-grid problem with an explicit stack, visited-set and in-place variants, complexity analysis, and boundary tests.",
-    "language": "python",
-    "published": "2026-10-22",
-    "updated": "2026-10-22",
-    "lessons": [
-      "count-islands",
-      "depth-first-search",
-      "breadth-first-search"
-    ],
-    "related": [
-      "interview-prep/python",
-      "reference/python-collections",
-      "guides/bfs-vs-dfs",
-      "tools/graph-traversal",
-      "patterns/union-find"
+      "reference/big-o-cheat-sheet"
     ]
   },
   {
     "section": "interview-prep",
     "slug": "csharp",
-    "title": "C# coding interview preparation: collections, tuples, and traversal",
-    "description": "Practice C# dictionary presence, nullable tuple results, widened arithmetic, queue traversal, priority ordering, and UTF-16 text contracts.",
+    "title": "C# Coding Interview Cheat Sheet and Questions",
+    "description": "Dictionary, HashSet, PriorityQueue, Array.Sort and LINQ calls for a C# coding interview, with results in comments, common mistakes and practice questions.",
     "language": "csharp",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "target-two-sum",
       "valid-brackets",
       "breadth-first-search"
     ],
     "related": [
-      "reference/data-structure-time-complexity",
+      "reference/big-o-cheat-sheet",
       "patterns/heaps-and-priority-queues",
       "guides/explain-your-interview-solution"
     ]
@@ -928,11 +949,11 @@
   {
     "section": "interview-prep",
     "slug": "kotlin",
-    "title": "Kotlin coding interview preparation: arrays, nullability, and JVM collections",
-    "description": "Use primitive arrays, nullable results, map presence, JVM queues, safe comparisons, and explicit collection-sharing assumptions in Kotlin.",
+    "title": "Kotlin Coding Interview Cheat Sheet and Questions",
+    "description": "Arrays, maps, ArrayDeque, PriorityQueue and compareBy for a Kotlin coding interview, with results in comments, common mistakes and practice questions.",
     "language": "kotlin",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "target-two-sum",
       "breadth-first-search",
@@ -941,17 +962,17 @@
     "related": [
       "patterns/backtracking",
       "patterns/binary-search",
-      "reference/data-structure-time-complexity"
+      "reference/big-o-cheat-sheet"
     ]
   },
   {
     "section": "interview-prep",
     "slug": "swift",
-    "title": "Swift coding interview preparation: value semantics, optionals, and text",
-    "description": "Prepare Swift algorithms with optional results, checked arithmetic, collection value semantics, FIFO traversal, and Unicode-aware text choices.",
+    "title": "Swift Coding Interview Cheat Sheet and Questions",
+    "description": "Dictionaries, sets, strings, sorting and binary search in tested Swift snippets, plus a heap to write yourself, common mistakes and practice questions.",
     "language": "swift",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "target-two-sum",
       "breadth-first-search",
@@ -966,33 +987,33 @@
   {
     "section": "guides",
     "slug": "java-priority-queue",
-    "title": "Java PriorityQueue: top-K values, comparators, and stable ties",
-    "description": "Retain top-K stream values, process jobs with explicit tie order, and test Java heap ranking separately from iteration and sorted output.",
+    "title": "Java PriorityQueue Comparator: Max Heap, Custom Objects",
+    "description": "Order a Java PriorityQueue your way: max heap, reverse order, custom objects, lambdas and ties. Short, tested examples and a comparator cheat sheet.",
     "language": "java",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
-      "trees",
-      "target-two-sum"
+      "interview-scheduler",
+      "trees"
     ],
     "related": [
       "interview-prep/java",
       "patterns/heaps-and-priority-queues",
-      "tools/pattern-quiz"
+      "tools/leetcode-patterns-quiz"
     ]
   },
   {
     "section": "guides",
-    "slug": "cpp-search-boundaries",
-    "title": "C++ lower_bound and upper_bound: counts, neighbors, and record ranges",
-    "description": "Use C++ search boundaries for duplicate counts, strict predecessors and successors, and custom record keys without invalid iterator operations.",
+    "slug": "cpp-lower-bound-upper-bound",
+    "title": "C++ lower_bound vs. upper_bound: Comparators, Set and Map",
+    "description": "See what lower_bound and upper_bound return in C++, how to write the custom comparator, and how to use them on a vector, set or map without mistakes.",
     "language": "cpp",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
-      "searching-and-binary-search",
       "first-bad-version",
-      "interview-scheduler"
+      "searching-and-binary-search",
+      "shifted-search"
     ],
     "related": [
       "interview-prep/cpp",
@@ -1002,296 +1023,314 @@
   },
   {
     "section": "guides",
-    "slug": "go-unicode-sliding-window",
-    "title": "Longest unique substring in Go: bytes, runes, and Unicode",
-    "description": "Implement rune and ASCII sliding windows, reject invalid input, preserve forward-only boundaries, and test Unicode length assumptions.",
-    "language": "go",
-    "published": "2026-10-22",
-    "updated": "2026-10-22",
-    "lessons": [
-      "strings",
-      "palindromes-permutataions-anagrams"
-    ],
-    "related": [
-      "interview-prep/go",
-      "patterns/sliding-window",
-      "topics/strings"
-    ]
-  },
-  {
-    "section": "guides",
     "slug": "rust-graph-traversal",
-    "title": "Rust BFS shortest paths with borrowed graph labels",
-    "description": "Return a shortest unweighted route using borrowed string labels, a FIFO frontier, explicit parents, and a lifetime that matches the source graph.",
+    "title": "BFS and DFS in Rust: Graphs and the Borrow Checker",
+    "description": "Write BFS, DFS and shortest path in Rust with a Vec and a VecDeque. Then fix the borrow checker errors that graph code runs into, one by one.",
     "language": "rust",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "breadth-first-search",
-      "implement-a-graph",
-      "pilot-a-rocket"
+      "depth-first-search",
+      "pilot-a-rocket",
+      "count-islands"
     ],
     "related": [
       "interview-prep/rust",
       "guides/bfs-vs-dfs",
-      "tools/graph-traversal"
+      "tools/graph-visualizer"
     ]
   },
   {
     "section": "patterns",
     "slug": "tries",
-    "title": "Tries for prefix search: insert, count, and delete words",
-    "description": "Build an iterative Unicode-aware trie with prefix counts, duplicate handling, safe deletion, explicit text contracts, and operation-cost analysis.",
+    "title": "Trie Data Structure: How It Works, With Code and Problems",
+    "description": "What a trie is, how to build one in Python, Java, C++ and JavaScript, its time complexity, when a hash table is better, and LeetCode problems to try.",
     "lessons": [
-      "strings",
       "trees",
+      "strings",
       "implement-a-binary-search-tree"
     ],
     "related": [
+      "patterns/backtracking",
+      "guides/autocomplete-system-design",
       "topics/strings",
-      "topics/trees",
-      "patterns/backtracking"
+      "topics/trees"
     ],
     "published": "2026-10-22",
-    "updated": "2026-10-22"
+    "updated": "2026-12-24"
   },
   {
     "section": "patterns",
     "slug": "union-find",
-    "title": "Union-find: weighted components, path halving, and connectivity",
-    "description": "Implement disjoint sets with weighted unions, trace component counts, explain amortized costs, and distinguish connectivity from paths and deletions.",
+    "title": "Union-Find Algorithm: Path Compression, Rank and Code",
+    "description": "How union-find works, with code in Python, Java, C++ and JavaScript, path compression, union by rank, and solutions for Number of Islands II and more.",
     "lessons": [
       "graphs",
-      "implement-a-graph",
-      "count-islands"
+      "count-islands",
+      "implement-a-graph"
     ],
     "related": [
+      "guides/bfs-vs-dfs",
+      "tools/graph-visualizer",
       "topics/graphs",
-      "guides/count-islands-python",
       "patterns/greedy-algorithms"
     ],
     "published": "2026-10-22",
-    "updated": "2026-10-22"
+    "updated": "2026-12-24"
   },
   {
     "section": "patterns",
     "slug": "greedy-algorithms",
-    "title": "Greedy algorithms: interval scheduling, exchange proofs, and counterexamples",
-    "description": "Prove earliest-finish interval scheduling, implement a nonmutating selector, reject tempting rules with counterexamples, and test against exhaustive subsets.",
+    "title": "Greedy Algorithm Examples and Greedy vs. Dynamic Programming",
+    "description": "Greedy algorithm examples with code, greedy vs. dynamic programming, the inputs that break a greedy rule, and how to explain why one works.",
     "lessons": [
-      "sorting",
+      "best-time-to-buy-and-sell-stock",
       "interview-scheduler",
-      "dynamic-programming"
+      "vending-machine"
     ],
     "related": [
-      "topics/searching-and-sorting",
-      "patterns/binary-search",
       "patterns/dynamic-programming",
-      "patterns/union-find"
+      "patterns/heaps-and-priority-queues",
+      "topics/dynamic-programming",
+      "topics/searching-and-sorting"
     ],
     "published": "2026-10-22",
-    "updated": "2026-10-22"
+    "updated": "2026-12-24"
   },
   {
     "section": "tools",
-    "slug": "javascript-output-quiz",
-    "title": "JavaScript output quiz: 12 snippets with explained answers",
-    "description": "Predict JavaScript output for closures, this, copies, Map keys, defaults, sorting, and promises. Compare explanations and retry missed snippets.",
+    "slug": "javascript-output-questions",
+    "title": "JavaScript Output Questions and Answers: 60 to Practice",
+    "description": "Guess what 60 short JavaScript snippets print, by topic and level. See the answer with the reason, then change the code and run it.",
     "language": "javascript",
     "lessons": [
       "javascript-interview-questions",
       "fix-this",
-      "array-methods",
-      "build-a-javascript-promise"
+      "build-a-javascript-promise",
+      "debounce"
     ],
     "related": [
-      "interview-prep/javascript",
+      "tools/javascript-event-loop-visualizer",
       "guides/javascript-event-loop",
-      "guides/typescript-collections",
-      "tools/study-plan-builder"
+      "guides/javascript-closures",
+      "guides/javascript-equality",
+      "guides/javascript-prototypes"
     ],
     "published": "2026-10-22",
-    "updated": "2026-10-22"
+    "updated": "2026-12-24"
   },
   {
     "section": "tools",
-    "slug": "linked-list-pointers",
-    "title": "Linked-list pointer visualizer: reverse, insert, delete, and detect cycles",
-    "description": "Trace fixed node identities, next links, saved pointers, head insertion and deletion, and Floyd cycle detection on empty and nonempty lists.",
+    "slug": "linked-list-visualizer",
+    "title": "Linked List Visualizer: Insert, Delete, Reverse and Merge",
+    "description": "Press Play to watch links change in a singly or doubly linked list. Insert, delete, search, reverse, merge or find a cycle in your own list, with code.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
+      "linked-lists",
+      "implement-a-linked-list",
       "reverse-a-linked-list",
-      "mirror-delete",
-      "linked-lists"
+      "combine-blockchains",
+      "mirror-delete"
     ],
     "related": [
       "topics/linked-lists",
-      "tools/edge-case-practice"
+      "tools/stack-and-queue-visualizer",
+      "tools/hash-table-visualizer",
+      "reference/big-o-cheat-sheet"
     ]
   },
   {
     "section": "tools",
-    "slug": "sorting-comparison",
-    "title": "Sorting comparison visualizer with operation counts",
-    "description": "Compare insertion, selection, and bubble sort on identical inputs, inspecting value comparisons, array writes, early exits, and intermediate state.",
+    "slug": "sorting-visualizer",
+    "title": "Sorting Visualizer: Merge, Quick, Heap, Bubble and More",
+    "description": "Watch seven sorting algorithms run on your own numbers, one step at a time, with the line of code that's running. Or race them all on one array.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "sorting",
       "age-sort"
     ],
     "related": [
       "topics/searching-and-sorting",
-      "tools/complexity-practice"
+      "tools/heap-visualizer",
+      "tools/binary-search-visualizer",
+      "reference/big-o-cheat-sheet"
     ]
   },
   {
     "section": "tools",
-    "slug": "recursion-call-stack",
-    "title": "Recursion call-stack visualizer: calls, frames, and returns",
-    "description": "Step through a stair-counting recurrence and inspect active frames, returned values, repeated calls, and the difference between stack depth and total work.",
+    "slug": "recursion-visualizer",
+    "title": "Recursion Visualizer: Call Tree and Call Stack",
+    "description": "Press Play to watch a recursive function build its call tree and call stack. Try Fibonacci, N-Queens and more, or paste your own JavaScript function.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "recursion",
       "sum-digits",
-      "three-moves"
+      "generate-all-permutations",
+      "memoization"
     ],
     "related": [
+      "patterns/backtracking",
       "topics/recursion",
-      "tools/dynamic-programming"
+      "tools/dynamic-programming-visualizer",
+      "guides/how-to-calculate-time-complexity",
+      "tools/binary-tree-visualizer"
     ]
   },
   {
     "section": "tools",
-    "slug": "dynamic-programming",
-    "title": "Dynamic programming visualizer: recursion, memoization, and tabulation",
-    "description": "Compare the same stair recurrence with plain recursion, cached answers, and bottom-up tables. Inspect stored states, cache hits, calls, and dependency order.",
+    "slug": "dynamic-programming-visualizer",
+    "title": "Dynamic Programming Visualizer: Knapsack, LCS and More",
+    "description": "Press Play to watch a DP table fill in, with arrows, real numbers in the formula and the walk back to the solution. Eight problems, with your own input.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
-      "memoization",
+      "dynamic-programming",
       "bottom-up-vs-top-down",
+      "memoization",
       "three-moves",
       "vending-machine",
       "steal-packages"
     ],
     "related": [
       "patterns/dynamic-programming",
-      "tools/recursion-call-stack"
+      "tools/recursion-visualizer",
+      "topics/dynamic-programming",
+      "patterns/greedy-algorithms"
     ]
   },
   {
     "section": "tools",
-    "slug": "edge-case-practice",
-    "title": "Edge-case practice: find tests that expose algorithm bugs",
-    "description": "Practice choosing counterexamples for missing index zero, invalid BST descendants, cyclic graphs, Unicode assumptions, mutation, and boundary searches.",
+    "slug": "find-the-bug",
+    "title": "Find the Bug: Debugging Practice in Python and JavaScript",
+    "description": "18 functions look right, but each has a bug. Type an input that breaks it, pick the line to blame, then see the fix.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "target-two-sum",
       "valid-brackets",
-      "binary-search-tree-validate"
+      "interview-scheduler",
+      "searching-and-binary-search"
     ],
     "related": [
-      "reference/interview-practice-worksheet",
-      "tools/complexity-practice"
+      "guides/coding-interview-edge-cases",
+      "tools/mock-coding-interview",
+      "tools/javascript-output-questions",
+      "patterns/binary-search"
     ]
   },
   {
     "section": "tools",
-    "slug": "complexity-practice",
-    "title": "Time and space complexity practice with explained answers",
-    "description": "Derive bounds for loops, queues, graphs, recursion, memoization, and generated output through eight questions with concrete cost models and explanations.",
+    "slug": "big-o-practice-problems",
+    "title": "Big O Practice Problems: Time Complexity Quiz With Answers",
+    "description": "Read the code and pick its time complexity. 42 questions with worked answers, in Python, Java, C++ and JavaScript, from one loop to Dijkstra.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
-      "big-o-time-and-space-complexity",
-      "logarithms-and-time-complexity"
+      "logarithms-and-time-complexity",
+      "recursion",
+      "sorting",
+      "hash-tables",
+      "arrays",
+      "strings"
     ],
     "related": [
-      "tools/big-o",
-      "reference/data-structure-time-complexity"
+      "tools/big-o-calculator",
+      "guides/how-to-calculate-time-complexity",
+      "topics/essential-concepts",
+      "reference/big-o-cheat-sheet",
+      "tools/leetcode-patterns-quiz"
     ]
   },
   {
     "section": "tools",
-    "slug": "spaced-review",
-    "title": "Algorithm flashcards with browser-local spaced review",
-    "description": "Recall algorithm invariants and constraints across twelve review cards, reveal worked explanations, and keep a simple review schedule in your browser.",
+    "slug": "leetcode-flashcards",
+    "title": "LeetCode and Algorithm Flashcards, With an Anki Download",
+    "description": "Say your answer, then check the card. 83 flashcards for LeetCode patterns, Big O, code templates and edge cases. Review them here or in Anki.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
-      "target-two-sum",
-      "first-bad-version",
-      "breadth-first-search"
+      "arrays",
+      "hash-tables",
+      "linked-lists",
+      "binary-search-trees",
+      "graphs",
+      "sorting"
     ],
     "related": [
-      "tools/pattern-quiz",
-      "tools/study-plan-builder",
-      "tools/interview-rehearsal"
+      "tools/leetcode-patterns-quiz",
+      "tools/big-o-practice-problems",
+      "tools/coding-interview-study-plan-generator",
+      "reference/big-o-cheat-sheet",
+      "reference/coding-interview-cheat-sheet"
     ]
   },
   {
     "section": "tools",
-    "slug": "interview-rehearsal",
-    "title": "Coding interview rehearsal timer, prompts, notes, and rubric",
-    "description": "Rehearse clarification, implementation, tests, and explanation with public problem contracts, a pausable timer, self-review, and downloadable notes.",
+    "slug": "mock-coding-interview",
+    "title": "Mock Coding Interview: Free Practice by Yourself",
+    "description": "Get a coding interview question with a timer, hints that cost points and follow-ups. Then score yourself and see what to work on.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "target-two-sum",
       "valid-brackets",
-      "product-array"
+      "interview-scheduler",
+      "count-islands",
+      "vending-machine"
     ],
     "related": [
       "reference/mock-interview-rubric",
-      "reference/interview-practice-worksheet",
-      "guides/explain-your-interview-solution"
+      "guides/explain-your-interview-solution",
+      "tools/coding-interview-study-plan-generator",
+      "tools/find-the-bug"
     ]
   },
   {
     "section": "reference",
-    "slug": "interview-practice-worksheet",
-    "title": "Coding interview practice worksheet: contract, invariant, tests, and review",
-    "description": "Use a printable problem-solving worksheet to clarify a contract, compare approaches, trace an invariant, select edge cases, and plan a concrete follow-up.",
+    "slug": "coding-interview-cheat-sheet",
+    "title": "Coding Interview Cheat Sheet: Steps, Patterns and Big O",
+    "description": "What to do and say at each step, which pattern fits which clue, and the complexity each input size allows. Printable, with a blank worksheet.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
-      "target-two-sum",
-      "first-bad-version"
+      "best-time-to-buy-and-sell-stock",
+      "target-two-sum"
     ],
     "related": [
-      "tools/interview-rehearsal",
-      "tools/edge-case-practice",
+      "tools/mock-coding-interview",
+      "tools/find-the-bug",
       "reference/mock-interview-rubric"
     ]
   },
   {
     "section": "reference",
     "slug": "mock-interview-rubric",
-    "title": "Mock coding interview rubric with observable review criteria",
-    "description": "Review clarification, correctness, reasoning, testing, complexity, and communication using observable evidence and specific follow-ups, without a fabricated hiring score.",
+    "title": "Mock Coding Interview Rubric, Questions and Score Sheet",
+    "description": "Score a mock interview from 1 to 4 in five areas. Includes a 45-minute plan, ten questions with follow-ups, what to say, and a printable score sheet.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
-      "target-two-sum",
-      "valid-brackets"
+      "valid-brackets",
+      "interview-scheduler",
+      "count-islands"
     ],
     "related": [
-      "tools/interview-rehearsal",
+      "tools/mock-coding-interview",
       "guides/explain-your-interview-solution",
-      "reference/interview-practice-worksheet"
+      "reference/coding-interview-cheat-sheet"
     ]
   },
   {
     "section": "reference",
-    "slug": "choosing-data-structures",
-    "title": "How to choose a data structure for an interview problem",
-    "description": "Choose arrays, maps, sets, deques, heaps, trees, tries, and disjoint sets by required operations, order, identity, mutation, and cost assumptions.",
+    "slug": "which-data-structure-to-use",
+    "title": "Which Data Structure to Use: A Cheat Sheet With Examples",
+    "description": "Find the right data structure from what your code has to do: a table of needs, costs and example problems, plus the close calls such as heap vs. sorting.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "arrays",
       "hash-tables",
@@ -1300,37 +1339,38 @@
       "graphs"
     ],
     "related": [
-      "reference/data-structure-time-complexity",
-      "tools/pattern-quiz",
+      "reference/big-o-cheat-sheet",
+      "tools/leetcode-patterns-quiz",
       "patterns/heaps-and-priority-queues"
     ]
   },
   {
     "section": "guides",
-    "slug": "javascript-closures-and-this",
-    "title": "JavaScript closures and this: state, receivers, and callback lifetimes",
-    "description": "Explain closure bindings, independent instances, receiver loss, arrow functions, listener cleanup, and callback lifetime through tested JavaScript examples.",
+    "slug": "javascript-closures",
+    "title": "JavaScript Closures Explained, With Interview Questions",
+    "description": "What a closure is, in plain words and drawings. Covers scope, hoisting, the var and let loop question, stale closures, and interview answers.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "fix-this",
       "debounce",
-      "pub-sub-and-event-driven-programming"
+      "throttle",
+      "javascript-interview-questions"
     ],
     "related": [
-      "guides/javascript-event-loop",
-      "guides/debounce-vs-throttle",
-      "tools/javascript-output-quiz"
+      "guides/javascript-currying",
+      "guides/javascript-memoization",
+      "tools/javascript-output-questions"
     ],
     "language": "javascript"
   },
   {
     "section": "guides",
-    "slug": "frontend-autocomplete-design",
-    "title": "Design an accessible autocomplete: state, stale requests, and keyboard behavior",
-    "description": "Work through query state, cancellation, stale-response guards, keyboard focus, combobox semantics, caching, and test cases for a frontend autocomplete.",
+    "slug": "autocomplete-system-design",
+    "title": "Autocomplete System Design for Frontend Interviews",
+    "description": "Design an autocomplete: debounce, caching, replies that arrive in the wrong order, the API, and keyboard support, with working JavaScript.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "debounce",
       "build-a-javascript-promise"
@@ -1338,78 +1378,79 @@
     "related": [
       "guides/debounce-vs-throttle",
       "guides/javascript-event-loop",
-      "guides/frontend-event-delegation"
+      "guides/javascript-event-delegation"
     ],
     "language": "javascript"
   },
   {
     "section": "guides",
-    "slug": "frontend-event-delegation",
-    "title": "DOM event delegation: boundaries, nested targets, and cleanup",
-    "description": "Build a delegated button handler with explicit container boundaries, nested targets, disabled controls, keyboard activation, and listener cleanup.",
+    "slug": "javascript-event-delegation",
+    "title": "Event Delegation in JavaScript: Example With closest()",
+    "description": "Put one listener on a parent and use closest() to find the clicked child. Covers bubbling, new items, events that don't bubble, and a reusable function.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "pub-sub-and-event-driven-programming",
-      "fix-this"
+      "javascript-interview-questions"
     ],
     "related": [
-      "guides/javascript-closures-and-this",
-      "guides/frontend-autocomplete-design",
-      "topics/javascript"
+      "guides/javascript-closures",
+      "guides/debounce-vs-throttle",
+      "guides/autocomplete-system-design"
     ],
     "language": "javascript"
   },
   {
     "section": "guides",
-    "slug": "multilingual-code-runner",
-    "title": "How a multilingual coding exercise runner works",
-    "description": "Follow a language-neutral problem spec through source generation, execution, authenticated result parsing, server-side comparison, and conformance checks.",
+    "slug": "online-judge-system-design",
+    "title": "Online Judge System Design: How to Design LeetCode",
+    "description": "Design an online judge like LeetCode: the path of a submission, a safe sandbox, queues, verdicts, many languages, and the estimates behind it.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
-      "target-two-sum",
-      "reverse-a-linked-list"
+      "queues",
+      "target-two-sum"
     ],
     "related": [
-      "guides/testing-coding-exercises",
-      "reference/choosing-data-structures"
+      "guides/url-shortener-system-design",
+      "guides/coding-interview-edge-cases"
     ]
   },
   {
     "section": "guides",
-    "slug": "testing-coding-exercises",
-    "title": "How to test a coding exercise across programming languages",
-    "description": "Design a language-neutral contract, independent reference checks, comparison rules, starter controls, edge cases, and conformance tests for a multilingual lesson.",
+    "slug": "coding-interview-edge-cases",
+    "title": "Edge Cases for Coding Interviews: A Checklist by Input Type",
+    "description": "The edge cases to try for arrays, strings, numbers, trees and graphs, how to test your code by hand, and a broken solution to practice on.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "first-bad-version",
       "product-array",
-      "valid-brackets"
+      "valid-brackets",
+      "binary-search-tree-validate"
     ],
     "related": [
-      "guides/multilingual-code-runner",
-      "tools/edge-case-practice",
-      "reference/interview-practice-worksheet"
+      "tools/find-the-bug",
+      "guides/explain-your-interview-solution",
+      "reference/coding-interview-cheat-sheet"
     ]
   },
   {
     "section": "reference",
     "slug": "programming-language-operations",
-    "title": "Interview collection operations across ten programming languages",
-    "description": "Compare map presence, queues, copying, numeric boundaries, and text units across JavaScript, TypeScript, Python, Java, C++, C#, Go, Kotlin, Swift, and Rust.",
+    "title": "Data Structure Syntax in Python, Java, C++ and JavaScript",
+    "description": "Lists, maps, sets, stacks, queues, heaps, sorting and strings side by side in ten languages, including Go, C#, Kotlin, Swift, Rust and TypeScript.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "target-two-sum",
       "valid-brackets",
       "breadth-first-search"
     ],
     "related": [
-      "reference/choosing-data-structures",
-      "reference/data-structure-time-complexity",
-      "tools/edge-case-practice"
+      "reference/which-data-structure-to-use",
+      "reference/big-o-cheat-sheet",
+      "tools/find-the-bug"
     ],
     "languages": [
       "javascript",
@@ -1426,11 +1467,11 @@
   },
   {
     "section": "guides",
-    "slug": "javascript-retry-backoff",
-    "title": "Retry with exponential backoff in JavaScript",
-    "description": "Build a bounded retry loop with full jitter, cancellation, explicit retry policy, and deterministic timing tests.",
+    "slug": "javascript-exponential-backoff",
+    "title": "Exponential Backoff in JavaScript: Retry With Jitter",
+    "description": "A retry function with exponential backoff and jitter, a fetch version that handles 429 and 503, and a clear list of which errors to retry.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "build-a-javascript-promise"
     ],
@@ -1443,63 +1484,72 @@
   {
     "section": "guides",
     "slug": "javascript-concurrency-limit",
-    "title": "Limit promise concurrency in JavaScript",
-    "description": "Run lazy task factories in an ordered worker pool, stop new work after failure, and drain active tasks before settling.",
+    "title": "Limit Promise Concurrency in JavaScript, Without a Library",
+    "description": "Run only a few promises at a time. Copy a short mapLimit function, build p-limit from scratch, and see why workers finish sooner than chunks.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "build-a-javascript-promise"
     ],
     "related": [
       "guides/implement-promise-all",
-      "guides/javascript-retry-backoff"
+      "guides/javascript-exponential-backoff",
+      "guides/javascript-queue"
     ],
     "language": "javascript"
   },
   {
     "section": "guides",
     "slug": "javascript-deep-clone",
-    "title": "Deep clone JavaScript data: cycles, aliases, and property contracts",
-    "description": "Copy a supported object graph without losing cycles, shared references, sparse holes, or property flags, and compare with structuredClone.",
+    "title": "Deep Clone an Object in JavaScript: 3 Ways Compared",
+    "description": "Use structuredClone to deep copy an object. See what JSON loses, a recursive deepClone that handles circular references, and when a shallow copy is enough.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
+      "recursion",
+      "pointers",
       "javascript-interview-questions"
     ],
     "related": [
       "guides/javascript-flatten-arrays",
-      "guides/javascript-memoization"
+      "guides/javascript-equality",
+      "guides/javascript-prototypes"
     ],
     "language": "javascript"
   },
   {
     "section": "guides",
     "slug": "javascript-flatten-arrays",
-    "title": "Flatten nested JavaScript arrays with an explicit stack",
-    "description": "Preserve left-to-right order, distinguish holes from undefined, reject cycles, and expand repeated references correctly.",
+    "title": "Flatten an Array in JavaScript: flat(), Recursion, reduce",
+    "description": "Flatten nested arrays with flat(Infinity), or write it yourself with recursion, reduce or a stack. Includes a depth limit, step drawings and tested code.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
-      "javascript-interview-questions"
+      "recursion",
+      "sum-digits",
+      "array-methods"
     ],
     "related": [
       "guides/javascript-deep-clone",
-      "patterns/backtracking"
+      "tools/recursion-visualizer",
+      "guides/javascript-queue"
     ],
     "language": "javascript"
   },
   {
     "section": "guides",
     "slug": "javascript-currying",
-    "title": "Implement currying in JavaScript with an explicit arity",
-    "description": "Collect grouped arguments, reuse partial applications safely, and define receiver, excess-argument, and exception behavior.",
+    "title": "Currying in JavaScript: Examples and Interview Questions",
+    "description": "What currying is, how to write a curry() function, where it helps in real code, how it differs from partial application, and interview questions.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
+      "debounce",
+      "fix-this",
       "javascript-interview-questions"
     ],
     "related": [
-      "guides/javascript-closures-and-this",
+      "guides/javascript-closures",
       "guides/javascript-memoization"
     ],
     "language": "javascript"
@@ -1507,95 +1557,256 @@
   {
     "section": "guides",
     "slug": "javascript-memoization",
-    "title": "JavaScript memoization: keys, invalidation, and rejected promises",
-    "description": "Build receiver-aware argument caching and pending-promise deduplication with explicit identity, retention, and failure rules.",
+    "title": "JavaScript Memoize Function: How to Write One",
+    "description": "Write a memoize function step by step, then handle recursion, objects, promises and cache size. Shows where JSON.stringify keys return the wrong answer.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
-      "javascript-interview-questions"
+      "memoization",
+      "three-moves",
+      "vending-machine"
     ],
     "related": [
+      "guides/javascript-closures",
       "guides/javascript-currying",
-      "guides/javascript-retry-backoff"
-    ],
-    "language": "javascript"
-  },
-  {
-    "section": "guides",
-    "slug": "javascript-event-emitter",
-    "title": "Build a JavaScript event emitter with reliable cleanup",
-    "description": "Implement duplicate subscriptions, recursive once listeners, dispatch mutation rules, and idempotent unsubscription.",
-    "published": "2026-10-22",
-    "updated": "2026-10-22",
-    "lessons": [
-      "javascript-interview-questions"
-    ],
-    "related": [
-      "guides/javascript-closures-and-this",
-      "guides/frontend-event-delegation"
+      "tools/dynamic-programming-visualizer"
     ],
     "language": "javascript"
   },
   {
     "section": "tools",
-    "slug": "accessible-components",
-    "title": "Accessible tabs, modal focus, and React state lab",
-    "description": "Practice tab keyboard navigation, native modal focus, and queued React state updates in three working browser examples.",
+    "slug": "react-coding-interview-questions",
+    "title": "React Coding Interview Questions: 10 Components with Answers",
+    "description": "Build ten components that come up in React interviews. Read the task, try the finished version, then compare your code with the solution.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
+      "javascript-interview-questions",
+      "debounce",
+      "fix-this"
+    ],
+    "related": [
+      "guides/autocomplete-system-design",
+      "guides/javascript-event-delegation",
+      "guides/javascript-closures",
+      "tools/javascript-output-questions",
+      "tools/debounce-throttle-visualizer"
+    ],
+    "language": "javascript"
+  },
+  {
+    "section": "tools",
+    "slug": "pathfinding-visualizer",
+    "title": "Pathfinding Visualizer: BFS, DFS, Dijkstra and A*",
+    "description": "Draw walls or make a maze, drag the start and end, and watch BFS, DFS, Dijkstra, A* and greedy search find a way through. Compare all five at once.",
+    "published": "2026-12-24",
+    "updated": "2026-12-24",
+    "lessons": [
+      "pilot-a-rocket",
+      "robot-maze",
+      "count-islands",
+      "breadth-first-search"
+    ],
+    "related": [
+      "tools/graph-visualizer",
+      "guides/bfs-vs-dfs",
+      "patterns/heaps-and-priority-queues",
+      "topics/graphs"
+    ]
+  },
+  {
+    "section": "tools",
+    "slug": "binary-search-tree-visualizer",
+    "title": "Binary Search Tree Visualizer: BST, AVL and Red-Black",
+    "description": "Insert, delete and search in a BST, an AVL tree or a red-black tree. See every comparison, balance factor, rotation and color change explained.",
+    "published": "2026-12-24",
+    "updated": "2026-12-24",
+    "lessons": [
+      "binary-search-trees",
+      "implement-a-binary-search-tree",
+      "binary-search-tree-validate"
+    ],
+    "related": [
+      "tools/binary-tree-visualizer",
+      "tools/heap-visualizer",
+      "topics/trees",
+      "reference/big-o-cheat-sheet"
+    ]
+  },
+  {
+    "section": "tools",
+    "slug": "heap-visualizer",
+    "title": "Heap Visualizer: Min Heap, Max Heap and Heapify",
+    "description": "Insert a value, remove the top or heapify an array, and watch a min or max heap move in its tree and its array at the same time, with the code.",
+    "published": "2026-12-24",
+    "updated": "2026-12-24",
+    "lessons": [
+      "sorting",
+      "combine-blockchains"
+    ],
+    "related": [
+      "patterns/heaps-and-priority-queues",
+      "tools/sorting-visualizer",
+      "tools/binary-search-tree-visualizer",
+      "guides/java-priority-queue",
+      "reference/python-collections"
+    ]
+  },
+  {
+    "section": "tools",
+    "slug": "hash-table-visualizer",
+    "title": "Hash Table Visualizer: Collisions, Probing and Resizing",
+    "description": "Insert a word or number and watch it get hashed into a bucket. Compare chaining, linear probing and quadratic probing, then see the table double.",
+    "published": "2026-12-24",
+    "updated": "2026-12-24",
+    "lessons": [
+      "hash-tables",
+      "implement-a-hash-table",
+      "target-two-sum",
+      "group-permutations-of-palindromes"
+    ],
+    "related": [
+      "topics/hashtables",
+      "tools/linked-list-visualizer",
+      "reference/big-o-cheat-sheet",
+      "reference/python-collections"
+    ]
+  },
+  {
+    "section": "tools",
+    "slug": "stack-and-queue-visualizer",
+    "title": "Stack and Queue Visualizer: Circular Queue and Deque",
+    "description": "Push, pop, enqueue and dequeue your own values and watch each step. Includes a circular queue, a deque and a bracket checker, with the code beside it.",
+    "published": "2026-12-24",
+    "updated": "2026-12-24",
+    "lessons": [
+      "stacks",
+      "queues",
+      "implement-a-stack",
+      "implement-a-queue",
+      "valid-brackets",
+      "max-min-stack"
+    ],
+    "related": [
+      "topics/stacks-and-queues",
+      "tools/heap-visualizer",
+      "tools/linked-list-visualizer",
+      "patterns/monotonic-stack",
+      "guides/javascript-queue"
+    ]
+  },
+  {
+    "section": "tools",
+    "slug": "binary-search-visualizer",
+    "title": "Binary Search Visualizer: Low, Mid and High, Step by Step",
+    "description": "Tap a number and watch binary search find it. Try lower bound, upper bound, a rotated array and first bad version, with your own numbers and the code.",
+    "published": "2026-12-24",
+    "updated": "2026-12-24",
+    "lessons": [
+      "searching-and-binary-search",
+      "first-bad-version",
+      "shifted-search",
+      "sorted-matrix-search",
+      "logarithms-and-time-complexity"
+    ],
+    "related": [
+      "patterns/binary-search",
+      "tools/sliding-window-visualizer",
+      "topics/searching-and-sorting",
+      "tools/sorting-visualizer"
+    ]
+  },
+  {
+    "section": "tools",
+    "slug": "sliding-window-visualizer",
+    "title": "Sliding Window and Two Pointers Visualizer",
+    "description": "Press play to watch the window grow, shrink and slide. Seven problems, from the best sum of k to 3Sum, with your own input and the code line by line.",
+    "published": "2026-12-24",
+    "updated": "2026-12-24",
+    "lessons": [
+      "arrays",
+      "best-time-to-buy-and-sell-stock",
+      "target-two-sum",
+      "mirror-delete"
+    ],
+    "related": [
+      "patterns/sliding-window",
+      "patterns/two-pointers",
+      "guides/longest-substring-without-repeating-characters",
+      "tools/binary-search-visualizer"
+    ]
+  },
+  {
+    "section": "tools",
+    "slug": "javascript-event-loop-visualizer",
+    "title": "JavaScript Event Loop Visualizer: Run Your Own Code",
+    "description": "Pick a snippet or paste your own, guess what it prints, then run it. Watch the call stack, microtask queue and task queue change with every line.",
+    "published": "2026-12-24",
+    "updated": "2026-12-24",
+    "lessons": [
+      "build-a-javascript-promise",
       "javascript-interview-questions"
     ],
     "related": [
-      "guides/frontend-event-delegation",
-      "guides/javascript-closures-and-this"
+      "guides/javascript-event-loop",
+      "tools/javascript-output-questions",
+      "guides/implement-promise-all",
+      "tools/debounce-throttle-visualizer"
     ],
     "language": "javascript"
   },
   {
     "section": "study-plans",
     "slug": "90-day-coding-interview-plan",
-    "title": "A 90-day coding interview plan for studying around work",
-    "description": "Build a twelve-week practice rhythm with diagnostics, delayed review, all ten programming-language paths, and focused interview rehearsals.",
+    "title": "3-Month Coding Interview Study Plan (90 Days, With a Job)",
+    "description": "A 90-day coding interview plan for people with a job: five sessions a week, 4.5 hours in all, with 66 exact problems and the reason for each day.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "target-two-sum",
       "vending-machine"
     ],
     "related": [
       "study-plans/30-day-coding-interview-plan",
-      "tools/study-plan-builder"
+      "study-plans/7-day-coding-interview-review",
+      "tools/coding-interview-study-plan-generator",
+      "tools/leetcode-flashcards",
+      "reference/mock-interview-rubric"
     ]
   },
   {
     "section": "guides",
     "slug": "javascript-prototypes",
-    "title": "JavaScript prototypes: lookup, ownership, and method receivers",
-    "description": "Trace inherited properties, shadowing, accessors, constructor prototypes, and dictionary ownership with executable examples.",
+    "title": "JavaScript Prototype Chain Explained With Drawings",
+    "description": "How property lookup walks the prototype chain, prototype vs. __proto__, prototype vs. class, and how to write your own instanceof and new.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
+      "fix-this",
+      "build-a-javascript-promise",
       "javascript-interview-questions"
     ],
     "related": [
-      "guides/javascript-closures-and-this",
-      "guides/javascript-deep-clone"
+      "guides/javascript-closures",
+      "guides/javascript-deep-clone",
+      "guides/javascript-equality"
     ],
     "language": "javascript"
   },
   {
     "section": "guides",
     "slug": "javascript-equality",
-    "title": "JavaScript equality, coercion, and object identity",
-    "description": "Compare strict equality, Object.is, Map keys, falsy values, and object identity through tested cases and practical API contracts.",
+    "title": "JavaScript == vs. ===: Equality Table and Rules",
+    "description": "A full equality table for == and ===, the rules == uses to convert values, and how to compare objects, arrays and NaN. Every result comes from running it.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
-      "javascript-interview-questions"
+      "javascript-interview-questions",
+      "valid-sudoku-board"
     ],
     "related": [
-      "guides/javascript-prototypes",
+      "tools/javascript-output-questions",
+      "guides/javascript-deep-clone",
       "guides/javascript-memoization"
     ],
     "language": "javascript"
@@ -1603,15 +1814,15 @@
   {
     "section": "guides",
     "slug": "url-shortener-system-design",
-    "title": "URL shortener system design: IDs, caching, and failure tradeoffs",
-    "description": "Work through a hypothetical short-link service, from durable key allocation to redirects, cache invalidation, analytics, and regional visibility.",
+    "title": "Design a URL Shortener: System Design Interview Answer",
+    "description": "A full TinyURL answer: requirements, estimates with the arithmetic, the API, short codes, caching, 301 vs. 302, and what to do when parts fail.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
-      "hash-tables",
-      "graphs"
+      "hash-tables"
     ],
     "related": [
+      "guides/online-judge-system-design",
       "guides/explain-your-interview-solution",
       "topics/hashtables"
     ],
@@ -1621,32 +1832,52 @@
   },
   {
     "section": "guides",
-    "slug": "choose-interview-practice-platform",
-    "title": "Choose a coding interview practice platform with a repeatable trial",
-    "description": "Evaluate guided courses, problem banks, language tracks, and frontend practice using one task, delayed recall, feedback, and verified access.",
+    "slug": "leetcode-alternatives",
+    "title": "LeetCode Alternatives: Free and Paid Options Compared",
+    "description": "13 coding interview sites compared: what's free, what it costs, and what runs without an account. Includes NeetCode vs. LeetCode. Checked December 2026.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "target-two-sum"
     ],
     "related": [
+      "study-plans/30-day-coding-interview-plan",
       "study-plans/90-day-coding-interview-plan",
-      "tools/study-plan-builder"
+      "tools/coding-interview-study-plan-generator"
     ]
   },
   {
     "section": "guides",
-    "slug": "technical-project-interview",
-    "title": "Explain a technical project in interviews and on your resume",
-    "description": "Prepare an accurate project story with your contribution, tradeoffs, failure recovery, measured evidence, and recruiter-screen follow-ups.",
+    "slug": "how-to-explain-a-project-in-an-interview",
+    "title": "How to Explain a Project in an Interview, With an Example",
+    "description": "A two-minute answer in five parts, a full example, the follow-up questions to expect, and what to say when you don't have numbers.",
     "published": "2026-10-22",
-    "updated": "2026-10-22",
+    "updated": "2026-12-24",
     "lessons": [
       "javascript-interview-questions"
     ],
     "related": [
       "guides/explain-your-interview-solution",
-      "tools/interview-rehearsal"
+      "tools/mock-coding-interview",
+      "reference/mock-interview-rubric"
+    ]
+  },
+  {
+    "section": "guides",
+    "slug": "longest-substring-without-repeating-characters",
+    "title": "Longest Substring Without Repeating Characters: Solution",
+    "description": "Solve LeetCode 3 with a sliding window in Python, Java, C++, JavaScript and Go. See it step by step, with the mistakes that break it and the follow-ups.",
+    "published": "2026-12-24",
+    "updated": "2026-12-24",
+    "lessons": [
+      "best-time-to-buy-and-sell-stock",
+      "group-permutations-of-palindromes",
+      "strings"
+    ],
+    "related": [
+      "patterns/sliding-window",
+      "patterns/two-pointers",
+      "topics/strings"
     ]
   }
 ]

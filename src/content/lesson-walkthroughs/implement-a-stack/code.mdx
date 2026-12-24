@@ -1,0 +1,479 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+<LanguageTabs>
+
+<LanguagePanel language="python">
+
+```python
+class Node:
+    def __init__(self, data):
+        self.data = data
+        self.prev = None
+
+class Stack:
+    def __init__(self):
+        self.last = None
+
+    def peek(self):
+        return self.last
+
+    def push(self, item):
+        previous_last_item = self.last
+
+        self.last = Node(item)
+        self.last.prev = previous_last_item
+
+        return self.last
+
+    def pop(self):
+        removed_item = self.last
+
+        # Update `last` as long as we have items left in the stack
+        if removed_item:
+            self.last = removed_item.prev
+
+        return removed_item
+```
+
+`pop` returns the node, so the value is in `.data`. In everyday code, a plain list with `append` and `pop` is all you need.
+
+</LanguagePanel>
+
+<LanguagePanel language="java">
+
+```java
+class Node<T> {
+    T data;
+    Node<T> prev;
+
+    Node(T data) {
+        this.data = data;
+        this.prev = null;
+    }
+}
+
+class Stack<T> {
+    private Node<T> last;
+
+    public Stack() {
+        this.last = null;
+    }
+
+    public Node<T> peek() {
+        return this.last;
+    }
+
+    public Node<T> push(T item) {
+        Node<T> previousLastItem = this.last;
+
+        this.last = new Node<>(item);
+        this.last.prev = previousLastItem;
+
+        return this.last;
+    }
+
+    public Node<T> pop() {
+        Node<T> removedItem = this.last;
+
+        // Update `last` as long as we have items left in the stack
+        if (removedItem != null) {
+            this.last = removedItem.prev;
+        }
+
+        return removedItem;
+    }
+}
+```
+
+`java.util` has an older class that's also called `Stack`, so don't import that one in the same file. In everyday code, use `ArrayDeque`.
+
+</LanguagePanel>
+
+<LanguagePanel language="cpp">
+
+```cpp
+struct Node {
+    int data;
+    Node* prev;
+
+    Node(int data) : data(data), prev(nullptr) {}
+};
+
+class Stack {
+public:
+    Stack(const Stack&) = delete;
+    Stack& operator=(const Stack&) = delete;
+    ~Stack() {
+        while (last) { auto node = last; last = last->prev; delete node; }
+    }
+
+    Node* last;
+
+    Stack() {
+        last = nullptr;
+    }
+
+    Node* peek() {
+        return last;
+    }
+
+    Node* push(int item) {
+        Node* previousLastItem = last;
+
+        last = new Node(item);
+        last->prev = previousLastItem;
+
+        return last;
+    }
+
+    Node* pop() {
+        Node* removedItem = last;
+
+        // Update `last` as long as we have items left in the stack
+        if (removedItem) {
+            last = removedItem->prev;
+        }
+
+        // The caller now owns removedItem and should delete it when done
+        return removedItem;
+    }
+};
+```
+
+`pop` hands you the node, so you have to `delete` it when you're done. The destructor frees whatever is still on the stack.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+class Node {
+  constructor(data) {
+    this.data = data;
+    this.prev = null;
+  }
+}
+
+class Stack {
+  constructor() {
+    this.last = null;
+  }
+
+  peek() {
+    return this.last;
+  }
+
+  push(item) {
+    const previousLastItem = this.last;
+
+    this.last = new Node(item);
+    this.last.prev = previousLastItem;
+
+    return this.last;
+  }
+
+  pop() {
+    const removedItem = this.last;
+
+    // Update `last` as long as we have items left in the stack
+    if (removedItem) {
+      this.last = removedItem.prev;
+    }
+
+    return removedItem;
+  }
+}
+```
+
+`if (removedItem)` checks the node and not the value inside, so a stored 0 or empty string pops normally.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+class StackNode {
+  data: any;
+  prev: StackNode | null;
+
+  constructor(data: any) {
+    this.data = data;
+    this.prev = null;
+  }
+}
+
+class Stack {
+  last: StackNode | null;
+
+  constructor() {
+    this.last = null;
+  }
+
+  peek(): StackNode | null {
+    return this.last;
+  }
+
+  push(item: any): StackNode | null {
+    const previousLastItem = this.last;
+
+    this.last = new StackNode(item);
+    this.last.prev = previousLastItem;
+
+    return this.last;
+  }
+
+  pop(): StackNode | null {
+    const removedItem = this.last;
+
+    // Update `last` as long as we have items left in the stack
+    if (removedItem) {
+      this.last = removedItem.prev;
+    }
+
+    return removedItem;
+  }
+}
+```
+
+The class is called `StackNode` because browsers already have a global `Node`. `data` is `any` here. A generic `Stack<T>` would let the compiler check your items.
+
+</LanguagePanel>
+
+<LanguagePanel language="csharp">
+
+```csharp
+public class Node {
+    public int data;
+    public Node prev;
+
+    public Node(int data) {
+        this.data = data;
+        this.prev = null;
+    }
+}
+
+public class Stack {
+    public Node last;
+
+    public Stack() {
+        this.last = null;
+    }
+
+    public Node Peek() {
+        return this.last;
+    }
+
+    public Node Push(int item) {
+        Node previousLastItem = this.last;
+
+        this.last = new Node(item);
+        this.last.prev = previousLastItem;
+
+        return this.last;
+    }
+
+    public Node Pop() {
+        Node removedItem = this.last;
+
+        // Update `last` as long as we have items left in the stack
+        if (removedItem != null) {
+            this.last = removedItem.prev;
+        }
+
+        return removedItem;
+    }
+}
+```
+
+.NET already has `Stack<T>` for everyday code. This class returns the node, so the value is in `.data`, and an empty stack returns `null`.
+
+</LanguagePanel>
+
+<LanguagePanel language="go">
+
+```go
+type Node struct {
+	Data int
+	Prev *Node
+}
+
+type Stack struct {
+	last *Node
+}
+
+func NewStack() *Stack {
+	return &Stack{last: nil}
+}
+
+func (s *Stack) Peek() *Node {
+	return s.last
+}
+
+func (s *Stack) Push(item int) *Node {
+	previousLastItem := s.last
+
+	s.last = &Node{Data: item}
+	s.last.Prev = previousLastItem
+
+	return s.last
+}
+
+func (s *Stack) Pop() *Node {
+	removedItem := s.last
+
+	// Update `last` as long as we have items left in the stack
+	if removedItem != nil {
+		s.last = removedItem.Prev
+	}
+
+	return removedItem
+}
+```
+
+`Pop` returns `nil` when the stack is empty, so check for that before you read `Data`.
+
+</LanguagePanel>
+
+<LanguagePanel language="kotlin">
+
+```kotlin
+class Node(var data: Int) {
+    var prev: Node? = null
+}
+
+class Stack {
+    var last: Node? = null
+
+    fun peek(): Node? {
+        return last
+    }
+
+    fun push(item: Int): Node {
+        val previousLastItem = last
+
+        val newLastItem = Node(item)
+        newLastItem.prev = previousLastItem
+        last = newLastItem
+
+        return newLastItem
+    }
+
+    fun pop(): Node? {
+        val removedItem = last
+
+        // Update `last` as long as we have items left in the stack
+        if (removedItem != null) {
+            last = removedItem.prev
+        }
+
+        return removedItem
+    }
+}
+```
+
+`pop()` returns `Node?`, so read the value with `stack.pop()?.data`.
+
+</LanguagePanel>
+
+<LanguagePanel language="swift">
+
+```swift
+class Node {
+    var data: Int
+    var prev: Node?
+
+    init(_ data: Int) {
+        self.data = data
+    }
+}
+
+class Stack {
+    var last: Node?
+
+    init() {
+        last = nil
+    }
+
+    func peek() -> Node? {
+        return last
+    }
+
+    func push(_ item: Int) -> Node? {
+        let previousLastItem = last
+
+        last = Node(item)
+        last?.prev = previousLastItem
+
+        return last
+    }
+
+    func pop() -> Node? {
+        let removedItem = last
+
+        // Update `last` as long as we have items left in the stack
+        if let removedItem {
+            last = removedItem.prev
+        }
+
+        return removedItem
+    }
+}
+```
+
+`if let removedItem` is short for `if let removedItem = removedItem` and needs Swift 5.7 or later.
+
+</LanguagePanel>
+
+<LanguagePanel language="rust">
+
+```rust
+struct Node {
+    data: i32,
+    prev: Option<Box<Node>>,
+}
+
+impl Node {
+    fn new(data: i32) -> Self {
+        Node { data, prev: None }
+    }
+}
+
+struct Stack {
+    last: Option<Box<Node>>,
+}
+
+impl Stack {
+    fn new() -> Self {
+        Stack { last: None }
+    }
+
+    fn peek(&self) -> Option<i32> {
+        self.last.as_ref().map(|last| last.data)
+    }
+
+    fn push(&mut self, item: i32) -> i32 {
+        let previous_last_item = self.last.take();
+
+        let last = self.last.insert(Box::new(Node::new(item)));
+        last.prev = previous_last_item;
+
+        last.data
+    }
+
+    fn pop(&mut self) -> Option<i32> {
+        // Return None if the stack is empty
+        let removed_item = self.last.take()?;
+
+        // The item behind it becomes `last` (None if no items are left)
+        self.last = removed_item.prev;
+
+        Some(removed_item.data)
+    }
+}
+```
+
+Only one thing points to each node, so a plain `Box` is enough. `take()` moves the old top out and leaves `None` in its place.
+
+</LanguagePanel>
+
+</LanguageTabs>

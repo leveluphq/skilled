@@ -5,44 +5,30 @@ import CodingLanguageContext from 'components/context/CodingLanguage/CodingLangu
 import { CodingLanguage, codingLanguageList } from 'utils/constants/lesson';
 import { getLanguageGuide, getLanguageResources, languageGuides } from 'content/resources';
 import RelatedResources from 'components/blocks/RelatedResources/RelatedResources';
-import LanguageIndex from '../LanguageIndex';
+import ResourceIndex from '../ResourceIndex';
 
 jest.mock('components/blocks/Head', () => () => null);
 
-it('groups every language guide and its deeper resources in the language index', () => {
+it('links every language guide from the language index', () => {
   const { container } = render(
     <ThemeProvider>
-      <LanguageIndex />
+      <ResourceIndex section="interview-prep" />
     </ThemeProvider>,
   );
   expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   expect(languageGuides).toHaveLength(10);
-  const collection = JSON.parse(container.querySelector('script[type="application/ld+json"]')!.textContent!);
-  expect(collection.hasPart.map((part: { url: string }) => part.url)).toHaveLength(
-    new Set(collection.hasPart.map((part: { url: string }) => part.url)).size,
+  const collection = JSON.parse(
+    container.querySelector('script[type="application/ld+json"]')!.textContent!,
   );
+  expect(collection.about).toHaveLength(10);
+  expect(collection.hasPart).toHaveLength(10);
   for (const guide of languageGuides) {
     expect(
       screen.getByRole('heading', { name: guide.title, level: 3 }).closest('a'),
     ).toHaveAttribute('href', `/interview-prep/${guide.slug}`);
-    expect(getLanguageResources(guide.slug)).toContainEqual(guide);
     expect(getLanguageResources(guide.slug)[0]).toBe(guide);
     expect(guide.language).toBe(guide.slug);
   }
-  expect(screen.getByRole('link', { name: 'C++', exact: true })).toHaveAttribute(
-    'href',
-    '#language-cpp',
-  );
-  expect(
-    screen
-      .getByRole('heading', { name: /Count islands in Python with iterative flood fill/, level: 3 })
-      .closest('a'),
-  ).toHaveAttribute('href', '/guides/count-islands-python');
-  expect(
-    screen
-      .getByRole('heading', { name: /TypeScript collections: missing values/, level: 3 })
-      .closest('a'),
-  ).toHaveAttribute('href', '/guides/typescript-collections');
 });
 
 it('keeps JavaScript runtime material useful for TypeScript without duplicate topic links', () => {
@@ -59,13 +45,9 @@ it('keeps JavaScript runtime material useful for TypeScript without duplicate to
     'href',
     '/interview-prep/typescript',
   );
-  expect(
-    screen.getAllByRole('link', { name: 'JavaScript interview utilities and concepts' }),
-  ).toHaveLength(1);
-  expect(screen.getByRole('link', { name: 'Debounce vs. throttle in JavaScript' })).toHaveAttribute(
-    'href',
-    '/guides/debounce-vs-throttle',
-  );
+  const links = screen.getAllByRole('link').map((link) => link.getAttribute('href'));
+  expect(links.filter((href) => href === '/topics/javascript')).toHaveLength(1);
+  expect(links).toContain('/guides/debounce-vs-throttle');
 });
 
 const courseResources = (language: CodingLanguage) => (
@@ -100,18 +82,4 @@ it('uses the language index when the chosen language has no published guide', ()
     screen.getByRole('link', { name: 'Preparation guides by programming language' }),
   ).toHaveAttribute('href', '/interview-prep');
   expect(getLanguageGuide('unsupported')).toBeUndefined();
-});
-
-it('keeps the index compact and links the complete grouped language reading library', () => {
-  const { unmount } = render(
-    <ThemeProvider>
-      <LanguageIndex />
-    </ThemeProvider>,
-  );
-  const links = screen.getAllByRole('link', { name: /See all \d+ .+ walkthroughs/ });
-  expect(links).toHaveLength(10);
-  expect(links.map((link) => link.getAttribute('href'))).toContain(
-    '/interview-prep/python#lesson-walkthroughs',
-  );
-  unmount();
 });

@@ -1,0 +1,21 @@
+Give it the `signal` from an `AbortController`, then call `abort()`.
+
+```javascript
+const controller = new AbortController();
+
+fetch('/api/search?q=debounce', { signal: controller.signal })
+  .then((response) => response.json())
+  .then((results) => console.log(results))
+  .catch((error) => {
+    if (error.name === 'AbortError') return; // we canceled it on purpose
+    console.error(error);
+  });
+
+controller.abort();
+```
+
+A search box is the classic example. When the user types another letter, cancel the old request so that its results can't show up late and replace the new ones.
+
+For a time limit, pass `{ signal: AbortSignal.timeout(5000) }`. That one rejects with a `TimeoutError`.
+
+Canceling only stops the browser from waiting. The server may already have done the work.

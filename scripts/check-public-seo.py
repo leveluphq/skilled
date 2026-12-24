@@ -17,24 +17,23 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = ROOT / 'src/content/resources'
 MAX_BYTES = 4 * 1024 * 1024
-OVERVIEWS = json.loads((CONTENT / 'lesson-overviews.json').read_text())
 COURSE = json.loads((CONTENT / 'course.json').read_text())
 LESSON_NAMES = json.loads((CONTENT / 'lesson-names.json').read_text())
 ANSWERS = json.loads((CONTENT.parent / 'lesson-walkthroughs/answers.json').read_text())
 LANGUAGE_POLICY = json.loads((CONTENT.parent / 'lesson-walkthroughs/coverage.json').read_text())
 LESSON_LANGUAGES = {entry['lesson']: entry['languages'] for entry in LANGUAGE_POLICY}
 READINGS = json.loads((CONTENT.parent / 'lesson-walkthroughs/catalog.json').read_text())
+MOVED = json.loads((CONTENT / 'moved.json').read_text())
 
 
 def reading_path(reading, language=None):
-    """One page holds every language, except the lessons written separately for each one."""
-    if reading.get('language'):
-        return f"/course/{reading['lesson']}/{reading['language']}"
-    return f"/course/{reading['lesson']}/walkthrough" + (f'#{language}' if language else '')
+    """A concept is explained on its lesson page, and a problem on a page of its own."""
+    path = f"/course/{reading['lesson']}" + ('' if reading.get('kind') else '/walkthrough')
+    return path + (f'#{language}' if language else '')
 
 
-def reading_languages(reading):
-    return [reading['language']] if reading.get('language') else reading['languages']
+def solutions():
+    return [reading for reading in READINGS if not reading.get('kind')]
 
 
 def published_title(resource):
@@ -51,24 +50,30 @@ def normalize(text):
     return re.sub(r'\s+', ' ', text).strip()
 
 
+def plain(text):
+    """Markdown without the marks for code, bold and italics."""
+    return re.sub(r'(?<![\w*])\*(\w[^*\n]*)\*(?!\w)', r'\1', text.replace('`', '').replace('**', ''))
+
+
 def prose_marker(source):
     source = re.sub(r'<!--[\s\S]*?-->', '', source)
     source = re.sub(r'\{/\*[\s\S]*?\*/\}', '', source)
     paragraph = next((part for part in source.strip().split('\n\n') if part.strip() and not part.startswith('#')), '')
     paragraph = re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', paragraph)
-    paragraph = re.sub(r'</?[A-Za-z][^>]*>', '', paragraph)
-    paragraph = paragraph.replace('`', '').replace('**', '')
-    return normalize(paragraph)[:140].rsplit(' ', 1)[0]
+    # Generics such as `Vec<usize>` are code, not tags.
+    paragraph = re.sub(r'`([^`]*)`', lambda code: code.group(1).replace('<', '\0'), paragraph)
+    paragraph = re.sub(r'</?[A-Za-z][^>]*>', '', paragraph).replace('\0', '<')
+    return normalize(plain(paragraph))[:140].rsplit(' ', 1)[0]
 
 
 def ending_prose_marker(source):
     prose = re.sub(r'^```[^\n]*\n.*?^```\s*$', '', source, flags=re.M | re.S)
     for paragraph in reversed(prose.split('\n\n')):
         paragraph = paragraph.strip()
-        if not paragraph or paragraph.startswith(('#', '<', '- ', '* ')):
+        if not paragraph or re.match(r'#|<|[-*] |\d+\. ', paragraph):
             continue
         paragraph = re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', paragraph)
-        text = normalize(paragraph.replace('`', '').replace('**', ''))
+        text = normalize(plain(paragraph))
         if len(text) >= 80:
             return text[-140:].split(' ', 1)[-1]
     return prose_marker(source)
@@ -98,8 +103,6 @@ class Page(HTMLParser):
         self.structured = []
         self.json_errors = []
         self.json_buffer = []
-        self.overview_depth = 0
-        self.overview_text = []
 
     def handle_starttag(self, tag, attributes):
         attrs = dict(attributes)
@@ -110,8 +113,6 @@ class Page(HTMLParser):
             self.navigations.append(nav)
             self.nav_stack.append(nav)
         self.anchors.extend(set(filter(None, [attrs.get('id'), attrs.get('name') if tag == 'a' else None])))
-        if tag == 'section' and (self.overview_depth or attrs.get('aria-label') == 'Approach and test strategy'):
-            self.overview_depth += 1
         if tag == 'head':
             self.head = True
         if tag == 'title' and self.head:
@@ -145,8 +146,6 @@ class Page(HTMLParser):
     def handle_endtag(self, tag):
         if tag == 'nav' and self.nav_stack:
             self.nav_stack.pop()
-        if tag == 'section' and self.overview_depth:
-            self.overview_depth -= 1
         if tag == 'head':
             self.head = False
         if tag == 'title':
@@ -164,8 +163,6 @@ class Page(HTMLParser):
 
     def handle_data(self, data):
         self.text.append(data)
-        if self.overview_depth:
-            self.overview_text.append(data)
         if self.title:
             self.title_text.append(data)
         if self.heading:
@@ -263,27 +260,31 @@ def inspect_page(path, base, canonical, resource, timeout, expect_noindex):
         if page.json_errors or not graph:
             result['issues'].append('Missing or malformed JSON-LD')
         slug = path.removeprefix('/course/') if path.startswith('/course/') else ''
-        if slug in OVERVIEWS:
-            overview = OVERVIEWS[slug]
-            visible = normalize(''.join(page.overview_text))
-            parts = [overview['focus'], overview['approach'], overview['cost'], *overview['checks']]
-            if any(normalize(part) not in visible for part in parts):
-                result['issues'].append('Public lesson approach, checks, or cost model absent from initial HTML')
-            else:
-                result['lessonOverview'] = True
         if slug in LESSON_LANGUAGES:
             own = [item for item in graph if item.get('url') == canonical + path and has_type(item, 'LearningResource')]
             subjects = own[0].get('about', []) if own else []
             wanted = {canonical + '/interview-prep/' + language for language in LESSON_LANGUAGES[slug]}
             actual = {item.get('url') for item in subjects if isinstance(item, dict) and has_type(item, 'ComputerLanguage')}
-            if actual != wanted or not own or (slug in OVERVIEWS and own[0].get('teaches') != OVERVIEWS[slug]['focus']):
-                result['issues'].append('Lesson subjects or teaches do not match public content')
-            readings = {reading_path(item) for item in READINGS if item['lesson'] == slug}
-            declared = {item.get('url') for item in own[0].get('hasPart', [])} if own else set()
-            if declared != {canonical + link for link in readings} or not readings.issubset(set(page.links)):
-                result['issues'].append('Missing lesson reading links or membership metadata')
-            else:
-                result['lessonLanguageLinks'] = True
+            if actual != wanted:
+                result['issues'].append('Lesson subjects do not match its languages')
+            reading = next((item for item in READINGS if item['lesson'] == slug), None)
+            if reading and reading.get('kind'):
+                folder = CONTENT.parent / 'lesson-walkthroughs' / slug
+                visible = normalize(''.join(page.text))
+                answer, chapter = [(folder / (name + '.mdx')).read_text() for name in ('answer', 'chapter')]
+                if prose_marker(answer) not in visible or ending_prose_marker(chapter) not in visible:
+                    result['issues'].append('Lesson answer or chapter is absent from initial HTML')
+                elif any(page.ids.count(language) != 1 for language in reading['languages']):
+                    result['issues'].append('Lesson omits the code for a published language')
+                else:
+                    result['conceptLesson'] = True
+            elif reading:
+                link = reading_path(reading)
+                declared = [item.get('url') for item in own[0].get('hasPart', [])] if own else []
+                if declared != [canonical + link] or link not in page.links:
+                    result['issues'].append('Missing the link to the solution page or its metadata')
+                else:
+                    result['solutionLink'] = True
         if path == '/course':
             lesson_links = {'/course/' + lesson['slug'] for lesson in COURSE['lessons']}
             categories = {category['slug'] for category in COURSE['categories']}
@@ -304,7 +305,7 @@ def inspect_page(path, base, canonical, resource, timeout, expect_noindex):
                 else:
                     result['resourceBody'] = True
             else:
-                source = ((CONTENT.parent / 'lesson-walkthroughs' / resource['lesson'] / ((resource.get('language') or 'walkthrough') + '.mdx'))
+                source = ((CONTENT.parent / 'lesson-walkthroughs' / resource['lesson'] / 'walkthrough.mdx')
                           if resource.get('lesson') else (CONTENT / resource['section'] / (resource['slug'] + '.mdx'))).read_text()
                 article = normalize(''.join(page.article_text))
                 if not prose_marker(source) or prose_marker(source) not in article or ending_prose_marker(source) not in article:
@@ -351,7 +352,7 @@ def inspect_page(path, base, canonical, resource, timeout, expect_noindex):
             if own and (resource.get('language') or resource.get('languages')):
                 subjects = own[0].get('about', [])
                 subjects = subjects if isinstance(subjects, list) else [subjects]
-                wanted = [canonical + '/interview-prep/' + language for language in reading_languages(resource)]
+                wanted = [canonical + '/interview-prep/' + language for language in resource.get('languages') or [resource['language']]]
                 if ([item.get('url') for item in subjects] != wanted or
                     any(not has_type(item, 'ComputerLanguage') or not item.get('name') for item in subjects)):
                     result['issues'].append('Missing or incorrect programming-language subject')
@@ -386,8 +387,8 @@ def inspect_contextual_links(path, page, resource):
     elif resource.get('lesson'):
         lesson = next(item for item in COURSE['lessons'] if item['slug'] == resource['lesson'])
         # The initial HTML shows the first language of a page that holds several.
-        language = reading_languages(resource)[0]
-        available = {item['lesson']: item for item in READINGS if language in reading_languages(item)}
+        language = resource['languages'][0]
+        available = {item['lesson']: item for item in READINGS if language in item['languages']}
         sequence = [item['slug'] for item in sorted(COURSE['lessons'], key=lambda item: item['position'])
                     if item['category'] == lesson['category'] and item['slug'] in available]
         index = sequence.index(lesson['slug'])
@@ -401,7 +402,7 @@ def inspect_contextual_links(path, page, resource):
             result['readingSequenceLinks'] = len(expected)
     elif resource.get('language'):
         expected = {reading_path(item, resource['language']) for item in READINGS
-                    if item['lesson'] in resource.get('lessons', []) and resource['language'] in reading_languages(item)}
+                    if item['lesson'] in resource.get('lessons', []) and not item.get('kind') and resource['language'] in item['languages']}
         actual = set(nav_links('Course lessons and language walkthroughs'))
         if not expected.issubset(actual):
             result['issues'].append('Resource omits matching language reading links beside course lessons')
@@ -442,7 +443,7 @@ def inspect_fragments(pages, canonical):
 
 def inspect_canonical_variants(base, canonical, videos, timeout):
     variants = [(path + '?utm_source=seo-audit', path) for path in
-                ['/', '/course/arrays', '/guides/debounce-vs-throttle', '/course/target-two-sum/java']]
+                ['/', '/course/arrays', '/guides/debounce-vs-throttle', '/course/target-two-sum/walkthrough']]
     variants += [(path + '/', path) for path in ['/course', '/interview-prep', '/watch']]
     variants += [('/watch/' + video['slug'] + '?t=' + str(video['chapters'][1]['start']), '/watch/' + video['slug'])
                  for video in videos if len(video['chapters']) > 1]
@@ -458,6 +459,22 @@ def inspect_canonical_variants(base, canonical, videos, timeout):
         except (OSError, ValueError) as error:
             errors.append({'path': request_path, 'issues': [str(error)]})
     return errors, verified
+
+
+def inspect_moved_pages(base, timeout):
+    """Addresses that had their own page lead straight to the page that replaced it."""
+    moved = {f"/course/{item['lesson']}/{old}": reading_path(item)
+             for item in READINGS for old in item['languages'][:1] + (['walkthrough'] if item.get('kind') else [])}
+    moved.update(MOVED)
+    errors = []
+    for path, target in moved.items():
+        try:
+            status, _, _, final = fetch(base + path, timeout)
+            if status != 200 or urlsplit(final).path != target:
+                errors.append({'path': path, 'issues': [f'Leads to {urlsplit(final).path} ({status}); expected {target}']})
+        except (OSError, ValueError) as error:
+            errors.append({'path': path, 'issues': [str(error)]})
+    return errors, len(moved) - len(errors)
 
 
 def inspect_manifest(base, canonical, timeout):
@@ -485,8 +502,7 @@ def audit(args):
     catalog = json.loads((CONTENT / 'catalog.json').read_text())
     course = json.loads((CONTENT / 'course.json').read_text())
     resources = {f"/{item['section']}/{item['slug']}": item for item in catalog}
-    walkthroughs = json.loads((CONTENT.parent / 'lesson-walkthroughs/catalog.json').read_text())
-    resources.update({reading_path(item): item for item in walkthroughs})
+    resources.update({reading_path(item): item for item in solutions()})
     videos = json.loads((CONTENT.parent / 'videos/catalog.json').read_text())
     resources.update({f"/watch/{item['slug']}": item for item in videos})
     sections = {'/' + item['section'] for item in catalog}
@@ -539,6 +555,8 @@ def audit(args):
     by_path = {page['path']: page for page in pages}
     variant_errors, variants_verified = inspect_canonical_variants(args.base_url, args.canonical_origin, videos, args.timeout)
     errors.extend(variant_errors)
+    moved_errors, moved_verified = inspect_moved_pages(args.base_url, args.timeout)
+    errors.extend(moved_errors)
     fragment_errors, fragment_links = inspect_fragments(by_path, args.canonical_origin)
     errors.extend(fragment_errors)
     errors.extend({'path': page['path'], 'issues': page['issues']} for page in pages if page['issues'])
@@ -577,10 +595,11 @@ def audit(args):
         errors.append({'path': '/manifest.json', 'issues': [str(error)]})
     return {'baseUrl': args.base_url, 'canonicalOrigin': args.canonical_origin, 'expectNoindex': args.expect_noindex,
             'expectedPublicPages': len(expected), 'pagesChecked': len(pages), 'publicResources': len(resources),
-            'lessonWalkthroughs': len(walkthroughs),
+            'solutionPages': len(solutions()),
             'internalFragmentLinksVerified': fragment_links,
             'courseCatalogVerified': bool(by_path.get('/course', {}).get('courseCatalog')),
             'canonicalVariantsVerified': variants_verified,
+            'movedPagesVerified': moved_verified,
             'imageAlternativesVerified': sum(page.get('imageAlternatives', 0) for page in pages),
             'videoClipsVerified': sum(page.get('videoClips', 0) for page in pages),
             'uniqueHtmlIdsVerified': sum(page.get('uniqueIds', 0) for page in pages),
@@ -590,8 +609,8 @@ def audit(args):
             'resourceReadingLinksVerified': sum(page.get('resourceReadingLinks', 0) for page in pages),
             'manifestVerified': manifest_verified,
             'publicVideos': len(videos),
-            'lessonOverviewsVerified': sum(bool(page.get('lessonOverview')) for page in pages),
-            'lessonLanguageLinksVerified': sum(bool(page.get('lessonLanguageLinks')) for page in pages),
+            'conceptLessonsVerified': sum(bool(page.get('conceptLesson')) for page in pages),
+            'solutionLinksVerified': sum(bool(page.get('solutionLink')) for page in pages),
             'resourceBodiesVerified': sum(page['resourceBody'] for page in pages), 'languageGuides': len(guides),
             'resourcesReachableFromHome': len(set(resources) & reachable), 'errors': errors}
 

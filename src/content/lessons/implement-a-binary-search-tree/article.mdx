@@ -7,13 +7,13 @@ import BinaryNode from './code/BinaryNode';
 import TreeShell from './code/TreeShell';
 import Insert from './code/Insert';
 import Search from './code/Search';
-import TreeSolution from './code/TreeSolution';
 
 <Section>
 
 Building a binary search tree is an excellent exercise to understand how to navigate trees and feel comfortable using them in interviews.
 Our tree will contain an `insert` and `search` method.
-We will assume they can operate in <BigO.logn /> time, but we won't explicitly enforce this through balancing.
+They take <BigO.logn /> time when the tree is balanced, but we won't enforce this ourselves.
+Once you have those two, the last part of the lesson adds delete.
 
 We will use a binary tree node that has the following implementation:
 
@@ -36,7 +36,7 @@ If it is the first node inserted (the root doesn't exist), then we set this valu
 If it's not the first node,
 we begin to traverse the tree to the left or right.
 If the data we want to insert is less than the current node, we go left.
-If the data we want to insert is greater than the current node, we go right.
+If the data we want to insert is greater than or equal to the current node, we go right.
 If we hit a <Null />, we found the end of the path which is the location where this item should exist to be sorted correctly, and we insert the value there.
 
 <Image src="/images/insert-bst.gif" alt="Inserting into a binary search tree follows left or right comparisons until an empty child position is reached." width={600} height={151} />
@@ -61,8 +61,7 @@ We traverse through the left and right nodes by comparing the value we're lookin
 <SubsectionHeader>Complete Binary Search Tree Implementation</SubsectionHeader>
 
 Here is our complete binary search tree.
-You can also interact with the code in a <a href="https://repl.it/@TreyHuffine/BinarySearchTree-Implementation-JavaScript" target="_blank" rel="noopener noreferrer">REPL</a>.
 
-<TreeSolution />
+{props.code}
 
 </Section>

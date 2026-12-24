@@ -56,18 +56,18 @@ const groups = [
       ['Course', '/course'],
       ['All resources', '/learn'],
       ['Guides', '/guides'],
-      ['Topics', '/topics'],
+      ['DSA interview questions', '/topics'],
       ['Video lessons', '/watch'],
     ],
   },
   {
     title: 'Practice',
     links: [
-      ['Languages', '/interview-prep'],
-      ['Interactive tools', '/tools'],
-      ['Algorithm patterns', '/patterns'],
+      ['Cheat sheets by language', '/interview-prep'],
+      ['Algorithm visualizers', '/tools'],
+      ['LeetCode patterns', '/patterns'],
       ['Study plans', '/study-plans'],
-      ['Reference', '/reference'],
+      ['Big O and other cheat sheets', '/reference'],
     ],
   },
   {

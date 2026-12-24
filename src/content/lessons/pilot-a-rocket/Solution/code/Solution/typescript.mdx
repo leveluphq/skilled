@@ -17,7 +17,7 @@ function pilotRocket(satellites: Satellites): string[] | null {
 
   // Use a hash table to track the node that came
   // prior to the current in our BFS to track the path
-  const previousNodeInPath = {};
+  const previousNodeInPath: PreviousNodeMap = {};
   previousNodeInPath[START_NODE] = null;
 
   // Perform our BFS
@@ -47,10 +47,10 @@ function pilotRocket(satellites: Satellites): string[] | null {
 }
 
 function getShortestPathToShip(previousNodeInPath: PreviousNodeMap): string[] {
-  const pathToShip = [];
+  const pathToShip: string[] = [];
 
   // We start at the final node and work our way backward to the start
-  let node = END_NODE;
+  let node: string | null = END_NODE;
 
   while (node !== null) {
     pathToShip.push(node);

@@ -1,65 +1,222 @@
-Currying collects arguments across several calls before invoking a function. For a function of three required arguments, `curried(1)(2)(3)` and `curried(1, 2)(3)` can both invoke the original function with `[1, 2, 3]`. That behavior needs an explicit arity rule, especially when JavaScript functions use defaults, rest parameters, or optional arguments.
-
-The implementation below takes a required argument count rather than guessing from the function's length. It supports reusable partial applications and forwards every collected argument once the count is reached. The receiver comes from the final call. It is a normal-call utility, not a constructor adapter, and it does not interpret placeholder values as missing argument slots.
-
-## Decide when collection is complete
-
-JavaScript's function length counts parameters only up to the first default parameter and excludes rest parameters. That value can be useful metadata, but it does not necessarily describe the number of arguments an application wants to collect. An explicit arity makes the wrapper's stopping condition independent of those syntax details.
-
-For an arity of three, a call supplying two arguments returns another collector. A later call supplying one or more arguments invokes the function. With arity zero, the first invocation runs immediately, even with no arguments. An empty intermediate call before the required count returns another collector without advancing the count.
+Currying turns a function that takes several arguments into a chain of functions that take one argument each. `add(1, 2)` becomes `add(1)(2)`. Each call remembers its argument and returns the next function, so you can stop part way and keep a function with some of the arguments already filled in.
 
 ```javascript
-function curry(fn, arity) {
-  if (typeof fn !== 'function') throw new TypeError('Expected a function');
-  if (!Number.isSafeInteger(arity) || arity < 0)
-    throw new RangeError('arity must be a nonnegative safe integer');
-  function collect(previous) {
-    return function (...incoming) {
-      const combined = previous.concat(incoming);
-      if (combined.length >= arity) return fn.apply(this, combined);
-      return collect(combined);
-    };
-  }
-  return collect([]);
-}
+const add = (a) => (b) => a + b;
+
+console.log(add(1)(2)); // 3
+
+const add5 = add(5);
+console.log(add5(10)); // 15
+console.log(add5(37)); // 42
 ```
 
-## Keep each partial application independent
+`add5` is why people curry. You gave `add` one argument now and got back a function you can use for the rest of the program.
 
-Suppose `withOne = curry((a, b, c) => [a, b, c], 3)(1)`. Calling `withOne(2)(3)` should produce `[1, 2, 3]`. Calling `withOne(4)(5)` afterward should produce `[1, 4, 5]`. The first completed branch must not leave its later arguments in a shared mutable list.
+## How currying works
 
-`concat` creates a new combined argument array for each invocation. The closure retains the previous prefix without changing it. Several branches can therefore reuse the same prefix safely. Mutating a single captured array with push would require careful restoration and would easily contaminate another branch or a reentrant call.
+`add(1)(2)` can look like a function running twice. It's two different functions. The arrow version above is short for this:
 
-For a four-argument function, collecting one argument per call copies prefixes of lengths one, two, three, and four. Grouping all four arguments in one call copies only one combined list. This overhead is usually small for interview examples, but currying does not make argument collection free. Retained partial functions also retain their prefixes until those functions become unreachable.
+```javascript
+function addLong(a) {
+  return function (b) {
+    return a + b;
+  };
+}
 
-The argument values themselves are shared references. Currying does not deep-clone objects supplied as arguments. If an object changes between collecting a prefix and completing a call, the original function sees that changed object. Snapshotting mutable data is a separate policy with different costs.
+console.log(addLong(1)(2)); // 3
+```
 
-## Define the receiver at a visible call site
+`addLong(1)` returns the inner function. Then `(2)` calls that inner function. It can still read `a` even though the outer call has finished, because a function keeps access to the variables around the place where it was created. That is a [closure](/guides/javascript-closures).
 
-This wrapper uses a regular function so the final invocation can provide `this`. For `partial = curried.call(firstObject, 1)`, the earlier receiver is not retained. Completing `partial.call(secondObject, 2, 3)` invokes the original function with secondObject as its receiver.
+Longer chains work the same way. Here is `volume`, which takes three arguments one at a time:
 
-That rule avoids an implicit choice about which earlier call should win. Another useful design binds the original function before currying, so its receiver stays fixed regardless of the final call. An arrow original function already has lexical `this`, and applying a receiver cannot change it.
+```javascript
+const volume = (length) => (width) => (height) => length * width * height;
 
-Read the [closures and this guide](/guides/javascript-closures-and-this) for the underlying distinction. The closure stores previously collected arguments; the final call supplies the dynamic receiver. Combining those concepts without stating which information is retained makes a wrapper difficult to reason about in method-heavy code.
+console.log(volume(2)(3)(4)); // 24
+```
 
-## Keep excess arguments and missing values separate
+<Steps title="Calling volume(2)(3)(4), then reusing part of it" frames={[
+  { text: 'Call volume(2). It stores the length and returns a function that is waiting for a width.', rows: [{ label: 'remembered', cells: ['length 2'], on: [0] }, { label: 'waiting for', cells: ['width', 'height'], off: [1] }] },
+  { text: 'Call that function with 3. It stores the width and returns another function, waiting for a height.', rows: [{ label: 'remembered', cells: ['length 2', 'width 3'], on: [1], done: [0] }, { label: 'waiting for', cells: ['height'] }] },
+  { text: 'Call that one with 4. It has everything it needs, so it returns a number instead of a function: 2 × 3 × 4 is 24.', rows: [{ label: 'remembered', cells: ['length 2', 'width 3', 'height 4'], on: [2], done: [0, 1] }, { label: 'returns', cells: [24] }] },
+  { text: 'If you had saved the function from step 2, you could call it again with 10. It still remembers 2 and 3, so it returns 60.', rows: [{ label: 'remembered', cells: ['length 2', 'width 3', 'height 10'], on: [2], done: [0, 1] }, { label: 'returns', cells: [60] }] }
+]} />
 
-Once enough arguments have been collected, the code forwards the entire combined list. If the arity is two and a caller supplies three arguments, the original function receives all three. A version that truncates to two would have a different contract, particularly for a function that reads rest arguments or arguments.length.
+## Write a curry function
 
-Undefined is a supplied value and counts toward arity. Treating it as a placeholder would prevent passing a legitimate undefined argument and would change how defaults activate in the original function. Placeholder-based currying needs a distinct sentinel and an algorithm for filling the earliest open slots.
+This is the usual interview question. Write `curry(fn)`, which takes any ordinary function and returns a curried version of it. The caller should be able to pass arguments one at a time or in groups, so `f(1)(2)(3)`, `f(1, 2)(3)` and `f(1, 2, 3)` all give the same answer.
 
-Optional arguments also require an application decision. A collector cannot know that a caller has finished providing them without a count, a terminator call, or some other signal. An API that waits forever for every optional value is not useful. Choose the desired required count and let the original function handle its defaults after invocation.
+There is one decision to make each time the function is called. Do we have enough arguments yet? If we do, call the original. If we don't, return a function that takes some more and asks again.
 
-## Propagate returns and exceptions naturally
+```javascript
+function curry(fn, needed = fn.length) {
+  return function curried(...args) {
+    if (args.length >= needed) {
+      return fn.apply(this, args);
+    }
+    return (...more) => curried.apply(this, [...args, ...more]);
+  };
+}
 
-The completed call returns the original function's result directly, including a promise. The wrapper does not await it or retry a rejection. A synchronous exception also propagates from the completed call. Partial collection alone does not run the original function and therefore cannot produce its side effects early.
+const total = curry((a, b, c) => a + b + c);
 
-Using new with the wrapper is outside this contract. Constructor behavior includes prototype and instance rules that ordinary apply cannot reproduce. Similarly, this utility does not preserve all metadata of the original function, such as its name, length, custom properties, or identity. Callers should depend on the documented invocation behavior instead.
+console.log(total(1)(2)(3)); // 6
+console.log(total(1, 2)(3)); // 6
+console.log(total(1)(2, 3)); // 6
+console.log(total(1, 2, 3)); // 6
+```
 
-## Test branches and invocation counts
+A function's `length` is the number of parameters it declares, which is how `curry` knows when to stop. `[...args, ...more]` makes a new array every time, so a saved function never picks up arguments from a different call. `apply` passes `this` along, so the curried function also works as an object's method.
 
-Use a spy original function and assert that incomplete applications do not call it. Complete the same required arity through single-argument, grouped, and excess-argument calls. Test zero arity, invalid arity, empty intermediate calls, and explicit undefined values. Check the argument sequence itself rather than only a commutative sum, since addition can hide reordered arguments.
+LeetCode has this problem as 2632, Curry, for Premium members. Lodash and Ramda both ship a `curry` that works like this one.
 
-Reuse one partial prefix along two branches and verify they remain independent. Complete calls with two different receivers and confirm the final-call policy. Include a thrown error and a promise return to establish direct propagation. The number of captured argument references grows with the collected prefix; concatenating each prefix also copies those references at each stage.
+## Real uses of currying
 
-As a follow-up, compare currying with partial application. A partial helper can bind a fixed prefix and invoke immediately with later arguments, without waiting for an arity threshold. [Memoization](/guides/javascript-memoization) addresses another concern: reusing a completed call's result. Combining the wrappers requires deciding whether the cache observes the original full argument list or intermediate collector identities.
+Currying helps when you know one argument early and the other one much later, or when some other code will supply the last one.
+
+### Filtering and mapping lists
+
+`map` and `filter` want a function that takes one item. A curried function lets you fill in the settings first and hand over what's left.
+
+```javascript
+const pick = (key) => (item) => item[key];
+const atLeast = (minimum) => (value) => value >= minimum;
+
+const products = [
+  { name: 'Pen', price: 2 },
+  { name: 'Desk', price: 120 },
+  { name: 'Lamp', price: 35 },
+];
+
+console.log(products.map(pick('name'))); // [ 'Pen', 'Desk', 'Lamp' ]
+console.log(products.map(pick('price')).filter(atLeast(30))); // [ 120, 35 ]
+```
+
+### Event handlers for a form
+
+The field name is known when you build the form. The event only exists when the user types. In React this is written `onChange={update('email')}`.
+
+```javascript
+const form = {};
+const update = (field) => (event) => {
+  form[field] = event.target.value;
+};
+
+const onEmailChange = update('email');
+onEmailChange({ target: { value: 'ada@example.com' } });
+
+console.log(form); // { email: 'ada@example.com' }
+```
+
+### Settings first, work later
+
+```javascript
+const log = (level) => (area) => (message) => `[${level}] ${area}: ${message}`;
+
+const authError = log('error')('auth');
+
+console.log(authError('token expired')); // [error] auth: token expired
+console.log(authError('user not found')); // [error] auth: user not found
+```
+
+Redux middleware has the same shape, `(store) => (next) => (action) => { ... }`. Redux supplies the store and the next step once, and then an action each time one is dispatched.
+
+## Currying vs. partial application
+
+People mix these up, because both give you a function with some arguments filled in.
+
+<table>
+  <thead><tr><th></th><th>Currying</th><th>Partial application</th></tr></thead>
+  <tbody>
+    <tr><td>What it does</td><td>Splits a function into a chain of one-argument functions</td><td>Fills in some arguments now and leaves the rest for one later call</td></tr>
+    <tr><td>Call it</td><td>`f(1)(2)(3)`</td><td>`g = f.bind(null, 1)`, then `g(2, 3)`</td></tr>
+    <tr><td>Built into JavaScript</td><td>No, you write the arrows or a `curry` helper</td><td>Yes, with `bind`</td></tr>
+    <tr><td>When it runs</td><td>When the last argument arrives</td><td>On the next call, whatever you pass</td></tr>
+  </tbody>
+</table>
+
+```javascript
+const greet = (greeting, name, mark) => `${greeting}, ${name}${mark}`;
+const hello = greet.bind(null, 'Hello');
+
+console.log(hello('Ada', '!')); // Hello, Ada!
+```
+
+Strictly, currying means exactly one argument per call. The `curry` helper above also accepts groups, so it gives you both.
+
+## Currying interview questions
+
+### Write sum(1)(2)(3)()
+
+Any number of calls is allowed, and an empty call asks for the answer. There is no fixed number of arguments to wait for, so the empty call is the signal to stop.
+
+```javascript
+const sum = (total) => (next) => (next === undefined ? total : sum(total + next));
+
+console.log(sum(1)(2)(3)()); // 6
+console.log(sum(5)(0)(5)()); // 10
+```
+
+Compare with `undefined`. A check like `if (!next)` would stop early when someone passes 0.
+
+### Write sum(1)(2)(3) without the empty call
+
+The value now has to be a function, in case there's another call, and a number, in case there isn't. A function can do both if you give it a `valueOf` method, which JavaScript calls when it needs a number.
+
+```javascript
+function chainSum(total) {
+  const next = (value) => chainSum(total + value);
+  next.valueOf = () => total;
+  return next;
+}
+
+console.log(chainSum(1)(2)(3) + 0); // 6
+console.log(chainSum(1)(2)(3) == 6); // true
+console.log(chainSum(1)(2)(3) === 6); // false
+```
+
+The last line is `false` because the result is still a function. Say so if you're asked this one. It's a puzzle, and you wouldn't want it in real code.
+
+### Write duplicate(2)(['a', 'b'])
+
+It should return the array's items repeated that many times. The first call takes the count and the second takes the array.
+
+```javascript
+const duplicate = (times) => (array) => new Array(times).fill(array).flat();
+
+console.log(duplicate(2)(['a', 'b'])); // [ 'a', 'b', 'a', 'b' ]
+```
+
+## Common mistakes
+
+- **Currying a function with default or rest parameters.** `length` stops counting at the first default and ignores rest parameters. `((a, b = 10) => a + b).length` is 1, so `curry` runs it after one argument. Tell it how many to wait for: `curry(fn, 2)`.
+- **Collecting arguments in one shared array.** If `curry` pushes into an array it created once, two uses of the same saved function mix their arguments. Build a new array on each call.
+- **Handing a curried function to `map` with too many slots open.** `map` passes the item, its index and the whole array. With the three-argument `total` above, `[1, 2, 3].map(total(10))` gives `[11, 13, 15]`, because the index was added as well. Wrap it: `map((n) => total(10, n, 0))`.
+- **Forgetting the last call.** `total(1)(2)` is a function. If you print something and see `[Function (anonymous)]`, an argument is missing.
+- **Currying everything.** `(item) => add(5, item)` is clear to anyone. Curry when you'd reuse the half-filled function.
+
+## Questions people ask
+
+### Is currying the same as a closure?
+
+No. A closure is a function that remembers the variables around it. Currying is a way of splitting up arguments, and it relies on closures to remember the ones it has.
+
+### Do I need arrow functions to curry?
+
+No, they only make it shorter. `(a) => (b) => a + b` and the version with two `function` keywords do the same thing. They differ if the body uses `this`, because an arrow function takes `this` from the code around it. [Fix the this keyword](/course/fix-this) covers that difference.
+
+### Why is it called currying?
+
+It's named after the mathematician Haskell Curry, whose first name also went to the Haskell programming language. In Haskell every function is curried already.
+
+### Does currying make code slower?
+
+Each step creates one more function, which is a small cost. It almost never matters. In a loop that runs millions of times, call the original function directly.
+
+## What to practice next
+
+- [Memoize a function](/guides/javascript-memoization) is another function that takes a function and returns a new one.
+- [Debounce](/course/debounce) and [throttle](/course/throttle) are interview questions built the same way, with timers added.
+- [Closures explained](/guides/javascript-closures) covers what makes currying possible.
+- [JavaScript interview questions](/course/javascript-interview-questions) includes higher-order functions, `bind`, `call` and `apply`.

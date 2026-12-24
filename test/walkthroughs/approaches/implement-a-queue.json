@@ -1,0 +1,53 @@
+{
+  "design": true,
+  "solutions": {
+    "circular-queue": {
+      "operations": {
+        "MyCircularQueue": { "params": ["int"] },
+        "enQueue": { "params": ["int"], "returns": "bool" },
+        "deQueue": { "params": [], "returns": "bool" },
+        "Front": { "params": [], "returns": "int" },
+        "Rear": { "params": [], "returns": "int" },
+        "isEmpty": { "params": [], "returns": "bool" },
+        "isFull": { "params": [], "returns": "bool" }
+      },
+      "cases": [
+        {
+          "ops": ["MyCircularQueue", "enQueue", "enQueue", "enQueue", "enQueue", "Rear", "isFull", "deQueue", "enQueue", "Rear"],
+          "args": [[3], [1], [2], [3], [4], [], [], [], [4], []],
+          "expected": [null, true, true, true, false, 3, true, true, true, 4]
+        },
+        {
+          "ops": ["MyCircularQueue", "Front", "Rear", "deQueue", "isEmpty", "isFull", "enQueue", "Front", "Rear", "isFull", "enQueue", "deQueue", "isEmpty", "enQueue", "Front"],
+          "args": [[1], [], [], [], [], [], [0], [], [], [], [5], [], [], [7], []],
+          "expected": [null, -1, -1, false, true, false, true, 0, 0, true, false, true, true, true, 7]
+        },
+        {
+          "ops": ["MyCircularQueue", "enQueue", "enQueue", "enQueue", "deQueue", "enQueue", "Front", "deQueue", "Front", "deQueue", "Front", "Rear", "deQueue", "Front", "isEmpty"],
+          "args": [[3], [65], [66], [67], [], [68], [], [], [], [], [], [], [], [], []],
+          "expected": [null, true, true, true, true, true, 66, true, 67, true, 68, 68, true, -1, true]
+        }
+      ]
+    },
+    "two-stacks": {
+      "operations": {
+        "push": { "params": ["int"], "returns": null },
+        "pop": { "params": [], "returns": "int" },
+        "peek": { "params": [], "returns": "int" },
+        "empty": { "params": [], "returns": "bool" }
+      },
+      "cases": [
+        {
+          "ops": ["MyQueue", "empty", "push", "push", "push", "pop", "push", "pop", "peek", "pop", "pop", "empty"],
+          "args": [[], [], [1], [2], [3], [], [4], [], [], [], [], []],
+          "expected": [null, true, null, null, null, 1, null, 2, 3, 3, 4, true]
+        },
+        {
+          "ops": ["MyQueue", "push", "peek", "peek", "empty", "pop", "empty", "push", "push", "pop", "push", "pop", "pop", "empty"],
+          "args": [[], [0], [], [], [], [], [], [7], [7], [], [9], [], [], []],
+          "expected": [null, null, 0, 0, false, 0, true, null, null, 7, null, 7, 9, true]
+        }
+      ]
+    }
+  }
+}

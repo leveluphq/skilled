@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="implement-a-queue" answer={"Keep links to the first and last nodes. To enqueue, attach the new node after the last one and make it the last. To dequeue, take the first node and move the first link to the node after it. Both take O(1) time. The bug to watch for is the final removal: when the queue becomes empty, clear the last link as well, or the next item gets attached to a node that is gone."} />;
+  return <WatchPage slug="implement-a-queue" answer={"To implement a queue with a linked list, keep a pointer to the first node and a pointer to the last. **Enqueue** links a new node after the last one, and **dequeue** removes the first one, so both take O(1). When the queue becomes empty, clear both pointers. You can also build a queue from an array that wraps around, called a circular buffer, or from two stacks."} />;
 }

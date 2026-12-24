@@ -1,0 +1,74 @@
+Read the code, choose its Big O, and see at once whether you're right and why. There are 42 problems, from one loop to Dijkstra's algorithm, and you can read each one in Python, Java, C++ or JavaScript. Start with all topics, which puts the easy ones first, or choose the topic you keep getting wrong.
+
+## How to work out the Big O of a piece of code
+
+Before you choose an answer, go through these four steps. They work for every problem on this page.
+
+1. **Say what n is.** It may be the length of an array, the value of a number, or two things at once, such as the rows and columns of a grid.
+2. **Find what repeats.** Look for loops and for calls to the same function. Then look for loops you can't see: a sort, a search in a list, a slice, a string that is copied.
+3. **Count.** Work inside a loop is multiplied by the number of passes. Work that comes after other work is added.
+4. **Keep the part that grows fastest.** O(2n + 100) becomes O(n), and O(n² + n) becomes O(n²).
+
+If you'd like to see these steps on longer examples first, read [how to calculate time complexity](/guides/how-to-calculate-time-complexity).
+
+## What each topic asks you to notice
+
+<table>
+  <thead><tr><th>Topic</th><th>What to look for</th><th>An easy mistake</th></tr></thead>
+  <tbody>
+    <tr><td>Loops</td><td>How many times the innermost line runs</td><td>Calling every nested loop O(n²), even when the inner loop always runs 26 times</td></tr>
+    <tr><td>Halving and doubling</td><td>Whether the number of items is cut in half, or the work is</td><td>Seeing i double and answering O(n)</td></tr>
+    <tr><td>Built-in costs</td><td>What a sort, a list search or a removal from the front does inside</td><td>Counting one line as one step</td></tr>
+    <tr><td>Strings</td><td>Copies, and the length of each word</td><td>Leaving out k, the number of letters</td></tr>
+    <tr><td>Recursion</td><td>How many calls there are, and what each one does</td><td>Answering O(2ⁿ) whenever there are two calls</td></tr>
+    <tr><td>Amortized cost</td><td>The total over the whole run</td><td>Multiplying by the worst single step</td></tr>
+    <tr><td>Trees and graphs</td><td>Nodes and edges, and how the graph is stored</td><td>Forgetting that a tree can be one long chain</td></tr>
+    <tr><td>Space complexity</td><td>New arrays, and calls that wait for each other</td><td>Forgetting the call stack</td></tr>
+  </tbody>
+</table>
+
+## Pairs of problems worth comparing
+
+Some of these problems look almost the same and have different answers. Do them one after the other:
+
+- **Merge sort**, and **Two calls on half the array, with no merging**. Both split the array in two. One is O(n log n) and the other O(n). The difference is the work that each call does before it returns.
+- **An array that doubles when it is full**, and **An array that grows by 10 when it is full**. Adding n items takes O(n) in total for the first, and O(n²) for the second.
+- **BFS with lists of neighbors**, and **DFS with a matrix of edges**. The way the graph is stored changes O(V + E) into O(V²).
+- **Searching a list inside a loop**, and **The same loop with a hash set**. One changed line takes you from O(n²) to O(n) on average. It's a good first idea whenever you find a search inside a loop.
+
+## When you get one wrong
+
+Read the explanation, then write down the number of steps for n = 4 and for n = 8. Did they double, or grow 4 times, or go up by one? That tells you more than learning the answer.
+
+You can also check yourself with a count. If the function takes an array, a string or a number, choose JavaScript, copy the code, and paste it into the [Big O calculator](/tools/big-o-calculator). It runs the function on growing inputs and draws the steps. For the recursion problems, the [recursion visualizer](/tools/recursion-visualizer) shows every call.
+
+Then press **Retry the ones you missed** at the end of the round. This browser remembers which problems you've solved, so next time you can skip them.
+
+## Questions people ask
+
+### What if more than one answer is true?
+
+Choose the smallest one. Big O is an upper limit, so a function that takes n steps is also O(n²), in the same way that a person who is 30 is also under 100. When someone asks for the time complexity, they want the closest limit you can give.
+
+### Is it the worst case or the average case?
+
+If the question doesn't say, give the worst case. The usual exception is a hash map or a hash set. A look-up takes O(1) on average, and people use that number, although the worst case is O(n). Say "on average" when you use it.
+
+### What's the difference between time and space complexity?
+
+Time complexity says how the number of steps grows. Space complexity says how the extra memory grows. The last topic is about space. Remember that calls which wait for each other take memory too, so a recursion that goes n levels deep uses O(n) space even if it creates nothing.
+
+### Is the Big O the same in Python, Java, C++ and JavaScript?
+
+For the problems here, yes. In general, check the built-ins. Taking a slice of a Python list copies it, for example, and so does `slice` on a JavaScript array. A C++ `vector` is copied when you pass it to a function by value, and only its address is passed when you write `&`.
+
+### How do you explain time complexity in an interview?
+
+Say what n is, name the part that costs the most, and give the answer: "n is the length of the array. The sort takes n log n and the loop after it takes n, so it's O(n log n)." Then give the space. There's more on this in [how to explain your solution](/guides/explain-your-interview-solution).
+
+## Where to go next
+
+- [Time complexity interview questions](/topics/essential-concepts): the topic in our course, with solutions.
+- [Big O cheat sheet](/reference/big-o-cheat-sheet): the costs of each data structure on one page.
+- [LeetCode patterns quiz](/tools/leetcode-patterns-quiz): once you can judge a solution, practice finding one.
+- [Algorithm flashcards](/tools/leetcode-flashcards#big-o): 21 cards with the costs you should know by heart.

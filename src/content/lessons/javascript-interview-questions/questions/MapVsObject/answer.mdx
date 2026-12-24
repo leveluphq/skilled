@@ -1,0 +1,19 @@
+They both store values by key. The differences are:
+
+- **Keys:** a `Map` key can be anything, including an object. An object's keys are strings or symbols, so `obj[1]` and `obj['1']` are the same key.
+- **Size:** a `Map` has `size`. For an object you count `Object.keys(obj).length`.
+- **Order:** a `Map` loops in the order you added the keys. An object puts whole-number keys first, from smallest to largest.
+- **Built-in keys:** a new `Map` is empty. A plain object inherits names such as `toString`, so `'toString' in {}` is `true`.
+- **JSON:** `JSON.stringify` works on an object. A `Map` comes out as `{}`.
+
+Use an object for a record whose fields you know, such as a user.
+Use a `Map` for keys that you add and remove while the program runs, such as counting words.
+
+```javascript
+const counts = new Map();
+for (const word of ['to', 'be', 'or', 'not', 'to', 'be']) {
+  counts.set(word, (counts.get(word) || 0) + 1);
+}
+counts.get('to'); // 2
+counts.size; // 4
+```

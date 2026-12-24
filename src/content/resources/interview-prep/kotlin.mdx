@@ -1,18 +1,249 @@
-Kotlin/JVM interview preparation should connect concise syntax to the collections and numeric operations it uses. A read-only List is a restricted view, a primitive IntArray has different storage from a boxed list, and a nullable map lookup can preserve a valid index of zero. Those details often decide whether a short solution matches its intended contract.
+Kotlin keeps interview answers short, as long as you remember which calls change a collection, which ones return a new one, and which ones can give you `null`. This cheat sheet has the arrays, strings, maps, sets, queues, heaps and sorts you'll use, with the result in a comment. It then covers the mistakes that are easy to make in Kotlin and lists [questions to practice](#kotlin-coding-interview-questions-to-practice).
 
-The examples target Kotlin on the JVM and use ordinary functions plus Java's ArrayDeque. They do not require Kotlin/Native, coroutines, or a third-party collection library. Match the exercise's starter types and configured compiler before introducing APIs that its environment may not provide.
+It's all Kotlin on the JVM, so Java's collections are available too. LeetCode ran Kotlin 2.4 on JDK 25 [when we checked](https://support.leetcode.com/hc/en-us/articles/360011833974-What-are-the-environments-for-the-programming-languages) in December 2026.
 
-## Choose primitive arrays or collection views deliberately
+## Kotlin cheat sheet at a glance
 
-IntArray stores primitive integer values. `Array<Int>` and `List<Int>` involve boxed integer elements on the JVM. Use the representation supplied by the exercise unless a conversion has a purpose. Converting an array into a list or repeatedly materializing a sequence adds work and storage that belong in the complexity analysis.
+<table>
+  <thead>
+    <tr><th>You want</th><th>Write</th><th>Calls to know</th><th>Cost</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>A fixed list of numbers</td><td>`IntArray(n)` or `intArrayOf(5, 3)`</td><td>`size`, `indices`, `last()`</td><td>O(1) to read or write</td></tr>
+    <tr><td>A list that grows</td><td>`mutableListOf<Int>()`</td><td>`add`, `removeAt`, `last()`</td><td>O(1) amortized to add at the end</td></tr>
+    <tr><td>Lookup by key</td><td>`HashMap<String, Int>()`</td><td>`map[key]`, `getOrDefault`, `getOrPut`</td><td>O(1) on average</td></tr>
+    <tr><td>Membership</td><td>`HashSet<Int>()`</td><td>`add`, `in`</td><td>O(1) on average</td></tr>
+    <tr><td>A stack or a queue</td><td>`ArrayDeque<Int>()`</td><td>`addLast`, `removeLast`, `removeFirst`</td><td>O(1) amortized</td></tr>
+    <tr><td>A heap</td><td>`PriorityQueue<Int>()` from `java.util`</td><td>`add`, `poll`, `peek`</td><td>O(log n), O(1) for `peek`</td></tr>
+    <tr><td>Keys in sorted order</td><td>`TreeMap<Int, String>()` from `java.util`</td><td>`floorKey`, `ceilingKey`</td><td>O(log n)</td></tr>
+  </tbody>
+</table>
 
-Kotlin separates read-only collection interfaces from mutable interfaces. A List parameter prevents writes through that view, but another reference may still mutate the underlying collection. Declaring a mutable collection with val prevents rebinding the variable; it does not make the collection's contents immutable.
+## Reading input with readln
 
-The [collections overview](https://kotlinlang.org/docs/collections-overview.html) describes those interface distinctions. When an algorithm needs an independent result snapshot, copy the required storage rather than assuming a read-only type performed a copy.
+If the site gives you raw text instead of arguments, `readln()` returns one line. This reads `4 9` (a size and a target) and then `2 7 11 15`:
 
-## Keep missing results and index zero separate
+```kotlin stdin
+val (size, target) = readln().split(" ").map { it.toInt() }
+val nums = readln().split(" ").map { it.toInt() }.toIntArray()
+println("$target: ${nums.joinToString()}") // 9: 2, 7, 11, 15
+```
 
-A HashMap from Long to Int can store earlier indexes for Two Sum. Because this map never stores null values, a null lookup means absent. An earlier index of zero passes the explicit null check.
+`readln()` arrived in Kotlin 1.6 and throws at the end of the input. Use `readlnOrNull()` when you don't know how many lines there are.
+
+## Arrays, lists and loops
+
+```kotlin snippet
+val nums = intArrayOf(5, 3, 8)
+val last = nums.last()                     // 8
+val tail = nums.copyOfRange(1, 3)          // [3, 8]
+val largest = nums.max()                   // 8
+val grid = Array(2) { IntArray(3) }        // two separate rows of zeros
+
+val list = mutableListOf(5, 3)
+list.add(8)
+val back = list.toIntArray()               // [5, 3, 8]
+```
+
+An `IntArray` is Java's `int[]`. An `Array<Int>` stores boxed numbers, so use it only when the question hands you one. Printing an array shows something like `[I@1b6d3586`, so print `nums.contentToString()` while you debug.
+
+On a `MutableList<Int>`, `list.remove(3)` removes the value 3 and `list.removeAt(3)` removes whatever is at index 3.
+
+```kotlin snippet
+val n = 3
+for (i in 0 until n) print(i)              // 012
+for (i in 0..n) print(i)                   // 0123
+for (i in n - 1 downTo 0) print(i)         // 210
+for (i in 0 until 6 step 2) print(i)       // 024
+```
+
+`0..n` includes `n`, which is a common way to run off the end of an array. `nums.indices` avoids the question. A range like `5..0` is empty and gives no error, so counting down needs `downTo`.
+
+## Strings
+
+```kotlin snippet
+val s = "interview"
+val first = s[0]                           // 'i'
+val part = s.substring(0, 5)               // "inter"
+val reversed = s.reversed()                // "weivretni"
+val offset = 'c' - 'a'                     // 2
+val letter = 'a' + 2                       // 'c'
+val digit = '7'.digitToInt()               // 7
+val words = "two words".split(" ")         // [two, words]
+val key = "tea".toCharArray().sorted().joinToString("") // "aet"
+
+val initials = buildString {
+    for (word in words) append(word[0])
+}                                          // "tw"
+```
+
+`buildString` gives you a `StringBuilder` and returns the finished text. Adding to a string with `+=` in a loop copies everything you have so far, every time.
+
+To turn a digit into a number, use `digitToInt()`. `'7'.code` is 55, the character's code.
+
+## HashMap, counting and grouping
+
+```kotlin snippet
+val counts = HashMap<String, Int>()
+for (word in listOf("a", "b", "a")) {
+    counts[word] = (counts[word] ?: 0) + 1
+}
+val a = counts["a"]                        // 2
+val z = counts["z"]                        // null
+
+val byLength = HashMap<Int, MutableList<String>>()
+for (word in listOf("fig", "kiwi", "pea")) {
+    byLength.getOrPut(word.length) { mutableListOf() }.add(word)
+}
+val threes = byLength[3]                   // [fig, pea]
+```
+
+Reading a missing key returns `null`, and `?: 0` replaces it with a zero. The library can do both jobs in one line: `words.groupingBy { it }.eachCount()` counts, and `words.groupBy { it.length }` groups. Know the loop as well, because many problems need the count while you're still reading the input.
+
+Loop with `for ((key, value) in counts)`. `mutableMapOf()` keeps the order you added things in, and `HashMap()` doesn't.
+
+## HashSet
+
+```kotlin snippet
+val seen = HashSet<Int>()
+val isNew = seen.add(7)                    // true
+val isNewAgain = seen.add(7)               // false
+
+val visited = HashSet<Pair<Int, Int>>()
+visited.add(0 to 1)
+val found = (0 to 1) in visited            // true
+```
+
+A `Pair` or a `data class` compares by its values, so either one works as a grid position in a set or a map.
+
+## ArrayDeque for stacks and queues
+
+```kotlin snippet
+val stack = ArrayDeque<Int>()
+stack.addLast(1)
+stack.addLast(2)
+val top = stack.removeLast()               // 2
+
+val queue = ArrayDeque<Int>()
+queue.addLast(1)
+queue.addLast(2)
+val front = queue.removeFirst()            // 1
+val next = queue.firstOrNull()             // 2
+```
+
+There are two classes with this name. Without an import you get [Kotlin's own](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/-array-deque/). With `import java.util.ArrayDeque` you get Java's, which also has `push`, `poll` and `peek` and refuses to store `null`. The calls `addLast`, `removeLast` and `removeFirst` work on both. On an empty deque the two `remove` calls throw, so loop with `while (queue.isNotEmpty())`.
+
+## PriorityQueue (heap)
+
+Kotlin uses Java's heap, and it needs the import.
+
+```kotlin snippet
+import java.util.PriorityQueue
+
+val smallest = PriorityQueue(listOf(5, 1, 9))
+val least = smallest.poll()                // 1
+
+val largest = PriorityQueue<Int>(reverseOrder())
+largest.addAll(listOf(5, 1, 9))
+val most = largest.poll()                  // 9
+
+val byCost = PriorityQueue<Pair<String, Int>>(compareBy { it.second })
+byCost.add("rest" to 30)
+byCost.add("code" to 10)
+val cheapest = byCost.poll()               // (code, 10)
+```
+
+`poll()` returns `null` when the heap is empty. Looping over a `PriorityQueue` doesn't visit the items in order, so keep calling `poll()` if you need them sorted.
+
+## Sorting with compareBy
+
+```kotlin snippet
+val nums = intArrayOf(5, 3, 8)
+nums.sort()                                // nums is now [3, 5, 8]
+val down = nums.sortedDescending()         // [8, 5, 3]
+
+val intervals = arrayOf(intArrayOf(8, 10), intArrayOf(1, 3), intArrayOf(2, 6))
+intervals.sortBy { it[0] }
+val earliest = intervals[0]                // [1, 3]
+
+val words = listOf("pear", "fig", "apple", "kiwi")
+val ordered = words.sortedWith(
+    compareByDescending<String> { it.length }.thenBy { it }
+)                                          // [apple, kiwi, pear, fig]
+```
+
+The names tell you what happens. `sort`, `sortBy` and `sortWith` change the array or list. `sorted`, `sortedBy` and `sortedWith` leave it alone and return a new list. Sorting a list this way is [stable](https://kotlinlang.org/api/core/kotlin-stdlib/kotlin.collections/sorted-with.html), so equal items keep their order.
+
+If you write a comparator by hand, use `a.compareTo(b)`. With `a - b`, two numbers that are far apart overflow and sort the wrong way round.
+
+## Int and Long limits
+
+```kotlin snippet
+val max = Int.MAX_VALUE                    // 2147483647
+val wrapped = max + 1                      // -2147483648
+val right = max + 1L                       // 2147483648
+val quotient = -7 / 2                      // -3
+val remainder = -7 % 3                     // -1
+val positive = (-7).mod(3)                 // 2
+
+val big = intArrayOf(max, max)
+val wrongSum = big.sum()                   // -2
+val rightSum = big.sumOf { it.toLong() }   // 4294967294
+```
+
+`sum()` on an `IntArray` returns an `Int`, so it can wrap around too. Kotlin never widens a number for you: `val total: Long = count` doesn't compile when `count` is an `Int`. Write `count.toLong()`, and convert before you add or multiply.
+
+## Binary search
+
+```kotlin snippet
+val nums = intArrayOf(1, 3, 3, 5)
+val found = nums.binarySearch(5)           // 3
+val missing = nums.binarySearch(4)         // -4
+val insertAt = -(missing + 1)              // 3
+```
+
+A negative answer means the value is missing, and `-(missing + 1)` is the index where it belongs. If there are duplicates you may land on any of them. This version always finds the first:
+
+```kotlin snippet
+fun lowerBound(nums: IntArray, target: Int): Int {
+    var low = 0
+    var high = nums.size
+    while (low < high) {
+        val middle = low + (high - low) / 2
+        if (nums[middle] >= target) high = middle else low = middle + 1
+    }
+    return low
+}
+// lowerBound(intArrayOf(1, 3, 3, 5), 3) returns 1
+```
+
+## Linked lists and null
+
+LeetCode's nodes have a `next` that can be `null`, and the compiler makes you deal with it. Copy the node into a local variable and check that. After the check, Kotlin treats it as not null:
+
+```kotlin snippet
+class ListNode(var value: Int) {
+    var next: ListNode? = null
+}
+
+fun reverse(head: ListNode?): ListNode? {
+    var previous: ListNode? = null
+    var current = head
+    while (current != null) {
+        val next = current.next
+        current.next = previous
+        previous = current
+        current = next
+    }
+    return previous
+}
+```
+
+`node.next.next` doesn't compile, because `node.next` might be `null`. Write `node.next?.next`, which gives `null` if either step is missing. Try to avoid `!!`. It throws `NullPointerException` when you're wrong, and an interviewer may ask why you're sure.
+
+## Two Sum and BFS in Kotlin
+
+A map from value to index, and a queue with a `seen` set. You'll reuse both of them in harder questions.
 
 ```kotlin
 import java.util.ArrayDeque
@@ -45,42 +276,77 @@ fun bfsOrder(graph: Map<Int, List<Int>>, start: Int): List<Int> {
 }
 ```
 
-The pair search returns null for no answer and an independent two-element array for success. It checks before insertion, preserving distinct positions. Widening both operands before subtraction makes differences of Int inputs fit Long. It does not establish a safe policy for a future function accepting arbitrary Long values.
+In `twoSum`, test `earlier != null` and nothing else. An index of 0 is a real answer. The `Long` keys stop the subtraction from overflowing, and with small limits you can use a `HashMap<Int, Int>`.
 
-The graph is stable during traversal. A missing key has no outgoing neighbors, and the supplied list order controls discovery order. Marking when adding to the queue prevents cycles or converging paths from producing repeated entries. Expected traversal work is O(V + E) under the usual bounded-key hash model, with O(V) retained visited, queue, and output state.
+In `bfsOrder`, `orEmpty()` turns a missing entry into an empty list, so a node with no neighbors needs no special case.
 
-## Use nullability to describe the domain
+## Common Kotlin mistakes in interviews
 
-The Elvis operator supplies a fallback when an expression is null. It is appropriate when that fallback matches the domain, such as an empty neighbor list for a missing adjacency key. A missing cached answer may need a different treatment if null is itself a valid computed result.
+### Comparing arrays with ==
 
-For a map allowing nullable payloads, `map[key] == null` cannot always distinguish a missing entry from a present null. Use containsKey when presence matters. The example avoids that ambiguity by storing non-null indexes.
+For arrays, `==` asks whether both names point to the same array. Use `a.contentEquals(b)`, or `contentDeepEquals` for a grid. Lists don't have this problem: `==` compares their items.
 
-Prefer a successful null check to an unexplained `!!`. A not-null assertion changes the failure behavior to an exception if the assumption is wrong; it does not validate a graph or prove a recursive child exists. Write the base case or presence branch where the algorithm needs it.
+### Calling sorted() and ignoring the result
 
-## Compare values with the right operation
+`words.sorted()` on a line of its own does nothing useful, because the sorted list is thrown away. Write `val ordered = words.sorted()`, or call `sort()` on a mutable list.
 
-Kotlin's `==` delegates to equality, while `===` asks about reference identity. Arrays need content comparison such as contentEquals for their element values; writing `a == b` for two IntArray results does not establish equal contents. This matters in tests that compare a returned pair with an expected array.
+### Using return inside forEach
 
-If multiple pairs are valid, even contentEquals with one reference pair is too restrictive. Check bounds, distinct indexes, and the target sum. For graph labels represented by objects, define equality and hashing consistently with the vertex identity the problem uses.
+A plain `return` inside `forEach { }` leaves your whole function. `return@forEach` only skips to the next item. A `for` loop with `continue` and `break` is easier to read.
 
-A data class can be a useful immutable coordinate key when its fields have the intended equality. Mutable key fields can invalidate a hash lookup after insertion. Saving a mutable object in a copied list still shares that object with other references.
+### Putting the same row in a grid twice
 
-## Check numeric and text boundaries
+`Array(2) { row }` stores one `row` two times, so a change to the first line shows up in the second. Create the row inside the braces: `Array(2) { IntArray(3) }`.
 
-Int and Long arithmetic need a range argument. A comparator based on `a - b` can overflow; compareValues or an appropriate comparator expresses order without that subtraction. Integer division truncation also needs attention in midpoint and partition calculations, especially when negative values are involved.
+### Treating val as read-only
 
-Kotlin/JVM strings and Char values use UTF-16 code units. Iterating ordinary characters is sufficient for an ASCII-constrained exercise, but supplementary code points can span two Char values. Java's code-point APIs can support a code-point model when that is what the problem requests. Grapheme clusters require another explicit segmentation choice.
+`val path = mutableListOf<Int>()` only stops you from assigning a new list to `path`. The list itself can still change, so in backtracking save a copy with `result.add(path.toList())`.
 
-Repeated `substring` calls and collection transformations can hide copying. A concise chain of map, filter, and sorted may allocate intermediate collections. Use it when the resulting work is acceptable, and count the actual passes rather than equating fewer source lines with a lower complexity bound.
+### Removing items during a for loop
 
-## Plan stack depth and state restoration
+This usually ends in `ConcurrentModificationException`. `list.removeAll { it < 0 }` does the job in one call.
 
-A recursive traversal consumes JVM call-stack space. A chain-shaped tree or graph can exceed the available stack even if its asymptotic algorithm is linear. The explicit ArrayDeque in the example gives a queue-based alternative; using removeLast instead would implement a different stack schedule.
+## Kotlin coding interview questions to practice
 
-For backtracking, restore a mutable path after each recursive call and save an independent path copy when producing a result. Initialize grid rows separately, for example with a row-creation lambda, rather than returning the same mutable row object for every position. Nested reference sharing can make several apparent cells change at once.
+Follow a link to see our solution with Kotlin selected. The first four need little more than a loop and one collection.
 
-## Build a small boundary test set
+<table>
+  <thead>
+    <tr><th>Question</th><th>LeetCode</th><th>Kotlin you'll use</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>[Two Sum](/course/target-two-sum/walkthrough#kotlin)</td><td>1 (ours returns every pair)</td><td>A map lookup that can be `null`</td></tr>
+    <tr><td>[Valid Parentheses](/course/valid-brackets/walkthrough#kotlin)</td><td>20</td><td>`ArrayDeque<Char>` as a stack</td></tr>
+    <tr><td>[Reverse Linked List](/course/reverse-a-linked-list/walkthrough#kotlin)</td><td>206</td><td>Nullable nodes in local variables</td></tr>
+    <tr><td>[Best Time to Buy and Sell Stock](/course/best-time-to-buy-and-sell-stock/walkthrough#kotlin)</td><td>121</td><td>One pass with `maxOf` and `minOf`</td></tr>
+    <tr><td>[Group Anagrams](/course/group-permutations-of-palindromes/walkthrough#kotlin)</td><td>49 (ours adds a palindrome rule)</td><td>`getOrPut` with sorted letters as the key</td></tr>
+    <tr><td>[Merge Intervals](/course/interview-scheduler/walkthrough#kotlin)</td><td>56</td><td>`sortBy`, then `last()` on the result list</td></tr>
+    <tr><td>[Maximum Depth of Binary Tree](/course/binary-tree-max-depth/walkthrough#kotlin)</td><td>104 (ours counts edges)</td><td>`Pair` values unpacked with `val (node, depth)`</td></tr>
+    <tr><td>[Lowest Common Ancestor](/course/closest-common-ancestor-in-binary-tree/walkthrough#kotlin)</td><td>236</td><td>`?:` to return whichever side found something</td></tr>
+    <tr><td>[Number of Islands](/course/count-islands/walkthrough#kotlin)</td><td>200</td><td>An `Array<CharArray>` grid</td></tr>
+    <tr><td>[Search in Rotated Sorted Array](/course/shifted-search/walkthrough#kotlin)</td><td>33</td><td>Binary search with two sorted halves to tell apart</td></tr>
+    <tr><td>[Coin Change](/course/vending-machine/walkthrough#kotlin)</td><td>322</td><td>An `IntArray` filled with a starting value</td></tr>
+  </tbody>
+</table>
 
-Compare Two Sum with exhaustive pairs using Long addition. Include empty input, a duplicate pair, a valid zero index, no answer, and Int extremes. Compare returned array contents only when the task specifies one answer; otherwise validate the pair contract.
+## Questions people ask
 
-For BFS, check cycles, shared neighbors, missing keys, and a one-vertex graph. Verify input neighbor lists are unchanged. Then solve [Two Sum](/course/target-two-sum), [BFS](/course/breadth-first-search), and [permutations](/course/generate-all-permutations) in Kotlin when the editor offers it. Explain where null can occur, which collections can mutate, and which values remain shared between branches.
+### Is Kotlin good for coding interviews?
+
+Yes, if you already write it. You get Java's heap and sorted map with much less typing. Check that the interviewer is happy to read Kotlin, and be ready to explain `?:`, `it` and `getOrPut` to someone who only knows Java.
+
+### What should I prepare for an Android interview in Kotlin?
+
+Ask which kind of coding round it is. For an algorithm round, prepare with this page and the questions above. For an app exercise, practice building a small screen that loads a list, and review coroutines, `Flow` and the activity lifecycle. We don't cover the Android side here.
+
+### Are map and filter chains slow?
+
+Each step on a list builds a new list. Two or three steps are still O(n), and that's usually fine. Inside a loop they add up, so count them when you state the cost. `asSequence()` avoids the lists in between, and a plain loop does too.
+
+### Can I use Java classes in a Kotlin interview?
+
+On the JVM you can, and for a heap you have to. `PriorityQueue`, `TreeMap` and `TreeSet` all come from `java.util`. Our [Java cheat sheet](/interview-prep/java) shows what `TreeMap` can do, and the calls are the same from Kotlin.
+
+## What to do next
+
+Set a timer for 25 minutes and solve [Merge Intervals](/course/interview-scheduler) in Kotlin. It uses sorting, a growing list and `last()`, so it's a good test of the first half of this page. For more practice on one idea at a time, try the [binary search](/patterns/binary-search) and [backtracking](/patterns/backtracking) guides.

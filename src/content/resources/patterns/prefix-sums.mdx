@@ -1,94 +1,579 @@
-A prefix sum stores the total before each array boundary. Two boundaries then describe a range: subtract the earlier total from the later total to remove everything before the range. This works with negative values as well as positive ones, because the argument uses arithmetic rather than a rule about sums increasing.
+A prefix sum is a running total: for each position in an array, the sum of everything before it. Once you have the running totals, the sum of any range takes one subtraction, however long the range is. Add a hash map, and the same idea counts the subarrays that add up to a target, even when some of the numbers are negative.
 
-The same idea solves two different interview tasks. A prefix array answers repeated range-sum queries on static input. A frequency map of earlier prefixes counts subarrays whose sum equals a target. The second task needs counts because several boundaries can have the same cumulative sum.
+For `[3, -2, 5, 1]`, the prefix sums are `[0, 3, 1, 6, 7]`.
 
-## Put zero before the first element
+## How prefix sums work
 
-Use half-open ranges, written `[left, right)`: include `left` and exclude `right`. An array of length n has n + 1 boundaries. Store zero at boundary zero, then let `prefix[i]` mean the sum of exactly the first i values.
+Think of the odometer in a car. To find out how long a trip was, you don't add up every street. You read the odometer at the start and at the end, and subtract.
 
-For `[3, -2, 5, 1]`, the prefixes are `[0, 3, 1, 6, 7]`. The range `[1, 3)` contains -2 and 5. Its sum is `prefix[3] - prefix[1]`, or 6 - 3 = 3. The leading zero makes a range starting at zero use the same formula. An empty range also works: subtracting a boundary from itself returns zero.
+A prefix sum array is a list of odometer readings. `prefix[i]` is the sum of the first `i` numbers. It starts with 0, the reading before you've driven anywhere, so it has one more item than the array.
 
-```javascript
-function buildPrefix(values) {
-  const prefix = [0];
-  for (const value of values) {
-    prefix.push(prefix[prefix.length - 1] + value);
-  }
-  return prefix;
-}
+<Steps title="Build the prefix sums, then use them for a range" frames={[
+  { text: 'Start with 0. That is the sum of no numbers.', rows: [{ label: 'nums', cells: [3, -2, 5, 1], indexes: true }, { label: 'prefix', cells: [0, '', '', '', ''], indexes: true, on: [0] }] },
+  { text: 'Add the first number to the last total: 0 + 3 = 3.', rows: [{ label: 'nums', cells: [3, -2, 5, 1], indexes: true, on: [0] }, { label: 'prefix', cells: [0, 3, '', '', ''], indexes: true, on: [1] }] },
+  { text: 'Add the next number: 3 - 2 = 1.', rows: [{ label: 'nums', cells: [3, -2, 5, 1], indexes: true, on: [1] }, { label: 'prefix', cells: [0, 3, 1, '', ''], indexes: true, on: [2] }] },
+  { text: 'Add 5 to get 6, then 1 to get 7. The prefix sums are done after one pass.', rows: [{ label: 'nums', cells: [3, -2, 5, 1], indexes: true, on: [2, 3] }, { label: 'prefix', cells: [0, 3, 1, 6, 7], indexes: true, on: [3, 4] }] },
+  { text: 'Now find the sum from index 1 to index 2, which is -2 + 5. Take prefix[3] = 6, the sum of the first three numbers.', rows: [{ label: 'nums', cells: [3, -2, 5, 1], indexes: true, on: [1, 2] }, { label: 'prefix', cells: [0, 3, 1, 6, 7], indexes: true, on: [3] }] },
+  { text: 'Subtract prefix[1] = 3, the part that comes before the range. 6 - 3 = 3, which is -2 + 5.', rows: [{ label: 'nums', cells: [3, -2, 5, 1], indexes: true, on: [1, 2], off: [0] }, { label: 'prefix', cells: [0, 3, 1, 6, 7], indexes: true, on: [1, 3] }] }
+]} />
 
-function rangeSum(prefix, left, right) {
-  const length = prefix.length - 1;
-  if (!Number.isInteger(left) || !Number.isInteger(right) ||
-      left < 0 || left > right || right > length) {
-    throw new RangeError('Expected 0 <= left <= right <= array length');
-  }
-  return prefix[right] - prefix[left];
+So for a range that includes both `left` and `right`:
+
+`sum = prefix[right + 1] - prefix[left]`
+
+The 0 at the front is what makes this work when the range starts at index 0. Without it, you would need a special case.
+
+## How to tell a problem needs prefix sums
+
+<table>
+  <thead><tr><th>The problem says</th><th>Use</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td>Answer many questions about the sum of a range</td><td>A prefix sum array</td><td>303. Range Sum Query - Immutable</td></tr>
+    <tr><td>Count the subarrays that add up to exactly k</td><td>Prefix sums and a map of counts</td><td>560. Subarray Sum Equals K</td></tr>
+    <tr><td>Find the longest subarray with some exact balance</td><td>Prefix sums and a map of first positions</td><td>525. Contiguous Array</td></tr>
+    <tr><td>Add a value to many ranges, then show the result</td><td>A difference array</td><td>1109. Corporate Flight Bookings</td></tr>
+    <tr><td>Sum of a rectangle in a grid</td><td>2D prefix sums</td><td>304. Range Sum Query 2D - Immutable</td></tr>
+  </tbody>
+</table>
+
+A strong clue is a **sum of a subarray** in an array with **negative numbers**. A [sliding window](/patterns/sliding-window) needs the sum to grow when the window grows, and negative numbers break that. Prefix sums don't care.
+
+## Range sums in O(1)
+
+LeetCode 303 gives you an array that never changes and asks for the sum of many ranges. Do the work once, in the constructor.
+
+<CodeTabs name="range-sum">
+
+```python
+class NumArray:
+    def __init__(self, nums: List[int]):
+        self.prefix = [0]
+        for num in nums:
+            self.prefix.append(self.prefix[-1] + num)
+
+    def sumRange(self, left: int, right: int) -> int:
+        return self.prefix[right + 1] - self.prefix[left]
+```
+
+```java
+class NumArray {
+    private final int[] prefix;
+
+    public NumArray(int[] nums) {
+        prefix = new int[nums.length + 1];
+        for (int i = 0; i < nums.length; i++) {
+            prefix[i + 1] = prefix[i] + nums[i];
+        }
+    }
+
+    public int sumRange(int left, int right) {
+        return prefix[right + 1] - prefix[left];
+    }
 }
 ```
 
-The construction assumes an array of numeric values whose cumulative sums are represented exactly. `rangeSum` expects a prefix array produced by that construction, including its leading zero. It validates range boundaries; it does not attempt to recognize an arbitrary corrupted prefix array.
+```cpp
+class NumArray {
+public:
+    NumArray(const vector<int>& nums) : prefix(nums.size() + 1, 0) {
+        for (size_t i = 0; i < nums.size(); i++) {
+            prefix[i + 1] = prefix[i] + nums[i];
+        }
+    }
 
-Preprocessing takes O(n) time and O(n) additional space. Each query takes O(1) time. If there is only one query, a direct scan can avoid the extra array and may be the clearer choice. State the number of queries before paying for preprocessing.
+    int sumRange(int left, int right) {
+        return prefix[right + 1] - prefix[left];
+    }
 
-## Count target sums by looking backward
-
-Let the current cumulative sum be S. A subarray ending here sums to K exactly when its earlier boundary has cumulative sum S - K. Each earlier occurrence of that value gives a different start boundary and therefore a different subarray.
-
-Store frequencies in a map. Begin with one occurrence of zero to represent the boundary before the input. At each value, update S, add the number of earlier occurrences of S - K to the answer, then record the new S.
+private:
+    vector<int> prefix;
+};
+```
 
 ```javascript
-function countSubarraysSumK(values, target) {
-  const frequencies = new Map([[0, 1]]);
-  let sum = 0;
-  let count = 0;
+class NumArray {
+  constructor(nums) {
+    this.prefix = [0];
+    for (let i = 0; i < nums.length; i++) {
+      this.prefix.push(this.prefix[i] + nums[i]);
+    }
+  }
 
-  for (const value of values) {
-    sum += value;
-    count += frequencies.get(sum - target) || 0;
-    frequencies.set(sum, (frequencies.get(sum) || 0) + 1);
+  sumRange(left, right) {
+    return this.prefix[right + 1] - this.prefix[left];
+  }
+}
+```
+
+</CodeTabs>
+
+Building the array takes O(n) time and memory, and each sum after that takes O(1). If you only need one sum, just loop over the range.
+
+## Subarray sum equals k
+
+LeetCode 560 is the problem most people mean by the prefix sum pattern. Count the subarrays that add up to `k`.
+
+Say your running total is now 9 and `k` is 4. If the running total was 5 at some earlier point, then the numbers since that point add up to 9 - 5 = 4. That's a match. So at each number, ask one question: **how many times has the running total been `sum - k`?**
+
+Keep the answer ready in a hash map from each running total to how many times you've seen it.
+
+<Steps title="Count the subarrays of [1, -1, 2, 1] that add up to 2" frames={[
+  { text: 'Before the first number the running total is 0, so record that 0 has been seen once.', rows: [{ label: 'nums', cells: [1, -1, 2, 1] }], values: { sum: 0, count: 0, seen: '0 once' } },
+  { text: 'Take the 1. The sum is 1, so look for 1 - 2 = -1. It has not been seen. Record the sum 1.', rows: [{ label: 'nums', cells: [1, -1, 2, 1], on: [0] }], values: { sum: 1, 'look for': -1, count: 0, seen: '0 once, 1 once' } },
+  { text: 'Take the -1. The sum is back to 0, so look for -2. It has not been seen. Record 0 again, so it has now been seen twice.', rows: [{ label: 'nums', cells: [1, -1, 2, 1], on: [1], done: [0] }], values: { sum: 0, 'look for': -2, count: 0, seen: '0 twice, 1 once' } },
+  { text: 'Take the 2. The sum is 2, so look for 0. It has been seen twice, which gives two subarrays: [1, -1, 2] and [2].', rows: [{ label: 'nums', cells: [1, -1, 2, 1], on: [2], done: [0, 1] }], values: { sum: 2, 'look for': 0, count: 2, seen: '0 twice, 1 once, 2 once' } },
+  { text: 'Take the last 1. The sum is 3, so look for 1. It has been seen once, which gives [-1, 2, 1]. The answer is 3.', rows: [{ label: 'nums', cells: [1, -1, 2, 1], on: [3], done: [0, 1, 2] }], values: { sum: 3, 'look for': 1, count: 3, seen: '0 twice, 1 once, 2 once, 3 once' } }
+]} />
+
+<CodeTabs name="subarray-sum">
+
+```python
+class Solution:
+    def subarraySum(self, nums: List[int], k: int) -> int:
+        seen = defaultdict(int)
+        seen[0] = 1
+        total = 0
+        count = 0
+        for num in nums:
+            total += num
+            count += seen[total - k]
+            seen[total] += 1
+        return count
+```
+
+```java
+class Solution {
+    public int subarraySum(int[] nums, int k) {
+        Map<Integer, Integer> seen = new HashMap<>();
+        seen.put(0, 1);
+        int total = 0;
+        int count = 0;
+        for (int num : nums) {
+            total += num;
+            count += seen.getOrDefault(total - k, 0);
+            seen.merge(total, 1, Integer::sum);
+        }
+        return count;
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    int subarraySum(vector<int>& nums, int k) {
+        unordered_map<int, int> seen = {{0, 1}};
+        int total = 0;
+        int count = 0;
+        for (int num : nums) {
+            total += num;
+            auto match = seen.find(total - k);
+            if (match != seen.end()) {
+                count += match->second;
+            }
+            seen[total]++;
+        }
+        return count;
+    }
+};
+```
+
+```javascript
+function subarraySum(nums, k) {
+  const seen = new Map([[0, 1]]);
+  let total = 0;
+  let count = 0;
+  for (const num of nums) {
+    total += num;
+    count += seen.get(total - k) || 0;
+    seen.set(total, (seen.get(total) || 0) + 1);
   }
   return count;
 }
 ```
 
-Count before inserting the current prefix. Inserting first would let the current boundary pair with itself when K is zero, counting an empty interval. The requested subarrays here are nonempty. The initial zero boundary is real bookkeeping for a range beginning at index zero; it is separate from an empty output interval.
+</CodeTabs>
 
-## Trace repeated prefixes
+This takes O(n) time and O(n) memory. Checking every start and end takes O(n²), even with a running sum.
 
-For `[1, -1, 1]` and target 1, the answer is three: the first element, the last element, and the entire array. Two different start boundaries have prefix zero by the time the last element arrives.
+### Why does the map start with 0 seen once?
+
+It stands for the start of the array, before any numbers. A subarray that begins at index 0 has nothing in front of it to subtract. With `[2]` and `k = 2`, the sum is 2 and you look for 0. Without that first entry you'd find nothing and return 0 instead of 1.
+
+### Why look up before you record?
+
+If you record the current sum first and `k` is 0, you find the sum you just added and count a subarray with no numbers in it.
+
+## What to keep in the map
+
+Most of the harder prefix sum problems are LeetCode 560 with one thing changed: what you add up, or what you remember about each total.
 
 <table>
-<thead><tr><th>Value processed</th><th>Current sum S</th><th>Earlier S − 1 matches</th><th>Running answer</th></tr></thead>
-<tbody>
-<tr><td>1</td><td>1</td><td>One zero boundary</td><td>1</td></tr>
-<tr><td>-1</td><td>0</td><td>No -1 boundary</td><td>1</td></tr>
-<tr><td>1</td><td>1</td><td>Two zero boundaries</td><td>3</td></tr>
-</tbody>
+  <thead><tr><th>Problem</th><th>Add up</th><th>Remember for each total</th></tr></thead>
+  <tbody>
+    <tr><td>560. Subarray Sum Equals K</td><td>The numbers</td><td>How many times you've seen it</td></tr>
+    <tr><td>1248. Count Number of Nice Subarrays</td><td>1 for each odd number</td><td>How many times you've seen it</td></tr>
+    <tr><td>974. Subarray Sums Divisible by K</td><td>The numbers, keeping only the remainder after dividing by k</td><td>How many times you've seen that remainder</td></tr>
+    <tr><td>525. Contiguous Array</td><td>1 for each 1, and -1 for each 0</td><td>The first index where you saw it</td></tr>
+    <tr><td>523. Continuous Subarray Sum</td><td>The numbers, keeping only the remainder</td><td>The first index where you saw it</td></tr>
+  </tbody>
 </table>
 
-A set would remember that zero exists but lose its multiplicity. A map from sum to one index would have the same problem for counting. If the task instead asks for a longest interval, an earliest-index map may be appropriate: for a fixed end, the earliest matching boundary gives the longest interval. Choose what each map entry means from the requested output.
+To **count** subarrays, remember how many times. To find the **longest**, remember the first index, because the earliest start gives the longest subarray.
 
-The frequency algorithm uses expected O(n) time under expected constant-time map operations and O(n) auxiliary space in the worst case. There can be n + 1 distinct prefix values. It counts answers without allocating an array for each matching subarray; returning every interval can require quadratic output space.
+Here is the longest version, LeetCode 525: the longest subarray with as many 0s as 1s. Count each 0 as -1. Then "as many 0s as 1s" means "adds up to 0", which happens when the running total is the same at both ends.
 
-## Why a sum window can fail on signed input
+<CodeTabs name="longest-balanced">
 
-Suppose the target is 3 and the input begins `[4, -1]`. A window rule that discards the left value as soon as its sum exceeds 3 removes the 4. It then misses the whole interval, which does sum to 3. A later negative value can reduce an oversized sum.
+```python
+class Solution:
+    def findMaxLength(self, nums: List[int]) -> int:
+        first = {0: -1}
+        total = 0
+        best = 0
+        for i, num in enumerate(nums):
+            total += 1 if num == 1 else -1
+            if total in first:
+                best = max(best, i - first[total])
+            else:
+                first[total] = i
+        return best
+```
 
-Some positive-input sum problems permit a shrinking window because adding values cannot decrease a sum and removing them cannot increase it. That proof must follow from the exact constraints. Zeros can also change how many intervals match, so a counting algorithm needs more care than merely finding one valid window. Compare this example with the uniqueness invariant in the [sliding-window guide](/patterns/sliding-window).
+```java
+class Solution {
+    public int findMaxLength(int[] nums) {
+        Map<Integer, Integer> first = new HashMap<>();
+        first.put(0, -1);
+        int total = 0;
+        int best = 0;
+        for (int i = 0; i < nums.length; i++) {
+            total += nums[i] == 1 ? 1 : -1;
+            if (first.containsKey(total)) {
+                best = Math.max(best, i - first.get(total));
+            } else {
+                first.put(total, i);
+            }
+        }
+        return best;
+    }
+}
+```
 
-Sorting is also unsuitable for this task. Subarrays are contiguous in the original order. Sorting before counting changes the question, even if a two-pointer sum technique would work for choosing two independent values.
+```cpp
+class Solution {
+public:
+    int findMaxLength(vector<int>& nums) {
+        unordered_map<int, int> first = {{0, -1}};
+        int total = 0;
+        int best = 0;
+        for (int i = 0; i < (int)nums.size(); i++) {
+            total += nums[i] == 1 ? 1 : -1;
+            auto seen = first.find(total);
+            if (seen != first.end()) {
+                best = max(best, i - seen->second);
+            } else {
+                first[total] = i;
+            }
+        }
+        return best;
+    }
+};
+```
 
-## Static input and numeric limits
+```javascript
+function findMaxLength(nums) {
+  const first = new Map([[0, -1]]);
+  let total = 0;
+  let best = 0;
+  for (let i = 0; i < nums.length; i++) {
+    total += nums[i] === 1 ? 1 : -1;
+    if (first.has(total)) best = Math.max(best, i - first.get(total));
+    else first.set(total, i);
+  }
+  return best;
+}
+```
 
-Updating one original value changes every later prefix. A plain prefix array can therefore require O(n) repair time after a point update. If both updates and range queries are frequent, discuss a Fenwick tree or segment tree rather than promising constant-time queries with constant-time updates. A two-dimensional static sum table extends the same boundary idea through inclusion and exclusion, but it needs separate row and column boundary conventions.
+</CodeTabs>
 
-In JavaScript, require integer cumulative sums, target differences, and answer counts to stay within the safe-integer range. The largest possible count for n values is n(n + 1)/2, attained by an all-zero array with target zero. Floating-point equality can make the frequency-map version unsuitable for decimal measurements. [MDN documents the safe-integer limit](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/MAX_SAFE_INTEGER). For larger exact integer sums, use BigInt consistently for input values, target, and sum keys, and decide separately how to represent the answer count.
+The map starts with a total of 0 at index -1, the spot just before the array.
 
-## Test the contract
+## Difference arrays: prefix sums in reverse
 
-Test an empty input, a range starting at zero, a range ending at n, and an empty range in the middle. For target counting, `[0, 0]` with target zero returns three; `[-1, -1, 1]` with target -1 returns three. A single nonmatching element returns zero. Verify the original array remains unchanged.
+Sometimes you have to add a value to every item in a range, and do that for thousands of ranges. Updating each item one by one is slow. A difference array only marks where each change starts and where it stops. One running total at the end fills in the rest.
 
-Build a small independent reference with two loops: choose every start, extend the end one value at a time, and increment a counter whenever that running sum matches. Compare the map solution with it on short arrays containing negative values and zeros. This catches a missing initial zero, insertion in the wrong order, and a set mistakenly used in place of frequencies.
+LeetCode 1109 has flight bookings such as "25 seats on flights 2 to 5". Add 25 at flight 2, and subtract 25 just after flight 5.
 
-For another cumulative-state exercise, explain the left and right products in [Product Array](/course/product-array). Products need their own treatment of zero and cannot always be queried by division. Then use the [pattern quiz](/tools/pattern-quiz) to distinguish a static range query from counting signed subarrays.
+<Steps title="Three bookings on five flights" frames={[
+  { text: 'Book 10 seats on flights 1 and 2. Add 10 at flight 1, and take it away again at flight 3.', rows: [{ label: 'flight', cells: [1, 2, 3, 4, 5] }, { label: 'change', cells: [10, 0, -10, 0, 0], on: [0, 2] }] },
+  { text: 'Book 20 seats on flights 2 and 3. Add 20 at flight 2, and take it away at flight 4.', rows: [{ label: 'flight', cells: [1, 2, 3, 4, 5] }, { label: 'change', cells: [10, 20, -10, -20, 0], on: [1, 3] }] },
+  { text: 'Book 25 seats on flights 2 to 5. Add 25 at flight 2. The booking runs to the last flight, so there is nowhere to take it away.', rows: [{ label: 'flight', cells: [1, 2, 3, 4, 5] }, { label: 'change', cells: [10, 45, -10, -20, 0], on: [1] }] },
+  { text: 'Now add up the changes from left to right: 10, then 55, 45, 25 and 25. Those are the seats booked on each flight.', rows: [{ label: 'change', cells: [10, 45, -10, -20, 0] }, { label: 'seats', cells: [10, 55, 45, 25, 25], done: [0, 1, 2, 3, 4] }] }
+]} />
+
+<CodeTabs name="difference-array">
+
+```python
+class Solution:
+    def corpFlightBookings(self, bookings: List[List[int]], n: int) -> List[int]:
+        seats = [0] * n
+        for first, last, booked in bookings:
+            seats[first - 1] += booked
+            if last < n:
+                seats[last] -= booked
+        for i in range(1, n):
+            seats[i] += seats[i - 1]
+        return seats
+```
+
+```java
+class Solution {
+    public int[] corpFlightBookings(int[][] bookings, int n) {
+        int[] seats = new int[n];
+        for (int[] booking : bookings) {
+            seats[booking[0] - 1] += booking[2];
+            if (booking[1] < n) {
+                seats[booking[1]] -= booking[2];
+            }
+        }
+        for (int i = 1; i < n; i++) {
+            seats[i] += seats[i - 1];
+        }
+        return seats;
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    vector<int> corpFlightBookings(vector<vector<int>>& bookings, int n) {
+        vector<int> seats(n, 0);
+        for (auto& booking : bookings) {
+            seats[booking[0] - 1] += booking[2];
+            if (booking[1] < n) {
+                seats[booking[1]] -= booking[2];
+            }
+        }
+        for (int i = 1; i < n; i++) {
+            seats[i] += seats[i - 1];
+        }
+        return seats;
+    }
+};
+```
+
+```javascript
+function corpFlightBookings(bookings, n) {
+  const seats = new Array(n).fill(0);
+  for (const [first, last, booked] of bookings) {
+    seats[first - 1] += booked;
+    if (last < n) seats[last] -= booked;
+  }
+  for (let i = 1; i < n; i++) seats[i] += seats[i - 1];
+  return seats;
+}
+```
+
+</CodeTabs>
+
+Flights are numbered from 1 and the array from 0. So flight `first` is at `first - 1`, and the flight after `last` is at `last`. Each booking takes O(1), however many flights it covers.
+
+## 2D prefix sums
+
+In a grid, `prefix[r][c]` is the sum of the rectangle made of the first `r` rows and the first `c` columns. You can then get any rectangle from four of those numbers.
+
+<Steps title="Sum of the rectangle 6, 3, 2, 0" frames={[
+  { text: 'We want the sum of the highlighted rectangle: rows 1 to 2 and columns 1 to 2.', grid: { cells: [[3, 0, 1, 4], [5, 6, 3, 2], [1, 2, 0, 1]], on: [[1, 1], [1, 2], [2, 1], [2, 2]] } },
+  { text: 'Start with everything from the top left corner down to the end of the rectangle. That is 21.', grid: { cells: [[3, 0, 1, 4], [5, 6, 3, 2], [1, 2, 0, 1]], on: [[0, 0], [0, 1], [0, 2], [1, 0], [1, 1], [1, 2], [2, 0], [2, 1], [2, 2]] }, values: { sum: 21 } },
+  { text: 'Take away the rows above it, 3 + 0 + 1 = 4. That leaves 17.', grid: { cells: [[3, 0, 1, 4], [5, 6, 3, 2], [1, 2, 0, 1]], on: [[1, 0], [1, 1], [1, 2], [2, 0], [2, 1], [2, 2]], off: [[0, 0], [0, 1], [0, 2]] }, values: { sum: 17 } },
+  { text: 'Take away the columns to its left, 3 + 5 + 1 = 9. That leaves 8, which is too low, because the 3 in the corner has now been taken away twice.', grid: { cells: [[3, 0, 1, 4], [5, 6, 3, 2], [1, 2, 0, 1]], on: [[1, 1], [1, 2], [2, 1], [2, 2]], off: [[0, 0], [0, 1], [0, 2], [1, 0], [2, 0]] }, values: { sum: 8 } },
+  { text: 'Add the corner back once: 8 + 3 = 11. Check it: 6 + 3 + 2 + 0 = 11.', grid: { cells: [[3, 0, 1, 4], [5, 6, 3, 2], [1, 2, 0, 1]], done: [[1, 1], [1, 2], [2, 1], [2, 2]], on: [[0, 0]] }, values: { sum: 11 } }
+]} />
+
+Building the table uses the same trick. The first `r` rows and `c` columns are the part above, plus the part to the left, minus the corner they share, plus the new cell.
+
+<CodeTabs name="grid-sum">
+
+```python
+class NumMatrix:
+    def __init__(self, matrix: List[List[int]]):
+        rows, cols = len(matrix), len(matrix[0])
+        self.prefix = [[0] * (cols + 1) for _ in range(rows + 1)]
+        for r in range(rows):
+            for c in range(cols):
+                self.prefix[r + 1][c + 1] = (
+                    matrix[r][c]
+                    + self.prefix[r][c + 1]
+                    + self.prefix[r + 1][c]
+                    - self.prefix[r][c]
+                )
+
+    def sumRegion(self, row1: int, col1: int, row2: int, col2: int) -> int:
+        return (
+            self.prefix[row2 + 1][col2 + 1]
+            - self.prefix[row1][col2 + 1]
+            - self.prefix[row2 + 1][col1]
+            + self.prefix[row1][col1]
+        )
+```
+
+```java
+class NumMatrix {
+    private final int[][] prefix;
+
+    public NumMatrix(int[][] matrix) {
+        int rows = matrix.length;
+        int cols = matrix[0].length;
+        prefix = new int[rows + 1][cols + 1];
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+                prefix[r + 1][c + 1] =
+                    matrix[r][c] + prefix[r][c + 1] + prefix[r + 1][c] - prefix[r][c];
+            }
+        }
+    }
+
+    public int sumRegion(int row1, int col1, int row2, int col2) {
+        return prefix[row2 + 1][col2 + 1]
+            - prefix[row1][col2 + 1]
+            - prefix[row2 + 1][col1]
+            + prefix[row1][col1];
+    }
+}
+```
+
+```cpp
+class NumMatrix {
+public:
+    NumMatrix(const vector<vector<int>>& matrix) {
+        int rows = matrix.size();
+        int cols = matrix[0].size();
+        prefix.assign(rows + 1, vector<int>(cols + 1, 0));
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+                prefix[r + 1][c + 1] =
+                    matrix[r][c] + prefix[r][c + 1] + prefix[r + 1][c] - prefix[r][c];
+            }
+        }
+    }
+
+    int sumRegion(int row1, int col1, int row2, int col2) {
+        return prefix[row2 + 1][col2 + 1]
+            - prefix[row1][col2 + 1]
+            - prefix[row2 + 1][col1]
+            + prefix[row1][col1];
+    }
+
+private:
+    vector<vector<int>> prefix;
+};
+```
+
+```javascript
+class NumMatrix {
+  constructor(matrix) {
+    const rows = matrix.length;
+    const cols = matrix[0].length;
+    const prefix = Array.from({ length: rows + 1 }, () => new Array(cols + 1).fill(0));
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        prefix[r + 1][c + 1] =
+          matrix[r][c] + prefix[r][c + 1] + prefix[r + 1][c] - prefix[r][c];
+      }
+    }
+    this.prefix = prefix;
+  }
+
+  sumRegion(row1, col1, row2, col2) {
+    const { prefix } = this;
+    return (
+      prefix[row2 + 1][col2 + 1] -
+      prefix[row1][col2 + 1] -
+      prefix[row2 + 1][col1] +
+      prefix[row1][col1]
+    );
+  }
+}
+```
+
+</CodeTabs>
+
+## Time and space complexity
+
+<table>
+  <thead><tr><th>You need</th><th>Use</th><th>Time</th><th>Extra space</th></tr></thead>
+  <tbody>
+    <tr><td>One range sum</td><td>A loop</td><td>O(n)</td><td>O(1)</td></tr>
+    <tr><td>Many range sums, and the array never changes</td><td>Prefix sums</td><td>O(n) to build, O(1) each</td><td>O(n)</td></tr>
+    <tr><td>The number of subarrays with a sum of k</td><td>Prefix sums and a hash map</td><td>O(n) on average</td><td>O(n)</td></tr>
+    <tr><td>Many range updates, then the final array</td><td>A difference array</td><td>O(1) for each update, O(n) at the end</td><td>O(n)</td></tr>
+    <tr><td>Rectangle sums in an m by n grid</td><td>2D prefix sums</td><td>O(m × n) to build, O(1) each</td><td>O(m × n)</td></tr>
+    <tr><td>Updates and range sums mixed together</td><td>A Fenwick tree or segment tree</td><td>O(log n) each</td><td>O(n)</td></tr>
+  </tbody>
+</table>
+
+## Common mistakes
+
+- **Being off by one.** Decide that `prefix[i]` is the sum of the first `i` numbers and write it in a comment. Then a range is always `prefix[right + 1] - prefix[left]`.
+- **Forgetting the first 0.** Every subarray that starts at index 0 goes missing.
+- **Using a set instead of counts.** In the example above, 0 had been seen twice, and each time gave a different subarray. A set would find only one.
+- **Getting a negative remainder.** In Java, C++ and JavaScript, `-1 % 5` is `-1`, but Python gives `4`. When you group sums by remainder, use `((sum % k) + k) % k` in the first three.
+- **Overflowing an `int`.** A sum can be far larger than any number in the array. Use `long` in Java or `long long` in C++ when the limits allow it.
+- **Sorting the array.** A subarray is a run of neighbors, so sorting changes the question.
+
+## Prefix sum problems to practice
+
+<table>
+  <thead><tr><th>LeetCode problem</th><th>Level</th><th>What it teaches</th></tr></thead>
+  <tbody>
+    <tr><td>1480. Running Sum of 1d Array</td><td>Easy</td><td>Building the running total</td></tr>
+    <tr><td>303. Range Sum Query - Immutable</td><td>Easy</td><td>Subtracting two totals</td></tr>
+    <tr><td>724. Find Pivot Index</td><td>Easy</td><td>Getting the right side from the total and the left side</td></tr>
+    <tr><td>[238. Product of Array Except Self](/course/product-array)</td><td>Medium</td><td>The same idea with products, from both directions</td></tr>
+    <tr><td>560. Subarray Sum Equals K</td><td>Medium</td><td>Counting earlier totals in a map</td></tr>
+    <tr><td>525. Contiguous Array</td><td>Medium</td><td>Remembering the first index</td></tr>
+    <tr><td>974. Subarray Sums Divisible by K</td><td>Medium</td><td>Grouping totals by remainder</td></tr>
+    <tr><td>523. Continuous Subarray Sum</td><td>Medium</td><td>Remainders and a minimum length</td></tr>
+    <tr><td>1109. Corporate Flight Bookings</td><td>Medium</td><td>Difference arrays</td></tr>
+    <tr><td>1094. Car Pooling</td><td>Medium</td><td>Difference arrays hidden in a story</td></tr>
+    <tr><td>304. Range Sum Query 2D - Immutable</td><td>Medium</td><td>Adding and removing rectangles</td></tr>
+    <tr><td>437. Path Sum III</td><td>Medium</td><td>LeetCode 560 on the path from the root of a tree</td></tr>
+    <tr><td>862. Shortest Subarray with Sum at Least K</td><td>Hard</td><td>Prefix sums with a deque</td></tr>
+  </tbody>
+</table>
+
+## Questions people ask
+
+### Does prefix sum work with negative numbers?
+
+Yes. It only adds and subtracts, so the sign doesn't matter. That's the main reason to choose it over a sliding window for a problem about sums.
+
+### Is there a built-in prefix sum in Python?
+
+Yes, `itertools.accumulate`. Pass `initial=0` to get the 0 at the front:
+
+```python
+from itertools import accumulate
+
+prefix = list(accumulate([3, -2, 5, 1], initial=0))
+print(prefix)  # [0, 3, 1, 6, 7]
+```
+
+C++ has `partial_sum` in the `<numeric>` header. JavaScript has nothing built in, so use a loop.
+
+### What if the array changes?
+
+Changing one number changes every prefix sum after it, so an update takes O(n). If you have to handle updates and range sums together, use a Fenwick tree or a segment tree, which do both in O(log n). LeetCode 307, Range Sum Query - Mutable, is the problem to practice that on.
+
+### Can you do the same with products, XOR or the maximum?
+
+It works for anything you can undo. XOR is fine, because XOR with the same value again takes it back out. Products work if there are no zeros, because you undo a product by dividing. The maximum doesn't work: knowing the largest of the first 10 numbers and the largest of the first 3 doesn't tell you the largest of the 7 in between.
+
+## What to practice next
+
+- [Product of Array Except Self](/course/product-array) uses running products from the left and the right, with no division.
+- [Sliding window](/patterns/sliding-window) solves many subarray problems in O(1) memory when the numbers are positive.
+- [Hash tables](/course/hash-tables) explains the map that makes the counting version fast.
+- [The pattern quiz](/tools/leetcode-patterns-quiz) checks whether you can tell these patterns apart.

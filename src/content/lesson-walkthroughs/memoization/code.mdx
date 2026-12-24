@@ -1,0 +1,228 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+## Memoized Fibonacci in 10 languages
+
+<LanguageTabs>
+
+<LanguagePanel language="python">
+
+```python
+def fib_memo_stats(n: int) -> list[int]:
+    memo = {}
+    def fib(value):
+        if value in memo:
+            return memo[value]
+        answer = value if value < 2 else fib(value - 1) + fib(value - 2)
+        memo[value] = answer
+        return answer
+    answer = fib(n)
+    return [answer, len(memo)]
+```
+
+`value in memo` asks whether the key exists. Checking `memo.get(value)` instead would treat the saved 0 for `fib(0)` as missing.
+
+</LanguagePanel>
+
+<LanguagePanel language="java">
+
+```java
+import java.util.*;
+
+class FibMemoStatsExample {
+static List<Integer> fibMemoStats(int n) {
+    Map<Integer, Integer> memo = new HashMap<>();
+    class Solver {
+        int fib(int value) {
+            if (memo.containsKey(value)) return memo.get(value);
+            int answer = value < 2 ? value : fib(value - 1) + fib(value - 2);
+            memo.put(value, answer);
+            return answer;
+        }
+    }
+    int answer = new Solver().fib(n);
+    return List.of(answer, memo.size());
+}
+}
+```
+
+`computeIfAbsent` looks like a shorter way to write this, but calling it recursively on a `HashMap` can throw `ConcurrentModificationException`. Use `containsKey` and `put`, as here.
+
+</LanguagePanel>
+
+<LanguagePanel language="cpp">
+
+```cpp
+#include <vector>
+#include <optional>
+#include <functional>
+
+std::vector<int> fibMemoStats(int n) {
+    std::vector<std::optional<int>> memo(n + 1);
+    int computed = 0;
+    std::function<int(int)> fib = [&](int value) -> int {
+        if (memo[value]) return *memo[value];
+        const int answer = value < 2 ? value : fib(value - 1) + fib(value - 2);
+        memo[value] = answer;
+        ++computed;
+        return answer;
+    };
+    const int answer = fib(n);
+    return {answer, computed};
+}
+```
+
+`optional<int>` tells "not solved yet" apart from a saved 0. It needs C++17. If you use a map, check with `count` or `find`, because `memo[value]` adds a 0 when the key is missing.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function fibMemoStats(n) {
+    const memo = new Map();
+    function fib(value) {
+        if (memo.has(value))
+            return memo.get(value);
+        const answer = value < 2 ? value : fib(value - 1) + fib(value - 2);
+        memo.set(value, answer);
+        return answer;
+    }
+    const answer = fib(n);
+    return [answer, memo.size];
+}
+```
+
+Use `memo.has(value)`, because `if (memo.get(value))` is false for a saved 0. A `Map` also keeps number keys as numbers, while a plain object turns them into strings.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function fibMemoStats(n: number): number[] {
+  const memo = new Map<number, number>();
+  function fib(value: number): number {
+    if (memo.has(value)) return memo.get(value)!;
+    const answer = value < 2 ? value : fib(value - 1) + fib(value - 2);
+    memo.set(value, answer);
+    return answer;
+  }
+  const answer = fib(n);
+  return [answer, memo.size];
+}
+```
+
+`memo.get(value)` has the type `number | undefined`, even right after `memo.has(value)`. That's why the `!` is there.
+
+</LanguagePanel>
+
+<LanguagePanel language="csharp">
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+public static class FibMemoStatsExample {
+public static List<int> FibMemoStats(int n) {
+    var memo = new Dictionary<int, int>();
+    int Fib(int value) {
+        if (memo.TryGetValue(value, out int cached)) return cached;
+        int answer = value < 2 ? value : Fib(value - 1) + Fib(value - 2);
+        memo[value] = answer;
+        return answer;
+    }
+    int answer = Fib(n);
+    return new List<int> { answer, memo.Count };
+}
+}
+```
+
+`TryGetValue` checks for the key and reads it in one step. Reading `memo[value]` when the key is missing throws `KeyNotFoundException`.
+
+</LanguagePanel>
+
+<LanguagePanel language="go">
+
+```go
+func FibMemoStats(n int) []int {
+    memo := make(map[int]int)
+    var fib func(int) int
+    fib = func(value int) int {
+        if answer, found := memo[value]; found { return answer }
+        answer := value
+        if value >= 2 { answer = fib(value-1)+fib(value-2) }
+        memo[value] = answer
+        return answer
+    }
+    answer := fib(n)
+    return []int{answer, len(memo)}
+}
+```
+
+`answer, found := memo[value]` tells you whether the key is there. Reading a missing key on its own gives 0, which looks the same as a saved 0.
+
+</LanguagePanel>
+
+<LanguagePanel language="kotlin">
+
+```kotlin
+fun fibMemoStats(n: Int): List<Int> {
+    val memo = mutableMapOf<Int, Int>()
+    fun fib(value: Int): Int {
+        if (memo.containsKey(value)) return memo.getValue(value)
+        val answer = if (value < 2) value else fib(value - 1) + fib(value - 2)
+        memo[value] = answer
+        return answer
+    }
+    val answer = fib(n)
+    return listOf(answer, memo.size)
+}
+```
+
+`memo.getOrPut(value) { ... }` does the check, the work, and the save in one call. The longer version here shows each step.
+
+</LanguagePanel>
+
+<LanguagePanel language="swift">
+
+```swift
+func fibMemoStats(_ n: Int) -> [Int] {
+    var memo: [Int: Int] = [:]
+    func fib(_ value: Int) -> Int {
+        if let cached = memo[value] { return cached }
+        let answer = value < 2 ? value : fib(value - 1) + fib(value - 2)
+        memo[value] = answer
+        return answer
+    }
+    let answer = fib(n)
+    return [answer, memo.count]
+}
+```
+
+`if let cached = memo[value]` works for a saved 0 too, because a missing key gives `nil`.
+
+</LanguagePanel>
+
+<LanguagePanel language="rust">
+
+```rust
+use std::collections::HashMap;
+
+fn fib_memo_stats(n: i32) -> Vec<i32> {
+    fn fib(value: i32, memo: &mut HashMap<i32, i32>) -> i32 {
+        if let Some(&answer) = memo.get(&value) { return answer; }
+        let answer = if value < 2 { value } else { fib(value - 1, memo) + fib(value - 2, memo) };
+        memo.insert(value, answer);
+        answer
+    }
+    let mut memo = HashMap::new();
+    let answer = fib(n, &mut memo);
+    vec![answer, memo.len() as i32]
+}
+```
+
+Both recursive calls get the same `&mut HashMap`, so they fill one memo. `if let Some(&answer)` copies the number out, which frees the map to be changed later.
+
+</LanguagePanel>
+
+</LanguageTabs>

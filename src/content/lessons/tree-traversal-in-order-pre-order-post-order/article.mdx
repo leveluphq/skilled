@@ -17,8 +17,8 @@ DFS is the most common way, and it is performed by traversing to the leaf nodes.
 It goes as deep as it can and then moves on to the next branch.
 DFS is implemented using a stack or recursion.
 
-BFS on the other hand traverse the tree by level and can also be called level-order traversal.
-So it will go all the way through level 1, then level 2, and follow this path until it reaches the last level.
+BFS on the other hand traverses the tree by level and can also be called level-order traversal.
+So it starts at the root, then goes all the way through level 1, then level 2, and keeps going until it reaches the last level.
 BFS is used to find the shortest path to a node.
 
 <Image src="/images/tree-dfs-vs-bfs.gif" alt="Depth-first tree traversal completes a branch before returning; breadth-first traversal visits an entire level first." width={600} height={290} />
@@ -26,10 +26,10 @@ BFS is used to find the shortest path to a node.
 DFS is much more common with trees, so we will discuss how it's done here, and then discuss DFS vs. BFS in more depth in the graph data structure section.
 
 There are three ways to traverse a tree using DFS: in-order traversal, pre-order traversal, and post-order traversal.
-Each of these implementations are DFS and explore down a path fully.
+Each of these is DFS and explores down a path fully.
 The only difference is the order in which they use the current node's data.
 
-In this article, we'll use the recursive solution to teach the concept because it is the best for gaining the initial intuition, and then in the interview questions, you'll get exposure to the iterative solutions as well.
+We'll start with the recursive solutions because they are the best for gaining the initial intuition. The iterative solutions come after that.
 
 </Section>
 
@@ -44,7 +44,7 @@ In this article, we'll use the recursive solution to teach the concept because i
 <SubsectionHeader>Breadth-First Search</SubsectionHeader>
 
 With breadth-first search (BFS) you use a queue data structure instead of a stack.
-It traverses across each level before going deeper into the graph.
+It traverses across each level before going deeper into the tree.
 
 > We'll explore BFS further in the graph section as well.
 

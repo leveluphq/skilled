@@ -1,0 +1,228 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+## Inorder traversal code in 10 languages
+
+<LanguageTabs>
+
+<LanguagePanel language="python">
+
+```python
+from typing import Optional
+
+def in_order(values: list[Optional[int]]) -> list[int]:
+    output = []
+    def walk(index):
+        if index >= len(values) or values[index] is None:
+            return
+        walk(2 * index + 1)
+        output.append(values[index])
+        walk(2 * index + 2)
+    walk(0)
+    return output
+```
+
+`walk` appends to the `output` list from the outer function. It never assigns a new list to the name, so it doesn't need `nonlocal`.
+
+</LanguagePanel>
+
+<LanguagePanel language="java">
+
+```java
+import java.util.*;
+
+class InOrderExample {
+static List<Integer> inOrder(List<Integer> values) {
+    List<Integer> output = new ArrayList<>();
+    class Walker {
+        void walk(int index) {
+            if (index >= values.size() || values.get(index) == null) return;
+            walk(2 * index + 1);
+            output.add(values.get(index));
+            walk(2 * index + 2);
+        }
+    }
+    new Walker().walk(0);
+    return output;
+}
+}
+```
+
+Java has no nested methods, so `walk` sits in a small local class. It can use `output` because that variable is never assigned again.
+
+</LanguagePanel>
+
+<LanguagePanel language="cpp">
+
+```cpp
+#include <vector>
+#include <optional>
+#include <functional>
+
+std::vector<int> inOrder(const std::vector<std::optional<int>>& values) {
+    std::vector<int> output;
+    std::function<void(std::size_t)> walk = [&](std::size_t index) {
+        if (index >= values.size() || !values[index]) return;
+        walk(2 * index + 1);
+        output.push_back(*values[index]);
+        walk(2 * index + 2);
+    };
+    walk(0);
+    return output;
+}
+```
+
+`[&]` lets the lambda reach `values`, `output` and itself. `*values[index]` reads the number out of the `optional`.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function inOrder(values) {
+    const output = [];
+    function walk(index) {
+        if (index >= values.length || values[index] === null)
+            return;
+        walk(2 * index + 1);
+        output.push(values[index]);
+        walk(2 * index + 2);
+    }
+    walk(0);
+    return output;
+}
+```
+
+`walk` is a closure, so it can add to `output` without passing the array around.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function inOrder(values: readonly (number | null)[]): number[] {
+  const output: number[] = [];
+  function walk(index: number): void {
+    if (index >= values.length || values[index] === null) return;
+    walk(2 * index + 1);
+    output.push(values[index]!);
+    walk(2 * index + 2);
+  }
+  walk(0);
+  return output;
+}
+```
+
+The `!` in `values[index]!` tells the compiler that the slot isn't `null`. The check at the top of `walk` made sure of that.
+
+</LanguagePanel>
+
+<LanguagePanel language="csharp">
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+public static class InOrderExample {
+public static List<int> InOrder(List<int?> values) {
+    var output = new List<int>();
+    void Walk(int index) {
+        if (index >= values.Count || values[index] == null) return;
+        Walk(2 * index + 1);
+        output.Add(values[index].Value);
+        Walk(2 * index + 2);
+    }
+    Walk(0);
+    return output;
+}
+}
+```
+
+`.Value` reads the number out of an `int?`. It's safe here because `Walk` has already returned if the slot was `null`.
+
+</LanguagePanel>
+
+<LanguagePanel language="go">
+
+```go
+func InOrder(values []*int) []int {
+    output := []int{}
+    var walk func(int)
+    walk = func(index int) {
+        if index >= len(values) || values[index] == nil { return }
+        walk(2*index+1)
+        output = append(output, *values[index])
+        walk(2*index+2)
+    }
+    walk(0)
+    return output
+}
+```
+
+`append` can return a new slice, so its result goes back into `output`.
+
+</LanguagePanel>
+
+<LanguagePanel language="kotlin">
+
+```kotlin
+fun inOrder(values: List<Int?>): List<Int> {
+    val output = mutableListOf<Int>()
+    fun walk(index: Int) {
+        if (index >= values.size) return
+        val value = values[index] ?: return
+        walk(2 * index + 1)
+        output.add(value)
+        walk(2 * index + 2)
+    }
+    walk(0)
+    return output
+}
+```
+
+`?: return` ends the call when the slot is `null`. After that line, `value` is a plain `Int`.
+
+</LanguagePanel>
+
+<LanguagePanel language="swift">
+
+```swift
+func inOrder(_ values: [Int?]) -> [Int] {
+    var output: [Int] = []
+    func walk(_ index: Int) {
+        if index >= values.count { return }
+        guard let value = values[index] else { return }
+        walk(2 * index + 1)
+        output.append(value)
+        walk(2 * index + 2)
+    }
+    walk(0)
+    return output
+}
+```
+
+`guard let` ends the call when the slot is `nil`. After that line, `value` is a plain `Int`.
+
+</LanguagePanel>
+
+<LanguagePanel language="rust">
+
+```rust
+fn in_order(values: &[Option<i32>]) -> Vec<i32> {
+    fn walk(values: &[Option<i32>], index: usize, output: &mut Vec<i32>) {
+        if index >= values.len() { return; }
+        let Some(value) = values[index] else { return; };
+        walk(values, 2 * index + 1, output);
+        output.push(value);
+        walk(values, 2 * index + 2, output);
+    }
+    let mut output = Vec::new();
+    walk(values, 0, &mut output);
+    output
+}
+```
+
+`output` is passed along as `&mut Vec<i32>`, because a nested `fn` can't capture it. `let ... else` needs Rust 1.65 or later.
+
+</LanguagePanel>
+
+</LanguageTabs>

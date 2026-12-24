@@ -1,0 +1,24 @@
+There are eight.
+Seven of them are primitives: `string`, `number`, `bigint`, `boolean`, `undefined`, `null`, and `symbol`.
+The eighth is `object`, which covers everything else, including arrays, functions, dates, and maps.
+
+A primitive can't be changed, only replaced, and it is compared by its value.
+An object can be changed, and it is compared by identity: two objects are equal only when they are the same object.
+
+```javascript
+typeof 'hi'; // 'string'
+typeof 42; // 'number'
+typeof 10n; // 'bigint'
+typeof true; // 'boolean'
+typeof undefined; // 'undefined'
+typeof Symbol('id'); // 'symbol'
+typeof { id: 1 }; // 'object'
+
+// The three that catch people out
+typeof null; // 'object'
+typeof [1, 2]; // 'object'
+typeof function () {}; // 'function'
+```
+
+`typeof null` is a mistake from the first version of JavaScript that can't be fixed without breaking old websites.
+Check for `null` with `value === null` and for an array with `Array.isArray(value)`.

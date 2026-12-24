@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="palindromes-permutataions-anagrams" answer={"A palindrome reads the same in both directions, so compare characters from both ends and move inward. An anagram uses the same characters in a different order, so compare how often each character appears. A permutation is any arrangement of the characters, and n different characters have n! of them. Order matters for a palindrome. For an anagram only the counts matter."} />;
+  return <WatchPage slug="palindromes-permutataions-anagrams" answer={"A palindrome is one string that reads the same forward and backward, like `racecar`. An anagram is a pair of strings made from exactly the same letters in a different order, like `listen` and `silent`. To check for a palindrome, compare the first and last characters and move inward. To check for an anagram, count the letters in both strings and see whether the counts match, which also takes O(n) time."} />;
 }

@@ -1,102 +1,237 @@
-A BFS needs a FIFO queue: append newly discovered vertices and remove the oldest waiting vertex. In JavaScript, an array with a moving head index expresses that schedule without repeatedly removing index zero. A reusable queue also needs a plan for consumed storage and a result shape that distinguishes an empty queue from a stored undefined value.
+JavaScript has no built-in queue class. For a short list, use an array: `push` adds to the back and `shift` takes from the front. For a long one, `shift` gets slow because every other item has to move up a place, so remember where the front is instead, as the class below does.
 
-The implementation here uses ordinary arrays, a head index, and occasional compaction. It supports arbitrary JavaScript values and exposes no iterator or random-access API. The worked BFS then uses a Map for adjacency lists and a Set for discovery.
+## JavaScript queue implementation
 
-## Choose a FIFO contract before an implementation
-
-Enqueue appends one value. Dequeue returns either an explicit empty result or the next stored value. Size is the number of unconsumed entries, not the backing array's length. A queue can contain zero, false, null, or undefined; none of those values should accidentally mean empty.
-
-A tagged result such as `{ found: true, value }` preserves that distinction. The empty result is `{ found: false }`. Throwing on empty dequeue is another valid contract, but it changes callers and tests. Returning undefined for both empty and a valid undefined value would discard information this queue promises to preserve.
+A queue is a line of people. New items join at the back, and the one that has waited longest leaves from the front. That order is called first in, first out, or FIFO.
 
 ```javascript
 class Queue {
   constructor() {
     this.items = [];
-    this.head = 0;
+    this.front = 0;
   }
-  get size() {
-    return this.items.length - this.head;
+
+  enqueue(item) {
+    this.items.push(item);
   }
-  enqueue(value) {
-    this.items.push(value);
-  }
+
   dequeue() {
-    if (this.size === 0) return { found: false };
-    const value = this.items[this.head];
-    this.items[this.head] = undefined;
-    this.head += 1;
-    if (this.head === this.items.length) {
-      this.items = [];
-      this.head = 0;
-    } else if (this.head >= 1024 && this.head * 2 >= this.items.length) {
-      this.items = this.items.slice(this.head);
-      this.head = 0;
+    if (this.size === 0) return undefined;
+    const item = this.items[this.front];
+    this.front++;
+    // Once half of the array is used up, drop the used part.
+    if (this.front * 2 >= this.items.length) {
+      this.items = this.items.slice(this.front);
+      this.front = 0;
     }
-    return { found: true, value };
+    return item;
+  }
+
+  peek() {
+    return this.items[this.front];
+  }
+
+  get size() {
+    return this.items.length - this.front;
+  }
+}
+
+const line = new Queue();
+line.enqueue('Ann');
+line.enqueue('Ben');
+line.enqueue('Cal');
+
+console.log(line.dequeue());
+console.log(line.peek());
+console.log(line.size);
+```
+
+Output:
+
+```text
+Ann
+Ben
+2
+```
+
+## The short version: an array with push and shift
+
+If your queue stays under a few thousand items, you don't need a class:
+
+```javascript
+const queue = [];
+queue.push('Ann');
+queue.push('Ben');
+
+const next = queue.shift();
+console.log(next, queue);
+```
+
+Output:
+
+```text
+Ann [ 'Ben' ]
+```
+
+Watch the pairs. `push` with `shift` is a queue. `push` with `pop` is a [stack](/course/stacks), because `pop` takes the newest item. `unshift` with `pop` is also a queue, but `unshift` is slow for the same reason `shift` is.
+
+## Why is shift() slow?
+
+An array keeps its items at positions 0, 1, 2 and so on, with no gaps. When you take out item 0, somebody has to be the new item 0. So every item left behind moves down one place.
+
+<Steps title="shift() on an array of four" frames={[
+  { text: 'We call shift() on an array with A, B, C and D. It takes out A, at index 0.', rows: [{ cells: ['A', 'B', 'C', 'D'], indexes: true, on: [0] }], values: { moves: 0 } },
+  { text: 'Index 0 is empty now, and an array can\'t start with a gap. B moves from index 1 to index 0.', rows: [{ cells: ['B', '', 'C', 'D'], indexes: true, on: [0] }], values: { moves: 1 } },
+  { text: 'C moves from index 2 to index 1.', rows: [{ cells: ['B', 'C', '', 'D'], indexes: true, on: [1] }], values: { moves: 2 } },
+  { text: 'D moves from index 3 to index 2, and the array gets one shorter. It took three moves to remove one item. With 100,000 items it would take 99,999.', rows: [{ cells: ['B', 'C', 'D'], indexes: true, on: [2] }], values: { moves: 3 } }
+]} />
+
+That makes one `shift` O(n). Emptying the whole queue with it is O(n²).
+
+The class leaves the items where they are and moves the front instead:
+
+<Steps title="The same queue with a front index" frames={[
+  { text: 'The array holds A, B, C and D, and front is 0.', rows: [{ cells: ['A', 'B', 'C', 'D'], indexes: true, pointers: { front: 0 } }], values: { size: 4 } },
+  { text: 'dequeue() returns A and adds 1 to front. Nothing else moves. A is still in the array, but the queue starts at B now.', rows: [{ cells: ['A', 'B', 'C', 'D'], indexes: true, pointers: { front: 1 }, off: [0] }], values: { size: 3 } },
+  { text: 'dequeue() returns B, and front becomes 2. Half of the array is used up, so it\'s time to clean up.', rows: [{ cells: ['A', 'B', 'C', 'D'], indexes: true, pointers: { front: 2 }, off: [0,1] }], values: { size: 2 } },
+  { text: 'The queue copies C and D into a new array and sets front back to 0. That is two moves, paid for by the two dequeues before it.', rows: [{ cells: ['C', 'D'], indexes: true, pointers: { front: 0 }, on: [0,1] }], values: { size: 2 } },
+  { text: 'enqueue(E) adds E at the back, as usual.', rows: [{ cells: ['C', 'D', 'E'], indexes: true, pointers: { front: 0 }, on: [2] }], values: { size: 3 } }
+]} />
+
+The cleanup matters for a queue that lives a long time. Without it, the array would keep every item you ever added. It copies at most one item for each one you've already removed, so on average a `dequeue` is still O(1). This is called amortized O(1): a single call can be slow, but the total over many calls isn't.
+
+### How slow is shift() really?
+
+We added n items and then removed them all, in Node.js 24 on an Apple M4. Your numbers will be different, but the shape will be the same.
+
+<table>
+  <thead><tr><th>Items</th><th>`push` and `shift`</th><th>`Queue` class</th></tr></thead>
+  <tbody>
+    <tr><td>10,000</td><td>About 1 ms</td><td>Under 1 ms</td></tr>
+    <tr><td>50,000</td><td>About 200 ms</td><td>About 1 ms</td></tr>
+    <tr><td>100,000</td><td>About 700 ms</td><td>About 2 ms</td></tr>
+    <tr><td>200,000</td><td>About 4 seconds</td><td>About 5 ms</td></tr>
+  </tbody>
+</table>
+
+So `shift` isn't always slow. V8, the engine in Node.js and Chrome, has a shortcut for smaller arrays: it moves the start of the array instead of the items. In our test the shortcut stopped working somewhere between 15,000 and 20,000 items, and the time jumped. Other engines behave differently, and nothing in the language promises you the shortcut.
+
+In an interview, `shift` is usually fine if you say this: "`shift` is O(n), so for a large input I'd use an index or a linked list."
+
+## Queue with a linked list
+
+The classic answer in a data structures interview is a linked list. Each item points to the one behind it, and you keep hold of both ends. Nothing ever moves, so every operation is O(1), without averaging.
+
+```javascript
+class LinkedQueue {
+  constructor() {
+    this.first = null;
+    this.last = null;
+    this.size = 0;
+  }
+
+  enqueue(value) {
+    const node = { value, next: null };
+    if (this.last) this.last.next = node;
+    else this.first = node;
+    this.last = node;
+    this.size++;
+  }
+
+  dequeue() {
+    if (!this.first) return undefined;
+    const { value, next } = this.first;
+    this.first = next;
+    if (!next) this.last = null;
+    this.size--;
+    return value;
   }
 }
 ```
 
-Treat items and head as implementation state; mutating them directly violates the queue contract. The example leaves them visible to make the invariant inspectable. A production class can use private fields without changing the queue's behavior.
+The line people forget is `if (!next) this.last = null`. Without it, `last` still points at a node you've removed, and the next `enqueue` attaches its item to that instead of to the queue. The [queue lesson](/course/implement-a-queue) builds this version step by step.
 
-The consumed slot is cleared before advancing the head, releasing the queue's reference to a removed object. That does not guarantee immediate garbage collection or remove other references held elsewhere. When the queue becomes empty, it discards its old backing array and resets the index.
+<table>
+  <thead><tr><th>Version</th><th>Add to the back</th><th>Take from the front</th><th>Choose it when</th></tr></thead>
+  <tbody>
+    <tr><td>Array with `push` and `shift`</td><td>O(1) on average</td><td>O(n)</td><td>The queue is small</td></tr>
+    <tr><td>Array with a front index</td><td>O(1) on average</td><td>O(1) on average</td><td>You want a fast queue with little code</td></tr>
+    <tr><td>Linked list</td><td>O(1)</td><td>O(1)</td><td>You're asked to build a queue, or every single call has to be quick</td></tr>
+    <tr><td>Two stacks</td><td>O(1) on average</td><td>O(1) on average</td><td>The interviewer only lets you use stacks</td></tr>
+  </tbody>
+</table>
 
-## Why repeated shift calls need a cost assumption
+## Use a queue for breadth-first search
 
-Array shift removes the first element and adjusts the remaining indexed contents. The [MDN shift reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/shift) specifies its observable behavior. JavaScript engines can optimize particular array shapes, so do not claim that every engine always performs exactly the same internal steps.
-
-Under the usual contiguous-array model, moving all remaining elements for every front removal can turn a long queue drain into quadratic work. A head-index implementation makes the logical constant-size removal explicit. It still depends on ordinary array allocation and append costs, which are commonly analyzed amortized rather than as a strict constant guarantee for every individual operation.
-
-A linked queue or circular buffer can also satisfy FIFO behavior with different storage tradeoffs. A head index is a small implementation that is easy to trace during an interview; it does not require inventing node types solely for the queue.
-
-## Charge compaction to consumed entries
-
-Keeping a head index forever can retain an ever-growing logical array and old references. Clearing consumed slots handles object references; compaction handles the unused prefix. This queue compacts when at least 1,024 entries have been consumed and that prefix is at least half of the logical backing length.
-
-At compaction, the remaining entries are no more numerous than the consumed prefix. Charge their copying to those earlier removals. Across an operation sequence, this gives amortized O(1) queue overhead under the standard dynamic-array model. A single compaction can still cost O(q) for q retained entries; a strict per-operation latency requirement needs another design.
-
-Between compactions, the logical backing length is bounded by roughly twice the live count plus the fixed compaction threshold. That describes the array entries represented by the code, not an engine-specific promise about allocated bytes or when its garbage collector returns memory.
-
-## Apply the queue to graph discovery
-
-The graph below is represented by a Map from each vertex to an array of neighbors. Missing keys mean no outgoing edges. Map and Set use JavaScript key identity, so two distinct object instances are separate vertices even if their fields look equal.
+The most common reason to need a queue in an interview is breadth-first search. You often don't have to remove anything at all. A `for...of` loop over an array also visits items you `push` while it's running, so the array can be the queue:
 
 ```javascript
 function bfsOrder(graph, start) {
-  const queue = new Queue();
-  const seen = new Set([start]);
-  const order = [];
-  queue.enqueue(start);
-  while (queue.size > 0) {
-    const next = queue.dequeue();
-    if (!next.found) throw new Error('Queue invariant failed');
-    const node = next.value;
-    order.push(node);
-    for (const neighbor of graph.get(node) || []) {
+  const queue = [start];
+  const seen = new Set(queue);
+
+  for (const node of queue) {
+    for (const neighbor of graph[node]) {
       if (!seen.has(neighbor)) {
         seen.add(neighbor);
-        queue.enqueue(neighbor);
+        queue.push(neighbor);
       }
     }
   }
-  return order;
+  return queue;
 }
+
+const graph = {
+  A: ['B', 'C'],
+  B: ['A', 'D'],
+  C: ['A', 'D'],
+  D: ['B', 'C'],
+};
+console.log(bfsOrder(graph, 'A'));
 ```
 
-Mark a vertex before enqueuing it. Marking only after removal lets two parents queue the same neighbor before either copy is processed. A cycle can compound that duplicate work. The output contains each reachable vertex once and follows the supplied neighbor order.
+Output:
 
-The function returns traversal order, not a shortest-path route. Add parent links when the caller needs a route, or distance labels when it needs hop counts. BFS gives fewest-hop discovery in an unweighted graph. Weighted shortest paths require another cost argument, as explained in [BFS versus DFS](/guides/bfs-vs-dfs).
+```text
+[ 'A', 'B', 'C', 'D' ]
+```
 
-## Decide whether capacity and latency are part of the contract
+Mark a node as seen when you add it to the queue, not when you reach it. Here both B and C lead to D. If you waited, D would be in the queue twice.
 
-A server work queue may need a maximum capacity rather than unlimited growth. When full, it must reject a new item, wait for space, or apply a documented dropping policy. Silently dropping the oldest value would violate the lossless FIFO contract implemented here. Choosing an overflow policy is an application decision that a queue data structure cannot infer.
+## Common mistakes
 
-A fixed-capacity circular buffer can reuse slots with modular indexes and avoid copying live entries during compaction. It needs a count or another rule to distinguish full from empty when indexes meet. Clear consumed object references there too. If the buffer grows automatically, resizing reintroduces occasional allocation and copying. Use that design when the capacity or per-operation latency requirement justifies the extra boundary state; the head-index queue remains a smaller choice for a bounded interview traversal.
+- **Using `pop` by habit.** It takes from the back, which turns your breadth-first search into a depth-first one.
+- **Looping with `while (item = queue.dequeue())`.** The loop stops early if the queue holds `0`, `false` or an empty string. Check `queue.size > 0` instead.
+- **Using `delete queue[0]`.** It leaves a hole at index 0 and doesn't change the length.
+- **Moving the front and never cleaning up.** That's fine inside one function. In a queue that runs for days, it keeps every item in memory.
 
-## Test long histories and falsy values
+## Questions people ask
 
-Test empty dequeue, one value, repeated draining and refilling, and mixed values including undefined, false, zero, null, and an object reference. Confirm returned objects preserve the same value identity and that size counts only waiting entries.
+### Does JavaScript have a queue data structure?
 
-A compaction test should enqueue thousands of distinct values, remove more than half while leaving some entries queued, append more, and compare the final drain with the expected FIFO sequence. Checking only ten values never reaches the compaction branch. Also test fully emptying a large queue and using it again.
+No. You use an array, write a small class, or install a package. [yocto-queue](https://github.com/sindresorhus/yocto-queue) is a small linked list, and [denque](https://github.com/invertase/denque) lets you add and remove at both ends.
 
-For BFS, compare the result with a small direct-reference traversal on cycles, shared neighbors, disconnected components, and a missing adjacency key. An undefined vertex label is valid under this Map-based contract and exercises the queue's tagged result. Then implement [a queue](/course/implement-a-queue), inspect the [graph visualizer](/tools/graph-traversal), and practice explaining why each removal and discovery preserves the schedule.
+### Is a JavaScript array a stack or a queue?
+
+It can be either. `push` and `pop` give you a stack. `push` and `shift` give you a queue.
+
+### What is queueMicrotask?
+
+It has nothing to do with building a queue. `queueMicrotask(fn)` asks JavaScript to run `fn` as soon as the current code finishes, before any timers. The guide to the [JavaScript event loop](/guides/javascript-event-loop) shows where it fits.
+
+### How do I run async tasks from a queue?
+
+Start a fixed number of workers and let each one take the next task when it's free. The guide to [limiting promise concurrency](/guides/javascript-concurrency-limit) has the code.
+
+### Does JavaScript have a priority queue?
+
+It isn't built in either. A priority queue hands out the most important item first, not the oldest, and is usually built with a [heap](/patterns/heaps-and-priority-queues).
+
+## What to practice next
+
+- [Implement a queue](/course/implement-a-queue): write the linked list version yourself.
+- [Stack and queue visualizer](/tools/stack-and-queue-visualizer): watch items go in and come out.
+- [Queues](/course/queues): how they work and where they show up.
+- [Number of Islands](/course/count-islands/walkthrough): use a queue to explore a grid.
+- [Shortest path in an unweighted graph](/course/pilot-a-rocket/walkthrough): a problem that needs a queue to get the right answer.
+- [BFS vs. DFS](/guides/bfs-vs-dfs): when a queue beats a stack.

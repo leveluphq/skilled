@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="three-moves" answer={"The last move is 1, 2, or 3 steps, so the number of ways to reach step n is the sum of the ways to reach the three steps before it. There is one way to climb zero steps: do nothing. Three steps can be climbed in 4 ways. Keep only the last three totals in variables, and the answer takes O(n) time and O(1) space. The classic Climbing Stairs problem is the same with two totals."} />;
+  return <WatchPage slug="three-moves" answer={"The last move onto step n started 1 or 2 steps below it, so ways(n) = ways(n - 1) + ways(n - 2). If moves of 3 are allowed too, as in the course, add ways(n - 3). There is 1 way to climb zero steps, so 3 steps can be climbed in 3 ways with moves of 1 or 2, and in 4 ways with moves of 1, 2, or 3. Keep only the last two or three counts, and it takes O(n) time and O(1) space."} />;
 }

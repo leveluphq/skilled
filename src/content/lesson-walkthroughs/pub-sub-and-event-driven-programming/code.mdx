@@ -1,0 +1,73 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+## Pub-sub where subscribe returns an unsubscribe function
+
+<LanguageTabs>
+
+<LanguagePanel language="javascript">
+
+```javascript
+class Dispatcher {
+    constructor() {
+        this.listeners = new Map();
+    }
+    subscribe(event, callback) {
+        const subscription = { callback };
+        const bucket = this.listeners.get(event) ?? [];
+        bucket.push(subscription);
+        this.listeners.set(event, bucket);
+        return () => {
+            const current = this.listeners.get(event);
+            if (!current)
+                return;
+            const index = current.indexOf(subscription);
+            if (index !== -1)
+                current.splice(index, 1);
+            if (current.length === 0)
+                this.listeners.delete(event);
+        };
+    }
+    publish(event, data) {
+        const snapshot = (this.listeners.get(event) ?? []).slice();
+        for (const subscription of snapshot)
+            subscription.callback(data);
+    }
+}
+```
+
+Each `subscribe` call makes its own record, so if you add the same callback twice, each returned function removes only its own copy. `publish` copies the list with `slice()` first, which makes it safe to unsubscribe during an event.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+class Dispatcher<T> {
+  private listeners = new Map<string, Array<{ callback: (data: T) => void }>>();
+
+  subscribe(event: string, callback: (data: T) => void): () => void {
+    const subscription = { callback };
+    const bucket = this.listeners.get(event) ?? [];
+    bucket.push(subscription);
+    this.listeners.set(event, bucket);
+    return () => {
+      const current = this.listeners.get(event);
+      if (!current) return;
+      const index = current.indexOf(subscription);
+      if (index !== -1) current.splice(index, 1);
+      if (current.length === 0) this.listeners.delete(event);
+    };
+  }
+
+  publish(event: string, data: T): void {
+    const snapshot = (this.listeners.get(event) ?? []).slice();
+    for (const subscription of snapshot) subscription.callback(data);
+  }
+}
+```
+
+`Dispatcher<T>` uses one data type for every event. To give each event its own type, you'd make the class generic over a map of event names to types, such as `{ saved: User; closed: number }`.
+
+</LanguagePanel>
+
+</LanguageTabs>

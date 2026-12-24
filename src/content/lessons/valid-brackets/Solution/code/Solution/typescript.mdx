@@ -1,6 +1,6 @@
 ```javascript
 const hasValidBrackets = (string: string): boolean => {
-  const matchingBrackets = {
+  const matchingBrackets: Record<string, string> = {
     '(': ')',
     '[': ']',
     '{': '}',
@@ -9,16 +9,15 @@ const hasValidBrackets = (string: string): boolean => {
   const openingBrackets = Object.keys(matchingBrackets);
   // Convert the values to an array of closing bracket strings
   const closingBrackets = Object.values(matchingBrackets);
-  const bracketStack = [];
+  const bracketStack: string[] = [];
 
   for (const character of string) {
     if (openingBrackets.includes(character)) {
       bracketStack.push(character);
     } else if (closingBrackets.includes(character)) {
       const latestBracket = bracketStack.pop();
-      const matchingBracket = matchingBrackets[latestBracket];
 
-      if (!latestBracket || character !== matchingBracket) {
+      if (!latestBracket || character !== matchingBrackets[latestBracket]) {
         return false;
       }
     }

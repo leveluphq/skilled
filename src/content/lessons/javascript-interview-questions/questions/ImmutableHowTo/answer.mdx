@@ -39,3 +39,8 @@ Using `Object.freeze` gives you the highest level of immutability.
 You cannot add, change, or delete properties.
 
 <Freeze />
+
+Two things to know about all of these:
+
+- They are shallow. An object nested inside a frozen object can still be changed.
+- Outside strict mode, a change that isn't allowed is ignored without telling you. In strict mode, it throws a `TypeError`.

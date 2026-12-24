@@ -1,0 +1,3 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+A throttle lets your function run at most once in each time window, no matter how often it's called. The first call runs right away and starts a timer. Calls that come in while the timer is running replace each other, and when it ends, the latest one runs and a new timer starts. Use it for steady updates while something is happening, such as scrolling or dragging.

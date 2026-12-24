@@ -1,66 +1,217 @@
-Choose an equality rule based on the distinction your program needs to preserve. JavaScript offers strict equality, coercive equality, Object.is, and collection key equality with different behavior around types, NaN, and signed zero. Object comparison adds another boundary: separately allocated objects remain different identities even when their visible fields match.
-
-Interview bugs often come from applying one of these rules without naming it. A cache key, a missing-value check, and a test that compares returned nodes may each need different behavior. Start with the values' types and the desired contract, then select the operation that expresses that contract directly.
-
-## Compare strict equality, Object.is, and Map keys
-
-Strict equality does not convert a number string into a number. For numbers, NaN is unequal to itself and positive and negative zero compare equal. Object.is instead recognizes NaN as the same value and distinguishes the two zeros. Map keys use SameValueZero, which combines NaN equality with treating both zeros as one key.
+`===` asks whether two values have the same type and the same value. `==` converts the values first when their types differ, so `1 == '1'` is true and `1 === '1'` is false. Use `===` by default. The one common use for `==` is `value == null`, which checks for `null` and `undefined` together.
 
 ```javascript
-function equalityCases() {
-  const a = { score: 1 };
-  const b = { score: 1 };
-  const map = new Map([[NaN, 'nan'], [-0, 'zero']]);
-  return {
-    numberAndText: 1 === '1',
-    strictNaN: NaN === NaN,
-    sameNaN: Object.is(NaN, NaN),
-    strictZero: 0 === -0,
-    sameZero: Object.is(0, -0),
-    mapNaN: map.get(NaN),
-    mapZero: map.get(0),
-    sameObject: a === a,
-    equalFields: a === b,
-  };
-}
+console.log(1 === '1'); // false
+console.log(1 == '1'); // true
+
+console.log(null === undefined); // false
+console.log(null == undefined); // true
 ```
 
-The returned Booleans are false, false, true, true, false, true, and false in their respective comparison fields; the two lookups return nan and zero. Read each named field rather than memorizing a mixed list. The [ECMAScript comparison operations](https://tc39.es/ecma262/multipage/abstract-operations.html#sec-isstrictlyequal) provide the precise language rules. These executable examples make the distinctions observable in the same runtime as the course.
+When both sides already have the same type, the two operators do exactly the same thing. That leaves two surprises they share. Neither one looks inside objects or arrays, and neither one thinks `NaN` equals `NaN`.
 
-## Preserve object identity deliberately
+## JavaScript equality table
 
-The objects a and b contain the same visible score, but a === b is false. Assignment such as c = a makes c refer to the same object, so c === a is true. Mutating c.score also changes what a.score reads because both variables reach one object.
+We ran every pair of these 21 values through both operators in Node 24. Objects and arrays were created separately for each side, as they would be in your code. This first table lists what each value equals.
 
-Deep equality is an additional algorithm with its own data contract. It must decide how to compare cycles, prototypes, sparse arrays, non-enumerable properties, symbols, Maps, Sets, dates, and functions. Serializing two objects to JSON and comparing text does not establish a general deep-equality relation over all JavaScript values.
+<table>
+  <thead><tr><th>Value</th><th>Truthy</th><th>`===` itself</th><th>Also equal with `==`</th></tr></thead>
+  <tbody>
+    <tr><td>`true`</td><td>Yes</td><td>Yes</td><td>`1`, `'1'`, `[1]`</td></tr>
+    <tr><td>`1`</td><td>Yes</td><td>Yes</td><td>`true`, `'1'`, `[1]`</td></tr>
+    <tr><td>`'1'`</td><td>Yes</td><td>Yes</td><td>`true`, `1`, `[1]`</td></tr>
+    <tr><td>`[1]`</td><td>Yes</td><td>No</td><td>`true`, `1`, `'1'`</td></tr>
+    <tr><td>`false`</td><td>No</td><td>Yes</td><td>`0`, `'0'`, `''`, `[]`, `[[]]`, `[0]`</td></tr>
+    <tr><td>`0`</td><td>No</td><td>Yes</td><td>`false`, `'0'`, `''`, `[]`, `[[]]`, `[0]`</td></tr>
+    <tr><td>`'0'`</td><td>Yes</td><td>Yes</td><td>`false`, `0`, `[0]`</td></tr>
+    <tr><td>`''`</td><td>No</td><td>Yes</td><td>`false`, `0`, `[]`, `[[]]`</td></tr>
+    <tr><td>`[]`</td><td>Yes</td><td>No</td><td>`false`, `0`, `''`</td></tr>
+    <tr><td>`[[]]`</td><td>Yes</td><td>No</td><td>`false`, `0`, `''`</td></tr>
+    <tr><td>`[0]`</td><td>Yes</td><td>No</td><td>`false`, `0`, `'0'`</td></tr>
+    <tr><td>`null`</td><td>No</td><td>Yes</td><td>`undefined`</td></tr>
+    <tr><td>`undefined`</td><td>No</td><td>Yes</td><td>`null`</td></tr>
+    <tr><td>`-1`</td><td>Yes</td><td>Yes</td><td>`'-1'`</td></tr>
+    <tr><td>`'-1'`</td><td>Yes</td><td>Yes</td><td>`-1`</td></tr>
+    <tr><td>`'true'`</td><td>Yes</td><td>Yes</td><td>Nothing else in this table</td></tr>
+    <tr><td>`'false'`</td><td>Yes</td><td>Yes</td><td>Nothing else in this table</td></tr>
+    <tr><td>`Infinity`</td><td>Yes</td><td>Yes</td><td>Nothing else in this table</td></tr>
+    <tr><td>`-Infinity`</td><td>Yes</td><td>Yes</td><td>Nothing else in this table</td></tr>
+    <tr><td>`NaN`</td><td>No</td><td>No</td><td>Nothing else in this table</td></tr>
+    <tr><td>`{}`</td><td>Yes</td><td>No</td><td>Nothing else in this table</td></tr>
+  </tbody>
+</table>
 
-Identity can be required even when value equality looks sufficient. The course's [common-ancestor problem](/course/closest-common-ancestor-in-binary-tree/walkthrough#javascript) returns an original tree node. A newly allocated node with equal data is not that node. Conversely, an API returning independent value records may care about their fields and allow separate identities.
+Of the 210 pairs of different values, none are equal with `===` and 22 are equal with `==`. Two things stand out:
 
-## Separate absence from falsy values
+- **Truthy has nothing to do with `==`.** `[]` is truthy, so `if ([])` runs, yet `[] == false` is true.
+- **`==` doesn't carry over.** `'' == 0` is true and `0 == '0'` is true, but `'' == '0'` is false.
 
-Zero, false, an empty string, null, undefined, and NaN are falsy in Boolean conditions. A condition such as if (index) therefore does not mean that an index was found. Index zero is valid. Similarly, a cached result of false is still a result, and an explicit undefined array entry is different from a missing property.
+Here is the same result as a grid. A cell shows `===` if both operators say the values are equal, `==` if only the loose one does, and nothing if they aren't equal. Values that equal each other sit side by side, so the first two blocks are the ones that act like 1 and like 0. Scroll it sideways to see the last columns.
 
-For Map lookups, has tests presence independently of get's returned value. An object can use an ownership check when own-key presence is the contract. For a nullable result, an explicit comparison with null or undefined avoids discarding unrelated falsy values. State which absence marker an API uses rather than treating every falsy value as interchangeable.
+<table>
+  <thead style={{ whiteSpace: 'nowrap' }}><tr><th></th><th>`true`</th><th>`1`</th><th>`'1'`</th><th>`[1]`</th><th>`false`</th><th>`0`</th><th>`'0'`</th><th>`''`</th><th>`[]`</th><th>`[[]]`</th><th>`[0]`</th><th>`null`</th><th>`undefined`</th><th>`-1`</th><th>`'-1'`</th><th>`'true'`</th><th>`'false'`</th><th>`Infinity`</th><th>`-Infinity`</th><th>`NaN`</th><th>`{}`</th></tr></thead>
+  <tbody style={{ whiteSpace: 'nowrap' }}>
+    <tr><th>`true`</th><td>===</td><td>==</td><td>==</td><td>==</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><th>`1`</th><td>==</td><td>===</td><td>==</td><td>==</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><th>`'1'`</th><td>==</td><td>==</td><td>===</td><td>==</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><th>`[1]`</th><td>==</td><td>==</td><td>==</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><th>`false`</th><td></td><td></td><td></td><td></td><td>===</td><td>==</td><td>==</td><td>==</td><td>==</td><td>==</td><td>==</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><th>`0`</th><td></td><td></td><td></td><td></td><td>==</td><td>===</td><td>==</td><td>==</td><td>==</td><td>==</td><td>==</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><th>`'0'`</th><td></td><td></td><td></td><td></td><td>==</td><td>==</td><td>===</td><td></td><td></td><td></td><td>==</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><th>`''`</th><td></td><td></td><td></td><td></td><td>==</td><td>==</td><td></td><td>===</td><td>==</td><td>==</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><th>`[]`</th><td></td><td></td><td></td><td></td><td>==</td><td>==</td><td></td><td>==</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><th>`[[]]`</th><td></td><td></td><td></td><td></td><td>==</td><td>==</td><td></td><td>==</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><th>`[0]`</th><td></td><td></td><td></td><td></td><td>==</td><td>==</td><td>==</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><th>`null`</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>===</td><td>==</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><th>`undefined`</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>==</td><td>===</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><th>`-1`</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>===</td><td>==</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><th>`'-1'`</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>==</td><td>===</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><th>`'true'`</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>===</td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><th>`'false'`</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>===</td><td></td><td></td><td></td><td></td></tr>
+    <tr><th>`Infinity`</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>===</td><td></td><td></td><td></td></tr>
+    <tr><th>`-Infinity`</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>===</td><td></td><td></td></tr>
+    <tr><th>`NaN`</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><th>`{}`</th><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  </tbody>
+</table>
 
-The [memoization guide](/guides/javascript-memoization) uses a separate presence flag so undefined can be cached. The [array-flattening guide](/guides/javascript-flatten-arrays) checks property ownership to distinguish sparse holes from explicit undefined. Both are examples where truthiness alone loses information the program needs.
+## How == converts values
 
-## Coercive equality needs a conversion trace
+If the types match, `==` behaves like `===`. If they don't, it works through these rules and starts again after each conversion:
 
-Coercive equality can compare unlike types by applying conversion rules. For example, zero equals false under == after Boolean conversion, and an empty string can compare equal to zero after numeric conversion. Null and undefined compare equal to each other under ==, while strict equality distinguishes them.
+1. `null` and `undefined` equal each other and nothing else. The only exception is `document.all`, a leftover from early browsers.
+2. A number and a string: the string becomes a number. `''` becomes 0, and text that isn't a number becomes `NaN`.
+3. A boolean and anything else: `true` becomes 1 and `false` becomes 0.
+4. An object and a primitive: the object becomes a primitive, which is usually a string. `[]` becomes `''`, `[1, 2]` becomes `'1,2'`, and `{}` becomes `'[object Object]'`.
+5. A `BigInt` and a number compare by their numeric value, so `1n == 1` is true.
 
-Those examples do not justify a rule that all falsy values compare equal. NaN remains unequal to itself, and comparisons involving objects can call conversion methods. A chain of individually plausible comparisons can also be nontransitive when coercion follows different paths. Describe the actual operand types and conversion steps for each expression.
+A primitive is any value that isn't an object, such as a string, a number or a boolean. Here are the rules at work on the strangest line in the table:
 
-For a concrete nontransitive sequence, compare an empty string with zero, then zero with the string zero. Both coercive comparisons are true after numeric conversion. Comparing the two strings directly is false because they are different strings and no numeric conversion is needed. The middle value did not create a universal equivalence class. A deduplication algorithm should therefore use a specified equality relation rather than chaining unrelated coercive comparisons.
+<Steps title="Why [] == false is true" frames={[
+  { text: 'The types differ. One side is a boolean, so it becomes a number, and false turns into 0.', rows: [{ label: 'before', cells: ['[]', '==', 'false'], on: [2] }, { label: 'after', cells: ['[]', '==', '0'], done: [2] }] },
+  { text: 'Start again. Now an object is being compared with a number, so the array becomes a primitive. An empty array turns into an empty string.', rows: [{ label: 'before', cells: ['[]', '==', '0'], on: [0] }, { label: 'after', cells: ["''", '==', '0'], done: [0] }] },
+  { text: 'Start again. A string is being compared with a number, so the string becomes a number. An empty string turns into 0.', rows: [{ label: 'before', cells: ["''", '==', '0'], on: [0] }, { label: 'after', cells: ['0', '==', '0'], done: [0] }] },
+  { text: 'Both sides are numbers now, and 0 equals 0. The answer is true.', rows: [{ label: 'result', cells: ['0', '==', '0'], done: [0, 2] }] }
+]} />
 
-In application code, explicit conversion at an input boundary often makes the later equality test clearer. Number conversion can turn an empty string into zero, so checking only whether the converted value is finite may still accept an input the form meant to reject. Validate the original input's allowed format as well as the numeric result when that distinction matters.
+None of those steps asked whether `[]` is truthy. That's why the answer looks wrong next to `if ([])`.
 
-## Avoid accidental numeric-domain changes
+## Comparing objects and arrays
 
-A parsed Number can lose integer precision beyond its safe integer range. Two distinct decimal integer strings can therefore become the same Number value after conversion. Strict equality cannot recover a distinction already lost during parsing. Keep the original text or use a suitable integer representation when the domain requires exact large integers.
+Two objects are equal only if they are the same object. Having the same contents doesn't count, and that is true for `==` as well.
 
-BigInt and Number are different types. Strict equality keeps them distinct, while some coercive comparisons can compare their numeric values. Arithmetic mixing also has its own rules and can throw. Do not change an entire solution to BigInt without updating literals, operators, input parsing, and output serialization consistently.
+```javascript
+const a = { score: 1 };
+const b = { score: 1 };
+const alsoA = a;
 
-## Test the rule the code depends on
+console.log(a === b); // false
+console.log(a == b); // false
+console.log(a === alsoA); // true
 
-Execute the named cases and verify every field. Add a Map entry whose value is undefined and confirm has still reports presence. Test two equal-looking objects as keys and then the same object twice. For a cache that uses Map, include NaN and both zeros so its key policy is visible.
+console.log([1, 2] === [1, 2]); // false
+```
 
-Use the [JavaScript output quiz](/tools/javascript-output-quiz) to practice explaining results before revealing them. For a follow-up, design an equality function for one constrained data type, such as dense arrays of finite integers. Specify that narrow domain, compare length and corresponding values, and add an explicit decision about whether element order matters before extending it to arbitrary object graphs.
+A variable holds a pointer to an object, and `===` compares the pointers. `a` and `b` point to two objects that look alike.
+
+To compare the contents, go through them and compare each value. Values can hold other objects, so the function calls itself:
+
+```javascript
+function deepEqual(x, y) {
+  if (x === y || (Number.isNaN(x) && Number.isNaN(y))) return true;
+  if (typeof x !== 'object' || typeof y !== 'object') return false;
+  if (x === null || y === null) return false;
+  if (Array.isArray(x) !== Array.isArray(y)) return false;
+
+  const keys = Object.keys(x);
+  if (keys.length !== Object.keys(y).length) return false;
+  return keys.every((key) => Object.hasOwn(y, key) && deepEqual(x[key], y[key]));
+}
+
+console.log(deepEqual({ id: 1, tags: ['js'] }, { id: 1, tags: ['js'] })); // true
+console.log(deepEqual({ id: 1, tags: ['js'] }, { id: 1, tags: ['ts'] })); // false
+console.log(deepEqual([1, 2], { 0: 1, 1: 2 })); // false
+```
+
+This covers plain objects and arrays, which is also what LeetCode 2628, JSON Deep Equal, asks for. (That one needs a Premium account.) It doesn't cover dates, Maps or Sets. They have no ordinary keys, so any two dates would come out equal. An object that contains itself would overflow the call stack. In real code use lodash `isEqual`, or `util.isDeepStrictEqual` in Node.
+
+Comparing `JSON.stringify` output is a popular shortcut, and it goes wrong in both directions:
+
+```javascript
+const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
+
+console.log(same({ a: 1, b: 2 }, { b: 2, a: 1 })); // false
+console.log(same([NaN], [null])); // true
+```
+
+The first pair has the same contents in a different key order. The second pair is different, but both sides turn into `[null]`.
+
+## NaN, -0 and Object.is
+
+`NaN` means "not a number", and it's the only value in JavaScript that doesn't equal itself. Check for it with `Number.isNaN(value)`. `value === NaN` is always false.
+
+`Object.is` is a third comparison. It works like `===` except for `NaN` and negative zero.
+
+<table>
+  <thead><tr><th>Comparison</th><th>`==`</th><th>`===`</th><th>`Object.is`</th><th>`Map` and `Set` keys</th></tr></thead>
+  <tbody>
+    <tr><td>`1` and `'1'`</td><td>Equal</td><td>Different</td><td>Different</td><td>Different</td></tr>
+    <tr><td>`NaN` and `NaN`</td><td>Different</td><td>Different</td><td>Equal</td><td>Equal</td></tr>
+    <tr><td>`0` and `-0`</td><td>Equal</td><td>Equal</td><td>Different</td><td>Equal</td></tr>
+    <tr><td>`[1]` and another `[1]`</td><td>Different</td><td>Different</td><td>Different</td><td>Different</td></tr>
+  </tbody>
+</table>
+
+Built-in methods pick one of these for you. `includes` treats values the way `Map` keys do, so it can find `NaN`. `indexOf` and `switch` use `===`, so they can't.
+
+```javascript
+console.log([NaN].includes(NaN)); // true
+console.log([NaN].indexOf(NaN)); // -1
+console.log(new Set([[1], [1]]).size); // 2
+```
+
+The last line catches people in interviews. A `Set` doesn't remove duplicate arrays, because they are different objects. Store a string such as `row + ',' + col` instead, as in [Valid Sudoku](/course/valid-sudoku-board/walkthrough).
+
+## When to use ==
+
+`value == null` is true for `null` and `undefined` and false for everything else, including 0, `''` and `false`. That makes it a short way to ask "is there a value here?" ESLint's `eqeqeq` rule, which bans `==`, has a setting that allows this one use.
+
+In an interview, write `===` everywhere. If you do use `== null`, say why.
+
+## Common mistakes
+
+- **Writing `if (value == true)`.** It converts `true` to 1, so `'yes' == true` is false even though `'yes'` is truthy. Write `if (value)`.
+- **Comparing form input with a number.** An input's value is a string, so `input.value === 5` is never true. Convert it first with `Number(input.value)`, and handle the empty box, because `Number('')` is 0.
+- **Comparing dates directly.** Two `Date` objects are never equal. Compare `first.getTime() === second.getTime()`.
+- **Treating 0 as missing.** `if (count)` skips a count of 0, and `if (index)` skips the first position in an array. Compare with the exact value you mean, such as `index !== -1`.
+- **Typing one equals sign.** `if (x = 5)` stores 5 in `x` and always runs.
+
+## Questions people ask
+
+### Is === faster than ==?
+
+It can skip the conversion step, but only when the types differ. When they match, both do the same work. Choose `===` because it's easier to predict.
+
+### Why does [] == ![] return true?
+
+`![]` is worked out first. An array is truthy, so `![]` is `false`. That leaves `[] == false`, and the steps above show why that's true.
+
+### Why is null >= 0 true when null == 0 is false?
+
+They follow different rules. `>=` turns `null` into 0, so it checks `0 >= 0`. `==` never converts `null`, which equals only `undefined` and itself.
+
+### How do I check whether two arrays are equal in JavaScript?
+
+For simple values, check the length and then each position: `a.length === b.length && a.every((item, i) => item === b[i])`. If the arrays hold objects or other arrays, use a deep comparison like the one above.
+
+### Why is 0.1 + 0.2 === 0.3 false?
+
+Most decimals can't be stored exactly, and the sum comes out as 0.30000000000000004. `==` gives the same answer. Check that the difference is tiny instead: `Math.abs(sum - 0.3) < 1e-9`.
+
+## What to practice next
+
+- [The JavaScript output quiz](/tools/javascript-output-questions) asks you to predict what twelve snippets print.
+- [JavaScript interview questions](/course/javascript-interview-questions) has the `==` vs. `===` question with truthy and falsy values next to it.
+- [Deep clone an object](/guides/javascript-deep-clone) copies nested data the way `deepEqual` compares it.
+- [Memoize a function](/guides/javascript-memoization) shows how a cache can treat two different values as the same one.
+- [Most frequent element](/course/catch-the-hacker/walkthrough) counts values with a hash table. In a `Map`, `1` and `'1'` are different keys.

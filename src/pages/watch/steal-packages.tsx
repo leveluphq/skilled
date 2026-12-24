@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="steal-packages" answer={"At each house you either skip it and keep the best total so far, or take it and add its value to the best total from two houses back. Keep the larger of the two. Only the last two totals matter, so two variables are enough. For [2, 7, 9, 3, 1] the best is 2 + 9 + 1 = 12. This takes O(n) time and O(1) space."} />;
+  return <WatchPage slug="steal-packages" answer={"At each house, either skip it and keep the best total so far, or rob it and add its value to the best total from two houses back. Take the larger of the two. Only the last two totals matter, so two variables are enough: O(n) time and O(1) space. For [2, 7, 9, 3, 1] the best is 2 + 9 + 1 = 12."} />;
 }

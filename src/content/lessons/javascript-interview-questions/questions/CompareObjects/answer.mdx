@@ -1,0 +1,27 @@
+`===` only tells you whether two variables point to the same object, so `{ a: 1 } === { a: 1 }` is `false`.
+To compare what's inside, you have to look at the fields.
+
+In an app, compare the one or two fields you care about, such as `id`.
+If you're asked to compare everything, use recursion:
+
+```javascript
+function deepEqual(a, b) {
+  if (Object.is(a, b)) return true;
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false;
+  if (Array.isArray(a) !== Array.isArray(b)) return false;
+
+  const keys = Object.keys(a);
+  return (
+    keys.length === Object.keys(b).length &&
+    keys.every((key) => Object.hasOwn(b, key) && deepEqual(a[key], b[key]))
+  );
+}
+
+deepEqual({ a: 1, b: { c: [1, 2] } }, { b: { c: [1, 2] }, a: 1 }); // true
+deepEqual({ a: 1 }, { a: '1' }); // false
+```
+
+This version covers plain objects and arrays. Dates, maps, sets, and objects that refer to themselves each need extra code.
+
+Comparing `JSON.stringify` results is a shortcut that breaks when the keys are in a different order.
+There's more in [the equality guide](/guides/javascript-equality).

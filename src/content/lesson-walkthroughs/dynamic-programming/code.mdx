@@ -1,0 +1,241 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+## Dynamic programming code: fewest coins in 10 languages
+
+<LanguageTabs>
+
+<LanguagePanel language="python">
+
+```python
+def minimum_coins(coins: list[int], amount: int) -> int:
+    impossible = amount + 1
+    best = [impossible] * (amount + 1)
+    best[0] = 0
+    for value in range(1, amount + 1):
+        for coin in coins:
+            if coin <= value and best[value - coin] != impossible:
+                best[value] = min(best[value], 1 + best[value - coin])
+    return -1 if best[amount] == impossible else best[amount]
+```
+
+Keep the `coin <= value` check. Without it, `best[value - coin]` could use a negative index, and Python would quietly read from the end of the list.
+
+</LanguagePanel>
+
+<LanguagePanel language="java">
+
+```java
+import java.util.*;
+
+class MinimumCoinsExample {
+static int minimumCoins(List<Integer> coins, int amount) {
+    int impossible = amount + 1;
+    int[] best = new int[amount + 1];
+    Arrays.fill(best, impossible);
+    best[0] = 0;
+    for (int value = 1; value <= amount; value++) {
+        for (int coin : coins) {
+            if (coin <= value && best[value - coin] != impossible) {
+                best[value] = Math.min(best[value], 1 + best[value - coin]);
+            }
+        }
+    }
+    return best[amount] == impossible ? -1 : best[amount];
+}
+}
+```
+
+A new `int[]` starts at 0, and 0 would look like the best answer everywhere. `Arrays.fill` marks every amount as impossible first.
+
+</LanguagePanel>
+
+<LanguagePanel language="cpp">
+
+```cpp
+#include <vector>
+#include <algorithm>
+
+int minimumCoins(const std::vector<int>& coins, int amount) {
+    const int impossible = amount + 1;
+    std::vector<int> best(amount + 1, impossible);
+    best[0] = 0;
+    for (int value = 1; value <= amount; ++value) {
+        for (int coin : coins) {
+            if (coin <= value && best[value - coin] != impossible) {
+                best[value] = std::min(best[value], 1 + best[value - coin]);
+            }
+        }
+    }
+    return best[amount] == impossible ? -1 : best[amount];
+}
+```
+
+`vector<int> best(amount + 1, impossible)` sets the size and the starting value together. If you mark impossible amounts with `INT_MAX` instead, never add 1 to it, because it overflows.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function minimumCoins(coins, amount) {
+    const impossible = amount + 1;
+    const best = new Array(amount + 1).fill(impossible);
+    best[0] = 0;
+    for (let value = 1; value <= amount; value++) {
+        for (const coin of coins) {
+            if (coin <= value && best[value - coin] !== impossible) {
+                best[value] = Math.min(best[value], 1 + best[value - coin]);
+            }
+        }
+    }
+    return best[amount] === impossible ? -1 : best[amount];
+}
+```
+
+`Infinity` also works as the mark for impossible, because `Infinity + 1` is still `Infinity`. Change the check on the last line to match.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function minimumCoins(coins: readonly number[], amount: number): number {
+  const impossible = amount + 1;
+  const best = new Array<number>(amount + 1).fill(impossible);
+  best[0] = 0;
+  for (let value = 1; value <= amount; value++) {
+    for (const coin of coins) {
+      if (coin <= value && best[value - coin] !== impossible) {
+        best[value] = Math.min(best[value], 1 + best[value - coin]);
+      }
+    }
+  }
+  return best[amount] === impossible ? -1 : best[amount];
+}
+```
+
+`readonly number[]` tells the caller that the function won't change their list of coins. You can still pass it an ordinary array.
+
+</LanguagePanel>
+
+<LanguagePanel language="csharp">
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+public static class MinimumCoinsExample {
+public static int MinimumCoins(List<int> coins, int amount) {
+    int impossible = amount + 1;
+    var best = new int[amount + 1];
+    Array.Fill(best, impossible);
+    best[0] = 0;
+    for (int value = 1; value <= amount; value++) {
+        foreach (int coin in coins) {
+            if (coin <= value && best[value - coin] != impossible) {
+                best[value] = Math.Min(best[value], 1 + best[value - coin]);
+            }
+        }
+    }
+    return best[amount] == impossible ? -1 : best[amount];
+}
+}
+```
+
+A new `int[]` starts at 0, and 0 would look like the best answer everywhere. `Array.Fill` marks every amount as impossible first.
+
+</LanguagePanel>
+
+<LanguagePanel language="go">
+
+```go
+func MinimumCoins(coins []int, amount int) int {
+    impossible := amount+1
+    best := make([]int, amount+1)
+    for index := 1; index <= amount; index++ { best[index] = impossible }
+    for value := 1; value <= amount; value++ {
+        for _, coin := range coins {
+            if coin <= value && best[value-coin] != impossible && 1+best[value-coin] < best[value] {
+                best[value] = 1+best[value-coin]
+            }
+        }
+    }
+    if best[amount] == impossible { return -1 }
+    return best[amount]
+}
+```
+
+`make` fills the slice with 0, so the first loop marks every amount above 0 as impossible. From Go 1.21 you can use the built-in `min` instead of the longer `if`.
+
+</LanguagePanel>
+
+<LanguagePanel language="kotlin">
+
+```kotlin
+fun minimumCoins(coins: List<Int>, amount: Int): Int {
+    val impossible = amount + 1
+    val best = IntArray(amount + 1) { impossible }
+    best[0] = 0
+    for (value in 1..amount) {
+        for (coin in coins) {
+            if (coin <= value && best[value - coin] != impossible) {
+                best[value] = minOf(best[value], 1 + best[value - coin])
+            }
+        }
+    }
+    return if (best[amount] == impossible) -1 else best[amount]
+}
+```
+
+`IntArray(amount + 1) { impossible }` creates the table and fills it in one step. It stores plain integers, while an `Array<Int>` would store objects.
+
+</LanguagePanel>
+
+<LanguagePanel language="swift">
+
+```swift
+func minimumCoins(_ coins: [Int], _ amount: Int) -> Int {
+    let impossible = amount + 1
+    var best = Array(repeating: impossible, count: amount + 1)
+    best[0] = 0
+    var value = 1
+    while value <= amount {
+        for coin in coins {
+            if coin <= value && best[value - coin] != impossible {
+                best[value] = min(best[value], 1 + best[value - coin])
+            }
+        }
+        value += 1
+    }
+    return best[amount] == impossible ? -1 : best[amount]
+}
+```
+
+The loop is a `while` because `1...amount` crashes when the amount is 0.
+
+</LanguagePanel>
+
+<LanguagePanel language="rust">
+
+```rust
+fn minimum_coins(coins: &[i32], amount: i32) -> i32 {
+    let impossible = amount + 1;
+    let mut best = vec![impossible; amount as usize + 1];
+    best[0] = 0;
+    for value in 1..=amount as usize {
+        for &coin in coins {
+            let coin = coin as usize;
+            if coin <= value && best[value - coin] != impossible {
+                best[value] = best[value].min(1 + best[value - coin]);
+            }
+        }
+    }
+    if best[amount as usize] == impossible { -1 } else { best[amount as usize] }
+}
+```
+
+Vector indexes have to be `usize`, so the amount and each coin are converted before they're used as positions.
+
+</LanguagePanel>
+
+</LanguageTabs>

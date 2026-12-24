@@ -6,3 +6,16 @@ it could require the browser to use significant resources to create, maintain, a
 
 On the other hand, you could attach one `onclick` handler to the `<ul>` element.
 Then if you were to click an `<li>`, you could recognize and handle this event during the bubbling phase.
+
+```javascript
+document.querySelector('ul').addEventListener('click', (event) => {
+  // event.target is the exact element that was clicked, which could be inside the <li>
+  const item = event.target.closest('li');
+  if (item) {
+    console.log(item.textContent);
+  }
+});
+```
+
+It also works for an `<li>` that you add to the list later, without attaching anything new.
+The [event delegation guide](/guides/javascript-event-delegation) covers the edge cases.

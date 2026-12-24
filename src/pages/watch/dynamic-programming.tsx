@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="dynamic-programming" answer={"Dynamic programming solves a problem by combining stored answers to smaller versions of it. Decide what each stored answer means, work out how it depends on smaller ones, set the smallest case, and compute them in order. For the fewest coins, best[amount] is one more than the smallest best[amount - coin] over all the coins. Use it when subproblems repeat and the best answer is built from best answers to smaller parts."} />;
+  return <WatchPage slug="dynamic-programming" answer={"Dynamic programming means breaking a problem into smaller versions of itself, solving each one once, and saving the answers so you can reuse them. It works when the same smaller problems keep coming up and the full answer can be built from their answers. You can write it top-down, as recursion with saved results, or bottom-up, as a loop that fills in a table. Because nothing is solved twice, code that would take exponential time can often run in O(n) or O(n²) instead."} />;
 }

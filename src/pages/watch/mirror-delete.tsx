@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="mirror-delete" answer={"Use two pointers with a fixed gap. Move the front pointer ahead first, then move both pointers together until the front one reaches the end. The back pointer is now just before the node to remove, so link it past that node. Removing the head needs its own case. This lesson counts from zero, so k = 0 removes the last node, while LeetCode counts from one. It takes O(n) time and O(1) space."} />;
+  return <WatchPage slug="mirror-delete" answer={"Use two pointers with a fixed gap. Move the front pointer ahead first, then move both together until the front one is on the last node. The back pointer is now just before the node to remove, so link it past that node. If the front pointer runs off the list just as the gap is set, remove the head. If it runs off sooner, change nothing. This lesson counts from zero, so k = 0 is the last node, while LeetCode's n starts at one. It takes O(n) time and O(1) space."} />;
 }

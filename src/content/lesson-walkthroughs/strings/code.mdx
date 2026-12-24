@@ -1,0 +1,157 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+## Build a string without copying it in 10 languages
+
+<LanguageTabs>
+
+<LanguagePanel language="python">
+
+```python
+def repeat_text(text: str, count: int) -> str:
+    pieces = []
+    for _ in range(count):
+        pieces.append(text)
+    return ''.join(pieces)
+```
+
+`''.join(pieces)` builds the string once at the end. For this exact job, `text * count` is the built-in way.
+
+</LanguagePanel>
+
+<LanguagePanel language="java">
+
+```java
+import java.util.*;
+
+class RepeatTextExample {
+static String repeatText(String text, int count) {
+    StringBuilder output = new StringBuilder();
+    for (int index = 0; index < count; index++) output.append(text);
+    return output.toString();
+}
+}
+```
+
+`StringBuilder` is the one to know for interviews. It grows like an `ArrayList` of characters. `text.repeat(count)` is the built-in way from Java 11.
+
+</LanguagePanel>
+
+<LanguagePanel language="cpp">
+
+```cpp
+#include <string>
+
+std::string repeatText(const std::string& text, int count) {
+    std::string output;
+    for (int index = 0; index < count; ++index) output += text;
+    return output;
+}
+```
+
+C++ strings can change, so `+=` adds to the end of the same string. If you know the final size, call `output.reserve(size)` first and nothing gets copied as it grows.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function repeatText(text, count) {
+    const pieces = [];
+    for (let index = 0; index < count; index++)
+        pieces.push(text);
+    return pieces.join('');
+}
+```
+
+`pieces.join('')` builds the string once at the end. For this exact job, `text.repeat(count)` is the built-in way.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function repeatText(text: string, count: number): string {
+  const pieces: string[] = [];
+  for (let index = 0; index < count; index++) pieces.push(text);
+  return pieces.join('');
+}
+```
+
+`string[]` tells TypeScript what the empty array will hold. For this exact job, `text.repeat(count)` is the built-in way.
+
+</LanguagePanel>
+
+<LanguagePanel language="csharp">
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+public static class RepeatTextExample {
+public static string RepeatText(string text, int count) {
+    var output = new System.Text.StringBuilder();
+    for (int index = 0; index < count; index++) output.Append(text);
+    return output.ToString();
+}
+}
+```
+
+`Append` adds to the same buffer every time, and `ToString` makes the string once at the end. `StringBuilder` is in the `System.Text` namespace.
+
+</LanguagePanel>
+
+<LanguagePanel language="go">
+
+```go
+import "strings"
+
+func RepeatText(text string, count int) string {
+    var output strings.Builder
+    for index := 0; index < count; index++ { output.WriteString(text) }
+    return output.String()
+}
+```
+
+`WriteString` adds to the same buffer, while `+=` would make a new string every time. For this exact job, `strings.Repeat(text, count)` is the built-in way.
+
+</LanguagePanel>
+
+<LanguagePanel language="kotlin">
+
+```kotlin
+fun repeatText(text: String, count: Int): String = buildString {
+    repeat(count) { append(text) }
+}
+```
+
+`buildString` gives you a `StringBuilder` to add to and returns the finished string. For this exact job, `text.repeat(count)` is the built-in way.
+
+</LanguagePanel>
+
+<LanguagePanel language="swift">
+
+```swift
+func repeatText(_ text: String, _ count: Int) -> String {
+    return String(repeating: text, count: count)
+}
+```
+
+`String(repeating:count:)` does the whole job here. To build a string from different pieces, use a `var` string and `append`.
+
+</LanguagePanel>
+
+<LanguagePanel language="rust">
+
+```rust
+fn repeat_text(text: &str, count: i32) -> String {
+    let mut output = String::new();
+    for _ in 0..count { output.push_str(text); }
+    output
+}
+```
+
+A `String` grows in place like a `Vec`, so `push_str` only copies the new text. For this exact job, `text.repeat(n)` is the built-in way.
+
+</LanguagePanel>
+
+</LanguageTabs>

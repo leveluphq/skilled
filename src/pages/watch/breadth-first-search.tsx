@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="breadth-first-search" answer={"Breadth-first search visits everything one edge away, then two edges away, and so on. Put the start in a queue and mark it as seen. Take a vertex from the front, then add each neighbor you have not seen and mark it right away, so it is never queued twice. Because it moves outward in layers, BFS finds the path with the fewest edges when edges have no weights. It takes O(V + E) time."} />;
+  return <WatchPage slug="breadth-first-search" answer={"Breadth-first search (BFS) visits the nodes closest to the start first: everything one step away, then everything two steps away, and so on. It uses a queue to keep that order, and it keeps track of visited nodes so that nothing is added twice. Because it reaches the closest nodes first, BFS finds the **shortest path** when every edge counts the same. It takes O(V + E) time for V nodes and E edges."} />;
 }

@@ -1,6 +1,7 @@
 const { site, absoluteUrl } = require('../shared/site');
 const { walkthroughPath } = require('../shared/walkthroughPath');
 const catalog = require('../../content/resources/catalog.json');
+const sections = require('../../content/resources/sections.json');
 const walkthroughs = require('../../content/lesson-walkthroughs/catalog.json');
 const videos = require('../../content/videos/catalog.json');
 
@@ -12,61 +13,38 @@ const inlineText = (value) =>
 const entry = (title, path, description) =>
   `- [${inlineText(title)}](${absoluteUrl(path)}): ${inlineText(description)}`;
 
-/** A catalog-driven navigation file, containing no restricted lesson content. */
+/** A map of the published pages for programs that read the site. */
 const buildLlms = () => {
-  const sections = [
-    ['interview-prep', 'Programming language preparation'],
-    ['guides', 'Worked guides'],
-    ['patterns', 'Algorithm patterns'],
-    ['topics', 'Topic learning paths'],
-    ['tools', 'Interactive tools'],
-    ['study-plans', 'Study plans'],
-    ['reference', 'References'],
-  ];
   const lines = [
     `# ${inlineText(site.name)}`,
     '',
-    '> Coding interview guides, language preparation, worked algorithms, study plans, and interactive learning tools.',
+    '> A free, open-source coding interview course: visualizers, LeetCode patterns, worked solutions in ten programming languages, video lessons, cheat sheets and study plans.',
     '',
-    'The resources listed below are public and readable without an account. Tool interactions require JavaScript; their explanations are included in the HTML.',
-    'Course lessons have their own access settings. The lesson walkthroughs listed here are public reading pages for existing exercises, with no separate course progress. An editor’s available programming languages depend on the exercise and configured runner. Language guides do not imply that every lesson runs in every language.',
+    'Every page listed here can be read without an account. The tools need JavaScript, and their explanations are in the HTML.',
     '',
     '## Start here',
     '',
-    entry('Resource library', '/learn', 'Browse all published learning resources.'),
-    entry(
-      'Programming language paths',
-      '/interview-prep',
-      'Choose a preparation guide and deeper material for your language.',
-    ),
-    entry(
-      'Course overview',
-      '/course',
-      'Browse the curriculum and companion language guides; individual lesson access varies.',
-    ),
+    entry('Course', '/course', 'Every lesson and practice problem, in order.'),
+    entry('All resources', '/learn', 'Every guide, pattern, tool, cheat sheet and study plan.'),
     entry(
       'Developer docs',
       '/docs',
-      'This site is open source: run it, its lessons and its code runner locally, with a link to the source.',
+      'How to run the site, its lessons and its code runner on your own computer.',
     ),
     '',
+    '## Lessons and worked solutions',
+    '',
+    ...walkthroughs.map((page) => entry(page.title, walkthroughPath(page), page.description)),
+    '',
+    '## Video lessons',
+    '',
+    ...videos.map((video) => entry(video.title, `/watch/${video.slug}`, video.description)),
+    '',
   ];
-  lines.push('## Programming-language lesson walkthroughs', '');
-  for (const page of walkthroughs) {
-    lines.push(entry(page.title, walkthroughPath(page), page.description));
-  }
-  lines.push('');
-  lines.push('## Public video lessons', '');
-  for (const video of videos)
-    lines.push(entry(video.title, `/watch/${video.slug}`, video.description));
-  lines.push('');
-  for (const [section, label] of sections) {
-    lines.push(`## ${label}`, '');
-    for (const resource of catalog.filter((item) => item.section === section)) {
-      lines.push(
-        entry(resource.title, `/${resource.section}/${resource.slug}`, resource.description),
-      );
-    }
+  for (const [section, { title, description }] of Object.entries(sections)) {
+    lines.push(`## ${inlineText(title)}`, '', entry('Overview', `/${section}`, description));
+    for (const resource of catalog.filter((item) => item.section === section))
+      lines.push(entry(resource.title, `/${section}/${resource.slug}`, resource.description));
     lines.push('');
   }
   return lines.join('\n');

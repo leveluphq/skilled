@@ -1,73 +1,354 @@
-A greedy algorithm commits to a local choice and continues with the remaining problem. Its usefulness depends on why that commitment preserves an optimal solution. A rule that sounds reasonable on several examples can still discard the best answer. Interval scheduling gives a concrete place to practice the proof, the implementation, and the counterexamples together.
+A greedy algorithm makes the choice that looks best right now and never goes back to change it. For some problems, such as fitting the most meetings into one room, that always gives the best answer, and it's fast. For others, such as making change with unusual coins, it gives a wrong answer. The hard part is telling the two apart.
 
-## Separate the objective from the input format
+## Greedy algorithm examples
 
-Suppose a single room has meeting requests with fixed start and end times. Choose as many requests as possible, with no overlapping selected meetings. Every request has equal value. Represent a meeting as the half-open interval from start to end, so a meeting ending at three can be followed by one starting at three.
+<table>
+  <thead><tr><th>Problem</th><th>The greedy choice</th><th>Always the best answer?</th></tr></thead>
+  <tbody>
+    <tr><td>Making change with 25, 10, 5 and 1 cent coins</td><td>The largest coin that still fits</td><td>Yes</td></tr>
+    <tr><td>Making change with any set of coins</td><td>The largest coin that still fits</td><td>**No.** Try coins 1, 3 and 4 for an amount of 6</td></tr>
+    <tr><td>Fitting the most meetings into one room</td><td>The meeting that ends first</td><td>Yes</td></tr>
+    <tr><td>Picking the most valuable set of meetings</td><td>The meeting that ends first, or the most valuable one</td><td>**No.** Use dynamic programming</td></tr>
+    <tr><td>Filling a bag when you can take part of an item</td><td>The item worth the most per kilo</td><td>Yes. This is the fractional knapsack</td></tr>
+    <tr><td>Filling a bag when you must take whole items</td><td>The item worth the most per kilo</td><td>**No.** This is the 0/1 knapsack</td></tr>
+    <tr><td>Shortest paths (Dijkstra's algorithm)</td><td>The closest place you haven't finished yet</td><td>Yes, if no road has a negative length</td></tr>
+    <tr><td>Connecting every city for the lowest cost (Kruskal's algorithm)</td><td>The cheapest road that doesn't make a loop</td><td>Yes</td></tr>
+    <tr><td>Compressing text (Huffman coding)</td><td>Join the two least common symbols</td><td>Yes</td></tr>
+  </tbody>
+</table>
 
-Require finite numeric endpoints and strictly positive duration. Zero-duration intervals would need a separate compatibility convention and are rejected here. Negative times are valid; the origin of the clock does not affect compatibility. The result should contain references to the selected original records in chronological order, while leaving the input array and records unchanged.
+Look at the pairs. Two problems can read almost the same, and greedy works for only one of them.
 
-This differs from merging overlapping intervals, finding the maximum number of simultaneous meetings, assigning several rooms, or maximizing total meeting value. Those tasks can share an interval-shaped input without sharing an algorithm. The [course scheduler exercise](/course/interview-scheduler) is another reason to read the precise requested output before choosing a pattern.
+## A simple greedy algorithm: making change
 
-## Choose the earliest finishing compatible request
+You owe someone 41 cents and want to use as few coins as possible. By hand, you would start with the biggest coin that fits: 25, then 10, then 5, then 1. That's 4 coins. It's a greedy algorithm, and you never had to think about it.
 
-Sort requests by increasing end time. Scan them once, accepting a request when its start is at least the end of the last accepted meeting. Among requests with the same end, this implementation uses their original input positions as a deterministic tie break. Equal end times do not change the number of slots available afterward.
+<CodeTabs name="largest-coin-first">
 
-```javascript
-function maximumMeetings(intervals) {
-  const ordered = intervals.map((interval, index) => {
-    if (!interval || !Number.isFinite(interval.start) || !Number.isFinite(interval.end) ||
-        interval.start >= interval.end) {
-      throw new RangeError('Expected finite, positive-duration intervals.');
+```python
+class Solution:
+    def greedyChange(self, coins: List[int], amount: int) -> int:
+        used = 0
+        for coin in sorted(coins, reverse=True):
+            used += amount // coin
+            amount %= coin
+        return used if amount == 0 else -1
+```
+
+```java
+class Solution {
+    public int greedyChange(int[] coins, int amount) {
+        Arrays.sort(coins);
+        int used = 0;
+        for (int i = coins.length - 1; i >= 0; i--) {
+            used += amount / coins[i];
+            amount %= coins[i];
+        }
+        return amount == 0 ? used : -1;
     }
-    return { interval, index };
-  });
-  ordered.sort((a, b) => a.interval.end - b.interval.end || a.index - b.index);
-  const selected = [];
-  let lastEnd = -Infinity;
-  for (const { interval } of ordered) {
-    if (interval.start >= lastEnd) {
-      selected.push(interval);
-      lastEnd = interval.end;
-    }
-  }
-  return selected;
 }
 ```
 
-The decorated array allows sorting without rearranging the caller's array. Its entries retain the original records rather than cloning their fields. Initializing lastEnd to negative infinity permits any finite starting time. Checking compatibility with greater-than-or-equal implements the declared half-open boundary rule; a strict comparison would wrongly reject back-to-back meetings.
+```cpp
+class Solution {
+public:
+    int greedyChange(vector<int>& coins, int amount) {
+        sort(coins.rbegin(), coins.rend());
+        int used = 0;
+        for (int coin : coins) {
+            used += amount / coin;
+            amount %= coin;
+        }
+        return amount == 0 ? used : -1;
+    }
+};
+```
 
-## Make the exchange argument explicit
+```javascript
+function greedyChange(coins, amount) {
+  let used = 0;
+  for (const coin of [...coins].sort((a, b) => b - a)) {
+    used += Math.floor(amount / coin);
+    amount %= coin;
+  }
+  return amount === 0 ? used : -1;
+}
+```
 
-Take an optimal schedule containing the maximum possible number of meetings. Let its first meeting be o, and let g be a meeting with the earliest end time among all requests. The greedy choice ends no later than o. Replace o with g. Every later meeting in the optimal schedule started at or after o ended, so it also starts at or after g ends. The replacement preserves feasibility and the meeting count.
+</CodeTabs>
 
-Therefore, some optimal schedule begins with the greedy choice. After selecting g, the remaining task consists of requests starting at or after g's end, with the same maximum-count objective. Apply the same exchange reasoning to that smaller task. Repeating it proves that the complete greedy schedule has optimal cardinality.
+Now change the coins to 1, 3 and 4, and make 6. The greedy code takes the 4, then has to finish with 1 and 1. That's 3 coins. The best answer is 3 + 3, which is 2 coins.
 
-Each part of that proof has a job. The replacement identifies the choice being exchanged. The end-time inequality preserves every later request. Equal value preserves the objective. The reduced task has the same form as the original. Saying that the choice leaves more room is an intuition; the exchange specifies why no optimal count is lost. Cornell's [interval-scheduling proof notes](https://www.cs.cornell.edu/courses/cs482/2005su/handouts/greedy_ahead.pdf) develop this reasoning through a related stays-ahead argument.
+It can even miss an answer that exists. With only 3 and 4, it takes the 4, gets stuck with 2 left over, and returns -1.
 
-## Reject plausible rules with small counterexamples
+That's why the interview version of this problem, [Coin Change](/course/vending-machine/walkthrough), needs dynamic programming. It can give you any set of coins.
 
-Earliest start time can select the long interval from zero to ten and block the two compatible requests from one to two and two to three. It returns one meeting where two are possible. A candidate rule must account for how long its commitment blocks the room, not just when it begins.
+## Greedy vs. dynamic programming
 
-Shortest duration also fails. Consider intervals from zero to three, three to six, and two to four. The shortest one is two to four, but it overlaps both of the other intervals. Taking it yields one meeting; selecting zero to three followed by three to six yields two. Duration alone does not describe where a meeting lies relative to other requests.
+Both build an answer one choice at a time. Greedy picks one option and moves on. Dynamic programming works out what happens after every option and keeps the best.
 
-These examples are useful tests for proposed alternatives. They do not prove earliest finish is correct; that requires the exchange argument. Testing and proof complement each other: tests find a mistaken rule or boundary implementation, while the proof explains the complete declared input domain.
+<table>
+  <thead><tr><th></th><th>Greedy</th><th>Dynamic programming</th></tr></thead>
+  <tbody>
+    <tr><td>At each step</td><td>Takes the choice that looks best now</td><td>Compares every choice</td></tr>
+    <tr><td>Changes its mind</td><td>Never</td><td>No need to, because it has tried them all</td></tr>
+    <tr><td>Best answer</td><td>Only for problems where the rule is safe</td><td>Yes, if you cover every choice</td></tr>
+    <tr><td>Typical time</td><td>O(n) for one pass, or O(n log n) with a sort</td><td>The number of smaller problems times the choices in each</td></tr>
+    <tr><td>Typical memory</td><td>Very little</td><td>A table or cache of earlier answers</td></tr>
+    <tr><td>Example</td><td>The most meetings in one room</td><td>The most valuable set of meetings</td></tr>
+  </tbody>
+</table>
 
-## Change the objective and revisit the proof
+Here they are on the same problem. For coins 1, 3 and 4 and an amount of 6:
 
-If the long meeting from zero to ten has value one hundred and the two short meetings each have value two, earliest finish can return total value four while the best schedule has value one hundred. The exchange no longer preserves the objective when it replaces one meeting with another. Equal contribution was an assumption used by the maximum-count proof.
+- **Greedy** asks "what is the biggest coin that fits?" It takes 4 and is left with 2.
+- **Dynamic programming** asks "what if the last coin is 1, or 3, or 4?" Those leave 5, 3 and 2. The best ways to make them take 2, 1 and 2 coins. Leaving 3 is cheapest, so the answer is 1 + 1 = 2 coins.
 
-Weighted interval scheduling usually calls for dynamic programming: sort intervals, locate a compatible predecessor, and compare taking the current interval plus a prior best value with skipping it. That combines [binary-search boundaries](/patterns/binary-search) with [dynamic programming](/patterns/dynamic-programming). A similar input format does not let the earlier proof carry over unchanged.
+If a greedy rule works, use it, because it's simpler and faster. If you can find one input that breaks it, use [dynamic programming](/patterns/dynamic-programming).
 
-Greedy coin selection has the same need for a declared domain. With denominations one, three, and four and target six, choosing four first leads to three coins, while two threes use two. Before accepting a local rule, ask which property of the permitted inputs makes its exchange safe.
+## How to tell whether greedy works
 
-## Report sorting, scanning, and output costs
+1. **Say the rule in one sentence.** For example, "always take the meeting that ends first".
+2. **Try to break it.** Use tiny inputs with three or four items. Try ties, one huge item, and one item that overlaps everything.
+3. **Explain why the choice is safe.** Imagine someone hands you a perfect answer that doesn't use your choice. If you can always swap your choice in without making the answer worse, the rule works.
 
-The scan performs O(n) compatibility checks after sorting. With an O(n log n) comparison sort, sorting dominates the total time. JavaScript's specification does not promise one time or auxiliary-space bound for every engine's Array.sort implementation; the algorithmic estimate assumes the usual comparison-sort behavior. The comparator is pure and imposes a deterministic end-time/index order.
+The third step is called an **exchange argument**, and it's the usual way to prove a greedy solution. The next example shows one.
 
-The decorated copy costs O(n) space. The selected output stores at most n references. This version therefore uses linear explicit storage even if a particular engine sorts in place internally. A variant allowed to rearrange the input could avoid that copy, but the mutation contract would change. If input is already sorted by the required order, the scan itself can run in linear time.
+## Example: the most meetings in one room
 
-## Validate against exhaustive schedules
+You have one room and a list of meetings. Keep as many as you can without any overlap. This is also known as activity selection, and LeetCode 435, Non-overlapping Intervals, asks it backwards: what is the smallest number to remove?
 
-For a small input, enumerate every subset and reject any subset containing a pair of overlapping meetings. Count the largest feasible subset, then compare that count with the greedy result. Checking feasibility independently from the greedy selection avoids repeating the implementation's own mistake in its test oracle.
+Several rules sound fine. Take the one that starts first? It might run all day. Take the shortest? It might sit right across two others. What you want after each choice is as much free time left as possible, so take the meeting that **ends** first.
 
-Include empty input, all-overlapping requests, duplicate records, equal ends, unsorted requests, negative times, and meetings sharing an endpoint. Verify original object identity and that frozen inputs remain unchanged. Reject missing, nonfinite, reversed, and zero-duration endpoints. Then state the exchange proof aloud while pointing to the exact comparison and compatibility condition that implement it.
+Here are five meetings, sorted by when they end. Each column is one hour, from 1 o'clock to 7.
+
+<Steps title="Keep the meeting that ends first" frames={[
+  { text: 'Sort the meetings by end time. B ends at 3, A at 4, C at 5, E at 6 and D at 7.', rows: [{ label: 'B 2-3', cells: ['', 'B', '', '', '', ''] }, { label: 'A 1-4', cells: ['A', 'A', 'A', '', '', ''] }, { label: 'C 3-5', cells: ['', '', 'C', 'C', '', ''] }, { label: 'E 5-6', cells: ['', '', '', '', 'E', ''] }, { label: 'D 4-7', cells: ['', '', '', 'D', 'D', 'D'] }] },
+  { text: 'B ends first, so keep it. The room is busy until 3.', rows: [{ label: 'B 2-3', cells: ['', 'B', '', '', '', ''], on: [1] }, { label: 'A 1-4', cells: ['A', 'A', 'A', '', '', ''] }, { label: 'C 3-5', cells: ['', '', 'C', 'C', '', ''] }, { label: 'E 5-6', cells: ['', '', '', '', 'E', ''] }, { label: 'D 4-7', cells: ['', '', '', 'D', 'D', 'D'] }], values: { kept: 1, 'free from': 3 } },
+  { text: 'A starts at 1, before the room is free at 3. Skip it.', rows: [{ label: 'B 2-3', cells: ['', 'B', '', '', '', ''], done: [1] }, { label: 'A 1-4', cells: ['A', 'A', 'A', '', '', ''], off: [0, 1, 2] }, { label: 'C 3-5', cells: ['', '', 'C', 'C', '', ''] }, { label: 'E 5-6', cells: ['', '', '', '', 'E', ''] }, { label: 'D 4-7', cells: ['', '', '', 'D', 'D', 'D'] }], values: { kept: 1, 'free from': 3 } },
+  { text: 'C starts at 3, just as B ends. Keep it. The room is busy until 5.', rows: [{ label: 'B 2-3', cells: ['', 'B', '', '', '', ''], done: [1] }, { label: 'A 1-4', cells: ['A', 'A', 'A', '', '', ''], off: [0, 1, 2] }, { label: 'C 3-5', cells: ['', '', 'C', 'C', '', ''], on: [2, 3] }, { label: 'E 5-6', cells: ['', '', '', '', 'E', ''] }, { label: 'D 4-7', cells: ['', '', '', 'D', 'D', 'D'] }], values: { kept: 2, 'free from': 5 } },
+  { text: 'E starts at 5, just as C ends. Keep it. The room is busy until 6.', rows: [{ label: 'B 2-3', cells: ['', 'B', '', '', '', ''], done: [1] }, { label: 'A 1-4', cells: ['A', 'A', 'A', '', '', ''], off: [0, 1, 2] }, { label: 'C 3-5', cells: ['', '', 'C', 'C', '', ''], done: [2, 3] }, { label: 'E 5-6', cells: ['', '', '', '', 'E', ''], on: [4] }, { label: 'D 4-7', cells: ['', '', '', 'D', 'D', 'D'] }], values: { kept: 3, 'free from': 6 } },
+  { text: 'D starts at 4, before the room is free at 6. Skip it. We kept 3 meetings, so the smallest number to remove is 2.', rows: [{ label: 'B 2-3', cells: ['', 'B', '', '', '', ''], done: [1] }, { label: 'A 1-4', cells: ['A', 'A', 'A', '', '', ''], off: [0, 1, 2] }, { label: 'C 3-5', cells: ['', '', 'C', 'C', '', ''], done: [2, 3] }, { label: 'E 5-6', cells: ['', '', '', '', 'E', ''], done: [4] }, { label: 'D 4-7', cells: ['', '', '', 'D', 'D', 'D'], off: [3, 4, 5] }], values: { kept: 3, 'free from': 6 } }
+]} />
+
+<CodeTabs name="most-meetings">
+
+```python
+class Solution:
+    def eraseOverlapIntervals(self, intervals: List[List[int]]) -> int:
+        intervals.sort(key=lambda interval: interval[1])
+        kept = 0
+        free_from = float("-inf")
+        for start, end in intervals:
+            if start >= free_from:
+                kept += 1
+                free_from = end
+        return len(intervals) - kept
+```
+
+```java
+class Solution {
+    public int eraseOverlapIntervals(int[][] intervals) {
+        Arrays.sort(intervals, (a, b) -> Integer.compare(a[1], b[1]));
+        int kept = 0;
+        int freeFrom = Integer.MIN_VALUE;
+        for (int[] interval : intervals) {
+            if (interval[0] >= freeFrom) {
+                kept++;
+                freeFrom = interval[1];
+            }
+        }
+        return intervals.length - kept;
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    int eraseOverlapIntervals(vector<vector<int>>& intervals) {
+        sort(intervals.begin(), intervals.end(),
+             [](const vector<int>& a, const vector<int>& b) { return a[1] < b[1]; });
+        int kept = 0;
+        int freeFrom = INT_MIN;
+        for (auto& interval : intervals) {
+            if (interval[0] >= freeFrom) {
+                kept++;
+                freeFrom = interval[1];
+            }
+        }
+        return (int)intervals.size() - kept;
+    }
+};
+```
+
+```javascript
+function eraseOverlapIntervals(intervals) {
+  intervals.sort((a, b) => a[1] - b[1]);
+  let kept = 0;
+  let freeFrom = -Infinity;
+  for (const [start, end] of intervals) {
+    if (start >= freeFrom) {
+      kept++;
+      freeFrom = end;
+    }
+  }
+  return intervals.length - kept;
+}
+```
+
+</CodeTabs>
+
+### Why does taking the earliest end time work?
+
+Say someone shows you a perfect schedule. Look at its first meeting, and swap it for the meeting that ends first out of the whole list.
+
+Your meeting ends at the same time or earlier, so everything after it still fits. The number of meetings hasn't changed, so the schedule is still perfect. That means there is always a perfect schedule that starts with your choice.
+
+Now you have the same problem again with the meetings that are left, and the same swap works there. Keep going, and your whole schedule is as good as the perfect one.
+
+## Example: Jump Game
+
+LeetCode 55 gives you an array where each number is the longest jump you can make from that spot. Can you get from the first spot to the last?
+
+You could try every jump. But you don't need to know which jumps to take. You only need to know the farthest spot you could have reached so far.
+
+For `[2, 3, 1, 1, 4]`, the first spot reaches index 2, and index 1 reaches index 4, which is the end. For `[3, 2, 1, 0, 4]`, nothing in the first four spots gets past index 3, so index 4 is out of reach.
+
+<CodeTabs name="jump-game">
+
+```python
+class Solution:
+    def canJump(self, nums: List[int]) -> bool:
+        farthest = 0
+        for i, jump in enumerate(nums):
+            if i > farthest:
+                return False
+            farthest = max(farthest, i + jump)
+        return True
+```
+
+```java
+class Solution {
+    public boolean canJump(int[] nums) {
+        int farthest = 0;
+        for (int i = 0; i < nums.length; i++) {
+            if (i > farthest) {
+                return false;
+            }
+            farthest = Math.max(farthest, i + nums[i]);
+        }
+        return true;
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    bool canJump(vector<int>& nums) {
+        int farthest = 0;
+        for (int i = 0; i < (int)nums.size(); i++) {
+            if (i > farthest) {
+                return false;
+            }
+            farthest = max(farthest, i + nums[i]);
+        }
+        return true;
+    }
+};
+```
+
+```javascript
+function canJump(nums) {
+  let farthest = 0;
+  for (let i = 0; i < nums.length; i++) {
+    if (i > farthest) return false;
+    farthest = Math.max(farthest, i + nums[i]);
+  }
+  return true;
+}
+```
+
+</CodeTabs>
+
+Why is this safe? If you can reach a spot, you can reach every spot before it too, because each number is the **longest** jump and shorter ones are allowed. So one number, the farthest spot, tells you everything about the past.
+
+[Best Time to Buy and Sell Stock](/course/best-time-to-buy-and-sell-stock/walkthrough) works the same way, with the lowest price so far.
+
+## When greedy fails
+
+Each of these rules sounds right. One small input is enough to show that it isn't.
+
+<table>
+  <thead><tr><th>Problem</th><th>Tempting rule</th><th>Input that breaks it</th><th>Greedy gets</th><th>Best answer</th></tr></thead>
+  <tbody>
+    <tr><td>Most meetings</td><td>Take the one that starts first</td><td>1 to 10, 2 to 3, 4 to 5</td><td>1 meeting</td><td>2 meetings</td></tr>
+    <tr><td>Most meetings</td><td>Take the shortest</td><td>1 to 5, 4 to 7, 6 to 10</td><td>1 meeting</td><td>2 meetings</td></tr>
+    <tr><td>Fewest coins</td><td>Take the largest coin</td><td>Coins 1, 3 and 4, amount 6</td><td>3 coins</td><td>2 coins</td></tr>
+    <tr><td>[House Robber](/course/steal-packages/walkthrough)</td><td>Rob the richest house first</td><td>Houses with 2, 3 and 2, no two side by side</td><td>3</td><td>4</td></tr>
+    <tr><td>0/1 knapsack</td><td>Take the best value per kilo</td><td>A 10 kg bag, one 6 kg item worth 12, two 5 kg items worth 9 each</td><td>12</td><td>18</td></tr>
+  </tbody>
+</table>
+
+They all fail for the same reason: the first choice uses up something you needed later. When that can happen, you have to compare the choices, and that's dynamic programming.
+
+## Time and space complexity
+
+A greedy algorithm usually makes one pass, which is O(n). Many of them sort first, and then the sort takes the most time, at O(n log n). If the best choice changes as you go, a [heap](/patterns/heaps-and-priority-queues) finds the next one in O(log n).
+
+Making change takes one step for each kind of coin, plus the sort. Most meetings takes O(n log n) for the sort and O(n) for the pass. Jump Game takes O(n) time and O(1) space.
+
+## Common mistakes
+
+- **Trusting a rule because it works on the example.** The examples in the problem are often too small to break it. Make your own.
+- **Sorting by the wrong thing.** To keep the most meetings, sort by **end** time. To [merge overlapping meetings](/course/interview-scheduler/walkthrough), sort by **start** time.
+- **Using `>` where you need `>=`.** In LeetCode 435, a meeting may start exactly when another ends. Other problems treat that as an overlap, so check.
+- **Missing a small change in the question.** "The most meetings" is greedy. "The most valuable meetings" isn't.
+- **Leaving out why it works.** Say the swap out loud, or at least show the inputs you used to try to break the rule.
+
+## Greedy problems to practice
+
+<table>
+  <thead><tr><th>LeetCode problem</th><th>Level</th><th>The greedy choice</th></tr></thead>
+  <tbody>
+    <tr><td>455. Assign Cookies</td><td>Easy</td><td>Give the least hungry child the smallest cookie that is big enough</td></tr>
+    <tr><td>[121. Best Time to Buy and Sell Stock](/course/best-time-to-buy-and-sell-stock/walkthrough)</td><td>Easy</td><td>Remember the lowest price so far</td></tr>
+    <tr><td>122. Best Time to Buy and Sell Stock II</td><td>Medium</td><td>Take every rise from one day to the next</td></tr>
+    <tr><td>55. Jump Game</td><td>Medium</td><td>Track the farthest spot you can reach</td></tr>
+    <tr><td>45. Jump Game II</td><td>Medium</td><td>Jump again only when you have to</td></tr>
+    <tr><td>435. Non-overlapping Intervals</td><td>Medium</td><td>Keep the meeting that ends first</td></tr>
+    <tr><td>452. Minimum Number of Arrows to Burst Balloons</td><td>Medium</td><td>Shoot at the end of the balloon that ends first</td></tr>
+    <tr><td>[56. Merge Intervals](/course/interview-scheduler/walkthrough)</td><td>Medium</td><td>Sort by start, then extend the current interval</td></tr>
+    <tr><td>763. Partition Labels</td><td>Medium</td><td>Cut as soon as no letter in this part appears again</td></tr>
+    <tr><td>134. Gas Station</td><td>Medium</td><td>When the tank runs dry, start again from the next station</td></tr>
+    <tr><td>621. Task Scheduler</td><td>Medium</td><td>Run the most common task that is ready</td></tr>
+    <tr><td>135. Candy</td><td>Hard</td><td>One pass from the left, one from the right</td></tr>
+    <tr><td>[322. Coin Change](/course/vending-machine/walkthrough)</td><td>Medium</td><td>None. Do this one to see greedy fail</td></tr>
+  </tbody>
+</table>
+
+## Questions people ask
+
+### What is a real-life example of a greedy algorithm?
+
+Giving change. A cashier hands over the largest coin that fits, then the next largest, and never starts again. With 25, 10, 5 and 1 cent coins, that always uses the fewest coins. Take away the 5 cent coin and it stops working: 30 cents becomes 25 and five 1s, which is 6 coins, when three 10s would do.
+
+### Is Dijkstra's algorithm greedy?
+
+Yes. It always finishes the closest place it hasn't finished yet, and never comes back to it. That's only safe when no road has a negative length. With a negative road, a route that looks longer now could end up shorter.
+
+### How do I prove that a greedy algorithm is correct?
+
+Use the swap from the meeting example. Take any perfect answer, swap in your first choice, and show that the answer is still allowed and no worse. Then say that what's left is a smaller version of the same problem. In an interview, a few clear sentences are enough.
+
+### Should I try greedy or dynamic programming first?
+
+Spend a minute on greedy. Say a rule, then try to break it with three or four items. If you find an input that breaks it, move to dynamic programming, and you can tell your interviewer exactly why.
+
+## What to practice next
+
+- [Best Time to Buy and Sell Stock](/course/best-time-to-buy-and-sell-stock/walkthrough) is a one-pass greedy solution.
+- [Merge Intervals](/course/interview-scheduler/walkthrough) sorts meetings by start time and joins the ones that overlap.
+- [Coin Change](/course/vending-machine/walkthrough) and [House Robber](/course/steal-packages/walkthrough) show what to do when greedy fails.
+- [Dynamic programming patterns](/patterns/dynamic-programming) helps you find the smaller problems.

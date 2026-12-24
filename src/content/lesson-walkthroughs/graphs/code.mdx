@@ -1,0 +1,141 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+## Count the edges of each node in 10 languages
+
+<LanguageTabs>
+
+<LanguagePanel language="python">
+
+```python
+def out_degrees(graph: list[list[int]]) -> list[int]:
+    return [len(neighbors) for neighbors in graph]
+```
+
+`graph` is a list of lists, so the nodes are the numbers 0, 1, 2 and so on. If your nodes are names, use a dictionary: `{node: len(neighbors) for node, neighbors in graph.items()}`.
+
+</LanguagePanel>
+
+<LanguagePanel language="java">
+
+```java
+import java.util.*;
+
+class OutDegreesExample {
+static List<Integer> outDegrees(List<List<Integer>> graph) {
+    List<Integer> degrees = new ArrayList<>();
+    for (List<Integer> neighbors : graph) degrees.add(neighbors.size());
+    return degrees;
+}
+}
+```
+
+`List<List<Integer>>` is the usual type for an adjacency list. You have to add each inner list yourself, because `new ArrayList<>(n)` starts out empty.
+
+</LanguagePanel>
+
+<LanguagePanel language="cpp">
+
+```cpp
+#include <vector>
+
+std::vector<int> outDegrees(const std::vector<std::vector<int>>& graph) {
+    std::vector<int> degrees;
+    for (const auto& neighbors : graph) degrees.push_back(static_cast<int>(neighbors.size()));
+    return degrees;
+}
+```
+
+`vector<vector<int>>` is the usual type for an adjacency list. `size()` returns an unsigned type, so the code converts it to `int`.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function outDegrees(graph) {
+    return graph.map(neighbors => neighbors.length);
+}
+```
+
+The nodes are array positions here. If yours are names, use a `Map` from each name to an array of neighbors.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function outDegrees(graph: readonly (readonly number[])[]): number[] {
+  return graph.map(neighbors => neighbors.length);
+}
+```
+
+`readonly (readonly number[])[]` promises not to change the graph. You can still pass in a normal `number[][]`.
+
+</LanguagePanel>
+
+<LanguagePanel language="csharp">
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+public static class OutDegreesExample {
+public static List<int> OutDegrees(List<List<int>> graph) {
+    var degrees = new List<int>();
+    foreach (var neighbors in graph) degrees.Add(neighbors.Count);
+    return degrees;
+}
+}
+```
+
+`foreach` goes through the lists in order, so `degrees[i]` belongs to node `i`.
+
+</LanguagePanel>
+
+<LanguagePanel language="go">
+
+```go
+func OutDegrees(graph [][]int) []int {
+    degrees := make([]int, len(graph))
+    for node, neighbors := range graph { degrees[node] = len(neighbors) }
+    return degrees
+}
+```
+
+`range` gives you the node and its neighbors together. `len` of a `nil` slice is 0, so a node without edges needs no special case.
+
+</LanguagePanel>
+
+<LanguagePanel language="kotlin">
+
+```kotlin
+fun outDegrees(graph: List<List<Int>>): List<Int> = graph.map { it.size }
+```
+
+`map` keeps the order, so position `i` in the result belongs to node `i`. `it` is one node's list of neighbors.
+
+</LanguagePanel>
+
+<LanguagePanel language="swift">
+
+```swift
+func outDegrees(_ graph: [[Int]]) -> [Int] { graph.map { $0.count } }
+```
+
+`$0` is one node's array of neighbors. The body is a single expression, so you can leave out `return`.
+
+</LanguagePanel>
+
+<LanguagePanel language="rust">
+
+```rust
+fn out_degrees(graph: &[Vec<i32>]) -> Vec<i32> {
+    graph.iter().map(|neighbors| neighbors.len() as i32).collect()
+}
+```
+
+`len()` returns a `usize`, so `as i32` converts it to the type the function returns.
+
+</LanguagePanel>
+
+</LanguageTabs>

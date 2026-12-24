@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="memoization" answer={"Memoization stores the result of a function call so that the same input is only worked out once. Check the cache first. If the answer is not there, compute it, store it, and return it. For Fibonacci this cuts the work from exponential to O(n), because there are only n + 1 different inputs. Check whether the key exists instead of whether the value is truthy, or a cached 0 is computed again."} />;
+  return <WatchPage slug="memoization" answer={"Memoization is saving the result of a function call, so that calling the function again with the same input returns the saved answer instead of working it out again. The function checks its saved answers first, and only does the work if the input is new. It uses more memory to save time. In dynamic programming it's how you make recursion fast: plain recursive Fibonacci takes exponential time, and with memoization it takes O(n)."} />;
 }

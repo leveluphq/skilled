@@ -3,7 +3,7 @@ import BaseHeadroom from 'react-headroom';
 import { FOCUS_WIDTH } from 'style/theme';
 import { RawButton, rawButtonStyles } from 'style/elements';
 import { SIDEBAR_WIDTH } from 'components/blocks/Sidebar/styles';
-import { mobile, tablet, xl } from 'style/breakpoints';
+import { mobile, tablet, TABLET_MAX, xl } from 'style/breakpoints';
 import {
   Trigger as DropdownTrigger,
   TriggerDesktop,
@@ -172,8 +172,17 @@ export const CTAButton = styled(RawButton)`
   }
 `;
 
+type BarWidthProps = { sidebar?: boolean; minBarWidth: number };
+
+/** Where the star button loses its words: on small screens, and wherever the bar has no room for them. */
+const starIconOnly = ({ sidebar, minBarWidth }: BarWidthProps) =>
+  `@media only screen and (max-width: ${Math.max(
+    TABLET_MAX,
+    minBarWidth + (sidebar ? SIDEBAR_WIDTH : 0) - 1
+  )}px)`;
+
 /** The navbar's call to star the open-source repository: a button, not a plain nav link. */
-export const StarButton = styled.a`
+export const StarButton = styled.a<BarWidthProps>`
   display: inline-flex;
   align-items: center;
   flex: none;
@@ -208,17 +217,22 @@ export const StarButton = styled.a`
     background-color: ${({ theme }) => rgba(theme.color.brand, 0.1)};
   }
 
-  ${tablet()} {
+  ${starIconOnly} {
     width: 34px;
     margin-right: 4px;
     padding: 0;
     justify-content: center;
   }
+
+  /* There's no room beside the links. The footer has the link too. */
+  @media (max-width: 350px) {
+    display: none;
+  }
 `;
 
-/** Hidden on small screens, but still read by screen readers, so the icon-only button keeps its name. */
-export const StarButtonText = styled.span`
-  ${tablet()} {
+/** Hidden where there is no room, but still read by screen readers, so the icon-only button keeps its name. */
+export const StarButtonText = styled.span<BarWidthProps>`
+  ${starIconOnly} {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -273,7 +287,7 @@ export const NavItem = styled.a<{ displayMobile?: boolean }>`
   }
 `;
 
-export const IsoboxNavItem = styled(NavItem)<{ sidebar?: boolean; minBarWidth: number }>`
+export const IsoboxNavItem = styled(NavItem)<BarWidthProps>`
   gap: 7px;
   white-space: nowrap;
 

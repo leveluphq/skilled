@@ -1,38 +1,110 @@
-TypeScript interview preparation combines algorithm practice with a clear model of the values your code accepts and returns. Useful types make missing cases visible and explain a function's contract. They should leave enough time to solve, test, and discuss the problem itself.
+A TypeScript coding interview is a JavaScript one with types on top. You solve the same problems with the same arrays, `Map` and `Set`, and the types tell your interviewer what goes in and what comes out. This cheat sheet has the types you'll write most often, typed versions of a heap and a binary search, and then [TypeScript-only questions](#typescript-coding-questions-and-answers) such as writing your own `Pick`.
 
-Prepare using the TypeScript version and compiler settings available in the interview environment. A browser editor may differ from your usual project. The examples here use ordinary interfaces, generics, maps, and discriminated unions; they do not depend on a framework or a recent experimental language feature.
+All of it compiles with `strict` turned on. LeetCode used TypeScript 7.0 with `strict` off [when we checked](https://support.leetcode.com/hc/en-us/articles/360011833974-What-are-the-environments-for-the-programming-languages) in December 2026, so code that passes there can still show errors in an interviewer's editor. Practice in strict mode.
 
-## Begin with the runtime algorithm
+## TypeScript types you'll use most
 
-TypeScript runs with JavaScript's runtime data structures and numeric behavior after type checking and compilation. A `Map<number, number>` is still a map. An array sort still needs an appropriate numeric comparator. A recursive function still consumes runtime stack space.
+<table>
+  <thead>
+    <tr><th>For</th><th>Write</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>A list of numbers you won't change</td><td>`readonly number[]`</td></tr>
+    <tr><td>A grid</td><td>`string[][]`</td></tr>
+    <tr><td>Exactly two numbers, such as an interval</td><td>`[number, number]`</td></tr>
+    <tr><td>Counts</td><td>`Map<string, number>`</td></tr>
+    <tr><td>A graph</td><td>`Map<string, string[]>` or `number[][]`</td></tr>
+    <tr><td>Things you've seen</td><td>`Set<string>`</td></tr>
+    <tr><td>An answer that may not exist</td><td>`number | null`</td></tr>
+    <tr><td>A linked list or tree that may be empty</td><td>`ListNode | null`, `TreeNode | null`</td></tr>
+    <tr><td>A comparator</td><td>`(a: T, b: T) => number`</td></tr>
+    <tr><td>An object with known keys</td><td>`Record<'open' | 'closed', number>`</td></tr>
+  </tbody>
+</table>
 
-Use the [JavaScript preparation guide](/interview-prep/javascript) for those implementation details. Then add types that make your assumptions inspectable: whether a result may be absent, whether an input can be mutated, and whether a tree child can be missing.
+Annotate function parameters, return types and empty collections. Let TypeScript work out the rest. Nobody needs `const total: number = 0`.
 
-Avoid using `any` to silence a type error before understanding it. The error may expose a real missing branch, such as an unsuccessful lookup or an empty tree. A local explicit annotation is often enough; elaborate generic abstractions are rarely the first step in a short interview function.
+## Reading input
 
-## Write an honest return type
+If you have to read the test yourself, this is Node.js with one import. The test here is `4 9`, meaning four numbers and a target of 9, and then `2 7 11 15`:
 
-Two Sum can return a tuple of indices or null when no solution exists. That shape communicates that a successful result always contains exactly two indices.
+```typescript stdin
+import { readFileSync } from 'fs';
+
+const lines = readFileSync(0, 'utf8').trim().split('\n');
+const [size, target] = lines[0].split(' ').map(Number);
+const nums: number[] = lines[1].split(' ').map(Number);
+console.log(target, nums); // 9 [2, 7, 11, 15]
+```
+
+## Arrays and tuples
+
+```typescript snippet
+const result: number[] = [];
+result.push(5, 3, 8);
+const last = result.at(-1);                           // 8
+
+const grid: number[][] = Array.from({ length: 2 }, () => [0, 0, 0]);
+grid[0][1] = 7;
+console.log(grid); // [[0, 7, 0], [0, 0, 0]]
+
+const intervals: [number, number][] = [[8, 10], [1, 3]];
+intervals.sort(([a], [b]) => a - b);
+const [start, end] = intervals[0];
+console.log(start, end); // 1 3
+```
+
+`at` returns `number | undefined`, because the array might be empty. Reading `result[99]` is typed as a plain `number`, even though it gives you `undefined`. The compiler only warns you about that when `noUncheckedIndexedAccess` is on, and `strict` doesn't include it.
+
+Strings work as they do in JavaScript. The [JavaScript cheat sheet](/interview-prep/javascript#strings) has the calls.
+
+## Map and Set
+
+```typescript snippet
+const counts = new Map<string, number>();
+for (const letter of 'banana') {
+  counts.set(letter, (counts.get(letter) ?? 0) + 1);
+}
+const a = counts.get('a');                            // 3
+
+const graph = new Map<string, string[]>();
+function connect(from: string, to: string): void {
+  const neighbors = graph.get(from);
+  if (neighbors) neighbors.push(to);
+  else graph.set(from, [to]);
+}
+connect('A', 'B');
+connect('A', 'C');
+const next = graph.get('A') ?? [];                    // ['B', 'C']
+
+const seen = new Set<string>();
+seen.add(`${0},${1}`);
+const visited = seen.has('0,1');                      // true
+```
+
+`get` always returns `V | undefined`. That's the type system reminding you of the missing-key case, so answer it with `??` or an `if` and don't silence it with `!`. [Map, Record or Set](/guides/typescript-map-vs-record) helps you choose between them.
+
+## Two Sum with an honest return type
+
+`[number, number] | null` says two things: a pair always has two indexes, and there might not be one.
 
 ```typescript
-function twoSum(values: readonly number[], target: number): [number, number] | null {
-  const previous = new Map<number, number>();
-  for (let index = 0; index < values.length; index += 1) {
-    const earlier = previous.get(target - values[index]);
-    if (earlier !== undefined) return [earlier, index];
-    previous.set(values[index], index);
+function twoSum(nums: readonly number[], target: number): [number, number] | null {
+  const seen = new Map<number, number>();
+  for (let i = 0; i < nums.length; i++) {
+    const earlier = seen.get(target - nums[i]);
+    if (earlier !== undefined) return [earlier, i];
+    seen.set(nums[i], i);
   }
   return null;
 }
 ```
 
-The map stores numbers, so undefined is available as the missing-result marker in this contract. Comparing `earlier !== undefined` preserves index zero. If undefined were a valid stored value, a separate `has` check would be needed to distinguish presence.
+After `earlier !== undefined`, TypeScript knows `earlier` is a `number`. Writing `if (earlier)` compiles too, and it's a bug: index 0 is falsy.
 
-The readonly array annotation prevents this function from mutating the input through that parameter in checked code. It does not freeze the actual array at runtime, and it does not make other references to the same object immutable. State what the type expresses instead of promising stronger runtime guarantees.
+## Trees and linked lists
 
-## Model recursive structures with nullable children
-
-A binary-tree node can describe its empty-child case directly. Use a domain-specific name such as `BinaryNode` to avoid confusion with browser DOM types.
+Say that a child can be `null`, and the compiler makes you handle the empty tree first.
 
 ```typescript
 interface BinaryNode<T> {
@@ -47,15 +119,215 @@ function maxDepth<T>(root: BinaryNode<T> | null): number {
 }
 ```
 
-The early return handles the empty tree. After that branch, the checker can treat root as a node. The recursive calls still receive nullable children, which matches the base case.
+A linked list works the same way. Any variable that can walk off the end is `ListNode | null`, and the loop condition is what turns it back into a `ListNode`.
 
-A generic value type is useful because depth does not depend on the payload. Requiring a number there would add an unrelated constraint. By contrast, a binary search tree needs an ordering operation or a comparable value model. A generic parameter alone does not supply a valid comparison between arbitrary values.
+```typescript snippet
+class ListNode {
+  constructor(public val: number, public next: ListNode | null = null) {}
+}
 
-The course's exercise harness uses its own published node fields and signatures. Adapt to those contracts when solving its lessons instead of assuming every problem uses this illustrative interface.
+function reverseList(head: ListNode | null): ListNode | null {
+  let previous: ListNode | null = null;
+  let current = head;
+  while (current !== null) {
+    const next = current.next;
+    current.next = previous;
+    previous = current;
+    current = next;
+  }
+  return previous;
+}
 
-## Use unions for outcomes with different data
+const first = reverseList(new ListNode(1, new ListNode(2)))?.val; // 2
+```
 
-A discriminated union makes the successful and unsuccessful cases explicit. Each variant carries only the fields valid for that outcome.
+## Queue and BFS
+
+A queue is an array and an index. `shift()` would move every remaining item each time.
+
+```typescript snippet
+function shortestPath(graph: Map<string, string[]>, from: string, to: string): number {
+  const distance = new Map([[from, 0]]);
+  const queue = [from];
+  for (let front = 0; front < queue.length; front++) {
+    const node = queue[front];
+    const steps = distance.get(node) ?? 0;
+    if (node === to) return steps;
+    for (const neighbor of graph.get(node) ?? []) {
+      if (distance.has(neighbor)) continue;
+      distance.set(neighbor, steps + 1);
+      queue.push(neighbor);
+    }
+  }
+  return -1;
+}
+
+const roads = new Map([['A', ['B', 'C']], ['B', ['D']], ['D', ['E']]]);
+const hops = shortestPath(roads, 'A', 'E');           // 3
+```
+
+## A typed heap
+
+There's no heap in TypeScript or Node.js. This one holds any type and takes the same comparator as `sort`.
+
+```typescript snippet
+class Heap<T> {
+  private items: T[] = [];
+  constructor(private compare: (a: T, b: T) => number) {}
+
+  get size(): number {
+    return this.items.length;
+  }
+
+  push(item: T): void {
+    const { items, compare } = this;
+    let i = items.length;
+    while (i > 0) {
+      const parent = (i - 1) >> 1;
+      if (compare(item, items[parent]) >= 0) break;
+      items[i] = items[parent];
+      i = parent;
+    }
+    items[i] = item;
+  }
+
+  pop(): T | undefined {
+    const { items, compare } = this;
+    const top = items[0];
+    const last = items.pop();
+    if (last === undefined || items.length === 0) return top;
+    let i = 0;
+    while (2 * i + 1 < items.length) {
+      let child = 2 * i + 1;
+      const right = child + 1;
+      if (right < items.length && compare(items[right], items[child]) < 0) child = right;
+      if (compare(last, items[child]) <= 0) break;
+      items[i] = items[child];
+      i = child;
+    }
+    items[i] = last;
+    return top;
+  }
+}
+
+const jobs = new Heap<{ name: string; cost: number }>((a, b) => a.cost - b.cost);
+jobs.push({ name: 'test', cost: 30 });
+jobs.push({ name: 'build', cost: 10 });
+const cheapest = jobs.pop()?.name;                    // 'build'
+```
+
+It slides items into a gap instead of swapping them, and `pop` returns `T | undefined` because the heap might be empty. The [JavaScript page](/interview-prep/javascript#a-heap-you-can-write-from-memory) has a drawing of push and pop.
+
+## Sorting and binary search
+
+```typescript snippet
+interface Player { name: string; score: number }
+
+const players: Player[] = [
+  { name: 'Bo', score: 7 },
+  { name: 'Al', score: 7 },
+  { name: 'Cy', score: 9 },
+];
+players.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+const names = players.map((player) => player.name);   // ['Cy', 'Al', 'Bo']
+
+function firstTrue(low: number, high: number, works: (n: number) => boolean): number {
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    if (works(middle)) high = middle;
+    else low = middle + 1;
+  }
+  return low;
+}
+
+const root = firstTrue(1, 100, (n) => n * n >= 50);   // 8
+```
+
+`[10, 9, 1].sort()` still compiles and still sorts as text, giving `[1, 10, 9]`. Types don't protect you from that one.
+
+A `number` is the same as in JavaScript: exact for whole numbers up to `Number.MAX_SAFE_INTEGER`, which is 9,007,199,254,740,991. Past that you need `bigint`, and TypeScript stops you from mixing the two in one sum.
+
+## TypeScript coding questions and answers
+
+These are about the type system itself. They come up when a team uses TypeScript every day. Try each one before you read the answer.
+
+### Get a property with the right type
+
+Write `getProperty(item, key)` so that a wrong key is an error and the result has the property's type.
+
+```typescript snippet
+function getProperty<T, K extends keyof T>(item: T, key: K): T[K] {
+  return item[key];
+}
+
+const user = { name: 'Ann', age: 31 };
+const age = getProperty(user, 'age');                 // 31
+```
+
+`keyof T` is the union of the keys, here `'name' | 'age'`. Because `K` is the exact key you passed, `T[K]` is `number` and not `string | number`.
+
+### Write your own Partial, Pick, Exclude and ReturnType
+
+```typescript snippet
+type MyPartial<T> = { [K in keyof T]?: T[K] };
+type MyPick<T, K extends keyof T> = { [P in K]: T[P] };
+type MyExclude<T, U> = T extends U ? never : T;
+type MyReturnType<F> = F extends (...args: never[]) => infer R ? R : never;
+
+interface User { id: number; name: string; email: string }
+
+const patch: MyPartial<User> = { name: 'Ann' };
+const card: MyPick<User, 'id' | 'name'> = { id: 1, name: 'Ann' };
+const status: MyExclude<'open' | 'closed' | 'draft', 'draft'> = 'open';
+const total: MyReturnType<() => number> = 3;
+```
+
+The first two loop over keys, which is called a mapped type. The last two choose between types with a condition. A condition on a union runs once for each member, which is why `MyExclude` can drop just one of them. `infer R` gives a name to the part you want to pull out.
+
+### Group a list by any key
+
+```typescript snippet
+function groupBy<T, K>(items: readonly T[], keyOf: (item: T) => K): Map<K, T[]> {
+  const groups = new Map<K, T[]>();
+  for (const item of items) {
+    const key = keyOf(item);
+    const group = groups.get(key);
+    if (group) group.push(item);
+    else groups.set(key, [item]);
+  }
+  return groups;
+}
+
+const byLength = groupBy(['fig', 'kiwi', 'pea'], (word) => word.length);
+const threes = byLength.get(3);                       // ['fig', 'pea']
+```
+
+TypeScript works out `T` and `K` from the call. Hover over `byLength` and it says `Map<number, string[]>`.
+
+### Make the compiler catch a missing case
+
+Give each member of a union its own `kind`. Assigning what's left to `never` fails to compile as soon as someone adds a shape and forgets this function.
+
+```typescript snippet
+type Shape = { kind: 'circle'; radius: number } | { kind: 'square'; side: number };
+
+function area(shape: Shape): number {
+  switch (shape.kind) {
+    case 'circle':
+      return Math.PI * shape.radius ** 2;
+    case 'square':
+      return shape.side ** 2;
+    default: {
+      const missed: never = shape;
+      return missed;
+    }
+  }
+}
+
+const nine = area({ kind: 'square', side: 3 });       // 9
+```
+
+The same idea works for results. Here you can't read `value` until you've checked `found`:
 
 ```typescript
 type SearchResult<T> =
@@ -68,40 +340,91 @@ function describeResult(result: SearchResult<string>): string {
 }
 ```
 
-Inside the successful branch, the value and index are available together. An object with optional value and optional index would admit incomplete combinations unless another rule excluded them.
+### Check data that came from outside
 
-This is useful when the interview problem involves state transitions or API results. It can be unnecessary for a small numeric helper where a tuple-or-null return is already clear. Match the model to the actual output rather than introducing a union into every function.
+`JSON.parse(text) as User` checks nothing. A type guard does the check at runtime and tells the compiler about it.
 
-The [TypeScript narrowing handbook](https://www.typescriptlang.org/docs/handbook/2/narrowing.html) documents how checks refine union types. The important habit in an exercise is making a real control-flow check that corresponds to the runtime case.
+```typescript snippet
+interface User { id: number; name: string }
 
-## Validate unknown data at a boundary
+function isUser(value: unknown): value is User {
+  return typeof value === 'object' && value !== null
+    && 'id' in value && typeof value.id === 'number'
+    && 'name' in value && typeof value.name === 'string';
+}
 
-A type assertion such as `JSON.parse(text) as Graph` does not inspect the parsed values. If an exercise accepts arbitrary JSON, check the structure before treating it as an adjacency list. That might mean verifying an object, neighbor arrays, and the allowed node-name type.
+const data: unknown = JSON.parse('{"id": 1, "name": "Ann"}');
+const label = isUser(data) ? data.name : 'unknown';   // 'Ann'
+```
 
-Inside a pure algorithm exercise, the interviewer may guarantee valid input. You can accept that contract and avoid writing an entire parser. State the assumption explicitly. Boundary validation and algorithm logic deserve separate treatment when they have different responsibilities.
+### Type a debounce
 
-For a union of input shapes, check the discriminant or a supported structural property before accessing variant-specific fields. For optional values, define whether absence, null, an empty string, and zero have different meanings. Truthiness is a runtime rule, not a universal missing-value test.
+```typescript snippet
+function debounce<Args extends unknown[]>(fn: (...args: Args) => void, wait: number) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  return (...args: Args): void => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), wait);
+  };
+}
 
-## Keep mutation contracts explicit
+const save = debounce((text: string, draft: boolean) => console.log(text, draft), 5);
+save('one', true);
+save('two', false);
+```
 
-If an algorithm sorts, partitions, or writes a result prefix into an input array, its signature and explanation should permit that mutation. If you copy first, include the allocation in the complexity analysis.
+Only the second call prints, and `save(1)` is a compile error because `Args` remembers the parameters. `ReturnType<typeof setTimeout>` works in both the browser and Node.js, where timers have different types.
 
-A shallow copy of an array preserves references to the same element objects. Sorting the copied array reorders that copy, but editing an object through it can still affect an object visible through the original array. Readonly annotations also do not imply recursively readonly object graphs unless the nested types express that restriction.
+## Common TypeScript mistakes in interviews
 
-For backtracking, distinguish the mutable working path from the saved output. The types of both can be arrays while their lifetimes differ. Copying at a result boundary is a correctness decision that a broad array type cannot enforce by itself.
+### Reaching for any or as
 
-## Practice asynchronous signatures without hiding behavior
+`any` turns the checker off for everything it touches, and `as` tells it to believe you. If you're stuck on a type for more than a minute, say so, write `unknown` or a rough type, and come back to it after the algorithm works.
 
-An async function returns a promise of its result type. That annotation says what a fulfillment value looks like; it does not eliminate rejection. A caller still needs an error-handling policy when failures are possible.
+### Returning a pair that turns into an array
 
-When implementing a promise aggregator, preserve tuple positions only if that is part of the requested type-level exercise. A simpler homogeneous `Promise<T[]>` contract can be sufficient for an algorithm interview. Highly precise inference can become a separate problem from correct runtime aggregation.
+`const pair = [i, j]` has the type `number[]`, so returning it from a function that promises `[number, number]` doesn't compile. Return `[i, j]` directly, or annotate the variable.
 
-Read [Promise.all implementation](/guides/implement-promise-all) for ordering, empty input, and rejection behavior. Implement and test the runtime contract before making the signature more sophisticated.
+### Expecting types at runtime
 
-## A useful practice sequence
+Types are gone once the code runs. You can't write `if (x instanceof User)` for an interface. Check a property, or use a `kind` field as above.
 
-Solve map-based Two Sum, bracket validation, linked-list reversal, and maximum tree depth. Type their inputs and absent-result cases before running them. Then implement graph traversal with an explicit adjacency-list type and a visited set.
+### Trusting Object.keys
 
-Add one asynchronous utility such as debounce or promise aggregation. Practice explaining the relationship between a callback's type and when it executes. Finish a timed rehearsal by removing unnecessary assertions and checking whether each remaining assertion is justified by a real invariant.
+`Object.keys(user)` is `string[]`, because an object may have more keys than its type lists. Loop over `Object.entries(user)`, or keep the data in a `Map`.
 
-Use the [30-day plan](/study-plans/30-day-coding-interview-plan) for a broader sequence. When reviewing a failure, record whether it came from an incomplete algorithm, a mistaken runtime assumption, or a type that described more than the implementation guaranteed.
+## Algorithm questions to practice in TypeScript
+
+<table>
+  <thead>
+    <tr><th>Question</th><th>LeetCode</th><th>The type to think about</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>[Two Sum](/course/target-two-sum/walkthrough#typescript)</td><td>1</td><td>`Map<number, number>` and a tuple</td></tr>
+    <tr><td>[Valid Parentheses](/course/valid-brackets/walkthrough#typescript)</td><td>20</td><td>`stack.pop()` can be `undefined`</td></tr>
+    <tr><td>[Reverse Linked List](/course/reverse-a-linked-list/walkthrough#typescript)</td><td>206</td><td>`ListNode | null` on every variable</td></tr>
+    <tr><td>[Maximum Depth of Binary Tree](/course/binary-tree-max-depth/walkthrough#typescript)</td><td>104 (ours counts edges)</td><td>A nullable root</td></tr>
+    <tr><td>[Min Stack](/course/max-min-stack/walkthrough#typescript)</td><td>155 (ours tracks the maximum too)</td><td>A class with `private` state</td></tr>
+    <tr><td>[Merge Intervals](/course/interview-scheduler/walkthrough#typescript)</td><td>56</td><td>`[number, number][]` or an `Interval` interface</td></tr>
+    <tr><td>[Number of Islands](/course/count-islands/walkthrough#typescript)</td><td>200</td><td>`string[][]`, and `[number, number][]` for the queue</td></tr>
+    <tr><td>[Build a promise](/course/build-a-javascript-promise)</td><td>No number</td><td>A generic class with callbacks</td></tr>
+  </tbody>
+</table>
+
+## Questions people ask
+
+### Can I use TypeScript in a coding interview?
+
+Often, but ask first. Some editors run TypeScript directly, and others only offer JavaScript. If you have to switch, your code is the same without the annotations.
+
+### Is TypeScript or JavaScript better for LeetCode?
+
+Neither gives you an advantage in speed, since TypeScript is turned into JavaScript before it runs. TypeScript catches forgotten `undefined` cases early. JavaScript is less to type. Use whichever you'll be asked to use at work.
+
+### Do I need advanced types for an interview?
+
+For an algorithm round, no. You need tuples, `Map<K, V>`, `T | null` and one generic function. For a role that owns shared libraries, be ready for mapped types, conditional types and `infer`, which is what the questions above cover.
+
+## What to do next
+
+Turn on `strict` in the editor you practice with. Then write `groupBy`, `MyPick` and the heap without looking, and solve three problems from the table. For async questions, move on to [implementing Promise.all](/guides/implement-promise-all), where the return type is part of the challenge.

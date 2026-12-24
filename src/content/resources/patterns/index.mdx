@@ -1,0 +1,1816 @@
+A LeetCode pattern is one way of solving that works for a whole family of problems. The 17 to know are hash maps, two pointers, sliding windows, prefix sums, binary search, merging intervals, fast and slow pointers, monotonic stacks, depth-first search, breadth-first search, topological sort, backtracking, dynamic programming, greedy algorithms, heaps, union-find and tries. Each has clues in the question that give it away, and a short piece of code you can use again. They're also called DSA patterns or coding interview patterns.
+
+## How to tell which pattern a problem needs
+
+Find the clue that sounds like your question. Each pattern links to its template and practice problems.
+
+<table>
+  <thead><tr><th>Clue in the question</th><th>Pattern</th><th>Typical problem</th><th>Usual time</th></tr></thead>
+  <tbody>
+    <tr><td>Pairs, repeats, counts, "have I seen this before?"</td><td>[Hash map](#1-hash-map)</td><td>1. Two Sum</td><td>O(n)</td></tr>
+    <tr><td>A pair in a sorted array, a palindrome, or changing an array in place</td><td>[Two pointers](#2-two-pointers)</td><td>167. Two Sum II - Input Array Is Sorted</td><td>O(n)</td></tr>
+    <tr><td>The longest or shortest subarray or substring that follows a rule</td><td>[Sliding window](#3-sliding-window)</td><td>3. Longest Substring Without Repeating Characters</td><td>O(n)</td></tr>
+    <tr><td>The sum of a range, or subarrays that add up to k</td><td>[Prefix sums](#4-prefix-sums)</td><td>560. Subarray Sum Equals K</td><td>O(n)</td></tr>
+    <tr><td>A sorted array, or "the smallest value that works"</td><td>[Binary search](#5-binary-search)</td><td>704. Binary Search</td><td>O(log n)</td></tr>
+    <tr><td>Meetings, bookings or ranges that overlap</td><td>[Merge intervals](#6-merge-intervals)</td><td>56. Merge Intervals</td><td>O(n log n)</td></tr>
+    <tr><td>The middle of a linked list, or a loop in one</td><td>[Fast and slow pointers](#7-fast-and-slow-pointers)</td><td>876. Middle of the Linked List</td><td>O(n)</td></tr>
+    <tr><td>The next bigger or smaller item, "how long until"</td><td>[Monotonic stack](#8-monotonic-stack)</td><td>739. Daily Temperatures</td><td>O(n)</td></tr>
+    <tr><td>Islands and connected groups, or most questions about a tree</td><td>[Depth-first search](#9-depth-first-search-dfs)</td><td>200. Number of Islands</td><td>O(V + E)</td></tr>
+    <tr><td>The fewest steps, or anything level by level</td><td>[Breadth-first search](#10-breadth-first-search-bfs)</td><td>102. Binary Tree Level Order Traversal</td><td>O(V + E)</td></tr>
+    <tr><td>Some things have to happen before others</td><td>[Topological sort](#11-topological-sort)</td><td>210. Course Schedule II</td><td>O(V + E)</td></tr>
+    <tr><td>Every subset, order or combination</td><td>[Backtracking](#12-backtracking)</td><td>78. Subsets</td><td>Exponential</td></tr>
+    <tr><td>The fewest, the most or the number of ways, where choices lead back to the same smaller problem</td><td>[Dynamic programming](#13-dynamic-programming)</td><td>322. Coin Change</td><td>Smaller problems × choices</td></tr>
+    <tr><td>One choice is always safe to take, such as the meeting that ends first</td><td>[Greedy](#14-greedy)</td><td>55. Jump Game</td><td>O(n), or O(n log n) with a sort</td></tr>
+    <tr><td>The k largest, smallest, closest or most frequent</td><td>[Heap and top K](#15-heap-and-top-k)</td><td>215. Kth Largest Element in an Array</td><td>O(n log k)</td></tr>
+    <tr><td>"Are these two connected?" while links are being added</td><td>[Union-find](#16-union-find)</td><td>684. Redundant Connection</td><td>Close to O(1) per link</td></tr>
+    <tr><td>Many words, matched by how they begin</td><td>[Trie](#17-trie)</td><td>208. Implement Trie (Prefix Tree)</td><td>O(word length)</td></tr>
+  </tbody>
+</table>
+
+V is the number of nodes in a graph and E is the number of edges. A clue is only a first guess, so try the idea on a small example before you write the code. If nothing here sounds like your question, [work it out from the slow solution](#how-to-find-the-pattern-when-nothing-matches).
+
+## What order to learn LeetCode patterns in
+
+The sections below follow this order.
+
+1. **Arrays and strings:** hash map, two pointers, sliding window, prefix sums. Hash maps come first because so many other solutions use one, prefix sums included. A sliding window is two pointers where you also care about what's between them.
+2. **Sorted data, lists and stacks:** binary search, merge intervals, fast and slow pointers, monotonic stack. Each one is short, and you can take them in any order.
+3. **Trees and graphs:** depth-first search, breadth-first search, topological sort. Start with depth-first search, because it gets you used to recursion.
+4. **Choices:** backtracking, dynamic programming, greedy. Backtracking is a depth-first search through choices. Dynamic programming is often the same recursion with its answers saved. Greedy goes last because you need to know when it fails.
+5. **Structures built for one job:** heap, union-find, trie. Heaps are the most useful of the three, so move them earlier if your interview is close.
+
+If you only have time for a few, learn hash map, two pointers, depth-first search and breadth-first search. Many of the others build on them. The [30-day plan](/study-plans/30-day-coding-interview-plan) puts most of these on a calendar, with a problem for each day, and the [90-day plan](/study-plans/90-day-coding-interview-plan) adds prefix sums, monotonic stacks, tries and union-find.
+
+## 1. Hash map
+
+Store what you've seen, so you never have to go back and look for it. Say you want two numbers in `[4, 9, 2, 8]` that add up to 11. When you reach the 2, you need a 9. The map tells you there was one, and where, without another loop.
+
+**Use it when** you're looking for a match, a repeat, a count, or things that belong together, and the input isn't sorted.
+
+LeetCode 1, Two Sum:
+
+<CodeTabs name="hash-map">
+
+```python
+class Solution:
+    def twoSum(self, nums: List[int], target: int) -> List[int]:
+        seen = {}  # Each number, and where it was.
+        for i, num in enumerate(nums):
+            if target - num in seen:
+                return [seen[target - num], i]
+            seen[num] = i
+        return []
+```
+
+```java
+class Solution {
+    public int[] twoSum(int[] nums, int target) {
+        Map<Integer, Integer> seen = new HashMap<>(); // Each number, and where it was.
+        for (int i = 0; i < nums.length; i++) {
+            Integer match = seen.get(target - nums[i]);
+            if (match != null) {
+                return new int[] {match, i};
+            }
+            seen.put(nums[i], i);
+        }
+        return new int[] {};
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    vector<int> twoSum(vector<int>& nums, int target) {
+        unordered_map<int, int> seen; // Each number, and where it was.
+        for (int i = 0; i < (int)nums.size(); i++) {
+            auto match = seen.find(target - nums[i]);
+            if (match != seen.end()) {
+                return {match->second, i};
+            }
+            seen[nums[i]] = i;
+        }
+        return {};
+    }
+};
+```
+
+```javascript
+function twoSum(nums, target) {
+  const seen = new Map(); // Each number, and where it was.
+  for (let i = 0; i < nums.length; i++) {
+    const match = seen.get(target - nums[i]);
+    if (match !== undefined) return [match, i];
+    seen.set(nums[i], i);
+  }
+  return [];
+}
+```
+
+</CodeTabs>
+
+This takes O(n) time on average and O(n) space. To find repeats, use a set. To count, store a number for each key. To group things, store a list for each key.
+
+**Practice:** 217. Contains Duplicate (Easy), 242. Valid Anagram (Easy), 49. Group Anagrams (Medium), 128. Longest Consecutive Sequence (Medium).
+
+**Read more:** [how hash tables work](/course/hash-tables), and [Two Sum explained from the slow solution up](/course/target-two-sum/walkthrough).
+
+## 2. Two pointers
+
+Put one pointer at each end of a sorted array and move them toward each other. To make 11 from `[1, 3, 4, 8, 12]`, start with 1 + 12. That's 13, which is too big. The 12 is too big even with the smallest number, so drop it. Now 1 + 8 is 9, which is too small, so drop the 1. Then 3 + 8 is 11.
+
+**Use it when** the input is sorted and you need a pair or a triplet, when you compare the start with the end, or when you have to change an array in place.
+
+LeetCode 167, Two Sum II - Input Array Is Sorted:
+
+<CodeTabs name="two-pointers">
+
+```python
+class Solution:
+    def twoSum(self, numbers: List[int], target: int) -> List[int]:
+        left, right = 0, len(numbers) - 1
+        while left < right:
+            total = numbers[left] + numbers[right]
+            if total == target:
+                return [left + 1, right + 1]  # This problem counts from 1.
+            if total < target:
+                left += 1
+            else:
+                right -= 1
+        return []
+```
+
+```java
+class Solution {
+    public int[] twoSum(int[] numbers, int target) {
+        int left = 0;
+        int right = numbers.length - 1;
+        while (left < right) {
+            int total = numbers[left] + numbers[right];
+            if (total == target) {
+                return new int[] {left + 1, right + 1}; // This problem counts from 1.
+            }
+            if (total < target) {
+                left++;
+            } else {
+                right--;
+            }
+        }
+        return new int[] {};
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    vector<int> twoSum(vector<int>& numbers, int target) {
+        int left = 0;
+        int right = (int)numbers.size() - 1;
+        while (left < right) {
+            int total = numbers[left] + numbers[right];
+            if (total == target) {
+                return {left + 1, right + 1}; // This problem counts from 1.
+            }
+            if (total < target) {
+                left++;
+            } else {
+                right--;
+            }
+        }
+        return {};
+    }
+};
+```
+
+```javascript
+function twoSum(numbers, target) {
+  let left = 0;
+  let right = numbers.length - 1;
+  while (left < right) {
+    const total = numbers[left] + numbers[right];
+    if (total === target) return [left + 1, right + 1]; // This problem counts from 1.
+    if (total < target) left++;
+    else right--;
+  }
+  return [];
+}
+```
+
+</CodeTabs>
+
+This takes O(n) time and O(1) space, because every step rules out one number for good. For 3Sum, sort first, then fix one number and run this loop on the rest. That's O(n²). To change an array in place, both pointers move right instead: one reads every item, and the other marks where the next item you keep should go.
+
+**Practice:** 125. Valid Palindrome (Easy), 283. Move Zeroes (Easy), 15. 3Sum (Medium), 11. Container With Most Water (Medium), 42. Trapping Rain Water (Hard).
+
+**Read more:** [the four kinds of two pointers](/patterns/two-pointers), with 3Sum and Move Zeroes solved.
+
+## 3. Sliding window
+
+A window is a run of neighboring items. Its right edge takes in one item at a time. When the window breaks the rule, its left edge moves until the rule holds again. Here is the longest stretch of `abcbdea` with no repeated letter.
+
+<Steps title="Longest substring of 'abcbdea' with no repeats" frames={[
+  { text: 'Take in a, b and c. Nothing repeats, so the best length so far is 3.', rows: [{ cells: ['a', 'b', 'c', 'b', 'd', 'e', 'a'], on: [0, 1, 2] }], values: { window: 'a b c', best: 3 } },
+  { text: 'The next letter is b, and the window already has one. Remove letters from the left until that b is gone: first the a, then the b.', rows: [{ cells: ['a', 'b', 'c', 'b', 'd', 'e', 'a'], on: [2], off: [0, 1] }], values: { window: 'c', best: 3 } },
+  { text: 'Now the new b can join. The window is c b, and the best is still 3.', rows: [{ cells: ['a', 'b', 'c', 'b', 'd', 'e', 'a'], on: [2, 3], off: [0, 1] }], values: { window: 'c b', best: 3 } },
+  { text: 'Take in d, then e. The window has 4 letters, which is a new best.', rows: [{ cells: ['a', 'b', 'c', 'b', 'd', 'e', 'a'], on: [2, 3, 4, 5], off: [0, 1] }], values: { window: 'c b d e', best: 4 } },
+  { text: 'Take in the last a. The first a has already left, so this is not a repeat. The window has 5 letters, and that is the answer.', rows: [{ cells: ['a', 'b', 'c', 'b', 'd', 'e', 'a'], on: [2, 3, 4, 5, 6], off: [0, 1] }], values: { window: 'c b d e a', best: 5 } }
+]} />
+
+**Use it when** you want the longest, shortest or number of subarrays or substrings that follow a rule. Adding an item should only ever push the rule one way. A sum with negative numbers doesn't work like that, so use prefix sums there.
+
+LeetCode 3, Longest Substring Without Repeating Characters:
+
+<CodeTabs name="sliding-window">
+
+```python
+class Solution:
+    def lengthOfLongestSubstring(self, s: str) -> int:
+        window = set()
+        left = 0
+        best = 0
+        for right in range(len(s)):
+            while s[right] in window:
+                window.remove(s[left])
+                left += 1
+            window.add(s[right])
+            best = max(best, right - left + 1)
+        return best
+```
+
+```java
+class Solution {
+    public int lengthOfLongestSubstring(String s) {
+        Set<Character> window = new HashSet<>();
+        int left = 0;
+        int best = 0;
+        for (int right = 0; right < s.length(); right++) {
+            while (window.contains(s.charAt(right))) {
+                window.remove(s.charAt(left));
+                left++;
+            }
+            window.add(s.charAt(right));
+            best = Math.max(best, right - left + 1);
+        }
+        return best;
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    int lengthOfLongestSubstring(string s) {
+        unordered_set<char> window;
+        int left = 0;
+        int best = 0;
+        for (int right = 0; right < (int)s.size(); right++) {
+            while (window.count(s[right])) {
+                window.erase(s[left]);
+                left++;
+            }
+            window.insert(s[right]);
+            best = max(best, right - left + 1);
+        }
+        return best;
+    }
+};
+```
+
+```javascript
+function lengthOfLongestSubstring(s) {
+  const window = new Set();
+  let left = 0;
+  let best = 0;
+  for (let right = 0; right < s.length; right++) {
+    while (window.has(s[right])) {
+      window.delete(s[left]);
+      left++;
+    }
+    window.add(s[right]);
+    best = Math.max(best, right - left + 1);
+  }
+  return best;
+}
+```
+
+</CodeTabs>
+
+This takes O(n) time, since each letter enters once and leaves at most once. The space is O(k) for k different characters. To find the **shortest** window instead, shrink while the window still meets the goal, and record its length inside the `while` loop.
+
+**Practice:** 643. Maximum Average Subarray I (Easy), 567. Permutation in String (Medium), 424. Longest Repeating Character Replacement (Medium), 209. Minimum Size Subarray Sum (Medium), 76. Minimum Window Substring (Hard).
+
+**Read more:** [sliding window templates](/patterns/sliding-window) for fixed, longest, shortest and "exactly k" windows.
+
+## 4. Prefix sums
+
+Keep a running total as you go. The sum of any stretch is one running total minus an earlier one. For `[3, -2, 5, 1]` the running totals are 3, 1, 6 and 7, so the last two numbers add up to 7 - 1 = 6.
+
+To count the subarrays that add up to `k`, ask the same thing at every position: how many earlier totals were exactly `total - k`? A hash map of totals answers that right away.
+
+**Use it when** you need the sum of many ranges, or subarrays with an exact sum, and especially when some numbers are negative.
+
+LeetCode 560, Subarray Sum Equals K:
+
+<CodeTabs name="prefix-sums">
+
+```python
+class Solution:
+    def subarraySum(self, nums: List[int], k: int) -> int:
+        seen = defaultdict(int)  # How many times each running total came up.
+        seen[0] = 1
+        total = 0
+        count = 0
+        for num in nums:
+            total += num
+            count += seen[total - k]
+            seen[total] += 1
+        return count
+```
+
+```java
+class Solution {
+    public int subarraySum(int[] nums, int k) {
+        // How many times each running total came up.
+        Map<Integer, Integer> seen = new HashMap<>();
+        seen.put(0, 1);
+        int total = 0;
+        int count = 0;
+        for (int num : nums) {
+            total += num;
+            count += seen.getOrDefault(total - k, 0);
+            seen.merge(total, 1, Integer::sum);
+        }
+        return count;
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    int subarraySum(vector<int>& nums, int k) {
+        unordered_map<int, int> seen; // How many times each running total came up.
+        seen[0] = 1;
+        int total = 0;
+        int count = 0;
+        for (int num : nums) {
+            total += num;
+            count += seen[total - k];
+            seen[total]++;
+        }
+        return count;
+    }
+};
+```
+
+```javascript
+function subarraySum(nums, k) {
+  const seen = new Map([[0, 1]]); // How many times each running total came up.
+  let total = 0;
+  let count = 0;
+  for (const num of nums) {
+    total += num;
+    count += seen.get(total - k) ?? 0;
+    seen.set(total, (seen.get(total) ?? 0) + 1);
+  }
+  return count;
+}
+```
+
+</CodeTabs>
+
+This takes O(n) time on average and O(n) space. The map starts with a total of 0 seen once, which is how a subarray that begins at the first number gets counted.
+
+**Practice:** 303. Range Sum Query - Immutable (Easy), [238. Product of Array Except Self](/course/product-array/walkthrough) (Medium), 525. Contiguous Array (Medium), 974. Subarray Sums Divisible by K (Medium).
+
+**Read more:** [prefix sums](/patterns/prefix-sums), including grids and adding a value to many ranges at once.
+
+## 5. Binary search
+
+Ask a yes or no question whose answers run no, no, no, yes, yes. Look in the middle. If the answer is yes, the first yes is there or to the left. If it's no, it's to the right. Every look halves what's left, so a million items take about 20 looks.
+
+To find a number in a sorted array, the question is "is this at least the target?" The first yes is the target, if it's there at all.
+
+**Use it when** the input is sorted, or when you want the smallest speed, size or day that works and everything above it works too.
+
+LeetCode 704, Binary Search:
+
+<CodeTabs name="binary-search">
+
+```python
+class Solution:
+    def search(self, nums: List[int], target: int) -> int:
+        lo, hi = 0, len(nums)
+        while lo < hi:
+            mid = (lo + hi) // 2
+            if nums[mid] >= target:  # The question. Change this line.
+                hi = mid
+            else:
+                lo = mid + 1
+        return lo if lo < len(nums) and nums[lo] == target else -1
+```
+
+```java
+class Solution {
+    public int search(int[] nums, int target) {
+        int lo = 0;
+        int hi = nums.length;
+        while (lo < hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (nums[mid] >= target) { // The question. Change this line.
+                hi = mid;
+            } else {
+                lo = mid + 1;
+            }
+        }
+        return lo < nums.length && nums[lo] == target ? lo : -1;
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    int search(vector<int>& nums, int target) {
+        int n = nums.size();
+        int lo = 0;
+        int hi = n;
+        while (lo < hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (nums[mid] >= target) { // The question. Change this line.
+                hi = mid;
+            } else {
+                lo = mid + 1;
+            }
+        }
+        return lo < n && nums[lo] == target ? lo : -1;
+    }
+};
+```
+
+```javascript
+function search(nums, target) {
+  let lo = 0;
+  let hi = nums.length;
+  while (lo < hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    if (nums[mid] >= target) hi = mid; // The question. Change this line.
+    else lo = mid + 1;
+  }
+  return nums[lo] === target ? lo : -1;
+}
+```
+
+</CodeTabs>
+
+This takes O(log n) time and O(1) space. For "the smallest speed that works", `lo` and `hi` are speeds instead of positions, and the question becomes "is this speed fast enough?" Multiply the time by what that check costs.
+
+**Practice:** [278. First Bad Version](/course/first-bad-version/walkthrough) (Easy), 153. Find Minimum in Rotated Sorted Array (Medium), [33. Search in Rotated Sorted Array](/course/shifted-search/walkthrough) (Medium), 875. Koko Eating Bananas (Medium).
+
+**Read more:** [one binary search template for all of these](/patterns/binary-search).
+
+## 6. Merge intervals
+
+Sort the intervals by where they start. After that, each one either overlaps the last interval you kept or starts a new one. In `[[1, 3], [2, 6], [8, 10]]`, the second starts at 2, before the first ends at 3, so they join into `[1, 6]`. The third starts after 6, so it stands alone.
+
+**Use it when** the question has meetings, bookings or ranges, and asks what overlaps, what's free, or how many you can fit.
+
+LeetCode 56, Merge Intervals:
+
+<CodeTabs name="merge-intervals">
+
+```python
+class Solution:
+    def merge(self, intervals: List[List[int]]) -> List[List[int]]:
+        intervals.sort(key=lambda interval: interval[0])
+        merged = []
+        for start, end in intervals:
+            if merged and start <= merged[-1][1]:
+                merged[-1][1] = max(merged[-1][1], end)
+            else:
+                merged.append([start, end])
+        return merged
+```
+
+```java
+class Solution {
+    public int[][] merge(int[][] intervals) {
+        Arrays.sort(intervals, (a, b) -> Integer.compare(a[0], b[0]));
+        List<int[]> merged = new ArrayList<>();
+        for (int[] interval : intervals) {
+            int[] last = merged.isEmpty() ? null : merged.get(merged.size() - 1);
+            if (last != null && interval[0] <= last[1]) {
+                last[1] = Math.max(last[1], interval[1]);
+            } else {
+                merged.add(interval.clone());
+            }
+        }
+        return merged.toArray(new int[merged.size()][]);
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    vector<vector<int>> merge(vector<vector<int>>& intervals) {
+        sort(intervals.begin(), intervals.end());
+        vector<vector<int>> merged;
+        for (const vector<int>& interval : intervals) {
+            if (!merged.empty() && interval[0] <= merged.back()[1]) {
+                merged.back()[1] = max(merged.back()[1], interval[1]);
+            } else {
+                merged.push_back(interval);
+            }
+        }
+        return merged;
+    }
+};
+```
+
+```javascript
+function merge(intervals) {
+  intervals.sort((a, b) => a[0] - b[0]);
+  const merged = [];
+  for (const [start, end] of intervals) {
+    const last = merged[merged.length - 1];
+    if (last && start <= last[1]) {
+      last[1] = Math.max(last[1], end);
+    } else {
+      merged.push([start, end]);
+    }
+  }
+  return merged;
+}
+```
+
+</CodeTabs>
+
+The sort takes O(n log n) time and the pass after it takes O(n). The space is O(n). Sort by start to merge. To keep as many as you can without overlap, sort by **end** instead.
+
+**Practice:** 57. Insert Interval (Medium), 435. Non-overlapping Intervals (Medium), 252. Meeting Rooms (Easy, Premium), 253. Meeting Rooms II (Medium, Premium).
+
+**Read more:** [Merge Intervals drawn on a timeline](/course/interview-scheduler/walkthrough).
+
+## 7. Fast and slow pointers
+
+Start two pointers at the head of a linked list. The fast one takes two steps each time the slow one takes one. In 1 → 2 → 3 → 4 → 5, fast goes to 3 and then 5 while slow goes to 2 and then 3. Fast is at the end, so slow is in the middle.
+
+**Use it when** you have a linked list and need its middle or want to know if it loops, without using extra memory.
+
+LeetCode 876, Middle of the Linked List:
+
+<CodeTabs name="fast-and-slow">
+
+```python
+class Solution:
+    def middleNode(self, head: Optional[ListNode]) -> Optional[ListNode]:
+        slow = fast = head
+        while fast and fast.next:
+            slow = slow.next
+            fast = fast.next.next
+        return slow
+```
+
+```java
+class Solution {
+    public ListNode middleNode(ListNode head) {
+        ListNode slow = head;
+        ListNode fast = head;
+        while (fast != null && fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+        return slow;
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    ListNode* middleNode(ListNode* head) {
+        ListNode* slow = head;
+        ListNode* fast = head;
+        while (fast && fast->next) {
+            slow = slow->next;
+            fast = fast->next->next;
+        }
+        return slow;
+    }
+};
+```
+
+```javascript
+function middleNode(head) {
+  let slow = head;
+  let fast = head;
+  while (fast && fast.next) {
+    slow = slow.next;
+    fast = fast.next.next;
+  }
+  return slow;
+}
+```
+
+</CodeTabs>
+
+This takes O(n) time and O(1) space. To detect a loop (LeetCode 141), add one check at the end of the `while` body: if `slow` and `fast` are on the same node, the list has a loop. Inside a loop, fast gains one node on slow at every step, so it always catches up. If fast runs out of list, there's no loop.
+
+**Practice:** 141. Linked List Cycle (Easy), 202. Happy Number (Easy), 142. Linked List Cycle II (Medium), 143. Reorder List (Medium).
+
+**Read more:** [slow and fast pointers, step by step](/patterns/two-pointers#slow-and-fast-pointers). Many list problems also need you to [reverse a linked list](/course/reverse-a-linked-list/walkthrough), so learn the two together.
+
+## 8. Monotonic stack
+
+Keep a stack of items that are still waiting for something bigger. When a bigger item shows up, it answers the smaller ones on top of the stack, and they come off. What's left always runs from big to small, and "monotonic" is the word for that kind of order. Equal items can sit side by side.
+
+<Steps title="How many days until it is warmer?" frames={[
+  { text: 'Day 0 is 70 degrees. Days 1 and 2 are cooler, at 68 and 65. None of them has seen a warmer day yet, so all three wait on the stack.', rows: [{ label: 'degrees', cells: [70, 68, 65, 69, 72], indexes: true, on: [0, 1, 2] }, { label: 'waiting', cells: [70, 68, 65] }, { label: 'answer', cells: [null, null, null, null, null] }] },
+  { text: 'Day 3 is 69. That is warmer than 65, the top of the stack, so day 2 comes off. It waited 1 day.', rows: [{ label: 'degrees', cells: [70, 68, 65, 69, 72], indexes: true, on: [3], done: [2] }, { label: 'waiting', cells: [70, 68] }, { label: 'answer', cells: [null, null, 1, null, null], on: [2] }] },
+  { text: '69 is also warmer than 68, so day 1 comes off. It waited 2 days.', rows: [{ label: 'degrees', cells: [70, 68, 65, 69, 72], indexes: true, on: [3], done: [1, 2] }, { label: 'waiting', cells: [70] }, { label: 'answer', cells: [null, 2, 1, null, null], on: [1] }] },
+  { text: '69 is not warmer than 70, so stop there. Day 3 goes on the stack and waits as well.', rows: [{ label: 'degrees', cells: [70, 68, 65, 69, 72], indexes: true, on: [3], done: [1, 2] }, { label: 'waiting', cells: [70, 69] }, { label: 'answer', cells: [null, 2, 1, null, null] }] },
+  { text: 'Day 4 is 72, warmer than everything on the stack. Day 3 waited 1 day and day 0 waited 4. Then day 4 goes on.', rows: [{ label: 'degrees', cells: [70, 68, 65, 69, 72], indexes: true, on: [4], done: [0, 1, 2, 3] }, { label: 'waiting', cells: [72] }, { label: 'answer', cells: [4, 2, 1, 1, null], on: [0, 3] }] },
+  { text: 'There are no more days. Day 4 never gets a warmer one, so its answer is 0.', rows: [{ label: 'degrees', cells: [70, 68, 65, 69, 72], indexes: true, done: [0, 1, 2, 3, 4] }, { label: 'answer', cells: [4, 2, 1, 1, 0], done: [0, 1, 2, 3, 4] }] }
+]} />
+
+**Use it when** you need the next or previous item that is bigger or smaller, or how far away it is.
+
+LeetCode 739, Daily Temperatures. The stack holds day numbers, so that you can work out how long each day waited:
+
+<CodeTabs name="monotonic-stack">
+
+```python
+class Solution:
+    def dailyTemperatures(self, temperatures: List[int]) -> List[int]:
+        answer = [0] * len(temperatures)
+        waiting = []  # Days that haven't seen a warmer day yet.
+        for day, temperature in enumerate(temperatures):
+            while waiting and temperatures[waiting[-1]] < temperature:
+                earlier = waiting.pop()
+                answer[earlier] = day - earlier
+            waiting.append(day)
+        return answer
+```
+
+```java
+class Solution {
+    public int[] dailyTemperatures(int[] temperatures) {
+        int[] answer = new int[temperatures.length];
+        // Days that haven't seen a warmer day yet.
+        Deque<Integer> waiting = new ArrayDeque<>();
+        for (int day = 0; day < temperatures.length; day++) {
+            while (!waiting.isEmpty() && temperatures[waiting.peek()] < temperatures[day]) {
+                int earlier = waiting.pop();
+                answer[earlier] = day - earlier;
+            }
+            waiting.push(day);
+        }
+        return answer;
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    vector<int> dailyTemperatures(vector<int>& temperatures) {
+        vector<int> answer(temperatures.size(), 0);
+        stack<int> waiting; // Days that haven't seen a warmer day yet.
+        for (int day = 0; day < (int)temperatures.size(); day++) {
+            while (!waiting.empty() && temperatures[waiting.top()] < temperatures[day]) {
+                answer[waiting.top()] = day - waiting.top();
+                waiting.pop();
+            }
+            waiting.push(day);
+        }
+        return answer;
+    }
+};
+```
+
+```javascript
+function dailyTemperatures(temperatures) {
+  const answer = new Array(temperatures.length).fill(0);
+  const waiting = []; // Days that haven't seen a warmer day yet.
+  for (let day = 0; day < temperatures.length; day++) {
+    while (waiting.length > 0 && temperatures[waiting.at(-1)] < temperatures[day]) {
+      const earlier = waiting.pop();
+      answer[earlier] = day - earlier;
+    }
+    waiting.push(day);
+  }
+  return answer;
+}
+```
+
+</CodeTabs>
+
+This takes O(n) time, because each day goes on the stack once and comes off at most once. The space is O(n). To find the next **smaller** item, turn the comparison around.
+
+**Practice:** 496. Next Greater Element I (Easy), 901. Online Stock Span (Medium), 402. Remove K Digits (Medium), 84. Largest Rectangle in Histogram (Hard).
+
+**Read more:** [the four versions of a monotonic stack](/patterns/monotonic-stack). For matching brackets you only need an ordinary stack, as in [Valid Parentheses](/course/valid-brackets/walkthrough).
+
+## 9. Depth-first search (DFS)
+
+Follow one path as far as it goes, then back up and try the next. To count islands in a grid, look for a piece of land. When you find one, visit all the land it touches and mark it, so that you never count it again. Each time you have to start a new search, that's a new island.
+
+**Use it when** the question is about a tree, connected groups, whether a path exists, or whether there's a cycle.
+
+LeetCode 200, Number of Islands:
+
+<CodeTabs name="dfs">
+
+```python
+class Solution:
+    def numIslands(self, grid: List[List[str]]) -> int:
+        rows, cols = len(grid), len(grid[0])
+
+        def sink(row, col):
+            if row < 0 or col < 0 or row == rows or col == cols:
+                return
+            if grid[row][col] != "1":
+                return
+            grid[row][col] = "0"  # Mark it, so you never count it again.
+            sink(row - 1, col)
+            sink(row + 1, col)
+            sink(row, col - 1)
+            sink(row, col + 1)
+
+        islands = 0
+        for row in range(rows):
+            for col in range(cols):
+                if grid[row][col] == "1":
+                    islands += 1
+                    sink(row, col)
+        return islands
+```
+
+```java
+class Solution {
+    public int numIslands(char[][] grid) {
+        int islands = 0;
+        for (int row = 0; row < grid.length; row++) {
+            for (int col = 0; col < grid[0].length; col++) {
+                if (grid[row][col] == '1') {
+                    islands++;
+                    sink(grid, row, col);
+                }
+            }
+        }
+        return islands;
+    }
+
+    private void sink(char[][] grid, int row, int col) {
+        if (row < 0 || col < 0 || row == grid.length || col == grid[0].length) {
+            return;
+        }
+        if (grid[row][col] != '1') {
+            return;
+        }
+        grid[row][col] = '0'; // Mark it, so you never count it again.
+        sink(grid, row - 1, col);
+        sink(grid, row + 1, col);
+        sink(grid, row, col - 1);
+        sink(grid, row, col + 1);
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    int numIslands(vector<vector<char>>& grid) {
+        int islands = 0;
+        for (int row = 0; row < (int)grid.size(); row++) {
+            for (int col = 0; col < (int)grid[0].size(); col++) {
+                if (grid[row][col] == '1') {
+                    islands++;
+                    sink(grid, row, col);
+                }
+            }
+        }
+        return islands;
+    }
+
+private:
+    void sink(vector<vector<char>>& grid, int row, int col) {
+        if (row < 0 || col < 0 || row == (int)grid.size() || col == (int)grid[0].size()) {
+            return;
+        }
+        if (grid[row][col] != '1') {
+            return;
+        }
+        grid[row][col] = '0'; // Mark it, so you never count it again.
+        sink(grid, row - 1, col);
+        sink(grid, row + 1, col);
+        sink(grid, row, col - 1);
+        sink(grid, row, col + 1);
+    }
+};
+```
+
+```javascript
+function numIslands(grid) {
+  function sink(row, col) {
+    if (grid[row]?.[col] !== '1') return;
+    grid[row][col] = '0'; // Mark it, so you never count it again.
+    sink(row - 1, col);
+    sink(row + 1, col);
+    sink(row, col - 1);
+    sink(row, col + 1);
+  }
+
+  let islands = 0;
+  for (let row = 0; row < grid.length; row++) {
+    for (let col = 0; col < grid[0].length; col++) {
+      if (grid[row][col] === '1') {
+        islands++;
+        sink(row, col);
+      }
+    }
+  }
+  return islands;
+}
+```
+
+</CodeTabs>
+
+On a grid with m rows and n columns this takes O(m × n) time, and up to O(m × n) space for the recursive calls. On a graph it's O(V + E) time. On a tree, the function usually gets an answer from each child and combines them. The depth of a tree, for example, is 1 plus the larger depth of its two children.
+
+**Practice:** [104. Maximum Depth of Binary Tree](/course/binary-tree-max-depth/walkthrough) (Easy), 543. Diameter of Binary Tree (Easy), 695. Max Area of Island (Medium), 133. Clone Graph (Medium), 417. Pacific Atlantic Water Flow (Medium).
+
+**Read more:** [the depth-first search lesson](/course/depth-first-search), and [Number of Islands solved three ways](/course/count-islands/walkthrough).
+
+## 10. Breadth-first search (BFS)
+
+Look at everything one step away, then everything two steps away, and so on. A queue holds what to look at next. The first time you reach something, you got there in the fewest steps.
+
+**Use it when** you want the fewest steps or the nearest something, or when a tree question mentions levels.
+
+LeetCode 102, Binary Tree Level Order Traversal:
+
+<CodeTabs name="bfs">
+
+```python
+class Solution:
+    def levelOrder(self, root: Optional[TreeNode]) -> List[List[int]]:
+        levels = []
+        queue = deque([root] if root else [])
+        while queue:
+            level = []
+            for _ in range(len(queue)):  # Only the nodes on this level.
+                node = queue.popleft()
+                level.append(node.val)
+                if node.left:
+                    queue.append(node.left)
+                if node.right:
+                    queue.append(node.right)
+            levels.append(level)
+        return levels
+```
+
+```java
+class Solution {
+    public List<List<Integer>> levelOrder(TreeNode root) {
+        List<List<Integer>> levels = new ArrayList<>();
+        Queue<TreeNode> queue = new ArrayDeque<>();
+        if (root != null) {
+            queue.add(root);
+        }
+        while (!queue.isEmpty()) {
+            List<Integer> level = new ArrayList<>();
+            for (int i = queue.size(); i > 0; i--) { // Only the nodes on this level.
+                TreeNode node = queue.remove();
+                level.add(node.val);
+                if (node.left != null) {
+                    queue.add(node.left);
+                }
+                if (node.right != null) {
+                    queue.add(node.right);
+                }
+            }
+            levels.add(level);
+        }
+        return levels;
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    vector<vector<int>> levelOrder(TreeNode* root) {
+        vector<vector<int>> levels;
+        queue<TreeNode*> nodes;
+        if (root) {
+            nodes.push(root);
+        }
+        while (!nodes.empty()) {
+            vector<int> level;
+            for (int i = nodes.size(); i > 0; i--) { // Only the nodes on this level.
+                TreeNode* node = nodes.front();
+                nodes.pop();
+                level.push_back(node->val);
+                if (node->left) {
+                    nodes.push(node->left);
+                }
+                if (node->right) {
+                    nodes.push(node->right);
+                }
+            }
+            levels.push_back(level);
+        }
+        return levels;
+    }
+};
+```
+
+```javascript
+function levelOrder(root) {
+  const levels = [];
+  let queue = root ? [root] : [];
+  while (queue.length > 0) {
+    const level = [];
+    const next = []; // A new array for each level, because shift() can be slow.
+    for (const node of queue) {
+      level.push(node.val);
+      if (node.left) next.push(node.left);
+      if (node.right) next.push(node.right);
+    }
+    levels.push(level);
+    queue = next;
+  }
+  return levels;
+}
+```
+
+</CodeTabs>
+
+This takes O(n) time and O(n) space for a tree with n nodes. For the fewest steps through a grid or graph, count the levels and stop when you reach the target. Mark each cell as visited when you **add** it to the queue, or it can be added many times. This only works when every step costs the same. If the costs differ, you need Dijkstra's algorithm.
+
+**Practice:** 199. Binary Tree Right Side View (Medium), 994. Rotting Oranges (Medium), 1091. Shortest Path in Binary Matrix (Medium), 127. Word Ladder (Hard).
+
+**Read more:** [BFS vs. DFS](/guides/bfs-vs-dfs) on the same graph, and [the breadth-first search lesson](/course/breadth-first-search).
+
+## 11. Topological sort
+
+Put tasks in an order where nothing comes before the things it needs. Count how many others each task is waiting for. Do the ones that wait for nothing, cross them off everyone else's count, and repeat. If you get stuck with tasks left over, they're waiting for each other in a loop.
+
+**Use it when** the question has prerequisites, build steps or dependencies, or asks whether everything can be finished.
+
+LeetCode 210, Course Schedule II, where the pair `[3, 1]` means course 3 needs course 1 first:
+
+<CodeTabs name="topological-sort">
+
+```python
+class Solution:
+    def findOrder(self, numCourses: int, prerequisites: List[List[int]]) -> List[int]:
+        unlocks = [[] for _ in range(numCourses)]
+        waiting = [0] * numCourses
+        for course, needed in prerequisites:
+            unlocks[needed].append(course)
+            waiting[course] += 1
+
+        order = [course for course in range(numCourses) if waiting[course] == 0]
+        for done in order:  # The list grows while you loop over it.
+            for course in unlocks[done]:
+                waiting[course] -= 1
+                if waiting[course] == 0:
+                    order.append(course)
+        return order if len(order) == numCourses else []
+```
+
+```java
+class Solution {
+    public int[] findOrder(int numCourses, int[][] prerequisites) {
+        List<List<Integer>> unlocks = new ArrayList<>();
+        for (int course = 0; course < numCourses; course++) {
+            unlocks.add(new ArrayList<>());
+        }
+        int[] waiting = new int[numCourses];
+        for (int[] pair : prerequisites) {
+            unlocks.get(pair[1]).add(pair[0]);
+            waiting[pair[0]]++;
+        }
+
+        int[] order = new int[numCourses];
+        int added = 0;
+        for (int course = 0; course < numCourses; course++) {
+            if (waiting[course] == 0) {
+                order[added++] = course;
+            }
+        }
+        for (int next = 0; next < added; next++) {
+            for (int course : unlocks.get(order[next])) {
+                waiting[course]--;
+                if (waiting[course] == 0) {
+                    order[added++] = course;
+                }
+            }
+        }
+        return added == numCourses ? order : new int[0];
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    vector<int> findOrder(int numCourses, vector<vector<int>>& prerequisites) {
+        vector<vector<int>> unlocks(numCourses);
+        vector<int> waiting(numCourses, 0);
+        for (const vector<int>& pair : prerequisites) {
+            unlocks[pair[1]].push_back(pair[0]);
+            waiting[pair[0]]++;
+        }
+
+        vector<int> order;
+        for (int course = 0; course < numCourses; course++) {
+            if (waiting[course] == 0) {
+                order.push_back(course);
+            }
+        }
+        for (int next = 0; next < (int)order.size(); next++) {
+            for (int course : unlocks[order[next]]) {
+                waiting[course]--;
+                if (waiting[course] == 0) {
+                    order.push_back(course);
+                }
+            }
+        }
+        return (int)order.size() == numCourses ? order : vector<int>{};
+    }
+};
+```
+
+```javascript
+function findOrder(numCourses, prerequisites) {
+  const unlocks = Array.from({ length: numCourses }, () => []);
+  const waiting = new Array(numCourses).fill(0);
+  for (const [course, needed] of prerequisites) {
+    unlocks[needed].push(course);
+    waiting[course]++;
+  }
+
+  const order = [];
+  for (let course = 0; course < numCourses; course++) {
+    if (waiting[course] === 0) order.push(course);
+  }
+  for (const done of order) { // The list grows while you loop over it.
+    for (const course of unlocks[done]) {
+      waiting[course]--;
+      if (waiting[course] === 0) order.push(course);
+    }
+  }
+  return order.length === numCourses ? order : [];
+}
+```
+
+</CodeTabs>
+
+This takes O(V + E) time and space, for V courses and E pairs. `order` does two jobs: it's the answer, and it's also the queue of courses whose turn is coming.
+
+**Practice:** 207. Course Schedule (Medium), 802. Find Eventual Safe States (Medium), 2115. Find All Possible Recipes from Given Supplies (Medium), 269. Alien Dictionary (Hard, Premium).
+
+**Read more:** [Course Schedule drawn step by step](/topics/graphs#worked-example-course-schedule).
+
+## 12. Backtracking
+
+Build an answer one choice at a time. When you've finished with a choice, undo it and try the next. For the subsets of `[1, 2, 3]`, take 1, then 2, then 3. Undo the 3, undo the 2, take 3 again to get `[1, 3]`, and carry on until there are no choices left.
+
+**Use it when** you have to list every subset, order or combination, or find an arrangement that obeys some rules, and the input is small.
+
+LeetCode 78, Subsets:
+
+<CodeTabs name="backtracking">
+
+```python
+class Solution:
+    def subsets(self, nums: List[int]) -> List[List[int]]:
+        result = []
+        path = []
+
+        def search(start):
+            result.append(path[:])  # A copy, because path keeps changing.
+            for i in range(start, len(nums)):
+                path.append(nums[i])  # Choose.
+                search(i + 1)         # Explore.
+                path.pop()            # Undo.
+
+        search(0)
+        return result
+```
+
+```java
+class Solution {
+    private final List<List<Integer>> result = new ArrayList<>();
+    private final List<Integer> path = new ArrayList<>();
+
+    public List<List<Integer>> subsets(int[] nums) {
+        search(nums, 0);
+        return result;
+    }
+
+    private void search(int[] nums, int start) {
+        result.add(new ArrayList<>(path)); // A copy, because path keeps changing.
+        for (int i = start; i < nums.length; i++) {
+            path.add(nums[i]);             // Choose.
+            search(nums, i + 1);           // Explore.
+            path.remove(path.size() - 1);  // Undo.
+        }
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    vector<vector<int>> subsets(vector<int>& nums) {
+        search(nums, 0);
+        return result;
+    }
+
+private:
+    vector<vector<int>> result;
+    vector<int> path;
+
+    void search(vector<int>& nums, int start) {
+        result.push_back(path); // push_back stores a copy.
+        for (int i = start; i < (int)nums.size(); i++) {
+            path.push_back(nums[i]); // Choose.
+            search(nums, i + 1);     // Explore.
+            path.pop_back();         // Undo.
+        }
+    }
+};
+```
+
+```javascript
+function subsets(nums) {
+  const result = [];
+  const path = [];
+
+  function search(start) {
+    result.push([...path]); // A copy, because path keeps changing.
+    for (let i = start; i < nums.length; i++) {
+      path.push(nums[i]); // Choose.
+      search(i + 1); // Explore.
+      path.pop(); // Undo.
+    }
+  }
+
+  search(0);
+  return result;
+}
+```
+
+</CodeTabs>
+
+There are 2ⁿ subsets and copying one takes up to n steps, so this is O(n × 2ⁿ) time. Apart from the answer, it uses O(n) space. For most other backtracking problems you change two things: when a path is complete, and which choices are allowed next.
+
+**Practice:** 46. Permutations (Medium, and [our version with letters](/course/generate-all-permutations/walkthrough)), 39. Combination Sum (Medium), 22. Generate Parentheses (Medium), 79. Word Search (Medium), 51. N-Queens (Hard).
+
+**Read more:** [backtracking templates](/patterns/backtracking) for permutations, combinations, duplicates and grids.
+
+## 13. Dynamic programming
+
+Solve the small versions first and save each answer, so you never solve the same one twice. With coins of 1, 3 and 4, how few coins make 6? The last coin is a 1, a 3 or a 4. So the answer is one more than the best for 5, 3 or 2, whichever is smallest.
+
+<Steps title="Fewest coins to make 6 from 1, 3 and 4" frames={[
+  { text: 'Making 0 takes no coins. Totals 1 and 2 can only use the 1 coin, so they take 1 and 2 coins.', rows: [{ label: 'fewest', cells: [0, 1, 2, null, null, null, null], indexes: true, on: [1, 2], done: [0] }] },
+  { text: 'Total 3: a last coin of 1 leaves 2, which makes 3 coins. A last coin of 3 leaves 0, which makes 1 coin. Save 1.', rows: [{ label: 'fewest', cells: [0, 1, 2, 1, null, null, null], indexes: true, on: [3], done: [0, 2] }] },
+  { text: 'Total 4: a single 4 coin leaves 0, so it takes 1 coin. Ending with a 1 or a 3 would take 2.', rows: [{ label: 'fewest', cells: [0, 1, 2, 1, 1, null, null], indexes: true, on: [4], done: [0, 1, 3] }] },
+  { text: 'Total 5: look back at 4, 2 and 1. The best of them takes 1 coin, so 5 takes 2 coins.', rows: [{ label: 'fewest', cells: [0, 1, 2, 1, 1, 2, null], indexes: true, on: [5], done: [1, 2, 4] }] },
+  { text: 'Total 6: look back at 5, 3 and 2. Total 3 takes 1 coin, so 6 takes 2 coins: 3 and 3. Always taking the biggest coin first would have used three: 4, 1 and 1.', rows: [{ label: 'fewest', cells: [0, 1, 2, 1, 1, 2, 2], indexes: true, on: [6], done: [2, 3, 5] }] }
+]} />
+
+**Use it when** the question wants one value (the fewest, the most, the number of ways, or a yes or no) and different choices lead you back to the same smaller problem.
+
+LeetCode 322, Coin Change:
+
+<CodeTabs name="dynamic-programming">
+
+```python
+class Solution:
+    def coinChange(self, coins: List[int], amount: int) -> int:
+        too_many = amount + 1
+        fewest = [0] + [too_many] * amount
+        for total in range(1, amount + 1):
+            for coin in coins:
+                if coin <= total:
+                    fewest[total] = min(fewest[total], fewest[total - coin] + 1)
+        return fewest[amount] if fewest[amount] < too_many else -1
+```
+
+```java
+class Solution {
+    public int coinChange(int[] coins, int amount) {
+        int tooMany = amount + 1;
+        int[] fewest = new int[amount + 1];
+        Arrays.fill(fewest, tooMany);
+        fewest[0] = 0;
+        for (int total = 1; total <= amount; total++) {
+            for (int coin : coins) {
+                if (coin <= total) {
+                    fewest[total] = Math.min(fewest[total], fewest[total - coin] + 1);
+                }
+            }
+        }
+        return fewest[amount] < tooMany ? fewest[amount] : -1;
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    int coinChange(vector<int>& coins, int amount) {
+        int tooMany = amount + 1;
+        vector<int> fewest(amount + 1, tooMany);
+        fewest[0] = 0;
+        for (int total = 1; total <= amount; total++) {
+            for (int coin : coins) {
+                if (coin <= total) {
+                    fewest[total] = min(fewest[total], fewest[total - coin] + 1);
+                }
+            }
+        }
+        return fewest[amount] < tooMany ? fewest[amount] : -1;
+    }
+};
+```
+
+```javascript
+function coinChange(coins, amount) {
+  const tooMany = amount + 1;
+  const fewest = new Array(amount + 1).fill(tooMany);
+  fewest[0] = 0;
+  for (let total = 1; total <= amount; total++) {
+    for (const coin of coins) {
+      if (coin <= total) {
+        fewest[total] = Math.min(fewest[total], fewest[total - coin] + 1);
+      }
+    }
+  }
+  return fewest[amount] < tooMany ? fewest[amount] : -1;
+}
+```
+
+</CodeTabs>
+
+This takes O(amount × number of coins) time and O(amount) space. In general, multiply the number of answers you save by the work each one takes.
+
+**Practice:** 70. Climbing Stairs (Easy, and [our version with three moves](/course/three-moves/walkthrough)), [198. House Robber](/course/steal-packages/walkthrough) (Medium), 62. Unique Paths (Medium), 300. Longest Increasing Subsequence (Medium), 1143. Longest Common Subsequence (Medium).
+
+**Read more:** dynamic programming splits into [about ten patterns of its own](/patterns/dynamic-programming). If the idea is new to you, start with [the dynamic programming lesson](/course/dynamic-programming).
+
+## 14. Greedy
+
+Take the choice that looks best right now and never go back. In Jump Game, each number is the longest jump you can make from that spot, and you want to know if you can reach the end. You don't need to try every route. Keep track of the farthest spot you can reach. If the next spot is beyond it, you're stuck.
+
+**Use it when** you can state a simple rule, such as "always keep the meeting that ends first", and you can't find a small example that breaks it.
+
+LeetCode 55, Jump Game:
+
+<CodeTabs name="greedy">
+
+```python
+class Solution:
+    def canJump(self, nums: List[int]) -> bool:
+        farthest = 0
+        for i, jump in enumerate(nums):
+            if i > farthest:
+                return False
+            farthest = max(farthest, i + jump)
+        return True
+```
+
+```java
+class Solution {
+    public boolean canJump(int[] nums) {
+        int farthest = 0;
+        for (int i = 0; i < nums.length; i++) {
+            if (i > farthest) {
+                return false;
+            }
+            farthest = Math.max(farthest, i + nums[i]);
+        }
+        return true;
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    bool canJump(vector<int>& nums) {
+        int farthest = 0;
+        for (int i = 0; i < (int)nums.size(); i++) {
+            if (i > farthest) {
+                return false;
+            }
+            farthest = max(farthest, i + nums[i]);
+        }
+        return true;
+    }
+};
+```
+
+```javascript
+function canJump(nums) {
+  let farthest = 0;
+  for (let i = 0; i < nums.length; i++) {
+    if (i > farthest) return false;
+    farthest = Math.max(farthest, i + nums[i]);
+  }
+  return true;
+}
+```
+
+</CodeTabs>
+
+This takes O(n) time and O(1) space. Many greedy solutions sort first, which makes them O(n log n). Be careful with this one, because a wrong greedy rule still gives an answer. "Take the biggest coin" fails in the coin example above.
+
+**Practice:** [121. Best Time to Buy and Sell Stock](/course/best-time-to-buy-and-sell-stock/walkthrough) (Easy), 45. Jump Game II (Medium), 435. Non-overlapping Intervals (Medium), 763. Partition Labels (Medium), 134. Gas Station (Medium).
+
+**Read more:** [how to tell when greedy works](/patterns/greedy-algorithms).
+
+## 15. Heap and top K
+
+A min-heap always has its smallest item ready at the top. To find the k largest numbers, keep a min-heap of k numbers. When a new one makes it k + 1, remove the smallest. For the 2 largest in `[5, 1, 9, 7]`, the 1 goes when the 9 arrives, the 5 goes when the 7 arrives, and 7 and 9 are left. The top, 7, is the second largest.
+
+**Use it when** you see "k largest" or "k closest", or when you keep needing the smallest or largest of a group that keeps changing.
+
+LeetCode 215, Kth Largest Element in an Array:
+
+<CodeTabs name="top-k">
+
+```python
+import heapq
+
+class Solution:
+    def findKthLargest(self, nums: List[int], k: int) -> int:
+        heap = []
+        for num in nums:
+            heapq.heappush(heap, num)
+            if len(heap) > k:
+                heapq.heappop(heap)
+        return heap[0]
+```
+
+```java
+class Solution {
+    public int findKthLargest(int[] nums, int k) {
+        PriorityQueue<Integer> heap = new PriorityQueue<>();
+        for (int num : nums) {
+            heap.add(num);
+            if (heap.size() > k) {
+                heap.poll();
+            }
+        }
+        return heap.peek();
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    int findKthLargest(vector<int>& nums, int k) {
+        priority_queue<int, vector<int>, greater<int>> heap;
+        for (int num : nums) {
+            heap.push(num);
+            if ((int)heap.size() > k) {
+                heap.pop();
+            }
+        }
+        return heap.top();
+    }
+};
+```
+
+```javascript
+function findKthLargest(nums, k) {
+  const heap = [];
+  for (const num of nums) {
+    push(heap, num);
+    if (heap.length > k) pop(heap);
+  }
+  return heap[0];
+}
+
+// JavaScript has no built-in heap, so these two functions are one.
+function push(heap, num) {
+  let i = heap.push(num) - 1;
+  while (i > 0) {
+    const parent = (i - 1) >> 1;
+    if (heap[parent] <= heap[i]) break;
+    [heap[parent], heap[i]] = [heap[i], heap[parent]];
+    i = parent;
+  }
+}
+
+function pop(heap) {
+  const top = heap[0];
+  const last = heap.pop();
+  if (heap.length === 0) return top;
+  heap[0] = last;
+  let i = 0;
+  while (true) {
+    let smallest = i;
+    for (const child of [2 * i + 1, 2 * i + 2]) {
+      if (child < heap.length && heap[child] < heap[smallest]) smallest = child;
+    }
+    if (smallest === i) return top;
+    [heap[smallest], heap[i]] = [heap[i], heap[smallest]];
+    i = smallest;
+  }
+}
+```
+
+</CodeTabs>
+
+This takes O(n log k) time and O(k) space. For the k **smallest**, use a max-heap. If you have all the data and only need one answer, sorting is shorter and takes O(n log n).
+
+**Practice:** 703. Kth Largest Element in a Stream (Easy), 347. Top K Frequent Elements (Medium), 973. K Closest Points to Origin (Medium), 23. Merge k Sorted Lists (Hard), 295. Find Median from Data Stream (Hard).
+
+**Read more:** [heaps and priority queues](/patterns/heaps-and-priority-queues), with a heap written from scratch and one that merges sorted lists.
+
+## 16. Union-find
+
+Every group has a leader. `find` follows the links from an item up to its leader. To join two groups, point one leader at the other. If two items already have the same leader, a new link between them closes a loop.
+
+**Use it when** links arrive one at a time and you're asked whether things are connected, how many groups there are, or which link made a loop.
+
+LeetCode 684, Redundant Connection, asks for the link that closes the loop:
+
+<CodeTabs name="union-find">
+
+```python
+class Solution:
+    def findRedundantConnection(self, edges: List[List[int]]) -> List[int]:
+        parent = list(range(len(edges) + 1))  # Everyone starts as their own leader.
+
+        def find(item):
+            while parent[item] != item:
+                parent[item] = parent[parent[item]]  # Shorten the path for next time.
+                item = parent[item]
+            return item
+
+        for a, b in edges:
+            root_a, root_b = find(a), find(b)
+            if root_a == root_b:
+                return [a, b]
+            parent[root_a] = root_b
+        return []
+```
+
+```java
+class Solution {
+    private int[] parent;
+
+    public int[] findRedundantConnection(int[][] edges) {
+        parent = new int[edges.length + 1];
+        for (int item = 0; item < parent.length; item++) {
+            parent[item] = item; // Everyone starts as their own leader.
+        }
+        for (int[] edge : edges) {
+            int a = find(edge[0]);
+            int b = find(edge[1]);
+            if (a == b) {
+                return edge;
+            }
+            parent[a] = b;
+        }
+        return new int[0];
+    }
+
+    private int find(int item) {
+        while (parent[item] != item) {
+            parent[item] = parent[parent[item]]; // Shorten the path for next time.
+            item = parent[item];
+        }
+        return item;
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    vector<int> findRedundantConnection(vector<vector<int>>& edges) {
+        parent.resize(edges.size() + 1);
+        iota(parent.begin(), parent.end(), 0); // Everyone starts as their own leader.
+        for (const vector<int>& edge : edges) {
+            int a = find(edge[0]);
+            int b = find(edge[1]);
+            if (a == b) {
+                return edge;
+            }
+            parent[a] = b;
+        }
+        return {};
+    }
+
+private:
+    vector<int> parent;
+
+    int find(int item) {
+        while (parent[item] != item) {
+            parent[item] = parent[parent[item]]; // Shorten the path for next time.
+            item = parent[item];
+        }
+        return item;
+    }
+};
+```
+
+```javascript
+function findRedundantConnection(edges) {
+  // Everyone starts as their own leader.
+  const parent = Array.from({ length: edges.length + 1 }, (_, item) => item);
+
+  function find(item) {
+    while (parent[item] !== item) {
+      parent[item] = parent[parent[item]]; // Shorten the path for next time.
+      item = parent[item];
+    }
+    return item;
+  }
+
+  for (const [a, b] of edges) {
+    const rootA = find(a);
+    const rootB = find(b);
+    if (rootA === rootB) return [a, b];
+    parent[rootA] = rootB;
+  }
+  return [];
+}
+```
+
+</CodeTabs>
+
+With path shortening alone, as here, each `find` takes O(log n) on average over many calls. If you also hang the smaller group under the larger one, it's close to constant. The space is O(n). When you have the whole graph from the start and only need to count groups once, depth-first search is simpler.
+
+**Practice:** 547. Number of Provinces (Medium), 1319. Number of Operations to Make Network Connected (Medium), 721. Accounts Merge (Medium), 1584. Min Cost to Connect All Points (Medium).
+
+**Read more:** [union-find with both speedups](/patterns/union-find).
+
+## 17. Trie
+
+A trie stores words one letter at a time, so words that start the same share a path. After you add "car", adding "cart" takes one new node. To check a prefix, follow its letters down from the top. If you run out of path, no word starts that way.
+
+**Use it when** you need every word with a given beginning, as in autocomplete, or when you're looking for many words at once.
+
+LeetCode 208, Implement Trie (Prefix Tree). Every node is itself a small trie:
+
+<CodeTabs name="trie">
+
+```python
+class Trie:
+    def __init__(self):
+        self.children = {}
+        self.is_word = False
+
+    def insert(self, word: str) -> None:
+        node = self
+        for letter in word:
+            if letter not in node.children:
+                node.children[letter] = Trie()
+            node = node.children[letter]
+        node.is_word = True
+
+    def search(self, word: str) -> bool:
+        node = self.walk(word)
+        return node is not None and node.is_word
+
+    def startsWith(self, prefix: str) -> bool:
+        return self.walk(prefix) is not None
+
+    def walk(self, text):
+        node = self
+        for letter in text:
+            node = node.children.get(letter)
+            if node is None:
+                return None
+        return node
+```
+
+```java
+class Trie {
+    private final Trie[] children = new Trie[26];
+    private boolean isWord;
+
+    public void insert(String word) {
+        Trie node = this;
+        for (char letter : word.toCharArray()) {
+            int i = letter - 'a';
+            if (node.children[i] == null) {
+                node.children[i] = new Trie();
+            }
+            node = node.children[i];
+        }
+        node.isWord = true;
+    }
+
+    public boolean search(String word) {
+        Trie node = walk(word);
+        return node != null && node.isWord;
+    }
+
+    public boolean startsWith(String prefix) {
+        return walk(prefix) != null;
+    }
+
+    private Trie walk(String text) {
+        Trie node = this;
+        for (char letter : text.toCharArray()) {
+            node = node.children[letter - 'a'];
+            if (node == null) {
+                return null;
+            }
+        }
+        return node;
+    }
+}
+```
+
+```cpp
+class Trie {
+public:
+    void insert(string word) {
+        Trie* node = this;
+        for (char letter : word) {
+            auto& child = node->children[letter - 'a'];
+            if (!child) {
+                child = make_unique<Trie>();
+            }
+            node = child.get();
+        }
+        node->isWord = true;
+    }
+
+    bool search(string word) {
+        Trie* node = walk(word);
+        return node && node->isWord;
+    }
+
+    bool startsWith(string prefix) {
+        return walk(prefix) != nullptr;
+    }
+
+private:
+    array<unique_ptr<Trie>, 26> children;
+    bool isWord = false;
+
+    Trie* walk(const string& text) {
+        Trie* node = this;
+        for (char letter : text) {
+            node = node->children[letter - 'a'].get();
+            if (!node) {
+                return nullptr;
+            }
+        }
+        return node;
+    }
+};
+```
+
+```javascript
+class Trie {
+  constructor() {
+    this.children = new Map();
+    this.isWord = false;
+  }
+
+  insert(word) {
+    let node = this;
+    for (const letter of word) {
+      if (!node.children.has(letter)) node.children.set(letter, new Trie());
+      node = node.children.get(letter);
+    }
+    node.isWord = true;
+  }
+
+  search(word) {
+    return this.walk(word)?.isWord ?? false;
+  }
+
+  startsWith(prefix) {
+    return this.walk(prefix) !== null;
+  }
+
+  walk(text) {
+    let node = this;
+    for (const letter of text) {
+      node = node.children.get(letter);
+      if (!node) return null;
+    }
+    return node;
+  }
+}
+```
+
+</CodeTabs>
+
+Each operation takes O(L) time for a word of L letters, however many words you've stored. If you only ever look up whole words, a hash set is simpler.
+
+**Practice:** 648. Replace Words (Medium), 211. Design Add and Search Words Data Structure (Medium), 1268. Search Suggestions System (Medium), 212. Word Search II (Hard).
+
+**Read more:** [tries](/patterns/tries), with autocomplete, wildcards and searching a grid for many words.
+
+## How to find the pattern when nothing matches
+
+Start from the slow solution. It's usually easy to see, and it shows you what needs fixing.
+
+1. **Solve a small example by hand.** Watch what you look at and what you remember.
+2. **Say the brute force solution and its cost.** You don't have to write it.
+3. **Ask what it does more than once.** That's the part a pattern replaces.
+4. **Look at the input size.** It tells you how fast the answer has to be.
+5. **Ask whether sorting would help.** If the original order doesn't matter, O(n log n) puts equal and nearby items next to each other. That often leads to two pointers, intervals, binary search or greedy.
+
+Try it on Best Time to Buy and Sell Stock, with prices `[7, 1, 5, 3, 6, 4]`. Brute force checks every pair of days, which is O(n²). What does it repeat? For each day you might sell, it searches all the earlier days for the lowest price. But you could carry that lowest price along with you. On the day the price is 6, the lowest so far is 1, so the profit is 5. Now it's one pass.
+
+This table is for step 3.
+
+<table>
+  <thead><tr><th>What the slow solution keeps doing</th><th>What to try</th></tr></thead>
+  <tbody>
+    <tr><td>Searching for a value it has already passed</td><td>[Hash map](#1-hash-map)</td></tr>
+    <tr><td>Adding up overlapping ranges</td><td>[Sliding window](#3-sliding-window) or [prefix sums](#4-prefix-sums)</td></tr>
+    <tr><td>Going through sorted items one at a time</td><td>[Binary search](#5-binary-search) or [two pointers](#2-two-pointers)</td></tr>
+    <tr><td>Scanning ahead for the next bigger item</td><td>[Monotonic stack](#8-monotonic-stack)</td></tr>
+    <tr><td>Looking for the smallest item in a group that keeps changing</td><td>[Heap](#15-heap-and-top-k)</td></tr>
+    <tr><td>Solving the same smaller problem again</td><td>[Dynamic programming](#13-dynamic-programming)</td></tr>
+    <tr><td>Working out who is connected after every new link</td><td>[Union-find](#16-union-find)</td></tr>
+    <tr><td>Comparing the same first letters of many words</td><td>[Trie](#17-trie)</td></tr>
+  </tbody>
+</table>
+
+You may need two patterns at once. Subarray Sum Equals K is prefix sums with a hash map. 3Sum is a sort and then two pointers. Capacity To Ship Packages Within D Days is a binary search with a greedy check inside it. Word Search II is backtracking with a trie.
+
+## What the input size tells you
+
+LeetCode lists the limits under each problem. A judge usually has time for something like 100 million simple steps, so the largest n rules out some patterns before you start.
+
+<table>
+  <thead><tr><th>Largest n</th><th>Slowest cost that should pass</th><th>Steps at that size</th><th>What usually fits</th></tr></thead>
+  <tbody>
+    <tr><td>About 10</td><td>O(n!)</td><td>3.6 million</td><td>Backtracking over every order</td></tr>
+    <tr><td>About 20</td><td>O(2ⁿ)</td><td>1 million</td><td>Backtracking over every subset</td></tr>
+    <tr><td>About 500</td><td>O(n³)</td><td>125 million</td><td>Dynamic programming over ranges</td></tr>
+    <tr><td>About 5,000</td><td>O(n²)</td><td>25 million</td><td>Two loops, or a table for dynamic programming</td></tr>
+    <tr><td>100,000 or more</td><td>O(n log n) or O(n)</td><td>1.7 million for n log n</td><td>Hash map, two pointers, window, prefix sums, stack, heap, sorting</td></tr>
+    <tr><td>1 billion or more</td><td>O(log n)</td><td>About 30</td><td>Binary search on the answer, or a formula</td></tr>
+  </tbody>
+</table>
+
+These are rough, and they suit a fast language such as C++ or Java. Python gets through fewer steps in the same time. Check what n counts, too. "Up to 1 billion" is often the size of a number in the input rather than the length of a list, and that's a hint to binary search over the numbers.
+
+## How to choose between similar patterns
+
+<table>
+  <thead><tr><th>Choosing between</th><th>Pick the first when</th><th>Pick the second when</th></tr></thead>
+  <tbody>
+    <tr><td>Sliding window or prefix sums</td><td>Growing the window can only push the sum or count one way</td><td>You need an exact sum and some numbers are negative</td></tr>
+    <tr><td>Hash map or two pointers</td><td>The input isn't sorted and you need the original positions</td><td>The input is sorted, or sorting it does no harm</td></tr>
+    <tr><td>BFS or DFS</td><td>You want the fewest steps</td><td>You want to visit everything, or combine answers from the children of a tree</td></tr>
+    <tr><td>DFS or union-find</td><td>You have the whole graph from the start</td><td>Links are added over time and you're asked about it as you go</td></tr>
+    <tr><td>Backtracking or dynamic programming</td><td>You have to list the answers themselves</td><td>You only need a count, a best value, or a yes or no</td></tr>
+    <tr><td>Dynamic programming or greedy</td><td>A small example breaks the obvious rule</td><td>You can explain why the obvious rule never costs you anything</td></tr>
+    <tr><td>Heap or sorting</td><td>Items keep arriving, or k is much smaller than n</td><td>You have everything already and need the order once</td></tr>
+  </tbody>
+</table>
+
+## Questions people ask
+
+### How many LeetCode patterns are there?
+
+There's no official list. Popular guides name anywhere from about 12 to more than 20, mostly because some of them split things more finely. One counts searching a grid as its own pattern, for example, and others treat it as depth-first search.
+
+The 17 here cover a lot. Take the Blind 75, a well-known list of 75 interview problems. By our count, 66 of them can be solved with a pattern on this page. The other nine are three bit tricks (Sum of Two Integers, Number of 1 Bits, Reverse Bits), three matrix problems (Set Matrix Zeroes, Spiral Matrix, Rotate Image), and [Valid Parentheses](/course/valid-brackets/walkthrough), [Reverse Linked List](/course/reverse-a-linked-list/walkthrough), and Encode and Decode Strings.
+
+### Is learning patterns enough to pass a coding interview?
+
+Not on its own. A pattern gives you a place to start. You still have to notice which one fits, change the template to suit the question, handle the edge cases, and [explain what you're doing](/guides/explain-your-interview-solution) while you do it. Harder problems often mix two patterns, and a few don't fit any. An interview can also cover system design and your past work, which you prepare for separately.
+
+### How many problems should I do for each pattern?
+
+Three to five is a good start. Do the first with the template open, to see how the parts fit. Do the next one from an empty editor. A few days later, do another without being told which pattern it needs, since the interview won't tell you either. Move on when you can write the template from memory and say in one sentence why the problem needs it. Dynamic programming usually takes more than five, because it's several patterns in one.
+
+### Should I memorize the templates?
+
+Learn what each line is for, and there's much less to memorize. If you remember that the left edge of a window moves while the rule is broken, you can write the rest of the loop. Memorizing alone lets you down when a detail changes, such as shortest instead of longest. It is worth practicing the breadth-first search loop and the `find` function until you can type them without thinking, because they hardly change from one problem to the next.
+
+### Is there a LeetCode patterns cheat sheet I can print?
+
+You can print this page from your browser. The [printable coding interview worksheet](/reference/coding-interview-cheat-sheet) is shorter and made for paper. It has the clues, the input sizes, what to say at each step, and a blank sheet to fill in.
+
+## What to practice next
+
+- [The pattern quiz](/tools/leetcode-patterns-quiz) describes a problem and asks which pattern fits. Naming the pattern is a skill of its own, and this practices only that.
+- [The 30-day plan](/study-plans/30-day-coding-interview-plan) gives you a problem for each day. If your interview is next week, use the [7-day plan](/study-plans/7-day-coding-interview-review).
+- [Interview questions by topic](/topics) has more problems for arrays, trees, graphs and the rest, with the technique for each.

@@ -1,44 +1,139 @@
-A Rust graph traversal can borrow labels from a stable adjacency map instead of cloning a String for every queue entry and parent link. The ownership choice belongs in the API: a returned route containing borrowed labels cannot outlive the data that supplies those labels.
-
-This guide implements a fewest-hop path in a directed, unweighted graph. The graph owns String keys and neighbor labels. The search borrows that graph and the start label, records discovery through a parent map, and returns an optional vector of borrowed string slices.
-
-## Define graph identity and missing vertices
-
-Vertex identity is string content. Two separately allocated Strings with the same text name one vertex, rather than two objects distinguished by allocation address. Neighbor-list order determines which route is returned when several shortest routes exist.
-
-A label missing from the adjacency map has no outgoing edges. It can still be reached as a neighbor, and a start label with no key is still a valid one-vertex starting point. If start equals target, return that one-label path even when the map is empty. An unreachable target produces None.
+To run BFS in Rust, give each node a number, store the graph as a `Vec<Vec<usize>>`, and use a `VecDeque` as the queue. DFS is the same loop with a `Vec` as the stack. The search only reads the graph, so it can take it by shared reference and keep its own `seen` list. That one choice avoids most fights with the borrow checker.
 
 ```rust
-use std::collections::{HashMap, VecDeque};
+use std::collections::VecDeque;
 
-fn shortest_path<'g>(
-    graph: &'g HashMap<String, Vec<String>>,
-    start: &'g str,
-    target: &str,
-) -> Option<Vec<&'g str>> {
-    let mut queue: VecDeque<&'g str> = VecDeque::new();
-    let mut parent: HashMap<&'g str, Option<&'g str>> = HashMap::new();
-    parent.insert(start, None);
-    queue.push_back(start);
+fn bfs(graph: &[Vec<usize>], start: usize) -> Vec<usize> {
+    let mut seen = vec![false; graph.len()];
+    let mut queue = VecDeque::from([start]);
+    let mut order = Vec::new();
+    seen[start] = true;
+    while let Some(node) = queue.pop_front() {
+        order.push(node);
+        for &next in &graph[node] {
+            if !seen[next] {
+                seen[next] = true;
+                queue.push_back(next);
+            }
+        }
+    }
+    order
+}
+```
 
+`graph[node]` is the list of neighbors of `node`. The `&` in `for &next in &graph[node]` appears twice for two reasons: the one on the right borrows the list instead of moving it, and the one on the left copies each number out of it.
+
+<Steps title="BFS from node 0" frames={[
+  { text: 'Mark 0 as seen and put it in the queue.', graph: { nodes: { 0: [6,28], 1: [48,8], 2: [48,48], 3: [90,8], 4: [90,32], 5: [90,56] }, edges: [['0','1'],['0','2'],['1','3'],['2','4'],['2','5'],['3','4']], on: ['0'] }, rows: [{ label: 'queue', cells: ['0'] }, { label: 'seen', cells: ['✓','','','','',''], indexes: true, done: [0] }] },
+  { text: 'Pop 0 from the front. Its neighbors 1 and 2 are new, so mark both and push them to the back.', graph: { nodes: { 0: [6,28], 1: [48,8], 2: [48,48], 3: [90,8], 4: [90,32], 5: [90,56] }, edges: [['0','1'],['0','2'],['1','3'],['2','4'],['2','5'],['3','4']], on: ['0'] }, rows: [{ label: 'queue', cells: ['1','2'] }, { label: 'seen', cells: ['✓','✓','✓','','',''], indexes: true, done: [0,1,2] }] },
+  { text: 'Pop 1. We have seen 0. Mark 3 and push it.', graph: { nodes: { 0: [6,28], 1: [48,8], 2: [48,48], 3: [90,8], 4: [90,32], 5: [90,56] }, edges: [['0','1'],['0','2'],['1','3'],['2','4'],['2','5'],['3','4']], done: ['0'], on: ['1'] }, rows: [{ label: 'queue', cells: ['2','3'] }, { label: 'seen', cells: ['✓','✓','✓','✓','',''], indexes: true, done: [0,1,2,3] }] },
+  { text: 'Pop 2. Mark 4 and 5 and push them. Everything one step from 0 is now done.', graph: { nodes: { 0: [6,28], 1: [48,8], 2: [48,48], 3: [90,8], 4: [90,32], 5: [90,56] }, edges: [['0','1'],['0','2'],['1','3'],['2','4'],['2','5'],['3','4']], done: ['0','1'], on: ['2'] }, rows: [{ label: 'queue', cells: ['3','4','5'] }, { label: 'seen', cells: ['✓','✓','✓','✓','✓','✓'], indexes: true, done: [0,1,2,3,4,5] }] },
+  { text: 'Pop 3, then 4, then 5. All of their neighbors have been seen, so nothing new goes in and pop_front returns None. The order is 0, 1, 2, 3, 4, 5.', graph: { nodes: { 0: [6,28], 1: [48,8], 2: [48,48], 3: [90,8], 4: [90,32], 5: [90,56] }, edges: [['0','1'],['0','2'],['1','3'],['2','4'],['2','5'],['3','4']], done: ['0','1','2','3','4','5'] }, rows: [{ label: 'queue', cells: [''] }, { label: 'seen', cells: ['✓','✓','✓','✓','✓','✓'], indexes: true, done: [0,1,2,3,4,5] }] }
+]} />
+
+## Build the graph
+
+Most problems give you a node count and a list of edges. For an undirected graph, add each edge in both directions. For a directed one, leave out the second `push`.
+
+```rust
+fn build_graph(node_count: usize, edges: &[(usize, usize)]) -> Vec<Vec<usize>> {
+    let mut graph = vec![Vec::new(); node_count];
+    for &(a, b) in edges {
+        graph[a].push(b);
+        graph[b].push(a);
+    }
+    graph
+}
+```
+
+This is the graph in the drawing:
+
+```rust
+let graph = build_graph(6, &[(0, 1), (0, 2), (1, 3), (2, 4), (2, 5), (3, 4)]);
+println!("{:?}", graph[2]);       // [0, 4, 5]
+println!("{:?}", bfs(&graph, 0)); // [0, 1, 2, 3, 4, 5]
+```
+
+## DFS in Rust
+
+Swap the queue for a stack. A `Vec` is already a stack: `push` adds to the end and `pop` takes from the end.
+
+```rust
+fn dfs(graph: &[Vec<usize>], start: usize) -> Vec<usize> {
+    let mut seen = vec![false; graph.len()];
+    let mut stack = vec![start];
+    let mut order = Vec::new();
+    while let Some(node) = stack.pop() {
+        if seen[node] {
+            continue;
+        }
+        seen[node] = true;
+        order.push(node);
+        for &next in graph[node].iter().rev() {
+            if !seen[next] {
+                stack.push(next);
+            }
+        }
+    }
+    order
+}
+```
+
+Two things changed besides the container. A node is marked when it comes off the stack, because it can be pushed more than once before its turn. And `rev()` pushes the neighbors backward so that the first one is on top.
+
+### Recursive DFS
+
+Pass the graph as `&` and the things you change as `&mut`:
+
+```rust
+fn dfs_recursive(graph: &[Vec<usize>], node: usize, seen: &mut [bool], order: &mut Vec<usize>) {
+    seen[node] = true;
+    order.push(node);
+    for &next in &graph[node] {
+        if !seen[next] {
+            dfs_recursive(graph, next, seen, order);
+        }
+    }
+}
+```
+
+```rust
+let graph = build_graph(6, &[(0, 1), (0, 2), (1, 3), (2, 4), (2, 5), (3, 4)]);
+let mut seen = vec![false; graph.len()];
+let mut order = Vec::new();
+dfs_recursive(&graph, 0, &mut seen, &mut order);
+println!("{:?}", order);          // [0, 1, 3, 4, 2, 5]
+println!("{:?}", dfs(&graph, 0)); // [0, 1, 3, 4, 2, 5]
+```
+
+Inside the function, `seen` is already a `&mut`, so you pass it on as `seen` and not `&mut seen`.
+
+A very deep graph can overflow the call stack, and Rust ends the whole program when that happens. You can't catch it. Threads that you spawn get 2 MiB of stack by default, and `cargo test` runs tests on such threads, so a deep recursion can work in `main` and crash in a test. Use the version with its own stack when a path could be tens of thousands of nodes long.
+
+## Shortest path
+
+BFS reaches every node in the fewest steps, as long as every edge costs the same. Remember which node you came from, then walk back from the target.
+
+```rust
+fn shortest_path(graph: &[Vec<usize>], start: usize, target: usize) -> Option<Vec<usize>> {
+    let mut came_from = vec![None; graph.len()];
+    let mut queue = VecDeque::from([start]);
+    came_from[start] = Some(start);
     while let Some(node) = queue.pop_front() {
         if node == target {
-            let mut route = Vec::new();
-            let mut cursor = Some(node);
-            while let Some(label) = cursor {
-                route.push(label);
-                cursor = parent[label];
+            let mut path = vec![target];
+            let mut step = target;
+            while step != start {
+                step = came_from[step]?;
+                path.push(step);
             }
-            route.reverse();
-            return Some(route);
+            path.reverse();
+            return Some(path);
         }
-        if let Some(neighbors) = graph.get(node) {
-            for neighbor in neighbors {
-                let label = neighbor.as_str();
-                if !parent.contains_key(label) {
-                    parent.insert(label, Some(node));
-                    queue.push_back(label);
-                }
+        for &next in &graph[node] {
+            if came_from[next].is_none() {
+                came_from[next] = Some(node);
+                queue.push_back(next);
             }
         }
     }
@@ -46,46 +141,169 @@ fn shortest_path<'g>(
 }
 ```
 
-The lifetime parameter ties the graph and start borrow to the returned slices. The target is only compared and is not stored in the route, so it does not need the same returned lifetime. The caller can supply a start slice from its own stable String while other route labels come from the graph's neighbor values.
+```rust
+let graph = build_graph(7, &[(0, 1), (0, 2), (1, 3), (2, 4), (2, 5), (3, 4)]);
+println!("{:?}", shortest_path(&graph, 0, 4)); // Some([0, 2, 4])
+println!("{:?}", shortest_path(&graph, 0, 6)); // None
+```
 
-The function owns the queue, parent mapping, and result vector. Those containers allocate their own storage, but their string-slice entries borrow existing text. Avoid calling the whole algorithm allocation-free merely because it does not clone labels.
+`came_from` also replaces the `seen` list. `None` means we haven't reached that node yet.
 
-## Let the parent map also record discovery
+## A graph with names instead of numbers
 
-A parent entry means a vertex has already been discovered. The start has an entry whose parent is None; this is a discovered root, not an absent vertex. A cycle leading back to start therefore cannot add it to the queue again.
+When nodes are strings, use a `HashMap`. Don't clone the names. The queue and the set can hold `&str` slices that point into the graph.
 
-Mark a neighbor by inserting its parent before enqueueing it. If another vertex later reaches the same label, the entry already exists and its original shortest-discovery parent remains unchanged. An extra visited set would duplicate this particular discovery information, though it can be useful in a traversal that stores no parents.
+```rust
+use std::collections::{HashMap, HashSet};
 
-The reconstruction indexes the parent map only for labels known to have entries. Every enqueued vertex was inserted first, and each saved parent was itself a discovered vertex. The chain ends at the start's explicit None. That invariant supports the indexing operation and prevents an unexplained unwrap from standing in for a correctness argument.
+fn bfs_names<'a>(graph: &'a HashMap<String, Vec<String>>, start: &'a str) -> Vec<&'a str> {
+    let mut seen = HashSet::from([start]);
+    let mut queue = VecDeque::from([start]);
+    let mut order = Vec::new();
+    while let Some(name) = queue.pop_front() {
+        order.push(name);
+        for next in graph.get(name).into_iter().flatten() {
+            if seen.insert(next.as_str()) {
+                queue.push_back(next);
+            }
+        }
+    }
+    order
+}
+```
 
-## Prove the hop count before returning a route
+The `'a` says that the names we return belong to the graph and to `start`, so both have to stay alive while you use the result. `graph.get(name).into_iter().flatten()` loops over the neighbors, and over nothing if the name isn't in the map.
 
-The FIFO frontier processes vertices in increasing number of edges from the start. When a vertex is first discovered from a processed parent, that parent's route plus one edge is a shortest-hop route to the vertex. Any shorter route would have reached it from an earlier layer.
+If you search the same graph many times, give each name a number once and go back to `Vec<Vec<usize>>`. Indexing a `Vec` is much cheaper than hashing a string.
 
-The function checks for the target when removing a vertex. Its discovery parent was already established, so reconstructing at that point preserves the shortest-hop guarantee. Stopping after an arbitrary DFS discovery would not provide the same guarantee.
+## BFS and DFS on a grid
 
-For a graph with A pointing to B and C, B pointing to D, and C pointing directly to target, BFS can return the shorter route through C even when B appears first in the neighbor list. The [graph visualizer](/tools/graph-traversal) lets you inspect this layer schedule separately from Rust's ownership details.
+In a grid problem, each cell is a node and its neighbors are the cells around it, so you don't build a graph at all. This is LeetCode 200, [Number of Islands](/course/count-islands/walkthrough):
 
-## Keep the borrowed data stable
+```rust
+fn num_islands(mut grid: Vec<Vec<char>>) -> i32 {
+    let mut islands = 0;
+    for row in 0..grid.len() {
+        for col in 0..grid[row].len() {
+            if grid[row][col] != '1' {
+                continue;
+            }
+            islands += 1;
+            grid[row][col] = '0';
+            let mut stack = vec![(row, col)];
+            while let Some((r, c)) = stack.pop() {
+                for (down, right) in [(-1, 0), (1, 0), (0, -1), (0, 1)] {
+                    let nr = r.wrapping_add_signed(down);
+                    let nc = c.wrapping_add_signed(right);
+                    if grid.get(nr).and_then(|line| line.get(nc)) == Some(&'1') {
+                        grid[nr][nc] = '0';
+                        stack.push((nr, nc));
+                    }
+                }
+            }
+        }
+    }
+    islands
+}
+```
 
-Holding the returned slices can keep the graph and start borrowed while those slices are still used. A caller cannot safely mutate or drop their owning storage in a way that invalidates an active returned reference. That restriction communicates a real relationship between the result and its source.
+The trap here is `row - 1` when `row` is 0. A `usize` can't be negative, so the program panics in a debug build. `wrapping_add_signed` goes round to a huge number instead, and `get` returns `None` for that, just as it does past the other edge.
 
-If the caller needs an independent route that survives graph replacement, convert the selected labels into owned Strings at the result boundary. That copies the route's text rather than cloning labels throughout the search. Include the total bytes copied in the output analysis.
+## Borrow checker errors, and how to fix them
 
-Using Rc, RefCell, or shared mutable node objects would describe a different graph representation. They are not required for this stable adjacency-map search. Start with the simplest ownership model that supports the input and output lifetimes the task actually needs.
+Rust lets many parts of your code read a value, or one part change it, but not both at once. Graph code runs into that rule often, because you want to read a list of neighbors and update something in the same loop.
 
-## Account for string work and the frontier
+### E0502: cannot borrow `*self` as mutable
 
-Under a bounded-label hash model, the search performs expected O(V + E) work over the reachable part examined before termination. The queue and parent map contain O(V) entries, and a returned route contains at most V labels.
+```text
+fn visit(&mut self, node: usize) {
+    self.seen[node] = true;
+    for &next in &self.adj[node] {
+        if !self.seen[next] {
+            self.visit(next);   // error[E0502]
+        }
+    }
+}
+```
 
-String hashing and equality can inspect label bytes, so arbitrary long names add work beyond treating every key comparison as a unit operation. Borrowing avoids copying those bytes into each state entry; it does not make hashing free. The [HashMap reference](https://doc.rust-lang.org/std/collections/struct.HashMap.html) describes borrowed-key lookup, and [VecDeque](https://doc.rust-lang.org/std/collections/struct.VecDeque.html) supplies the FIFO end operations used here.
+The loop is reading `self.adj`, and `self.visit` wants to change all of `self`. The compiler doesn't look inside `visit` to see that it leaves `adj` alone. Keep the search state out of the graph and pass the parts separately, as `dfs_recursive` does above. The same error appears if each node has its own `seen` field and you set it while looping over neighbors.
 
-The memory bound counts references and collection entries. The graph already owns its text and adjacency lists. If you instead build that graph inside the function, graph construction and its owned text storage also belong in the function's cost discussion.
+### E0507: cannot move out of index of `Vec<Vec<usize>>`
 
-## Separate route validity from one expected tie choice
+`let neighbors = graph[node];` tries to take the list out of the graph. Borrow it with `let neighbors = &graph[node];`. For a loop, write `for &next in &graph[node]`.
 
-A route must start at the requested start, end at target, and use a real directed edge at every step. It must also have the minimum hop count under this contract. If several shortest routes exist, a test should not reject a valid alternative unless neighbor-order tie behavior is itself specified.
+### E0382: use of moved value
 
-For small graphs, compute all-pairs hop distances independently and compare the returned route length with the distance. Also inspect every returned edge. This catches a reversed parent chain, a DFS path accidentally used as a shortest route, and discovery state that is overwritten after a later visit.
+`queue.push_back(name)` gives a `String` away, so a `seen.insert(name)` after it has nothing left to insert. Store `&str` in both, as `bfs_names` does. Numbers don't have this problem, because a `usize` is copied.
 
-Test cycles, self-loops, duplicate neighbor labels, disconnected components, a target-only vertex, and an empty graph with equal or different start and target. Verify the returned slices borrow the supplied labels rather than assuming borrowed text means the entire result has no storage cost. Then connect the traversal to [BFS versus DFS](/guides/bfs-vs-dfs), [Rust preparation](/interview-prep/rust), and the course's [BFS exercise](/course/breadth-first-search).
+### E0106: missing lifetime specifier
+
+This shows up when a function takes two references and returns one, such as `fn order(graph: &HashMap<String, Vec<String>>, start: &str) -> Vec<&str>`. Rust can't tell which input the result points into. Add a lifetime like the `'a` in `bfs_names`, or return `Vec<String>` and copy the names.
+
+### E0425: cannot find function `visit` in this scope
+
+A closure can't call itself by name in Rust. Use a nested `fn` and pass in what it needs, or switch to the loop with a stack.
+
+## Do you need Rc and RefCell?
+
+Usually not. `Rc<RefCell<Node>>` lets several nodes share ownership of the same neighbor and change it later. You need it when a problem hands you linked nodes, or when nodes come and go. For everything else, numbers in a `Vec` are shorter and faster.
+
+If you do use it, the traversal looks like this:
+
+```rust
+use std::cell::RefCell;
+use std::rc::Rc;
+
+struct Node {
+    id: usize,
+    neighbors: Vec<Rc<RefCell<Node>>>,
+}
+
+fn bfs_nodes(start: &Rc<RefCell<Node>>) -> Vec<usize> {
+    let mut seen = HashSet::from([start.borrow().id]);
+    let mut queue = VecDeque::from([Rc::clone(start)]);
+    let mut order = Vec::new();
+    while let Some(node) = queue.pop_front() {
+        let node = node.borrow();
+        order.push(node.id);
+        for next in &node.neighbors {
+            if seen.insert(next.borrow().id) {
+                queue.push_back(Rc::clone(next));
+            }
+        }
+    }
+    order
+}
+```
+
+`Rc::clone` copies the pointer, not the node. There are two things to look out for. Calling `borrow_mut()` on a node that is still borrowed compiles, then panics when it runs. And nodes that point at each other in a loop are never freed, because each keeps the other alive. The [breadth-first search lesson](/course/breadth-first-search) uses linked nodes like these.
+
+## Time and space complexity
+
+Both searches take O(V + E) time, where V is the number of nodes and E is the number of edges. Each node is handled once and each neighbor list is read once. The `seen` list takes O(V) space. The BFS queue never holds more than V nodes. The DFS stack above can hold a node more than once, so it can reach O(E).
+
+## Questions people ask
+
+### Should I use VecDeque or Vec for BFS?
+
+`VecDeque`. Taking the first item from a `Vec` with `remove(0)` moves every other item, which is O(n). `pop_front` on a `VecDeque` is O(1).
+
+### Is there a graph library for Rust?
+
+`petgraph` is the usual one, and it comes with `Bfs` and `Dfs` types. An interviewer will usually want to see you write the search yourself.
+
+### Should I pass `&Vec<Vec<usize>>` or `&[Vec<usize>]`?
+
+Both work. `&[Vec<usize>]` is more flexible, because it accepts a slice or an array as well, and you can still call it with `&graph`.
+
+### How do I visit a graph that is in several pieces?
+
+Loop over `0..graph.len()` and start a search from every node that isn't in `seen` yet. Share one `seen` list between all the searches. Count how many you started and you have the number of connected components.
+
+## What to practice next
+
+- [BFS vs. DFS](/guides/bfs-vs-dfs) explains when the choice between them changes your answer.
+- [Shortest path in an unweighted graph](/course/pilot-a-rocket/walkthrough) has a tested solution in Rust.
+- [Number of Islands](/course/count-islands/walkthrough) compares three ways to search a grid.
+- [The Rust interview guide](/interview-prep/rust) covers strings, iterators and heaps.
+- [The graph visualizer](/tools/graph-visualizer) steps through a graph you draw.

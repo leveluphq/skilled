@@ -1,92 +1,273 @@
-Java's PriorityQueue exposes the least element under its comparison rule. That makes it useful for repeatedly selecting a minimum, retaining a bounded set of strong candidates, or processing jobs by priority. It does not promise that iteration is sorted or that equal-priority elements preserve arrival order.
-
-Two worked examples below cover different output contracts. The first retains the K largest numeric arrivals and returns them without an ordering guarantee. The second processes jobs by ascending priority with a deliberate arrival-order tie break. Both use Java 17-compatible standard-library code.
-
-## Define which candidate belongs at the root
-
-To keep the K largest values, the useful root is the smallest among the retained candidates. It is the weakest current winner. Once the heap is full, a new value no larger than that root cannot improve the retained multiset. A larger value replaces the root.
-
-Using a maximum heap would expose the strongest retained value instead. Evicting that root would discard something the answer should keep. Describe the eviction rule before choosing heap orientation; the phrase “largest K” alone does not determine which root is useful.
+A Java `PriorityQueue` gives you the smallest item first. To change the order, pass a `Comparator` to the constructor. `Comparator.reverseOrder()` gives you the largest first (a max heap), and `Comparator.comparingInt(Task::priority)` orders your own objects by a field.
 
 ```java
-import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.List;
 import java.util.PriorityQueue;
 
-final class JavaPriorityQueues {
-    static int[] largestK(Iterable<Integer> values, int k) {
-        if (k < 0) throw new IllegalArgumentException("K must be nonnegative");
-        PriorityQueue<Integer> retained = new PriorityQueue<>();
-        for (int value : values) {
-            if (k == 0) continue;
-            if (retained.size() < k) retained.add(value);
-            else if (value > retained.peek()) {
-                retained.poll();
-                retained.add(value);
-            }
-        }
-        int[] result = new int[retained.size()];
-        int index = 0;
-        for (int value : retained) result[index++] = value;
-        return result;
-    }
+record Task(String name, int priority) {}
 
-    record Job(String label, int priority) {}
-    record Scheduled(Job job, long sequence) {}
+// Smallest number first. This is the default.
+PriorityQueue<Integer> minHeap = new PriorityQueue<>();
 
-    static List<Job> stablePriorityOrder(List<Job> jobs) {
-        Comparator<Scheduled> order = Comparator
-            .comparingInt((Scheduled item) -> item.job().priority())
-            .thenComparingLong(Scheduled::sequence);
-        PriorityQueue<Scheduled> queue = new PriorityQueue<>(order);
-        long sequence = 0;
-        for (Job job : jobs) queue.add(new Scheduled(job, sequence++));
-        List<Job> result = new ArrayList<>();
-        while (!queue.isEmpty()) result.add(queue.poll().job());
-        return result;
+// Largest number first.
+PriorityQueue<Integer> maxHeap = new PriorityQueue<>(Comparator.reverseOrder());
+
+// Your own objects, lowest priority number first.
+PriorityQueue<Task> tasks = new PriorityQueue<>(Comparator.comparingInt(Task::priority));
+
+// The same thing with a lambda.
+PriorityQueue<Task> sameTasks = new PriorityQueue<>((a, b) -> Integer.compare(a.priority(), b.priority()));
+
+tasks.add(new Task("write tests", 3));
+tasks.add(new Task("fix login", 1));
+System.out.println(tasks.peek().name()); // fix login
+```
+
+## Comparator cheat sheet
+
+<table>
+  <thead><tr><th>What should come out first</th><th>Comparator</th></tr></thead>
+  <tbody>
+    <tr><td>Smallest number, or A before Z</td><td>None needed</td></tr>
+    <tr><td>Largest number, or Z before A</td><td>`Comparator.reverseOrder()`</td></tr>
+    <tr><td>Lowest value of a field</td><td>`Comparator.comparingInt(Task::priority)`</td></tr>
+    <tr><td>Highest value of a field</td><td>`Comparator.comparingInt(Task::priority).reversed()`</td></tr>
+    <tr><td>Lowest field, then by name when tied</td><td>`Comparator.comparingInt(Task::priority).thenComparing(Task::name)`</td></tr>
+    <tr><td>Shortest string</td><td>`Comparator.comparingInt(String::length)`</td></tr>
+    <tr><td>Lowest `a[1]` in an `int[]`</td><td>`(a, b) -> Integer.compare(a[1], b[1])`</td></tr>
+    <tr><td>Highest `a[1]` in an `int[]`</td><td>`(a, b) -> Integer.compare(b[1], a[1])`</td></tr>
+    <tr><td>Map entry with the highest value</td><td>`Map.Entry.comparingByValue(Comparator.reverseOrder())`</td></tr>
+  </tbody>
+</table>
+
+Use `comparingLong` or `comparingDouble` when the field is a `long` or a `double`.
+
+## How the comparator decides the order
+
+`compare(a, b)` returns a number, and only its sign matters:
+
+- **Negative:** `a` comes out first.
+- **Positive:** `b` comes out first.
+- **Zero:** they are tied, and either one can come out first.
+
+So `(a, b) -> Integer.compare(a, b)` puts small numbers first. Swap the two arguments to `Integer.compare(b, a)` and the order is reversed.
+
+## Max heap in Java
+
+Java has no `MaxHeap` class. A `PriorityQueue` with the order reversed is a max heap.
+
+```java
+PriorityQueue<Integer> biggestFirst = new PriorityQueue<>(Comparator.reverseOrder());
+biggestFirst.add(5);
+biggestFirst.add(1);
+biggestFirst.add(8);
+System.out.println(biggestFirst.poll()); // 8
+System.out.println(biggestFirst.poll()); // 5
+System.out.println(biggestFirst.poll()); // 1
+```
+
+`Collections.reverseOrder()` and `(a, b) -> Integer.compare(b, a)` do the same thing.
+
+### Why not `b - a`?
+
+You will see `(a, b) -> b - a` in many solutions. It works for small numbers and breaks when the subtraction is too big for an `int`:
+
+```java
+PriorityQueue<Integer> broken = new PriorityQueue<>((a, b) -> b - a);
+broken.add(Integer.MIN_VALUE);
+broken.add(1);
+System.out.println(broken.peek()); // -2147483648
+```
+
+That is supposed to be a max heap, and it says the smallest possible `int` is bigger than 1. `Integer.compare` never overflows, and it's just as short.
+
+## Order custom objects
+
+You have two choices: pass a comparator, as above, or teach the class its own order.
+
+**Pass a comparator** when you might want different orders in different places. You can sort by more than one field:
+
+```java
+PriorityQueue<Task> queue = new PriorityQueue<>(
+    Comparator.comparingInt(Task::priority).reversed().thenComparing(Task::name));
+queue.add(new Task("deploy", 2));
+queue.add(new Task("answer email", 1));
+queue.add(new Task("call client", 2));
+System.out.println(queue.poll().name()); // call client
+System.out.println(queue.poll().name()); // deploy
+System.out.println(queue.poll().name()); // answer email
+```
+
+The place of `reversed()` matters, because it flips everything before it. Here only the priority is reversed, and names still go from A to Z. At the end of the chain it would flip the names too.
+
+**Implement `Comparable`** when the class has one obvious order. Then the queue needs no comparator.
+
+```java
+record Job(String name, int priority) implements Comparable<Job> {
+    @Override
+    public int compareTo(Job other) {
+        return Integer.compare(priority, other.priority);
     }
 }
 ```
 
-Inputs contain non-null values or jobs. Numeric duplicates represent separate arrivals. If K exceeds the arrival count, every value is returned; K zero produces an empty result. The method uses the default queue constructor, so an enormous K does not immediately request an enormous backing array.
+```java
+PriorityQueue<Job> jobs = new PriorityQueue<>();
+jobs.add(new Job("backup", 7));
+jobs.add(new Job("alert", 1));
+System.out.println(jobs.peek().name()); // alert
+```
 
-The job sequence counts arrivals and is unique for this finite in-memory input. The record stores an immutable numeric priority and sequence. Returned jobs are the original job objects, rather than newly constructed payload copies.
+If you do neither, the code compiles and then throws a `ClassCastException` when you add an object.
 
-## Trace replacement without sorting the stream
+## The K largest numbers
 
-For `[5, 1, 9, 3, 9]` and K = 3, the first three arrivals fill the heap. Its minimum is 1. Arrival 3 replaces 1, and the final 9 replaces 3. The retained multiset is 5, 9, 9, regardless of the order in which the backing heap happens to iterate.
+This is the classic interview use, and it surprises people: to keep the **largest** numbers, use a **min** heap. The heap holds the best k numbers so far, and its top is the weakest of them, which is the one to throw out when something better arrives.
 
-The invariant after every completed arrival is that the heap contains the largest min(K, arrivals-so-far) values, counting duplicates. Filling preserves all candidates until capacity is reached. Afterward, discarding a value at or below the weakest retained candidate cannot remove a needed larger value. Replacing that weakest candidate with a larger arrival preserves the invariant.
+```java
+static int findKthLargest(int[] nums, int k) {
+    PriorityQueue<Integer> heap = new PriorityQueue<>();
+    for (int num : nums) {
+        heap.add(num);
+        if (heap.size() > k) {
+            heap.poll();
+        }
+    }
+    return heap.peek();
+}
+```
 
-If the required answer is sorted, sort the result explicitly with the required direction or remove heap heads repeatedly into a new result. These are additional output operations. A test that expects the heap iterator itself to return ascending order is asserting a guarantee the collection does not provide.
+<Steps title="The 3 largest of 5, 1, 9, 3, 7" frames={[
+  { text: 'Add 5, 1 and 9. The heap has 3 numbers, which is all we want to keep. The smallest, 1, is on top.', rows: [{ label: 'nums', cells: [5,1,9,3,7], done: [0,1,2] }], tree: { nodes: [1,5,9], done: [0,1,2] } },
+  { text: 'Add 3. Now there are 4 numbers, one too many.', rows: [{ label: 'nums', cells: [5,1,9,3,7], done: [0,1,2], on: [3] }], tree: { nodes: [1,3,9,5], on: [1], done: [0,2,3] } },
+  { text: 'Poll removes the top, which is 1. It can\'t be one of the 3 largest, because 3 other numbers beat it.', rows: [{ label: 'nums', cells: [5,1,9,3,7], done: [0,2,3], off: [1] }], tree: { nodes: [3,5,9], done: [0,1,2] } },
+  { text: 'Add 7. There are 4 numbers again, and 3 is on top.', rows: [{ label: 'nums', cells: [5,1,9,3,7], done: [0,2,3], off: [1], on: [4] }], tree: { nodes: [3,5,9,7], on: [3], done: [0,1,2] } },
+  { text: 'Poll removes 3. The heap holds 5, 7 and 9, and the top is the third largest number: 5.', rows: [{ label: 'nums', cells: [5,1,9,3,7], done: [0,2,4], off: [1,3] }], tree: { nodes: [5,7,9], on: [0], done: [1,2] } }
+]} />
 
-## Make equal-priority behavior part of the comparator
+To see what the queue does inside on each `offer` and `poll`, use the [heap visualizer](/tools/heap-visualizer).
 
-Suppose jobs A and B both have priority four, while C has priority one. The second function emits C, A, B. The priority comparison chooses C first; the sequence comparison chooses A before B.
+This solves LeetCode 215, Kth Largest Element in an Array. The heap never holds more than k + 1 numbers, so n numbers take O(n log k) time and O(k) space. Sorting everything takes O(n log n).
 
-A PriorityQueue without that sequence comparison can emit either equal-priority job first. A stable sort elsewhere does not make the heap stable, and comparable labels are not automatically an arrival-order rule. Include every ordering requirement in the comparator used by this queue.
+### The K closest points, with a custom comparator
 
-Use comparingInt, comparingLong, or the corresponding safe compare operations instead of subtracting priorities. A subtraction comparator can overflow for extreme values and reverse the ordering it is supposed to establish. Also keep comparison fields unchanged while elements are queued. Mutating a priority in place does not tell the heap to repair its position.
+LeetCode 973 is the same idea turned around. To keep the **closest** points, the heap needs the **farthest** one on top, so the comparator is reversed.
 
-## Distinguish heap operations from arbitrary search
+```java
+static int[][] kClosest(int[][] points, int k) {
+    PriorityQueue<int[]> farthestFirst = new PriorityQueue<>(
+        (a, b) -> Integer.compare(squaredDistance(b), squaredDistance(a)));
+    for (int[] point : points) {
+        farthestFirst.add(point);
+        if (farthestFirst.size() > k) {
+            farthestFirst.poll();
+        }
+    }
+    return farthestFirst.toArray(new int[0][]);
+}
 
-Peek inspects the current head without removing it. Poll removes that head and returns null when empty. The examples check emptiness or maintain positive capacity before reading those results, and PriorityQueue itself disallows null elements.
+static int squaredDistance(int[] point) {
+    return point[0] * point[0] + point[1] * point[1];
+}
+```
 
-Heap insertion and head removal have logarithmic repair work, while head inspection is constant-time. Finding an arbitrary element with contains or removing a particular object can require linear search. A heap is not an indexed dictionary simply because it also stores objects. The [PriorityQueue API](https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/util/PriorityQueue.html) documents these operations and its iteration and tie behavior.
+You can skip the square root. If one distance is larger than another, its square is larger too.
 
-If priorities must change frequently by job ID, discuss an indexed heap, a separate lookup structure, or versioned entries with stale-entry checks. Removing a matching object then reinserting it may be adequate for small inputs, but the removal cost belongs in the analysis.
+## Methods and time complexity
 
-## Count retained values, output, and allocation
+<table>
+  <thead><tr><th>Method</th><th>What it does</th><th>If the queue is empty</th><th>Time</th></tr></thead>
+  <tbody>
+    <tr><td>`add(x)`, `offer(x)`</td><td>Adds an item</td><td>Works</td><td>O(log n)</td></tr>
+    <tr><td>`peek()`</td><td>Reads the first item</td><td>Returns `null`</td><td>O(1)</td></tr>
+    <tr><td>`poll()`</td><td>Removes and returns the first item</td><td>Returns `null`</td><td>O(log n)</td></tr>
+    <tr><td>`remove()`</td><td>Same as `poll()`</td><td>Throws `NoSuchElementException`</td><td>O(log n)</td></tr>
+    <tr><td>`remove(x)`</td><td>Removes one item equal to `x`</td><td>Returns `false`</td><td>O(n)</td></tr>
+    <tr><td>`contains(x)`</td><td>Looks for `x`</td><td>Returns `false`</td><td>O(n)</td></tr>
+    <tr><td>`size()`, `isEmpty()`</td><td>Counts the items</td><td>Works</td><td>O(1)</td></tr>
+  </tbody>
+</table>
 
-For n arrivals and positive K, numeric selection uses O(n log(K + 1)) comparison work and at most min(n, K) retained values. The returned array adds output of the same bounded size. K zero still traverses the supplied iterable in this implementation, which is a deliberate behavior worth stating for a lazy or side-effecting source.
+## Common mistakes
 
-The job example retains all n scheduled records, performs repeated heap insertion and removal, and returns n references. Its comparison work is O(n log n), with O(n) auxiliary and output storage. If all jobs are known in advance and only sorted order is needed once, sorting a copied list may be simpler than introducing a priority queue.
+### Printing the queue and expecting sorted order
 
-Backing-array growth can occasionally copy storage. The collection bounds used here follow the usual amortized allocation model rather than promising identical latency for every insertion. For a static numeric array and K near n, compare the heap solution with sorting once before selecting a prefix.
+Only the first item is guaranteed. The rest sit in heap order, which you will also see if you loop over the queue or call `toString()`.
 
-## Test ranking separately from ordering
+```java
+PriorityQueue<Integer> numbers = new PriorityQueue<>();
+for (int number : new int[] {5, 1, 8, 3}) {
+    numbers.add(number);
+}
+System.out.println(numbers); // [1, 3, 8, 5]
 
-For largestK, sort a copy of the input descending and take its first K values as an independent reference. Compare multisets after sorting the result too. Include empty input, negative K, K zero, K one, K larger than n, repeated maxima, negative values, and extreme int values.
+StringBuilder sorted = new StringBuilder();
+while (!numbers.isEmpty()) {
+    sorted.append(numbers.poll()).append(' ');
+}
+System.out.println(sorted.toString().trim()); // 1 3 5 8
+```
 
-For job processing, include equal priorities, extreme priorities, and several jobs with identical labels. Verify priority order, arrival order within ties, and original object identity. Then use the [Java preparation guide](/interview-prep/java), the [heap pattern](/patterns/heaps-and-priority-queues), and the [pattern quiz](/tools/pattern-quiz) to connect the language API to the algorithm's retention invariant.
+To get the items in order, poll until the queue is empty.
+
+### Expecting ties to keep their order
+
+If two tasks have the same priority, Java can return either one first. Add four tied tasks named a, b, c, d and they may well come out as a, d, c, b. When first come, first served matters, number the items as they arrive and use the number to break ties.
+
+```java
+record Ticket(Task task, long number) {}
+
+PriorityQueue<Ticket> line = new PriorityQueue<>(
+    Comparator.comparingInt((Ticket ticket) -> ticket.task().priority())
+        .thenComparingLong(Ticket::number));
+long next = 0;
+for (String name : new String[] {"a", "b", "c", "d"}) {
+    line.add(new Ticket(new Task(name, 1), next++));
+}
+StringBuilder served = new StringBuilder();
+while (!line.isEmpty()) {
+    served.append(line.poll().task().name());
+}
+System.out.println(served); // abcd
+```
+
+### Changing an item that is already in the queue
+
+The queue doesn't notice. It only compares items when they go in or when it moves them, so the changed item stays in the wrong place. Remove it, change it, and add it again.
+
+### Losing the type before `reversed()`
+
+`Comparator.comparingInt(t -> t.priority()).reversed()` doesn't compile, because Java can't work out what `t` is once another call follows. Write `Task::priority` or `(Task t) -> t.priority()`.
+
+### Putting `poll()` straight into an `int`
+
+On an empty queue, `int x = queue.poll();` throws a `NullPointerException`, because `null` can't become an `int`. Check `isEmpty()` first.
+
+## Questions people ask
+
+### Is Java's PriorityQueue a min heap or a max heap?
+
+A min heap. The smallest item, by natural order or by your comparator, comes out first.
+
+### Can I change the comparator of an existing PriorityQueue?
+
+No, there is no setter. Make a new queue with the comparator you want and call `newQueue.addAll(oldQueue)`. There is also no constructor that takes both a collection and a comparator, so create the queue first and then use `addAll`.
+
+### How do I give it a size and a comparator?
+
+`new PriorityQueue<>(100, comparator)`. The number is only the starting capacity. The queue still grows past it, so it doesn't limit how many items you can add.
+
+### Does PriorityQueue allow duplicates and nulls?
+
+Duplicates, yes. Nulls, no: `add(null)` throws a `NullPointerException`. This is one difference from a `TreeSet`, which keeps only one of any two items that the comparator calls equal.
+
+### How do I update an item's priority?
+
+Either call `remove(x)` and add it back, which is O(n), or add a second copy with the new priority and ignore the old one when it comes out. Dijkstra's algorithm in Java usually does the second.
+
+## What to practice next
+
+- [Heaps and priority queues](/patterns/heaps-and-priority-queues) shows how a heap works inside and which problems need one.
+- [The Java interview guide](/interview-prep/java) covers the other collections you'll use.
+- [Merge Intervals](/course/interview-scheduler/walkthrough) is good practice for writing a comparator on pairs.
+- [The pattern quiz](/tools/leetcode-patterns-quiz) checks whether you can spot a heap problem from its description.

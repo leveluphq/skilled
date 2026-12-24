@@ -8,7 +8,7 @@ import ThrottleSolutionCommented from './code/ThrottleSolutionCommented';
 
 <SubsectionHeader>Throttling in the Context of Web Development</SubsectionHeader>
 
-Imagine you have a scroll event handler where you want to display new content to a user as they move down the page. If we executed the callback every time the user scrolls a single pixel, we would quickly get clogged with events if they rapidly scroll because it would send hundreds or thousands of events in quick succession. Instead, we throttle it so that we only check the distance scrolled every 100ms so that we're getting only 10 callbacks per second. The response will still feel instantaneous to the user but be much more efficient computationally.
+Imagine you have a scroll event handler where you want to display new content to a user as they move down the page. If we executed the callback for every scroll event, it would run about as often as the screen refreshes, which is 60 times a second or more. Instead, we throttle it so that we only check the distance scrolled every 100ms so that we're getting only 10 callbacks per second. The response will still feel instantaneous to the user but be much more efficient computationally.
 
 A throttle creates evenly-spaced function calls. Imagine if you were performing some heavy calculation or an API request in the event handler callback function. By throttling these callbacks, you prevent the app from freezing or unnecessarily hammering your server with requests.
 
