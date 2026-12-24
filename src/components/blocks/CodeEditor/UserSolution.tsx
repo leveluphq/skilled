@@ -67,6 +67,8 @@ interface Props {
   isFetchingUserLessonDetails: boolean;
   // The lesson has no code in the selected language yet
   unavailable?: boolean;
+  // Adds the language menu to the full-screen bar, for a page that has none of its own
+  showLanguageSelect?: boolean;
 }
 
 enum ExecutionStatus {
@@ -90,6 +92,7 @@ const UserSolution: React.FC<Props> = ({
   toggleIsOpen,
   isFetchingUserLessonDetails,
   unavailable,
+  showLanguageSelect,
 }) => {
   // NOTE: Setting this as the default value so it doesn't change from props on save
   const [code, setCode] = React.useState('');
@@ -292,6 +295,7 @@ const UserSolution: React.FC<Props> = ({
               {loading && <SavingText>{SAVING_TEXT}</SavingText>}
             </FlexItems>
             <FlexItems>
+              {showLanguageSelect && <LanguageSelect />}
               <SvgButton
                 aria-label="reset code"
                 onClick={() => {

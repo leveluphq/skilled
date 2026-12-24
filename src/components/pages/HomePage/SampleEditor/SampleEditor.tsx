@@ -41,6 +41,12 @@ const SampleEditor: React.FC<Props> = ({ userId }) => {
     setIsVisible(true);
   }, []);
 
+  // The code is read from the page, so read it again once a new language is on it
+  const setCodeRefresh = React.useState(language)[1];
+  React.useEffect(() => {
+    setCodeRefresh(language);
+  }, [language]);
+
   const [activeTab, setActiveTab] = React.useState(Tabs.Question);
   const toggleToResults = React.useCallback(() => {
     setActiveTab(Tabs.Results);
@@ -71,6 +77,7 @@ const SampleEditor: React.FC<Props> = ({ userId }) => {
           <Section>
             <UserSolution
               fullScreen
+              showLanguageSelect
               isFetchingUserLessonDetails={false}
               visible={visible}
               toggleIsOpen={() => {}}
