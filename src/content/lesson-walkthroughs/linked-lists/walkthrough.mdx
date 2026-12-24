@@ -1,0 +1,287 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+## Short answer
+
+A linked list is a chain of nodes where each node holds a value and a link to the next one. Adding or removing a node you already hold takes O(1) time, but reaching a position means walking there, which takes O(n). To find the middle in one pass, move one pointer by one node and another by two. When the fast one reaches the end, the slow one is in the middle.
+
+## Example code
+
+<LanguageTabs>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function middleValue(values) {
+    class ListNode {
+        value;
+        next;
+        constructor(value, next = null) {
+            this.value = value;
+            this.next = next;
+        }
+    }
+    let head = null;
+    for (let index = values.length - 1; index >= 0; index--)
+        head = new ListNode(values[index], head);
+    let slow = head;
+    let fast = head;
+    while (fast !== null && fast.next !== null) {
+        slow = slow.next;
+        fast = fast.next.next;
+    }
+    return slow === null ? null : slow.value;
+}
+```
+
+The local ListNode class stores ordinary object references. Construction works backward through the input so each new head preserves the original sequence. Both runners initially reference the same head without cloning nodes. The null guard protects fast.next.next, and returning a payload rather than a node avoids exposing the internally built list to callers after the function completes.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function middleValue(values: readonly number[]): number | null {
+  class ListNode {
+    constructor(public value: number, public next: ListNode | null = null) {}
+  }
+  let head: ListNode | null = null;
+  for (let index = values.length - 1; index >= 0; index--) head = new ListNode(values[index], head);
+  let slow = head;
+  let fast = head;
+  while (fast !== null && fast.next !== null) {
+    slow = slow!.next;
+    fast = fast.next.next;
+  }
+  return slow === null ? null : slow.value;
+}
+```
+
+ListNode | null makes the empty-link case explicit. The slow non-null assertion inside the loop relies on the invariant that slow cannot have reached the end while fast still has two positions available. It is not a runtime check. Returning number | null keeps an empty result distinguishable from a valid zero-valued middle node in the constructed list.
+
+</LanguagePanel>
+
+<LanguagePanel language="python">
+
+```python
+from typing import Optional
+
+def middle_value(values: list[int]) -> Optional[int]:
+    class ListNode:
+        def __init__(self, value, next_node=None):
+            self.value = value
+            self.next = next_node
+    head = None
+    for value in reversed(values):
+        head = ListNode(value, head)
+    slow = fast = head
+    while fast is not None and fast.next is not None:
+        slow = slow.next
+        fast = fast.next.next
+    return None if slow is None else slow.value
+```
+
+The local class and its next attribute form a singly linked chain. reversed(values) changes construction order without modifying the input list. The return annotation uses Optional[int], which also works on Python 3.9. Identity checks against None distinguish a missing node from any payload. Repeated integer values do not affect which physical links the two runners follow.
+
+</LanguagePanel>
+
+<LanguagePanel language="java">
+
+```java
+import java.util.*;
+
+class MiddleValueExample {
+static Integer middleValue(List<Integer> values) {
+    class ListNode {
+        int value;
+        ListNode next;
+        ListNode(int value, ListNode next) { this.value = value; this.next = next; }
+    }
+    ListNode head = null;
+    for (int index = values.size() - 1; index >= 0; index--) head = new ListNode(values.get(index), head);
+    ListNode slow = head, fast = head;
+    while (fast != null && fast.next != null) { slow = slow.next; fast = fast.next.next; }
+    return slow == null ? null : slow.value;
+}
+}
+```
+
+The local ListNode class uses ordinary Java references, and its payload is a primitive int. The method returns Integer so null can represent the empty result without reserving a numeric sentinel. Reverse indexed construction assumes a random-access input List for linear total work. Passing a LinkedList would make those repeated get calls more expensive even though the node traversal remains linear.
+
+</LanguagePanel>
+
+<LanguagePanel language="cpp">
+
+```cpp
+#include <vector>
+#include <optional>
+#include <memory>
+#include <utility>
+
+std::optional<int> middleValue(const std::vector<int>& values) {
+    struct ListNode {
+        int value;
+        std::unique_ptr<ListNode> next;
+        ListNode(int value, std::unique_ptr<ListNode> next)
+            : value(value), next(std::move(next)) {}
+    };
+    std::unique_ptr<ListNode> head;
+    for (auto it = values.rbegin(); it != values.rend(); ++it) {
+        head = std::make_unique<ListNode>(*it, std::move(head));
+    }
+    auto slow = head.get();
+    auto fast = head.get();
+    while (fast && fast->next) { slow = slow->next.get(); fast = fast->next->next.get(); }
+    return slow ? std::optional<int>(slow->value) : std::nullopt;
+}
+```
+
+unique_ptr owns each next node, while slow and fast are nonowning raw pointers used only during the function. Moving the prior head into a new node transfers ownership rather than copying the chain. std::`optional<int>` returns the payload safely before the owned nodes are destroyed. Very deep ownership chains can also have recursive destruction costs beyond this small worked example.
+
+</LanguagePanel>
+
+<LanguagePanel language="csharp">
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+public static class MiddleValueExample {
+private sealed class ListNode {
+    public int Value;
+    public ListNode Next;
+    public ListNode(int value, ListNode next) { Value = value; Next = next; }
+}
+public static int? MiddleValue(List<int> values) {
+    ListNode head = null;
+    for (int index = values.Count - 1; index >= 0; index--) head = new ListNode(values[index], head);
+    ListNode slow = head, fast = head;
+    while (fast != null && fast.Next != null) { slow = slow.Next; fast = fast.Next.Next; }
+    return slow == null ? null : slow.Value;
+}
+}
+```
+
+The private ListNode class creates a reference-linked chain, while int? distinguishes an absent result from a zero payload. The null guard runs before the two-step fast advance. Node construction allocates one object per input value, so the function's total storage is linear even though its traversal retains only two runner variables. No node escapes through the returned integer result.
+
+</LanguagePanel>
+
+<LanguagePanel language="go">
+
+```go
+func MiddleValue(values []int) *int {
+    type node struct { value int; next *node }
+    var head *node
+    for index := len(values)-1; index >= 0; index-- { head = &node{values[index], head} }
+    slow, fast := head, head
+    for fast != nil && fast.next != nil {
+        slow = slow.next
+        fast = fast.next.next
+    }
+    if slow == nil { return nil }
+    answer := slow.value
+    return &answer
+}
+```
+
+The local node type uses a *node link, and nil is the empty-list marker. Returning *int allows absence to be nil while preserving zero as a valid result. The function takes the address of a copied answer value; Go's lifetime management makes that returned pointer valid after the function returns. It does not expose a mutable pointer into the internal list node.
+
+</LanguagePanel>
+
+<LanguagePanel language="kotlin">
+
+```kotlin
+fun middleValue(values: List<Int>): Int? {
+    class ListNode(val value: Int, val next: ListNode?)
+    var head: ListNode? = null
+    for (index in values.indices.reversed()) head = ListNode(values[index], head)
+    var slow = head
+    var fast = head
+    while (fast != null && fast.next != null) {
+        slow = slow?.next
+        fast = fast.next.next
+    }
+    return slow?.value
+}
+```
+
+The nullable node type and safe calls express missing links explicitly. The loop checks fast and its next node before advancing two links; slow advances one. The return is Int?, preserving a distinct empty result. Building nodes from reversed indices leaves values unchanged. A List implementation with slow indexed access would add construction costs beyond those of an ArrayList input.
+
+</LanguagePanel>
+
+<LanguagePanel language="swift">
+
+```swift
+func middleValue(_ values: [Int]) -> Int? {
+    class ListNode {
+        let value: Int
+        let next: ListNode?
+        init(_ value: Int, _ next: ListNode?) { self.value = value; self.next = next }
+    }
+    var head: ListNode?
+    for value in values.reversed() { head = ListNode(value, head) }
+    var slow = head
+    var fast = head
+    while let node = fast, let next = node.next {
+        slow = slow?.next
+        fast = next.next
+    }
+    return slow?.value
+}
+```
+
+ListNode is a class so links and runner assignments share node identity. Its immutable next reference makes this constructed chain acyclic by design. Optional binding checks the two positions fast needs before advancing, and the returned Int? separates absence from zero. ARC manages the node lifetimes, but allocating the entire chain still contributes O(n) storage to the full function.
+
+</LanguagePanel>
+
+<LanguagePanel language="rust">
+
+```rust
+fn middle_value(values: &[i32]) -> Option<i32> {
+    struct ListNode { value: i32, next: Option<Box<ListNode>> }
+    let mut head = None;
+    for &value in values.iter().rev() { head = Some(Box::new(ListNode { value, next: head })); }
+    let (mut slow, mut fast) = (head.as_deref(), head.as_deref());
+    while let Some(node) = fast {
+        let Some(next) = node.next.as_deref() else { break; };
+        slow = slow.and_then(|node| node.next.as_deref());
+        fast = next.next.as_deref();
+    }
+    slow.map(|node| node.value)
+}
+```
+
+The chain owns each node through `Option<Box<ListNode>>`. as_deref creates borrowed traversal references without moving those boxes, allowing slow and fast to observe the same immutable chain. The result copies only the i32 payload into `Option<i32>`. Dropping a very long boxed chain can itself involve deep destruction, so this compact teaching representation should not be mistaken for an unbounded-input storage design.
+
+</LanguagePanel>
+
+</LanguageTabs>
+
+## Choose the second middle for an even-length list
+
+The example builds a singly linked list from the supplied values and advances two runners. Slow moves one link per iteration; fast moves two. With `[10, 20, 30, 40]`, the result is 30, the second of the two middle values. With three values it is the ordinary middle. An empty input returns an explicit absent result.
+
+The loop continues only while fast and its next link both exist. This guard makes the two-link step safe. Since the lists constructed here are acyclic, fast eventually reaches the end. Applying the same loop to a cyclic external list would need a different contract or cycle handling.
+
+## Separate construction from traversal
+
+Building n nodes takes O(n) time and storage. Traversing them to find the middle takes O(n) time and only a constant number of runner references. The entire function therefore allocates O(n); calling the whole example constant-space would omit its construction step.
+
+Check lengths zero through four before trying larger inputs. These small cases establish the selected middle convention and the empty-list behavior. Values can repeat, because the runners follow node identity and links rather than comparing payload values. Native ownership choices differ: some versions use garbage-collected references, while others use owning nodes and borrowed traversal references. Those choices must preserve the same traversal without introducing an ownership cycle. For deletion or reversal practice, keep track of the link you still need before replacing it.
+
+## Separate reaching a node from changing its links
+
+If you already have a predecessor, inserting after it needs a small number of reference changes. Finding the predecessor by position may require a linear walk from the head. Describing insertion as constant time without naming the available reference hides that search cost.
+
+Appending has the same distinction. A singly linked list with only its head must walk to the end. A wrapper that retains a tail can append directly, provided it also updates the empty-list case. Removing the tail from a singly linked list still needs its predecessor unless that reference is available separately.
+
+## Preserve the rest of the chain
+
+When changing a next reference, keep access to any nodes you still need. Reversal is a useful example: save the old successor before pointing the current node backward. Otherwise, the remaining chain may become unreachable from the function's local references.
+
+A function that prepends, removes the head, or reverses the list may return a different head. Callers must use that returned reference. Matching node values is also different from matching node identity; two nodes may contain equal data while occupying different positions in the chain.
+
+## Test structural boundaries
+
+Use an empty list, one node, and two nodes before testing a long example. Check that the last next reference is empty and that any wrapper's length agrees with a full traversal. For a doubly linked list, walking backward should recover the same nodes in reverse order. Accidental cycles can make a simple traversal run forever.
+
+A blockchain links each block back to the one before it, but that alone does not make it a doubly linked list. Continue with [Pointers](/course/pointers/walkthrough) for reference identity, [Implement a Linked List](/course/implement-a-linked-list/walkthrough) for mutations, and the [pointer visualizer](/tools/linked-list-pointers) for a step-by-step reversal trace.

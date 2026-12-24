@@ -19,9 +19,21 @@ CONTENT = ROOT / 'src/content/resources'
 MAX_BYTES = 4 * 1024 * 1024
 OVERVIEWS = json.loads((CONTENT / 'lesson-overviews.json').read_text())
 COURSE = json.loads((CONTENT / 'course.json').read_text())
+ANSWERS = json.loads((CONTENT.parent / 'lesson-walkthroughs/answers.json').read_text())
 LANGUAGE_POLICY = json.loads((CONTENT.parent / 'lesson-walkthroughs/coverage.json').read_text())
 LESSON_LANGUAGES = {entry['lesson']: entry['languages'] for entry in LANGUAGE_POLICY}
 READINGS = json.loads((CONTENT.parent / 'lesson-walkthroughs/catalog.json').read_text())
+
+
+def reading_path(reading, language=None):
+    """One page holds every language, except the lessons written separately for each one."""
+    if reading.get('language'):
+        return f"/course/{reading['lesson']}/{reading['language']}"
+    return f"/course/{reading['lesson']}/walkthrough" + (f'#{language}' if language else '')
+
+
+def reading_languages(reading):
+    return [reading['language']] if reading.get('language') else reading['languages']
 
 
 def normalize(text):
@@ -61,6 +73,7 @@ class Page(HTMLParser):
         self.title_text = []
         self.heading_text = []
         self.article_text = []
+        self.text = []
         self.canonicals = []
         self.descriptions = []
         self.robots = []
@@ -139,6 +152,7 @@ class Page(HTMLParser):
             self.json_script = False
 
     def handle_data(self, data):
+        self.text.append(data)
         if self.overview_depth:
             self.overview_text.append(data)
         if self.title:
@@ -253,12 +267,10 @@ def inspect_page(path, base, canonical, resource, timeout, expect_noindex):
             actual = {item.get('url') for item in subjects if isinstance(item, dict) and has_type(item, 'ComputerLanguage')}
             if actual != wanted or not own or (slug in OVERVIEWS and own[0].get('teaches') != OVERVIEWS[slug]['focus']):
                 result['issues'].append('Lesson subjects or teaches do not match public content')
-            if any('/interview-prep/' + language not in page.links for language in LESSON_LANGUAGES[slug]):
-                result['issues'].append('Missing lesson programming-language preparation links')
-            readings = {'/course/' + slug + '/' + language for language in LESSON_LANGUAGES[slug]}
+            readings = {reading_path(item) for item in READINGS if item['lesson'] == slug}
             declared = {item.get('url') for item in own[0].get('hasPart', [])} if own else set()
             if declared != {canonical + link for link in readings} or not readings.issubset(set(page.links)):
-                result['issues'].append('Missing lesson language reading links or membership metadata')
+                result['issues'].append('Missing lesson reading links or membership metadata')
             else:
                 result['lessonLanguageLinks'] = True
         if path == '/course':
@@ -275,14 +287,21 @@ def inspect_page(path, base, canonical, resource, timeout, expect_noindex):
         if resource:
             if normalize(''.join(page.heading_text)) != normalize(resource['title']):
                 result['issues'].append('Resource H1 does not match published title')
-            source = ((CONTENT.parent / 'videos' / (resource['slug'] + '.mdx')) if resource.get('videoId') else
-                      ((CONTENT.parent / 'lesson-walkthroughs' / resource['lesson'] / (resource['language'] + '.mdx'))
-                      if resource.get('lesson') else (CONTENT / resource['section'] / (resource['slug'] + '.mdx')))).read_text()
-            article = normalize(''.join(page.article_text))
-            if not prose_marker(source) or prose_marker(source) not in article or ending_prose_marker(source) not in article:
-                result['issues'].append('Published article opening or ending is absent from initial HTML')
+            if resource.get('videoId'):
+                if normalize(ANSWERS[resource['slug']]['answer']) not in normalize(''.join(page.text)):
+                    result['issues'].append('Short answer is absent from initial HTML')
+                else:
+                    result['resourceBody'] = True
             else:
-                result['resourceBody'] = True
+                source = ((CONTENT.parent / 'lesson-walkthroughs' / resource['lesson'] / ((resource.get('language') or 'walkthrough') + '.mdx'))
+                          if resource.get('lesson') else (CONTENT / resource['section'] / (resource['slug'] + '.mdx'))).read_text()
+                article = normalize(''.join(page.article_text))
+                if not prose_marker(source) or prose_marker(source) not in article or ending_prose_marker(source) not in article:
+                    result['issues'].append('Published article opening or ending is absent from initial HTML')
+                else:
+                    result['resourceBody'] = True
+            if resource.get('languages') and any(page.ids.count(language) != 1 for language in resource['languages']):
+                result['issues'].append('Walkthrough omits the code for a published language')
             own = [item for item in graph if item.get('url') == canonical + path]
             if not own or own[0].get('isAccessibleForFree') is not True:
                 result['issues'].append('Missing public resource entity/free-access metadata')
@@ -318,9 +337,12 @@ def inspect_page(path, base, canonical, resource, timeout, expect_noindex):
                 image_status, image_headers, _, _ = fetch(base + '/images/videos/' + resource['slug'] + '.jpg', timeout)
                 if image_status != 200 or not image_headers.get('Content-Type', '').startswith('image/'):
                     result['issues'].append('Video thumbnail is not publicly accessible')
-            if resource.get('language') and own:
-                subject = own[0].get('about', {})
-                if not has_type(subject, 'ComputerLanguage') or not subject.get('name') or subject.get('url') != canonical + '/interview-prep/' + resource['language']:
+            if own and (resource.get('language') or resource.get('languages')):
+                subjects = own[0].get('about', [])
+                subjects = subjects if isinstance(subjects, list) else [subjects]
+                wanted = [canonical + '/interview-prep/' + language for language in reading_languages(resource)]
+                if ([item.get('url') for item in subjects] != wanted or
+                    any(not has_type(item, 'ComputerLanguage') or not item.get('name') for item in subjects)):
                     result['issues'].append('Missing or incorrect programming-language subject')
                 if own[0].get('inLanguage') != 'en':
                     result['issues'].append('Programming language was confused with prose language')
@@ -344,30 +366,31 @@ def inspect_contextual_links(path, page, resource):
     def nav_links(label):
         return [link for nav in page.navigations if nav['label'] == label for link in nav['links']]
     if resource.get('videoId'):
-        expected = {'/course/' + resource['slug'] + '/' + item['language']
-                    for item in READINGS if item['lesson'] == resource['slug']}
-        actual = nav_links('Video lesson programming-language walkthroughs')
+        expected = {reading_path(item) for item in READINGS if item['lesson'] == resource['slug']}
+        actual = nav_links('Written walkthrough')
         if set(actual) != expected or len(actual) != len(expected):
-            result['issues'].append('Video reading links differ from published language companions')
+            result['issues'].append('Video reading links differ from published walkthroughs')
         else:
             result['watchReadingLinks'] = len(expected)
     elif resource.get('lesson'):
         lesson = next(item for item in COURSE['lessons'] if item['slug'] == resource['lesson'])
-        available = {item['lesson']: item for item in READINGS if item['language'] == resource['language']}
+        # The initial HTML shows the first language of a page that holds several.
+        language = reading_languages(resource)[0]
+        available = {item['lesson']: item for item in READINGS if language in reading_languages(item)}
         sequence = [item['slug'] for item in sorted(COURSE['lessons'], key=lambda item: item['position'])
                     if item['category'] == lesson['category'] and item['slug'] in available]
         index = sequence.index(lesson['slug'])
         neighbors = sequence[max(0, index - 1):index] + sequence[index + 1:index + 2]
-        expected = ['/course/' + slug + '/' + resource['language'] for slug in neighbors]
-        actual = [link for nav in page.navigations if nav['label'].endswith(' reading sequence') for link in nav['links']]
+        expected = [reading_path(available[slug], language) for slug in neighbors]
+        actual = nav_links('Reading sequence')
         if actual != expected:
             result['issues'].append('Reading sequence does not follow this language and topic in course order')
         else:
             result['readingSequencePage'] = True
             result['readingSequenceLinks'] = len(expected)
     elif resource.get('language'):
-        expected = {'/course/' + item['lesson'] + '/' + resource['language'] for item in READINGS
-                    if item['lesson'] in resource.get('lessons', []) and item['language'] == resource['language']}
+        expected = {reading_path(item, resource['language']) for item in READINGS
+                    if item['lesson'] in resource.get('lessons', []) and resource['language'] in reading_languages(item)}
         actual = set(nav_links('Course lessons and language walkthroughs'))
         if not expected.issubset(actual):
             result['issues'].append('Resource omits matching language reading links beside course lessons')
@@ -452,7 +475,7 @@ def audit(args):
     course = json.loads((CONTENT / 'course.json').read_text())
     resources = {f"/{item['section']}/{item['slug']}": item for item in catalog}
     walkthroughs = json.loads((CONTENT.parent / 'lesson-walkthroughs/catalog.json').read_text())
-    resources.update({f"/course/{item['lesson']}/{item['language']}": item for item in walkthroughs})
+    resources.update({reading_path(item): item for item in walkthroughs})
     videos = json.loads((CONTENT.parent / 'videos/catalog.json').read_text())
     resources.update({f"/watch/{item['slug']}": item for item in videos})
     sections = {'/' + item['section'] for item in catalog}

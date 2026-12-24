@@ -1,0 +1,340 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+Versions are numbered from 1 through n. A provided predicate reports whether a version is bad, and once a version is bad, every later version is bad too. At least one bad version exists. Return the smallest bad version using as few predicate calls as possible. For n = 8 with versions 5 through 8 bad, return 5.
+
+## Short answer
+
+Binary search for the point where versions turn bad. Check the middle version. If it is bad, the first bad version is there or earlier, so move the high end to the middle. If it is good, the answer comes later, so move the low end to one past the middle. When the two ends meet, that is the first bad version. It takes O(log n) calls and O(1) space.
+
+## Solution code
+
+<LanguageTabs>
+
+<LanguagePanel language="javascript">
+
+```javascript
+/**
+ * NOTE: function isBadVersion is defined in the test scope
+ * and will be called correctly when used in this solution function.
+ */
+
+const firstBadVersion = (totalVersions) => {
+  let lowerBound = 1; // Starts at v1
+  let upperBound = totalVersions;
+
+  while (lowerBound < upperBound) {
+    const midpoint = lowerBound + Math.floor((upperBound - lowerBound) / 2);
+
+    if (isBadVersion(midpoint)) {
+      upperBound = midpoint;
+    } else {
+      lowerBound = midpoint + 1;
+    }
+  }
+
+  return lowerBound;
+}
+```
+
+`Math.floor` turns the midpoint into an integer version. Call the supplied `isBadVersion`; its behavior depends on each test case.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+/**
+ * NOTE: function isBadVersion is defined in the test scope
+ * and will be called correctly when used in this solution function.
+ */
+
+const firstBadVersion = (totalVersions: number): number => {
+  let lowerBound = 1; // Starts at v1
+  let upperBound = totalVersions;
+
+  while (lowerBound < upperBound) {
+    const midpoint = lowerBound + Math.floor((upperBound - lowerBound) / 2);
+
+    if (isBadVersion(midpoint)) {
+      upperBound = midpoint;
+    } else {
+      lowerBound = midpoint + 1;
+    }
+  }
+
+  return lowerBound;
+}
+```
+
+A `number` annotation does not imply integer division. The explicit floor is required before calling the provided version predicate.
+
+</LanguagePanel>
+
+<LanguagePanel language="python">
+
+```python
+"""
+NOTE: function is_bad_version is defined in the test scope
+and will be called correctly when used in this solution function.
+"""
+
+def first_bad_version(total_versions):
+    lower_bound = 1 # Starts at v1
+    upper_bound = total_versions
+
+    while lower_bound < upper_bound:
+        midpoint = lower_bound + int((upper_bound - lower_bound) / 2)
+
+        if is_bad_version(midpoint):
+            upper_bound = midpoint
+        else:
+            lower_bound = midpoint + 1
+
+    return lower_bound
+```
+
+The predicate uses the snake_case name `is_bad_version`. Integer midpoint calculation keeps every call inside the remaining version interval.
+
+</LanguagePanel>
+
+<LanguagePanel language="java">
+
+```java
+// isBadVersion(version) is provided by VersionControl
+class Solution extends VersionControl {
+    public int firstBadVersion(int n) {
+        int lowerBound = 1; // Starts at v1
+        int upperBound = n;
+
+        while (lowerBound < upperBound) {
+            // (lowerBound + upperBound) / 2 could overflow an int, but this can't
+            int midpoint = lowerBound + (upperBound - lowerBound) / 2;
+
+            if (isBadVersion(midpoint)) {
+                upperBound = midpoint;
+            } else {
+                lowerBound = midpoint + 1;
+            }
+        }
+
+        return lowerBound;
+    }
+}
+```
+
+`Solution` inherits `VersionControl`, which supplies the predicate. Preserve that inheritance rather than implementing a test-specific replacement method.
+
+</LanguagePanel>
+
+<LanguagePanel language="cpp">
+
+```cpp
+// The test runner provides isBadVersion:
+// bool isBadVersion(int version);
+
+class Solution {
+public:
+    int firstBadVersion(int n) {
+        int lowerBound = 1; // Starts at v1
+        int upperBound = n;
+
+        while (lowerBound < upperBound) {
+            // Not (lowerBound + upperBound) / 2, which overflows an int with billions of versions
+            int midpoint = lowerBound + (upperBound - lowerBound) / 2;
+
+            if (isBadVersion(midpoint)) {
+                upperBound = midpoint;
+            } else {
+                lowerBound = midpoint + 1;
+            }
+        }
+
+        return lowerBound;
+    }
+};
+```
+
+The provided version predicate is callable from the solution. Integer division floors the nonnegative interval width, avoiding a floating midpoint.
+
+</LanguagePanel>
+
+<LanguagePanel language="csharp">
+
+```csharp
+// IsBadVersion(version) is provided by VersionControl
+public class Solution : VersionControl {
+    public int FirstBadVersion(int n) {
+        int lowerBound = 1; // Starts at v1
+        int upperBound = n;
+
+        while (lowerBound < upperBound) {
+            // Not (lowerBound + upperBound) / 2, which can overflow an int
+            int midpoint = lowerBound + (upperBound - lowerBound) / 2;
+
+            if (IsBadVersion(midpoint)) {
+                upperBound = midpoint;
+            } else {
+                lowerBound = midpoint + 1;
+            }
+        }
+
+        return lowerBound;
+    }
+}
+```
+
+`VersionControl` supplies `IsBadVersion` through inheritance. The midpoint uses the difference between bounds to avoid overflowing their sum.
+
+</LanguagePanel>
+
+<LanguagePanel language="go">
+
+```go
+// NOTE: the test runner provides func isBadVersion(version int) bool,
+// which this solution calls.
+
+func firstBadVersion(n int) int {
+	lowerBound := 1 // Starts at v1
+	upperBound := n
+
+	for lowerBound < upperBound {
+		midpoint := lowerBound + (upperBound-lowerBound)/2
+
+		if isBadVersion(midpoint) {
+			upperBound = midpoint
+		} else {
+			lowerBound = midpoint + 1
+		}
+	}
+
+	return lowerBound
+}
+```
+
+The provided `isBadVersion` function closes over the test boundary. The solution only supplies candidate version numbers and narrows its bounds.
+
+</LanguagePanel>
+
+<LanguagePanel language="kotlin">
+
+```kotlin
+// isBadVersion(version) is provided by VersionControl
+class Solution : VersionControl() {
+    fun firstBadVersion(n: Int): Int {
+        var lowerBound = 1 // Starts at v1
+        var upperBound = n
+
+        while (lowerBound < upperBound) {
+            // Half the distance from lowerBound, since (lowerBound + upperBound) / 2
+            // can overflow an Int
+            val midpoint = lowerBound + (upperBound - lowerBound) / 2
+
+            if (isBadVersion(midpoint)) {
+                upperBound = midpoint
+            } else {
+                lowerBound = midpoint + 1
+            }
+        }
+
+        return lowerBound
+    }
+}
+```
+
+`VersionControl()` constructs the base class that exposes the predicate. Keep the midpoint candidate when the predicate reports a bad version.
+
+</LanguagePanel>
+
+<LanguagePanel language="swift">
+
+```swift
+// isBadVersion(version) is provided by VersionControl
+class Solution: VersionControl {
+    func firstBadVersion(_ n: Int) -> Int {
+        var lowerBound = 1 // Starts at v1
+        var upperBound = n
+
+        while lowerBound < upperBound {
+            // (lowerBound + upperBound) / 2 can overflow a 32-bit int.
+            // Swift's Int is 64-bit, but this form is safe with any size.
+            let midpoint = lowerBound + (upperBound - lowerBound) / 2
+
+            if isBadVersion(midpoint) {
+                upperBound = midpoint
+            } else {
+                lowerBound = midpoint + 1
+            }
+        }
+
+        return lowerBound
+    }
+}
+```
+
+The inherited predicate belongs to `VersionControl`. Swift integer division already produces the required whole-number midpoint for positive bounds.
+
+</LanguagePanel>
+
+<LanguagePanel language="rust">
+
+```rust
+// NOTE: self.is_bad_version(version) is provided by the test runner
+// and will be called correctly when used in this solution.
+
+impl Solution {
+    pub fn first_bad_version(&self, total_versions: i32) -> i32 {
+        let mut lower_bound = 1; // Starts at v1
+        let mut upper_bound = total_versions;
+
+        while lower_bound < upper_bound {
+            // Not (lower_bound + upper_bound) / 2, which overflows an i32
+            // when there are billions of versions
+            let midpoint = lower_bound + (upper_bound - lower_bound) / 2;
+
+            if self.is_bad_version(midpoint) {
+                upper_bound = midpoint;
+            } else {
+                lower_bound = midpoint + 1;
+            }
+        }
+
+        lower_bound
+    }
+}
+```
+
+This entry takes `&self` because the predicate is a supplied method. Preserve that receiver when moving the code into the starter.
+
+</LanguagePanel>
+
+</LanguageTabs>
+
+## Search for a boundary
+
+A linear scan can stop at the first bad version, but may make n calls. Monotonicity lets a single call rule out a large interval. If version m is good, every version through m is good. If m is bad, the first bad version lies at m or earlier.
+
+Maintain inclusive bounds `low = 1` and `high = n`. The invariant is that the first bad version lies somewhere in that interval. While the bounds differ, evaluate the midpoint. A bad midpoint moves `high` to that midpoint. A good midpoint moves `low` to one past it. Keeping the bad midpoint is necessary because it may be the answer.
+
+## Trace a search that keeps its answer
+
+With n = 8 and first bad version 5, the interval begins at `[1, 8]`. Midpoint 4 is good, so the new interval is `[5, 8]`. Midpoint 6 is bad, leaving `[5, 6]`. Midpoint 5 is bad, leaving `[5, 5]`. The bounds meet at the answer.
+
+Setting `high = midpoint - 1` after a bad result would discard version 5 in that final step. That update belongs to some exact-value searches, but a boundary search must preserve the candidate that satisfied its predicate. Similarly, setting `low = midpoint` after a good result can repeat the same two-element interval forever.
+
+## Explain termination and correctness
+
+Each iteration preserves the answer interval and strictly shortens it. When the midpoint is good, the answer must be larger. When it is bad, the answer cannot be larger than it. The loop stops only when the interval contains one version. Because the invariant still holds, that version must be the first bad one.
+
+The first version may already be bad, and the last may be the only bad one. Both cases obey the same updates. No special case is needed for n = 1 under the promise that a bad version exists. If no bad version is possible, the contract needs a missing-answer result and the initialization or final validation must change.
+
+## Use the provided predicate correctly
+
+The lesson supplies `isBadVersion`, or the corresponding language-specific method. Its hidden test state determines the boundary. Do not define a replacement predicate inside the solution, hardcode the example boundary, or inspect hidden state. Some languages inherit the API from `VersionControl`; others receive a callable in the runner environment.
+
+Compute the midpoint as `low + (high - low) / 2` using integer division or an explicit floor. The common `(low + high) / 2` can overflow in a bounded integer type even when each endpoint is valid. A floating midpoint also produces an invalid version identifier unless it is rounded appropriately.
+
+## Costs and boundary tests
+
+The interval shrinks by roughly half each time, giving O(log n) predicate calls and O(1) auxiliary storage. If the predicate is a network or storage operation, that call count is often more useful than counting arithmetic statements. No array of all versions is necessary.
+
+Test n = 1, the first version bad, the last version bad, and boundaries immediately beside a midpoint. For generated tests, enumerate every possible first-bad position for many small n and compare with that chosen boundary. A follow-up can replace version status with a monotone capacity check, such as finding the smallest feasible batch size. The boundary invariant and candidate-preserving update remain the same.

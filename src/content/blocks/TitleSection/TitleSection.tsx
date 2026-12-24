@@ -5,10 +5,12 @@ import NavigateCourseButtons from 'components/blocks/NavigateCourseButtons';
 import SubmitFeedbackLink from 'components/blocks/Modal/FeedbackModal/SubmitFeedbackLink';
 import ContentModal from 'components/blocks/Modal/ContentModal';
 import { LessonType, lessonTypeNames } from 'utils/constants/lesson';
+import { knownAs } from 'utils/shared/lessonNames';
 
 import {
   PreTitle,
   Title,
+  KnownAs,
   TitleContent,
   TitleText,
   TitleButtonWrapper,
@@ -45,6 +47,7 @@ const TitleSection: React.FC<Props> = ({
 }) => {
   const [isCopied, setIsCopied] = React.useState(false);
   const [isOutcomesOpen, setIsOutcomesOpen] = React.useState(false);
+  const knownName = knownAs(slug, title);
   const lessonTypeName = lessonTypeNames[type as LessonType];
   const learningOutcomesContent = !!LearningOutcomes ? <LearningOutcomes /> : null;
   const openOutcomesModal = React.useCallback(() => {
@@ -82,6 +85,7 @@ const TitleSection: React.FC<Props> = ({
               </PreTitleContainer>
             )}
             <Title>{title}</Title>
+            {!!knownName && <KnownAs>{knownName}</KnownAs>}
           </TitleText>
           {!IS_SUMMARY_OFF && !!learningOutcomesContent && (
             <SummaryButton onClick={openOutcomesModal}>Lesson Summary</SummaryButton>

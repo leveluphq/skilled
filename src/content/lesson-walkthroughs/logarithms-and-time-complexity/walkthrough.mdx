@@ -1,0 +1,199 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+## Short answer
+
+A logarithm counts how many times you can divide a number before reaching 1. If each step cuts the remaining input in half, n items need about log₂ n steps. Halving 13 goes 13, 6, 3, 1: three steps. Doubling the input adds only one more step, which is why binary search stays fast on huge lists: a million items take about 20 steps.
+
+## Example code
+
+<LanguageTabs>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function halvingSteps(n) {
+    let steps = 0;
+    while (n > 1) {
+        n = Math.floor(n / 2);
+        steps++;
+    }
+    return steps;
+}
+```
+
+Math.floor(n / 2) performs the integer reduction explicitly. Replacing it with a bitwise shift would coerce Number values to a 32-bit integer representation and silently narrow the accepted range. The example instead assumes positive safe integers. Counting divisions in a loop also avoids using an imprecisely rounded floating-point logarithm as the source of an exact step count.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function halvingSteps(n: number): number {
+  let steps = 0;
+  while (n > 1) {
+    n = Math.floor(n / 2);
+    steps++;
+  }
+  return steps;
+}
+```
+
+The parameter remains a runtime JavaScript Number despite its TypeScript annotation. Math.floor ensures the intended halving rule for positive integer inputs. A number type alone also admits NaN, infinities, and fractions, so a public-input wrapper must narrow that domain. The returned count measures completed reductions and is zero when the initial value is already one.
+
+</LanguagePanel>
+
+<LanguagePanel language="python">
+
+```python
+def halving_steps(n: int) -> int:
+    steps = 0
+    while n > 1:
+        n //= 2
+        steps += 1
+    return steps
+```
+
+The //= operator performs floor division, which agrees with integer truncation for the positive inputs used here. Python integers can grow arbitrarily large, so for huge values even arithmetic and storage have bit-length costs beyond the fixed-width model. The loop still makes one reduction per binary digit above the leading digit. The example does not accept zero or negative inputs.
+
+</LanguagePanel>
+
+<LanguagePanel language="java">
+
+```java
+import java.util.*;
+
+class HalvingStepsExample {
+static int halvingSteps(int n) {
+    int steps = 0;
+    while (n > 1) { n /= 2; steps++; }
+    return steps;
+}
+}
+```
+
+Integer division by two truncates toward zero, which matches floor for positive int inputs. The loop changes a local copy of n and retains only a step counter. Both values have fixed-width storage. Testing a power of two and its immediate neighbors catches confusion between floor and ceiling counts more reliably than testing only convenient round decimal values.
+
+</LanguagePanel>
+
+<LanguagePanel language="cpp">
+
+```cpp
+int halvingSteps(int n) {
+    int steps = 0;
+    while (n > 1) { n /= 2; ++steps; }
+    return steps;
+}
+```
+
+Dividing a positive int by two discards the fractional part. The loop never relies on floating-point logarithms or signed right-shift rules. Its bounded integer representation keeps each reduction constant-time under the stated cost model. A caller must enforce a positive starting value if zero and negative inputs should be rejected, because the simple loop would otherwise return zero.
+
+</LanguagePanel>
+
+<LanguagePanel language="csharp">
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+public static class HalvingStepsExample {
+public static int HalvingSteps(int n) {
+    int steps = 0;
+    while (n > 1) { n /= 2; steps++; }
+    return steps;
+}
+}
+```
+
+Integer division gives the intended positive-input truncation, and the local n is replaced after each step. The method uses no collection or recursive frame chain. It therefore has constant additional storage in the fixed-width model. The exact answer is a count of reductions, so a starting value of one returns zero rather than counting the initial observation as a step.
+
+</LanguagePanel>
+
+<LanguagePanel language="go">
+
+```go
+func HalvingSteps(n int) int {
+    steps := 0
+    for n > 1 { n /= 2; steps++ }
+    return steps
+}
+```
+
+The int parameter is copied into the function and repeatedly divided by two. For positive values, Go's integer division matches the required floor reduction. Its architecture-dependent width sets the available input range but does not change the loop invariant. Check seven, eight, and nine to expose the point where another binary digit adds exactly one step.
+
+</LanguagePanel>
+
+<LanguagePanel language="kotlin">
+
+```kotlin
+fun halvingSteps(number: Int): Int {
+    var n = number
+    var steps = 0
+    while (n > 1) { n /= 2; steps++ }
+    return steps
+}
+```
+
+The implementation copies the input into a mutable local value and uses integer division. Kotlin/JVM Int has a fixed 32-bit range, so extremely large mathematical inputs would require a different representation. Within the positive domain, no rounding library is needed. The counter advances only when a division occurs, preserving the zero-step result for an initial value of one.
+
+</LanguagePanel>
+
+<LanguagePanel language="swift">
+
+```swift
+func halvingSteps(_ number: Int) -> Int {
+    var n = number
+    var steps = 0
+    while n > 1 { n /= 2; steps += 1 }
+    return steps
+}
+```
+
+The function keeps a mutable local integer because parameters are not reassigned directly. Positive Int division discards the remainder, implementing the specified sequence. The loop condition prevents unnecessary division of one. This source uses fixed-width arithmetic and constant retained state; changing the input type to an arbitrary-precision number would also change the cost model for each reduction.
+
+</LanguagePanel>
+
+<LanguagePanel language="rust">
+
+```rust
+fn halving_steps(mut n: i32) -> i32 {
+    let mut steps = 0;
+    while n > 1 { n /= 2; steps += 1; }
+    steps
+}
+```
+
+The mutable i32 local is repeatedly divided by two, with no allocation or borrowing involved. For the positive domain, Rust's truncation rule produces floor division. The function returns the number of transitions before reaching one. If an external caller supplies a signed value, validate positivity instead of treating the loop's incidental zero result on negative input as a meaningful logarithm.
+
+</LanguagePanel>
+
+</LanguageTabs>
+
+## Count integer halvings precisely
+
+The example repeatedly divides a positive integer by two, discarding the fractional part, until the value is at most one. For 13, the visited values are 13, 6, 3, and 1, so the answer is three steps. For one, the answer is zero. The exact count for a positive integer n is floor(log₂ n).
+
+This loop is O(log n) time and O(1) additional storage under fixed-width arithmetic. The loop count is not n/2: that expression describes only the size after one reduction. Successive reductions multiply their effects, which is why powers of two provide useful boundaries.
+
+## Keep the rounding rule tied to the algorithm
+
+Check 7, 8, and 9. Their counts are two, three, and three. A process that rounds each division upward has a different exact count, even though it also has logarithmic growth. Binary search likewise needs an interval definition before you can count its exact comparisons.
+
+The example accepts positive integers and does not compute a floating-point logarithm. That avoids rounding near powers of two and makes the progress condition visible. Zero and negative inputs belong outside this contract; a caller that accepts arbitrary data should validate them. When explaining O(log n), say what shrinks, by what factor, and when it stops. Naming the logarithm alone does not explain why the loop terminates.
+
+## Count the reductions on a small example
+
+Start with 32 candidates. Halving leaves 16, then 8, 4, 2, and 1. Five reductions are enough because 2 to the fifth power is 32. Starting with 64 candidates adds one reduction. Doubling the input therefore adds roughly one step rather than doubling the work.
+
+The logarithm's base reflects the reduction factor. Reducing by thirds gives a different exact count from reducing by halves, but those logarithms differ by a constant multiplier. Big O discards that constant, so both can be written O(log n) when the reduction factor stays fixed.
+
+## Include the work inside each reduction
+
+A binary search uses bounded work to examine a midpoint and select a remaining interval. If instead each level scans the entire remaining interval, the total cost needs an additional sum. Repeatedly halving the input does not by itself prove logarithmic time; it only bounds how many reduction levels occur.
+
+Storage also depends on implementation. An iterative search can track two boundaries and a midpoint with constant auxiliary space. A recursive version keeps an active call chain. Creating a fresh slice at every call introduces copying and allocation that an index-boundary version avoids.
+
+## Check whether the structure stays balanced
+
+A balanced binary search tree has logarithmic height. An ordinary unbalanced tree built from sorted inserts can become a chain and have linear height. The search rule alone does not guarantee a logarithmic path. State the balance assumption when comparing tree operations with binary search over a sorted array.
+
+Practice [Searching and Binary Search](/course/searching-and-binary-search/walkthrough) with a target below every value, above every value, and absent between two values. Write the candidate interval after each step and explain why the discarded portion cannot contain the target. The [Big O visualizer](/tools/big-o) lets you compare logarithmic growth with linear and quadratic models without treating those models as machine benchmarks.

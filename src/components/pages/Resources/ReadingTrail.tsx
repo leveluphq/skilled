@@ -5,28 +5,28 @@ import {
   getWalkthroughNeighbors,
   walkthroughPath,
 } from 'content/lesson-walkthroughs';
-import { programmingLanguageLabel } from 'utils/shared/programmingLanguages';
 import { Section, Grid, Card } from './styles';
 
-export default function ReadingTrail({ page }: { page: LessonWalkthrough }) {
-  const { previous, next } = getWalkthroughNeighbors(page);
+export default function ReadingTrail({
+  page,
+  language,
+}: {
+  page: LessonWalkthrough;
+  language: string;
+}) {
+  const { previous, next } = getWalkthroughNeighbors(page, language);
   if (!previous && !next) return null;
-  const label = programmingLanguageLabel(page.language);
   return (
     <Section className="screen-related">
-      <h2>Continue reading in {label}</h2>
-      <p>
-        Follow the lessons in this topic. Reading another walkthrough keeps your course progress and
-        saved editor language unchanged.
-      </p>
-      <nav aria-label={`${label} reading sequence`}>
+      <h2>Keep reading</h2>
+      <nav aria-label="Reading sequence">
         <Grid>
           {[
             { page: previous, direction: 'Previous' },
             { page: next, direction: 'Next' },
           ].map(({ page: neighbor, direction }) =>
             neighbor ? (
-              <Link href={walkthroughPath(neighbor)} passHref key={direction}>
+              <Link href={walkthroughPath(neighbor, language)} passHref key={direction}>
                 <Card rel={direction === 'Previous' ? 'prev' : 'next'}>
                   <small>{direction} in this topic</small>
                   <h3>{neighbor.title}</h3>

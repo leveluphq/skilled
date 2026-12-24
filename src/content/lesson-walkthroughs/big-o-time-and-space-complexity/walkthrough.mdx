@@ -1,0 +1,203 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+## Short answer
+
+Big O describes how the work or memory an algorithm needs grows as its input grows. Count the operations as a function of n, keep the fastest-growing term, and drop constants. Look inside each operation too: copying a slice takes time in proportion to its length. The example below copies every suffix of a list, which is n + (n - 1) + ... + 1 values, or O(n²) time and space, from a single loop.
+
+## Example code
+
+<LanguageTabs>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function suffixCopies(values) {
+    const suffixes = [];
+    for (let index = 0; index < values.length; index++) {
+        suffixes.push(values.slice(index));
+    }
+    return suffixes;
+}
+```
+
+slice(index) copies the remaining elements into a new array on every iteration. Those are shallow copies, but integers need no additional deep-copy policy. The outer suffix array also stores n array references. Using subarray on a typed array would instead create a view and change the allocation and mutation contract; it would not be the same example with a faster spelling.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function suffixCopies(values: readonly number[]): number[][] {
+  const suffixes: number[][] = [];
+  for (let index = 0; index < values.length; index++) {
+    suffixes.push(values.slice(index));
+  }
+  return suffixes;
+}
+```
+
+The return type number[][] describes independent mutable arrays of numeric results. The readonly parameter restricts this function's access to the original input, while slice constructs each output row. TypeScript does not encode the quadratic total length in that type. You still have to sum the suffix lengths to justify time and space, regardless of how short the loop looks.
+
+</LanguagePanel>
+
+<LanguagePanel language="python">
+
+```python
+def suffix_copies(values: list[int]) -> list[list[int]]:
+    suffixes = []
+    for index in range(len(values)):
+        suffixes.append(values[index:])
+    return suffixes
+```
+
+A list slice values[index:] allocates a new list. The nested result therefore owns separate outer list storage for every suffix. Its integer elements are referenced rather than recursively copied, which is sufficient for this immutable payload contract. Replacing slices with iterators would defer work and alter what callers receive, so that design needs a separate complexity and lifetime explanation.
+
+</LanguagePanel>
+
+<LanguagePanel language="java">
+
+```java
+import java.util.*;
+
+class SuffixCopiesExample {
+static List<List<Integer>> suffixCopies(List<Integer> values) {
+    List<List<Integer>> suffixes = new ArrayList<>();
+    for (int index = 0; index < values.size(); index++) {
+        suffixes.add(new ArrayList<>(values.subList(index, values.size())));
+    }
+    return suffixes;
+}
+}
+```
+
+The code constructs an ArrayList from each suffix view before retaining it. Keeping a subList view alone would share structural state with the original list and would not provide the same independent-copy contract. Integer objects can be shared safely for this example. Count the copied list slots across all suffixes even though the numeric payload objects are boxed references.
+
+</LanguagePanel>
+
+<LanguagePanel language="cpp">
+
+```cpp
+#include <vector>
+
+std::vector<std::vector<int>> suffixCopies(const std::vector<int>& values) {
+    std::vector<std::vector<int>> suffixes;
+    for (std::size_t index = 0; index < values.size(); ++index) {
+        suffixes.emplace_back(values.begin() + index, values.end());
+    }
+    return suffixes;
+}
+```
+
+Each suffix vector is constructed from an iterator range in the const input vector. The elements are copied into owned storage, so there are no borrowed iterator lifetimes in the returned result. The final vector of vectors owns all of those buffers. Moving temporary vectors into it can avoid extra buffer copies, but cannot remove the quadratic number of stored integers.
+
+</LanguagePanel>
+
+<LanguagePanel language="csharp">
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+public static class SuffixCopiesExample {
+public static List<List<int>> SuffixCopies(List<int> values) {
+    var suffixes = new List<List<int>>();
+    for (int index = 0; index < values.Count; index++) {
+        suffixes.Add(values.GetRange(index, values.Count - index));
+    }
+    return suffixes;
+}
+}
+```
+
+Each suffix is materialized as a new `List<int>`, so the result contains independently owned list containers. Integer values are copied directly. A lazy sequence of suffix enumerations would defer allocation and traversal, but it would expose different behavior when the input later changes. The shown eager result makes the output-space cost visible at the point the method returns.
+
+</LanguagePanel>
+
+<LanguagePanel language="go">
+
+```go
+func SuffixCopies(values []int) [][]int {
+    suffixes := make([][]int, 0, len(values))
+    for index := range values {
+        suffix := append([]int{}, values[index:]...)
+        suffixes = append(suffixes, suffix)
+    }
+    return suffixes
+}
+```
+
+Appending each suffix into a newly created slice prevents the result from aliasing the input backing array. Simply retaining values[index:] would create overlapping views instead. The result is a slice of slices, whose headers add linear overhead on top of the quadratic integer buffers. Check independence by mutating a returned suffix and observing that the input stays unchanged.
+
+</LanguagePanel>
+
+<LanguagePanel language="kotlin">
+
+```kotlin
+fun suffixCopies(values: List<Int>): List<List<Int>> {
+    val suffixes = mutableListOf<List<Int>>()
+    for (index in values.indices) suffixes.add(values.subList(index, values.size).toList())
+    return suffixes
+}
+```
+
+The example converts each subList range to a separate list before storing it. The intermediate range can be a view, but the retained result is a copy. This distinction affects both mutation behavior and the amount of allocated storage. `List<Int>` uses boxed integers on the JVM in this generic form; the asymptotic analysis counts copied collection positions.
+
+</LanguagePanel>
+
+<LanguagePanel language="swift">
+
+```swift
+func suffixCopies(_ values: [Int]) -> [[Int]] {
+    var suffixes: [[Int]] = []
+    for index in values.indices { suffixes.append(Array(values[index...])) }
+    return suffixes
+}
+```
+
+Array(values[index...]) materializes each suffix as an Array rather than retaining an ArraySlice. Swift value semantics protect independent mutation, while actual storage sharing is an implementation detail. ArraySlice would have different indexing and buffer-retention implications. The returned nested arrays contain a quadratic number of integer positions, so output storage remains part of the cost explanation.
+
+</LanguagePanel>
+
+<LanguagePanel language="rust">
+
+```rust
+fn suffix_copies(values: &[i32]) -> Vec<Vec<i32>> {
+    (0..values.len()).map(|index| values[index..].to_vec()).collect()
+}
+```
+
+to_vec clones each borrowed suffix into an owned `Vec<i32>`, and collect builds the outer vector. Because i32 is Copy, this is a direct element copy with no nested ownership to explain. Borrowing slices instead would require tying the result's lifetime to the input and would return a different type. The current owned result can outlive the original input vector.
+
+</LanguagePanel>
+
+</LanguageTabs>
+
+## Analyze a result that grows quadratically
+
+The example returns every nonempty suffix of its input. For `[2, 5, 9]`, the result is `[[2, 5, 9], [5, 9], [9]]`. The outer loop runs three times, but each iteration copies a different number of values. For n inputs, the number of copied values is n + (n − 1) + ... + 1, or n(n + 1)/2.
+
+That sum gives O(n²) time and O(n²) returned storage. Counting only the outer loop would miss the copy inside it. Calling the result “constant auxiliary memory” without discussing the returned arrays would also hide almost all the allocation. State explicitly whether your analysis includes output space.
+
+## Separate an abstract bound from a measurement
+
+The implementation creates independent suffix arrays, rather than views into one backing buffer. That choice makes later mutation of a result less surprising, but it is part of the cost. A view-based design would have a different ownership contract and could retain the original buffer.
+
+Try inputs of length zero, one, and four. At length four, ten elements appear across the returned suffixes. Doubling n approaches four times the number of copies as n grows. Actual elapsed time also includes allocation, compilation, and runtime effects, so a single stopwatch result cannot prove a complexity class. Use the operation count to justify the bound, then measure when choosing between implementations with the same growth rate.
+
+## Count operations under a stated model
+
+A loop over n values performs linear work when each iteration does bounded work. Two full nested loops over the same n values perform quadratic work. Two separate loops add to a linear total. Nesting alone is not enough to determine a bound: a pointer that only advances across the input can limit total inner-loop work even when the code contains multiple loops.
+
+Also inspect called operations. Taking a slice copies elements. Looking up a known array index and searching for a value are different costs. An operation that looks like one line can dominate the surrounding loop. Counting lines is not the same as counting work.
+
+## Name the case and the input dimensions
+
+Worst-case analysis asks for a bound over every permitted input of a given size. Average-case analysis needs assumptions about a distribution. Amortized analysis spreads occasional expensive operations over a sequence. These descriptions answer different questions, so say which one supports your estimate.
+
+If one loop scans a values and another scans b values, the bound is O(a + b). If each of the a values is compared with every b value, it becomes O(a × b). Replacing both dimensions with n can hide an assumption that the inputs grow together. State whether string comparisons, integer arithmetic, or map operations are being treated as bounded work.
+
+## Separate auxiliary space from the answer
+
+A result array of n values occupies linear space even when the algorithm needs only a few counters beyond it. Recursive calls also consume stack frames. Discuss peak live storage rather than adding every allocation ever made. Input mutation may save allocation while changing the API's behavior.
+
+Use the [complexity practice tool](/tools/complexity-practice) to explain a cost before checking the answer. The [Big O visualizer](/tools/big-o) compares modeled growth curves; its numbers describe the model, not elapsed-time benchmarks for your computer.

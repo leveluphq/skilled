@@ -3,6 +3,7 @@ import path from 'path';
 import os from 'os';
 import vm from 'vm';
 import ts from 'typescript';
+import { publishedPanel } from '../walkthroughs/panel';
 
 const root = path.join(process.cwd(), 'src/content/lesson-walkthroughs');
 const names: Record<string, string> = {
@@ -23,7 +24,7 @@ function code(lesson: string, language: string) {
   const match = source.match(/```\w+\n([\s\S]*?)```/)!;
   expect(match).toBeTruthy();
   if (process.env.FOUNDATION_SOURCE_ONLY !== '1')
-    expect(fs.readFileSync(path.join(root, lesson, `${language}.mdx`), 'utf8')).toContain(
+    expect(publishedPanel(lesson, language)).toContain(
       `\`\`\`${language}\n${match[1].trimEnd()}\n\`\`\``,
     );
   return match[1];

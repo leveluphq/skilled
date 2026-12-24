@@ -1,0 +1,822 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+Find a shortest route from the vertex named `base` to the vertex named `ship` in an unweighted adjacency map. Return the vertex names in route order, including both endpoints. If no route exists, return null rather than an empty route. Every referenced neighbor has an entry in the supplied graph, and the route follows the listed edge directions.
+
+## Short answer
+
+Run a breadth-first search from the start, and record which vertex you came from the first time you reach each one. BFS explores all routes with one edge, then two edges, and so on, so the first time it reaches the target it has used the fewest edges. Follow the recorded vertices back from the target and reverse them to get the path. If the target is never reached, there is no path. It takes O(V + E) time.
+
+## Solution code
+
+<LanguageTabs>
+
+<LanguagePanel language="javascript">
+
+```javascript
+const START_NODE = 'base';
+const END_NODE = 'ship';
+
+function pilotRocket(satellites) {
+  // Queue to handle BFS
+  const bfsNodeQueue = new Queue();
+  bfsNodeQueue.enqueue(START_NODE);
+
+  // Use a hash table to track the node that came
+  // prior to the current in our BFS to track the path
+  const previousNodeInPath = {};
+  previousNodeInPath[START_NODE] = null;
+
+  // Perform our BFS
+  while (bfsNodeQueue.size() > 0) {
+    const node = bfsNodeQueue.dequeue();
+
+    // We've successfully reached the end, and now we should build the path to get here
+    if (node === END_NODE) {
+      return getShortestPathToShip(previousNodeInPath);
+    }
+
+    for (let connectedNode of satellites[node]) {
+      // Check if we have visited this node yet
+      if (previousNodeInPath[connectedNode] === undefined) {
+
+        // Add the node to the queue for our BFS
+        bfsNodeQueue.enqueue(connectedNode);
+
+        // Set the current node as the one that came before each of its siblings
+        previousNodeInPath[connectedNode] = node;
+      }
+    }
+  }
+
+  // We iterated through all the nodes, and no paths lead to the ship
+  return null;
+}
+
+function getShortestPathToShip(previousNodeInPath) {
+  const pathToShip = [];
+
+  // We start at the final node and work our way backward to the start
+  let node = END_NODE;
+
+  while (node !== null) {
+    pathToShip.push(node);
+
+    // Doing a look up on the hash table for each node
+    // will yield the previous node in the path
+    node = previousNodeInPath[node];
+  }
+
+  // Since we worked our way backward,
+  // we must reverse the path to be in the correct order base -> ship
+  return pathToShip.reverse();
+}
+
+class Queue {
+  constructor() {
+    this.queue = [];
+    this.head = 0;
+  }
+  // Append at the back and advance a head index without shifting the array
+  enqueue(item) {
+    this.queue.push(item);
+  }
+  dequeue() {
+    return this.queue[this.head++];
+  }
+  size() {
+    return this.queue.length - this.head;
+  }
+}
+```
+
+The queue implementation is part of the time bound. A head index avoids repeated front insertion or removal as the BFS frontier grows.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+interface Satellites {
+  [key: string]: string[];
+}
+
+interface PreviousNodeMap {
+  [key: string]: string | null;
+}
+
+const START_NODE = 'base';
+const END_NODE = 'ship';
+
+function pilotRocket(satellites: Satellites): string[] | null {
+  // Queue to handle BFS
+  const bfsNodeQueue = new Queue();
+  bfsNodeQueue.enqueue(START_NODE);
+
+  // Use a hash table to track the node that came
+  // prior to the current in our BFS to track the path
+  const previousNodeInPath = {};
+  previousNodeInPath[START_NODE] = null;
+
+  // Perform our BFS
+  while (bfsNodeQueue.size() > 0) {
+    const node = bfsNodeQueue.dequeue();
+
+    // We've successfully reached the end, and now we should build the path to get here
+    if (node === END_NODE) {
+      return getShortestPathToShip(previousNodeInPath);
+    }
+
+    for (let connectedNode of satellites[node]) {
+      // Check if we have visited this node yet
+      if (previousNodeInPath[connectedNode] === undefined) {
+
+        // Add the node to the queue for our BFS
+        bfsNodeQueue.enqueue(connectedNode);
+
+        // Set the current node as the one that came before each of its siblings
+        previousNodeInPath[connectedNode] = node;
+      }
+    }
+  }
+
+  // We iterated through all the nodes, and no paths lead to the ship
+  return null;
+}
+
+function getShortestPathToShip(previousNodeInPath: PreviousNodeMap): string[] {
+  const pathToShip = [];
+
+  // We start at the final node and work our way backward to the start
+  let node = END_NODE;
+
+  while (node !== null) {
+    pathToShip.push(node);
+
+    // Doing a look up on the hash table for each node
+    // will yield the previous node in the path
+    node = previousNodeInPath[node];
+  }
+
+  // Since we worked our way backward,
+  // we must reverse the path to be in the correct order base -> ship
+  return pathToShip.reverse();
+}
+
+class Queue {
+  queue: string[];
+  head: number;
+
+  constructor() {
+    this.queue = [];
+    this.head = 0;
+  }
+  // Append at the back and advance a head index without shifting the array
+  enqueue(item: string) {
+    this.queue.push(item);
+  }
+  dequeue(): string {
+    return this.queue[this.head++];
+  }
+  size(): number {
+    return this.queue.length - this.head;
+  }
+}
+```
+
+The predecessor table distinguishes an undiscovered key from the start’s null predecessor. That distinction also prevents revisiting the start through a cycle.
+
+</LanguagePanel>
+
+<LanguagePanel language="python">
+
+```python
+from collections import deque
+
+START_NODE = 'base'
+END_NODE = 'ship'
+
+def pilot_rocket(satellites):
+    # Queue to handle BFS
+    bfs_node_queue = Queue()
+    bfs_node_queue.enqueue(START_NODE)
+
+    # Use a hash table to track the node that came
+    # prior to the current in our BFS to track the path
+    previous_node_in_path = {}
+    previous_node_in_path[START_NODE] = None
+
+    # Perform our BFS
+    while bfs_node_queue.size() > 0:
+        node = bfs_node_queue.dequeue()
+
+        # We've successfully reached the end, and now we should build the path to get here
+        if node == END_NODE:
+            return get_shortest_path_to_ship(previous_node_in_path)
+
+
+        for connected_node in satellites[node]:
+            # Check if we have visited this node yet
+            if connected_node not in previous_node_in_path:
+
+                # Add the node to the queue for our BFS
+                bfs_node_queue.enqueue(connected_node)
+
+                # Set the current node as the one that came before each of its siblings
+                previous_node_in_path[connected_node] = node
+
+
+    # We iterated through all the nodes, and no paths lead to the ship
+    return None
+
+
+def get_shortest_path_to_ship(previous_node_in_path):
+    path_to_ship = []
+
+    # We start at the final node and work our way backward to the start
+    node = END_NODE
+
+    while node != None:
+        path_to_ship.append(node)
+
+        # Doing a look up on the hash table for each node
+        # will yield the previous node in the path
+        node = previous_node_in_path[node]
+
+
+    # Since we worked our way backward,
+    # we must reverse the path to be in the correct order base -> ship
+    return path_to_ship[::-1]
+
+class Queue:
+    def __init__(self):
+        self.queue = deque()
+
+    # deque appends and removes at opposite ends without shifting elements
+    def enqueue(self, item):
+        self.queue.append(item)
+
+    def dequeue(self):
+        return self.queue.popleft()
+
+    def size(self):
+        return len(self.queue)
+```
+
+Check the queue’s operations when stating complexity. List front insertion or removal costs linear time; a deque preserves the graph algorithm’s linear bound.
+
+</LanguagePanel>
+
+<LanguagePanel language="java">
+
+```java
+class Solution {
+    private static final String START_NODE = "base";
+    private static final String END_NODE = "ship";
+
+    public String[] pilotRocket(Map<String, String[]> satellites) {
+        // Queue to handle BFS (ArrayDeque adds to the back and removes from the front in O(1) time)
+        Queue<String> bfsNodeQueue = new ArrayDeque<>();
+        bfsNodeQueue.offer(START_NODE);
+
+        // Use a hash table to track the node that came
+        // prior to the current in our BFS to track the path
+        Map<String, String> previousNodeInPath = new HashMap<>();
+        previousNodeInPath.put(START_NODE, null);
+
+        // Perform our BFS
+        while (!bfsNodeQueue.isEmpty()) {
+            String node = bfsNodeQueue.poll();
+
+            // We've successfully reached the end, and now we should build the path to get here
+            if (node.equals(END_NODE)) {
+                return getShortestPathToShip(previousNodeInPath);
+            }
+
+            for (String connectedNode : satellites.get(node)) {
+                // Check if we have visited this node yet
+                // (containsKey, since the start node is stored with a null previous node)
+                if (!previousNodeInPath.containsKey(connectedNode)) {
+
+                    // Add the node to the queue for our BFS
+                    bfsNodeQueue.offer(connectedNode);
+
+                    // Set the current node as the one that came before each of its siblings
+                    previousNodeInPath.put(connectedNode, node);
+                }
+            }
+        }
+
+        // We iterated through all the nodes, and no paths lead to the ship
+        return null;
+    }
+
+    private String[] getShortestPathToShip(Map<String, String> previousNodeInPath) {
+        List<String> pathToShip = new ArrayList<>();
+
+        // We start at the final node and work our way backward to the start
+        String node = END_NODE;
+
+        while (node != null) {
+            pathToShip.add(node);
+
+            // Doing a look up on the hash table for each node
+            // will yield the previous node in the path
+            node = previousNodeInPath.get(node);
+        }
+
+        // Since we worked our way backward,
+        // we must reverse the path to be in the correct order base -> ship
+        Collections.reverse(pathToShip);
+        return pathToShip.toArray(new String[0]);
+    }
+}
+```
+
+The FIFO queue and predecessor map separate discovery order from route reconstruction. Missing predecessor values terminate the reversed chain at the start.
+
+</LanguagePanel>
+
+<LanguagePanel language="cpp">
+
+```cpp
+const string START_NODE = "base";
+const string END_NODE = "ship";
+// Marks the start node, which has no node before it in the path
+const string NO_NODE = "";
+
+class Solution {
+public:
+    optional<vector<string>> pilotRocket(unordered_map<string, vector<string>>& satellites) {
+        // Queue to handle BFS
+        queue<string> bfsNodeQueue;
+        bfsNodeQueue.push(START_NODE);
+
+        // Use a hash table to track the node that came
+        // prior to the current in our BFS to track the path
+        unordered_map<string, string> previousNodeInPath;
+        previousNodeInPath[START_NODE] = NO_NODE;
+
+        // Perform our BFS
+        while (bfsNodeQueue.size() > 0) {
+            string node = bfsNodeQueue.front();
+            bfsNodeQueue.pop();
+
+            // We've successfully reached the end, and now we should build the path to get here
+            if (node == END_NODE) {
+                return getShortestPathToShip(previousNodeInPath);
+            }
+
+            for (const string& connectedNode : satellites[node]) {
+                // Check if we have visited this node yet
+                if (!previousNodeInPath.contains(connectedNode)) {
+                    // Add the node to the queue for our BFS
+                    bfsNodeQueue.push(connectedNode);
+
+                    // Set the current node as the one that came before each of its siblings
+                    previousNodeInPath[connectedNode] = node;
+                }
+            }
+        }
+
+        // We iterated through all the nodes, and no paths lead to the ship
+        return nullopt;
+    }
+
+private:
+    vector<string> getShortestPathToShip(unordered_map<string, string>& previousNodeInPath) {
+        vector<string> pathToShip;
+
+        // We start at the final node and work our way backward to the start
+        string node = END_NODE;
+
+        while (node != NO_NODE) {
+            pathToShip.push_back(node);
+
+            // Doing a look up on the hash table for each node
+            // will yield the previous node in the path
+            node = previousNodeInPath[node];
+        }
+
+        // Since we worked our way backward,
+        // we must reverse the path to be in the correct order base -> ship
+        reverse(pathToShip.begin(), pathToShip.end());
+        return pathToShip;
+    }
+};
+```
+
+The queue processes discovered vertices FIFO. The predecessor map records one incoming edge for each newly visited vertex.
+
+</LanguagePanel>
+
+<LanguagePanel language="csharp">
+
+```csharp
+public class Solution {
+    private const string StartNode = "base";
+    private const string EndNode = "ship";
+
+    public string[] PilotRocket(Dictionary<string, string[]> satellites) {
+        // Queue to handle BFS
+        var bfsNodeQueue = new Queue<string>();
+        bfsNodeQueue.Enqueue(StartNode);
+
+        // Use a hash table to track the node that came
+        // prior to the current in our BFS to track the path
+        var previousNodeInPath = new Dictionary<string, string>();
+        previousNodeInPath[StartNode] = null;
+
+        // Perform our BFS
+        while (bfsNodeQueue.Count > 0) {
+            string node = bfsNodeQueue.Dequeue();
+
+            // We've successfully reached the end, and now we should build the path to get here
+            if (node == EndNode) {
+                return GetShortestPathToShip(previousNodeInPath);
+            }
+
+            foreach (string connectedNode in satellites[node]) {
+                // Check if we have visited this node yet
+                if (!previousNodeInPath.ContainsKey(connectedNode)) {
+                    // Add the node to the queue for our BFS
+                    bfsNodeQueue.Enqueue(connectedNode);
+
+                    // Set the current node as the one that came before each of its siblings
+                    previousNodeInPath[connectedNode] = node;
+                }
+            }
+        }
+
+        // We iterated through all the nodes, and no paths lead to the ship
+        return null;
+    }
+
+    private string[] GetShortestPathToShip(Dictionary<string, string> previousNodeInPath) {
+        var pathToShip = new List<string>();
+
+        // We start at the final node and work our way backward to the start
+        string node = EndNode;
+
+        while (node != null) {
+            pathToShip.Add(node);
+
+            // Doing a look up on the hash table for each node
+            // will yield the previous node in the path
+            node = previousNodeInPath[node];
+        }
+
+        // Since we worked our way backward,
+        // we must reverse the path to be in the correct order base -> ship
+        pathToShip.Reverse();
+        return pathToShip.ToArray();
+    }
+}
+```
+
+The queue holds pending vertex names. The predecessor dictionary supports reconstructing one shortest route without storing a route per pending item.
+
+</LanguagePanel>
+
+<LanguagePanel language="go">
+
+```go
+import "slices"
+
+const (
+	startNode = "base"
+	endNode   = "ship"
+)
+
+func pilotRocket(satellites map[string][]string) []string {
+	// Queue to handle BFS
+	bfsNodeQueue := &Queue{}
+	bfsNodeQueue.Enqueue(startNode)
+
+	// Use a hash table to track the node that came
+	// prior to the current in our BFS to track the path.
+	// Nothing comes before the start, which we write as "".
+	previousNodeInPath := map[string]string{}
+	previousNodeInPath[startNode] = ""
+
+	// Perform our BFS
+	for bfsNodeQueue.Size() > 0 {
+		node := bfsNodeQueue.Dequeue()
+
+		// We've successfully reached the end, and now we should build the path to get here
+		if node == endNode {
+			return getShortestPathToShip(previousNodeInPath)
+		}
+
+		for _, connectedNode := range satellites[node] {
+			// Check if we have visited this node yet
+			if _, visited := previousNodeInPath[connectedNode]; !visited {
+				// Add the node to the queue for our BFS
+				bfsNodeQueue.Enqueue(connectedNode)
+
+				// Set the current node as the one that came before each of its siblings
+				previousNodeInPath[connectedNode] = node
+			}
+		}
+	}
+
+	// We iterated through all the nodes, and no paths lead to the ship
+	return nil
+}
+
+func getShortestPathToShip(previousNodeInPath map[string]string) []string {
+	pathToShip := []string{}
+
+	// We start at the final node and work our way backward to the start
+	node := endNode
+
+	for node != "" {
+		pathToShip = append(pathToShip, node)
+
+		// Doing a look up on the hash table for each node
+		// will yield the previous node in the path
+		node = previousNodeInPath[node]
+	}
+
+	// Since we worked our way backward,
+	// we must reverse the path to be in the correct order base -> ship
+	slices.Reverse(pathToShip)
+	return pathToShip
+}
+
+type Queue struct {
+	queue []string
+}
+
+// Adding to the back and taking from the front are both O(1)
+func (q *Queue) Enqueue(item string) {
+	q.queue = append(q.queue, item)
+}
+
+func (q *Queue) Dequeue() string {
+	item := q.queue[0]
+	q.queue = q.queue[1:]
+	return item
+}
+
+func (q *Queue) Size() int {
+	return len(q.queue)
+}
+```
+
+The queue advances by reslicing its front. The empty-string predecessor marks base, while map membership distinguishes undiscovered vertices.
+
+</LanguagePanel>
+
+<LanguagePanel language="kotlin">
+
+```kotlin
+const val START_NODE = "base"
+const val END_NODE = "ship"
+
+class Solution {
+    fun pilotRocket(satellites: Map<String, Array<String>>): List<String>? {
+        // Queue to handle BFS: addLast to enqueue and removeFirst to dequeue, both O(1)
+        val bfsNodeQueue = ArrayDeque<String>()
+        bfsNodeQueue.addLast(START_NODE)
+
+        // Use a hash table to track the node that came
+        // prior to the current in our BFS to track the path
+        val previousNodeInPath = mutableMapOf<String, String?>()
+        previousNodeInPath[START_NODE] = null
+
+        // Perform our BFS
+        while (bfsNodeQueue.isNotEmpty()) {
+            val node = bfsNodeQueue.removeFirst()
+
+            // We've successfully reached the end, and now we should build the path to get here
+            if (node == END_NODE) {
+                return getShortestPathToShip(previousNodeInPath)
+            }
+
+            for (connectedNode in satellites[node].orEmpty()) {
+                // Check if we have visited this node yet
+                if (connectedNode !in previousNodeInPath) {
+                    // Add the node to the queue for our BFS
+                    bfsNodeQueue.addLast(connectedNode)
+
+                    // Set the current node as the one that came before each of its siblings
+                    previousNodeInPath[connectedNode] = node
+                }
+            }
+        }
+
+        // We iterated through all the nodes, and no paths lead to the ship
+        return null
+    }
+
+    private fun getShortestPathToShip(previousNodeInPath: Map<String, String?>): List<String> {
+        val pathToShip = mutableListOf<String>()
+
+        // We start at the final node and work our way backward to the start
+        var node: String? = END_NODE
+
+        while (node != null) {
+            pathToShip.add(node)
+
+            // Doing a look up on the hash table for each node
+            // will yield the previous node in the path
+            node = previousNodeInPath[node]
+        }
+
+        // Since we worked our way backward,
+        // we must reverse the path to be in the correct order base -> ship
+        return pathToShip.reversed()
+    }
+}
+```
+
+The queue and mutable predecessor map preserve breadth-first discovery. A missing route remains a nullable result rather than an empty successful route.
+
+</LanguagePanel>
+
+<LanguagePanel language="swift">
+
+```swift
+class Solution {
+    private let startNode = "base"
+    private let endNode = "ship"
+
+    func pilotRocket(_ satellites: [String: [String]]) -> [String]? {
+        // Queue to handle BFS
+        var bfsNodeQueue = Queue<String>()
+        bfsNodeQueue.enqueue(startNode)
+
+        // Use a hash table to track the node that came
+        // prior to the current in our BFS to track the path.
+        // The start node has no previous node, so it's the one node never added.
+        var previousNodeInPath: [String: String] = [:]
+
+        // Perform our BFS
+        while let node = bfsNodeQueue.dequeue() {
+            // We've successfully reached the end, and now we should build the path to get here
+            if node == endNode {
+                return getShortestPathToShip(previousNodeInPath)
+            }
+
+            for connectedNode in satellites[node] ?? [] {
+                // Check if we have visited this node yet
+                if connectedNode != startNode && previousNodeInPath[connectedNode] == nil {
+
+                    // Add the node to the queue for our BFS
+                    bfsNodeQueue.enqueue(connectedNode)
+
+                    // Set the current node as the one that came before each of its siblings
+                    previousNodeInPath[connectedNode] = node
+                }
+            }
+        }
+
+        // We iterated through all the nodes, and no paths lead to the ship
+        return nil
+    }
+
+    private func getShortestPathToShip(_ previousNodeInPath: [String: String]) -> [String] {
+        var pathToShip: [String] = []
+
+        // We start at the final node and work our way backward to the start
+        var node: String? = endNode
+
+        while let currentNode = node {
+            pathToShip.append(currentNode)
+
+            // Doing a look up on the hash table for each node
+            // will yield the previous node in the path (nil for the start node)
+            node = previousNodeInPath[currentNode]
+        }
+
+        // Since we worked our way backward,
+        // we must reverse the path to be in the correct order base -> ship
+        return pathToShip.reversed()
+    }
+}
+
+// Swift's arrays remove from the front in O(n) time, so this queue keeps the
+// index of its front item instead, which makes enqueue and dequeue both O(1)
+struct Queue<Element> {
+    private var items: [Element] = []
+    private var front = 0
+
+    var count: Int { return items.count - front }
+
+    mutating func enqueue(_ item: Element) {
+        items.append(item)
+    }
+
+    mutating func dequeue() -> Element? {
+        guard front < items.count else { return nil }
+        front += 1
+        return items[front - 1]
+    }
+}
+```
+
+The queue keeps a front index instead of removing the array’s first element. The start is excluded explicitly when testing predecessor absence.
+
+</LanguagePanel>
+
+<LanguagePanel language="rust">
+
+```rust
+use std::collections::{HashMap, VecDeque};
+
+const START_NODE: &str = "base";
+const END_NODE: &str = "ship";
+
+impl Solution {
+    pub fn pilot_rocket(satellites: HashMap<String, Vec<String>>) -> Option<Vec<String>> {
+        // Queue to handle BFS
+        let mut bfs_node_queue = VecDeque::new();
+        bfs_node_queue.push_back(START_NODE);
+
+        // Use a hash table to track the node that came
+        // prior to the current in our BFS to track the path
+        let mut previous_node_in_path: HashMap<&str, Option<&str>> = HashMap::new();
+        previous_node_in_path.insert(START_NODE, None);
+
+        // Perform our BFS
+        while let Some(node) = bfs_node_queue.pop_front() {
+            // We've successfully reached the end, and now we should build the path to get here
+            if node == END_NODE {
+                return Some(get_shortest_path_to_ship(&previous_node_in_path));
+            }
+
+            let connected_nodes = satellites.get(node).map(Vec::as_slice).unwrap_or_default();
+
+            for connected_node in connected_nodes {
+                // Check if we have visited this node yet
+                if !previous_node_in_path.contains_key(connected_node.as_str()) {
+                    // Add the node to the queue for our BFS
+                    bfs_node_queue.push_back(connected_node);
+
+                    // Set the current node as the one that came before each of its siblings
+                    previous_node_in_path.insert(connected_node, Some(node));
+                }
+            }
+        }
+
+        // We iterated through all the nodes, and no paths lead to the ship
+        None
+    }
+}
+
+fn get_shortest_path_to_ship(previous_node_in_path: &HashMap<&str, Option<&str>>) -> Vec<String> {
+    let mut path_to_ship = Vec::new();
+
+    // We start at the final node and work our way backward to the start
+    let mut node = Some(END_NODE);
+
+    while let Some(current_node) = node {
+        path_to_ship.push(current_node.to_string());
+
+        // Doing a look up on the hash table for each node
+        // will yield the previous node in the path
+        node = previous_node_in_path[current_node];
+    }
+
+    // Since we worked our way backward,
+    // we must reverse the path to be in the correct order base -> ship
+    path_to_ship.reverse();
+    path_to_ship
+}
+```
+
+`VecDeque` provides FIFO operations. Borrowed string keys in the predecessor map refer to the owned graph, and the final route owns its strings.
+
+</LanguagePanel>
+
+</LanguageTabs>
+
+## Explore routes in increasing edge count
+
+Breadth-first search uses a first-in, first-out queue. Start by enqueuing `base`. When removing a vertex, enqueue each neighbor that has not already been discovered. All vertices one edge from the start are discovered before vertices two edges away, and so on. The first discovery of a vertex therefore uses a shortest route to it.
+
+Keep a predecessor map. Set the start's predecessor to an absence sentinel and record each newly discovered neighbor's predecessor as the current vertex. The map also serves as the discovered set. Record a neighbor before enqueueing it, so several incoming edges cannot add it to the queue repeatedly.
+
+## Reconstruct one route
+
+Suppose base connects to a and b, a connects to c, b connects to ship, and c also connects to ship. Breadth-first search discovers a and b at distance one. Processing b discovers ship at distance two, before the route through a and c can improve anything. Its predecessor chain is ship, b, base.
+
+Follow that chain backward from ship until the start sentinel, collect the names, then reverse the collection. The result is `[base, b, ship]`. Keeping only a visited set would establish reachability but would lose the information needed to return the route. Storing a full route in every queue item is possible, but copies many shared prefixes.
+
+## Preserve the shortest-route guarantee
+
+The queue processes vertices in nondecreasing distance from base. When a vertex is first discovered from a distance-d predecessor, it gets distance d + 1. Any shorter predecessor would already have been processed and discovered it earlier. The recorded predecessor thus belongs to a shortest route.
+
+Cycles do not break termination because each vertex is discovered once. A self-loop on base sees the existing start entry and adds nothing. If the queue empties without finding ship, every reachable vertex has been explored, proving that no route exists. Several equal-length routes may exist; adjacency order selects one unless the contract supplies a tie rule.
+
+## Inspect the queue implementation's cost
+
+The graph algorithm examines O(V + E) reachable vertices and edges when queue operations take amortized O(1) time. A queue implemented with front insertion or removal on an array can move all its elements on each operation, adding O(V²) work in a wide search. A head index, deque, or linked queue avoids that repeated shifting.
+
+The queue and predecessor map use O(V) storage. Reconstructing a route costs time and output space proportional to its length. String-key hashing also depends on identifier lengths. The unweighted assumption matters: breadth-first search minimizes edge count, not a sum of arbitrary fuel costs or travel durations.
+
+## Test reachability and route validity
+
+Test a direct base-to-ship edge, an unreachable ship, a cycle, a self-loop, and a tempting longer route listed before a shorter one. Include branching paths with a shared destination to check discovery-time deduplication. Verify that every adjacent pair in the returned route is an edge and that the endpoints are correct.
+
+For generated checks, compute shortest distances independently and require the returned route length to equal the minimum distance plus one. If exact output order is required, make the shortest route unique or specify the tie behavior. A weighted follow-up needs an algorithm such as Dijkstra's for nonnegative weights; changing the queue order alone without distance relaxation does not establish correctness.

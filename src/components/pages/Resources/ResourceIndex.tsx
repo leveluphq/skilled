@@ -25,9 +25,18 @@ const descriptions: Record<string, string> = {
     'Operation costs and implementation assumptions to use when comparing interview solutions. Keep the reference beside your practice exercises.',
 };
 
+const titles: Record<string, string> = {
+  guides: 'Coding interview guides with worked solutions',
+  topics: 'Data structures and algorithms by topic',
+  patterns: 'Coding interview patterns with examples',
+  tools: 'Free coding interview tools and visualizers',
+  'study-plans': 'Coding interview study plans',
+  reference: 'Coding interview cheat sheets and references',
+};
+
 const ResourceIndex: React.FC<{ section?: string }> = ({ section }) => {
   if (section === 'interview-prep') return <LanguageIndex />;
-  const title = section ? sectionNames[section] : 'Coding interview guides, practice, and tools';
+  const title = section ? titles[section] : 'Coding interview guides, practice, and tools';
   const description = section
     ? descriptions[section]
     : 'Study data structures, algorithms, and JavaScript with worked guides, interactive visualizers, language preparation, and curated study plans.';
@@ -57,7 +66,7 @@ const ResourceIndex: React.FC<{ section?: string }> = ({ section }) => {
               <a>Resources</a>
             </Link>
           </li>
-          {section && <li aria-current="page">{title}</li>}
+          {section && <li aria-current="page">{sectionNames[section]}</li>}
         </ol>
       </Breadcrumbs>
       <Hero>
@@ -76,7 +85,7 @@ const ResourceIndex: React.FC<{ section?: string }> = ({ section }) => {
           <Link href="/watch">
             <a style={{ textDecoration: 'underline' }}>video library</a>
           </Link>{' '}
-          has chapter links and written notes for every recorded course lesson.
+          has every recorded lesson, with chapters and a link to the written solution.
         </p>
       )}
       {sections.map((key) => (

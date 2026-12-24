@@ -1,6 +1,6 @@
 import { resources } from 'content/resources';
 import course from 'content/resources/course.json';
-import walkthroughs from 'content/lesson-walkthroughs/catalog.json';
+import { lessonWalkthroughs, walkthroughPath } from 'content/lesson-walkthroughs';
 
 type LearningEvent =
   | 'tool_interaction'
@@ -11,7 +11,7 @@ type LearningEvent =
 const allowedPaths = new Set([
   ...resources.map((item) => `/${item.section}/${item.slug}`),
   ...course.lessons.map((item) => `/course/${item.slug}`),
-  ...walkthroughs.map((item) => `/course/${item.lesson}/${item.language}`),
+  ...lessonWalkthroughs.map((page) => walkthroughPath(page)),
 ]);
 
 /** An optional data-layer event, never a network client. Deployments own tags and consent. */

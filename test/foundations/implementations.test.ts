@@ -7,6 +7,7 @@ import { CodingLanguage } from 'utils/constants/lesson';
 import { runtimeFor } from 'services/server/runner/runtimes';
 import { Program } from 'services/server/runner/program';
 import { runPublished } from '../walkthroughs/native';
+import { publishedPanel } from '../walkthroughs/panel';
 import { prepare } from './program';
 import { adapter } from './adapters';
 import { implementationCases, swiftUnicodeHashCases } from './implementationCases';
@@ -24,17 +25,14 @@ const kinds: Record<string, string> = {
 const content = path.join(process.cwd(), 'src/content');
 function example(entry: (typeof manifest)[number], language: string) {
   const text = fs.readFileSync(
-    path.join(content, entry.examples[0].source.replace('{language}', language)),
+    path.join(content, entry.source.replace('{language}', language)),
     'utf8',
   );
   const code = text.match(/```\w+\n([\s\S]*?)```/)![1].trim();
   if (process.env.FOUNDATION_SOURCE_ONLY !== '1')
-    expect(
-      fs.readFileSync(
-        path.join(content, 'lesson-walkthroughs', entry.lesson, language + '.mdx'),
-        'utf8',
-      ),
-    ).toContain('```' + language + '\n' + code + '\n```');
+    expect(publishedPanel(entry.lesson, language)).toContain(
+      '```' + language + '\n' + code + '\n```',
+    );
   return code;
 }
 for (const language of Object.values(CodingLanguage)) {

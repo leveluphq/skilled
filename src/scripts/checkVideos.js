@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const videos = require('../content/videos/catalog.json');
-const { contentInfo, resourceLinks } = require('./generateResources');
+const answers = require('../content/lesson-walkthroughs/answers.json');
 
 function validateVideoInventory(videos, course, seed) {
   const published = new Set(course.lessons.map((lesson) => lesson.slug));
@@ -26,8 +26,6 @@ function validateVideoInventory(videos, course, seed) {
 }
 
 function validateVideos() {
-  const { publicPaths } = require('../utils/server/discovery');
-  const routes = new Set(publicPaths().map((entry) => entry.path));
   const root = path.resolve(__dirname, '../..');
   const seedFile = path.join(root, 'hasura/seeds/course.json');
   const seed = fs.existsSync(seedFile) ? JSON.parse(fs.readFileSync(seedFile, 'utf8')) : null;
@@ -51,17 +49,7 @@ function validateVideos() {
       !/^\d{4}-\d{2}-\d{2}$/.test(video.verified)
     )
       throw new Error(`Incomplete verified video metadata: ${video.slug}`);
-    const source = fs.readFileSync(
-      path.join(root, 'src/content/videos', `${video.slug}.mdx`),
-      'utf8',
-    );
-    const info = contentInfo(source);
-    if (
-      info.words < 300 ||
-      info.headings.length < 3 ||
-      /^# /m.test(source.replace(/```[\s\S]*?```/g, ''))
-    )
-      throw new Error(`Review video lesson notes: ${video.slug}`);
+    if (!answers[video.slug]?.answer) throw new Error(`Write a short answer: ${video.slug}`);
     if (!fs.existsSync(path.join(root, 'public/images/videos', `${video.slug}.jpg`)))
       throw new Error(`Missing video thumbnail: ${video.slug}`);
     let previousEnd = 0;
@@ -79,12 +67,9 @@ function validateVideos() {
     }
     if (!video.chapters.length || video.chapters[0].start !== 0)
       throw new Error(`Missing opening chapter: ${video.slug}`);
-    for (const href of resourceLinks(source))
-      if (href.startsWith('/') && !routes.has(href.split(/[?#]/)[0]))
-        throw new Error(`Broken video reading link: ${href}`);
   }
   return videos;
 }
 module.exports = { validateVideos, validateVideoInventory };
 if (require.main === module)
-  console.log(`Checked ${validateVideos().length} public videos and reading companions.`);
+  console.log(`Checked ${validateVideos().length} public videos.`);

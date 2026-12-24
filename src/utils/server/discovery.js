@@ -1,4 +1,5 @@
 const { site, absoluteUrl } = require('../shared/site');
+const { walkthroughPath } = require('../shared/walkthroughPath');
 const catalog = require('../../content/resources/catalog.json');
 const course = require('../../content/resources/course.json');
 const walkthroughs = require('../../content/lesson-walkthroughs/catalog.json');
@@ -36,7 +37,7 @@ const publicPaths = () => [
     path: `/${resource.section}/${resource.slug}`,
     updated: resource.updated,
   })),
-  ...walkthroughs.map((page) => ({ path: `/course/${page.lesson}/${page.language}`, updated: '' })),
+  ...walkthroughs.map((page) => ({ path: walkthroughPath(page), updated: '' })),
   ...videos.map((video) => ({ path: `/watch/${video.slug}`, updated: '' })),
 ];
 

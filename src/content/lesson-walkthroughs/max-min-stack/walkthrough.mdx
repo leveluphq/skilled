@@ -1,0 +1,618 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+Build a stack with `push`, `pop`, `peek`, `getStackMax`, and `getStackMin`. Each operation should take constant time, apart from a dynamic array's occasional capacity growth. The course's push operation returns the value pushed. Tests never pop, peek, or request an extreme from an empty stack, so empty-operation behavior is outside the contract.
+
+## Short answer
+
+Keep two extra stacks beside the main one: one for minimums and one for maximums. When you push a value that is less than or equal to the current minimum, push it onto the minimum stack too, and do the same for maximums with greater than or equal. When you pop a value that matches the top of either extra stack, pop that stack as well. Every operation takes O(1) time, and the stack uses O(n) space.
+
+## Solution code
+
+<LanguageTabs>
+
+<LanguagePanel language="javascript">
+
+```javascript
+class MaxMinStack {
+  constructor() {
+    this.stack = [];
+
+    // Stacks for internal tracking of the max/min
+    this._maxValueStack = [];
+    this._minValueStack = [];
+  }
+  peek() {
+    return this.stack[this.stack.length - 1];
+  }
+  push(item) {
+    this.stack.push(item);
+
+    if (this._maxValueStack.length === 0 || item >= this.getStackMax()) {
+      this._maxValueStack.push(item);
+    }
+    if (this._minValueStack.length === 0 || item <= this.getStackMin()) {
+      this._minValueStack.push(item);
+    }
+
+    return item;
+  }
+  pop() {
+    const item = this.stack.pop();
+
+    if (item === this.getStackMax()) {
+      this._maxValueStack.pop();
+    }
+    if (item === this.getStackMin()) {
+      this._minValueStack.pop();
+    }
+
+    return item;
+  }
+
+  // Effectively a "peek()" for the max/min values of the stack
+  getStackMax() {
+    return this._maxValueStack[this._maxValueStack.length - 1];
+  }
+  getStackMin() {
+    return this._minValueStack[this._minValueStack.length - 1];
+  }
+}
+```
+
+The two history arrays include equal extrema. Independent comparisons during pop allow one removed item to update both histories.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+class MaxMinStack {
+  stack: number[];
+  private _maxValueStack: number[];
+  private _minValueStack: number[];
+
+  constructor() {
+    this.stack = [];
+
+    // Stacks for internal tracking of the max/min
+    this._maxValueStack = [];
+    this._minValueStack = [];
+  }
+  peek(): number {
+    return this.stack[this.stack.length - 1];
+  }
+  push(item: number): number {
+    this.stack.push(item);
+
+    if (this._maxValueStack.length === 0 || item >= this.getStackMax()) {
+      this._maxValueStack.push(item);
+    }
+    if (this._minValueStack.length === 0 || item <= this.getStackMin()) {
+      this._minValueStack.push(item);
+    }
+
+    return item;
+  }
+  pop(): number {
+    const item = this.stack.pop();
+
+    if (item === this.getStackMax()) {
+      this._maxValueStack.pop();
+    }
+    if (item === this.getStackMin()) {
+      this._minValueStack.pop();
+    }
+
+    return item;
+  }
+
+  // Effectively a "peek()" for the max/min values of the stack
+  getStackMax(): number {
+    return this._maxValueStack[this._maxValueStack.length - 1];
+  }
+  getStackMin(): number {
+    return this._minValueStack[this._minValueStack.length - 1];
+  }
+}
+```
+
+The class maintains three arrays whose tops must agree about current extrema. Keep the push return value consistent with the course API.
+
+</LanguagePanel>
+
+<LanguagePanel language="python">
+
+```python
+class MaxMinStack:
+    # Any of the initial methods can be updated
+    def __init__(self):
+        self.stack = []
+
+        self._max_value_stack = []
+        self._min_value_stack = []
+
+    def peek(self):
+        return self.stack[-1]
+
+    def push(self, item):
+        self.stack.append(item)
+
+        if (len(self._max_value_stack) == 0 or item >= self.get_stack_max()):
+            self._max_value_stack.append(item)
+        if (len(self._min_value_stack) == 0 or item <= self.get_stack_min()):
+            self._min_value_stack.append(item)
+
+        return item
+
+    def pop(self):
+        item = self.stack.pop()
+
+        if item == self.get_stack_max():
+            self._max_value_stack.pop()
+        if item == self.get_stack_min():
+            self._min_value_stack.pop()
+
+        return item
+
+    # Effectively a "peek()" for the max/min values of the stack
+    def get_stack_max(self):
+        return self._max_value_stack[-1]
+
+    def get_stack_min(self):
+        return self._min_value_stack[-1]
+```
+
+The main list and two history lists use end append and pop. Empty operations remain outside the declared contract.
+
+</LanguagePanel>
+
+<LanguagePanel language="java">
+
+```java
+class MaxMinStack {
+    private Deque<Integer> stack;
+
+    // Stacks for internal tracking of the max/min
+    private Deque<Integer> maxValueStack;
+    private Deque<Integer> minValueStack;
+
+    public MaxMinStack() {
+        stack = new ArrayDeque<>();
+        maxValueStack = new ArrayDeque<>();
+        minValueStack = new ArrayDeque<>();
+    }
+
+    public int push(int item) {
+        stack.push(item);
+
+        if (maxValueStack.isEmpty() || item >= getStackMax()) {
+            maxValueStack.push(item);
+        }
+        if (minValueStack.isEmpty() || item <= getStackMin()) {
+            minValueStack.push(item);
+        }
+
+        return item;
+    }
+
+    public int pop() {
+        int item = stack.pop();
+
+        if (item == getStackMax()) {
+            maxValueStack.pop();
+        }
+        if (item == getStackMin()) {
+            minValueStack.pop();
+        }
+
+        return item;
+    }
+
+    public int peek() {
+        return stack.peek();
+    }
+
+    // Effectively a "peek()" for the max/min values of the stack
+    public int getStackMax() {
+        return maxValueStack.peek();
+    }
+
+    public int getStackMin() {
+        return minValueStack.peek();
+    }
+}
+```
+
+The auxiliary stacks record duplicate extrema. Reading their tops is constant work and does not scan the main stack.
+
+</LanguagePanel>
+
+<LanguagePanel language="cpp">
+
+```cpp
+class MaxMinStack {
+    vector<int> stack;
+
+    // Stacks for internal tracking of the max/min
+    vector<int> maxValueStack;
+    vector<int> minValueStack;
+
+public:
+    MaxMinStack() {}
+
+    int peek() {
+        return stack.back();
+    }
+
+    int push(int item) {
+        stack.push_back(item);
+
+        if (maxValueStack.empty() || item >= getStackMax()) {
+            maxValueStack.push_back(item);
+        }
+        if (minValueStack.empty() || item <= getStackMin()) {
+            minValueStack.push_back(item);
+        }
+
+        return item;
+    }
+
+    int pop() {
+        int item = stack.back();
+        stack.pop_back();
+
+        if (item == getStackMax()) {
+            maxValueStack.pop_back();
+        }
+        if (item == getStackMin()) {
+            minValueStack.pop_back();
+        }
+
+        return item;
+    }
+
+    // Effectively a "peek()" for the max/min values of the stack
+    int getStackMax() {
+        return maxValueStack.back();
+    }
+
+    int getStackMin() {
+        return minValueStack.back();
+    }
+};
+```
+
+The class stores value and extremum histories. Equality on pop restores earlier records without searching for a replacement minimum or maximum.
+
+</LanguagePanel>
+
+<LanguagePanel language="csharp">
+
+```csharp
+public class MaxMinStack {
+    private readonly Stack<int> stack;
+
+    // Stacks for internal tracking of the max/min
+    private readonly Stack<int> maxValueStack;
+    private readonly Stack<int> minValueStack;
+
+    public MaxMinStack() {
+        stack = new Stack<int>();
+        maxValueStack = new Stack<int>();
+        minValueStack = new Stack<int>();
+    }
+
+    public int Peek() {
+        return stack.Peek();
+    }
+
+    public int Push(int item) {
+        stack.Push(item);
+
+        if (maxValueStack.Count == 0 || item >= GetStackMax()) {
+            maxValueStack.Push(item);
+        }
+        if (minValueStack.Count == 0 || item <= GetStackMin()) {
+            minValueStack.Push(item);
+        }
+
+        return item;
+    }
+
+    public int Pop() {
+        int item = stack.Pop();
+
+        if (item == GetStackMax()) {
+            maxValueStack.Pop();
+        }
+        if (item == GetStackMin()) {
+            minValueStack.Pop();
+        }
+
+        return item;
+    }
+
+    // Effectively a "Peek()" for the max/min values of the stack
+    public int GetStackMax() {
+        return maxValueStack.Peek();
+    }
+
+    public int GetStackMin() {
+        return minValueStack.Peek();
+    }
+}
+```
+
+The class separates ordinary stack contents from extremum history. Equal extrema need repeated history entries so one pop does not erase all copies.
+
+</LanguagePanel>
+
+<LanguagePanel language="go">
+
+```go
+type MaxMinStack struct {
+	stack []int
+
+	// Stacks for internal tracking of the max/min
+	maxValueStack []int
+	minValueStack []int
+}
+
+func Constructor() MaxMinStack {
+	return MaxMinStack{}
+}
+
+func (this *MaxMinStack) Peek() int {
+	return this.stack[len(this.stack)-1]
+}
+
+func (this *MaxMinStack) Push(item int) int {
+	this.stack = append(this.stack, item)
+
+	if len(this.maxValueStack) == 0 || item >= this.GetStackMax() {
+		this.maxValueStack = append(this.maxValueStack, item)
+	}
+	if len(this.minValueStack) == 0 || item <= this.GetStackMin() {
+		this.minValueStack = append(this.minValueStack, item)
+	}
+
+	return item
+}
+
+func (this *MaxMinStack) Pop() int {
+	item := this.stack[len(this.stack)-1]
+	this.stack = this.stack[:len(this.stack)-1]
+
+	if item == this.GetStackMax() {
+		this.maxValueStack = this.maxValueStack[:len(this.maxValueStack)-1]
+	}
+	if item == this.GetStackMin() {
+		this.minValueStack = this.minValueStack[:len(this.minValueStack)-1]
+	}
+
+	return item
+}
+
+// Effectively a Peek() for the max/min values of the stack
+
+func (this *MaxMinStack) GetStackMax() int {
+	return this.maxValueStack[len(this.maxValueStack)-1]
+}
+
+func (this *MaxMinStack) GetStackMin() int {
+	return this.minValueStack[len(this.minValueStack)-1]
+}
+```
+
+The slice-backed histories remove their final elements. Queries read those final elements directly rather than iterating the stack.
+
+</LanguagePanel>
+
+<LanguagePanel language="kotlin">
+
+```kotlin
+class MaxMinStack {
+    private val stack = ArrayDeque<Int>()
+
+    // Stacks for internal tracking of the max/min
+    private val maxValueStack = ArrayDeque<Int>()
+    private val minValueStack = ArrayDeque<Int>()
+
+    fun peek(): Int {
+        return stack.last()
+    }
+
+    fun push(item: Int): Int {
+        stack.addLast(item)
+
+        if (maxValueStack.isEmpty() || item >= getStackMax()) {
+            maxValueStack.addLast(item)
+        }
+        if (minValueStack.isEmpty() || item <= getStackMin()) {
+            minValueStack.addLast(item)
+        }
+
+        return item
+    }
+
+    fun pop(): Int {
+        val item = stack.removeLast()
+
+        if (item == getStackMax()) {
+            maxValueStack.removeLast()
+        }
+        if (item == getStackMin()) {
+            minValueStack.removeLast()
+        }
+
+        return item
+    }
+
+    // Effectively a "peek()" for the max/min values of the stack
+    fun getStackMax(): Int {
+        return maxValueStack.last()
+    }
+
+    fun getStackMin(): Int {
+        return minValueStack.last()
+    }
+}
+```
+
+The mutable collections retain earlier extrema under the current ones. Duplicate comparisons preserve correct results after repeated-value pops.
+
+</LanguagePanel>
+
+<LanguagePanel language="swift">
+
+```swift
+class MaxMinStack {
+    private var stack: [Int] = []
+
+    // Stacks for internal tracking of the max/min
+    private var maxValueStack: [Int] = []
+    private var minValueStack: [Int] = []
+
+    init() {}
+
+    func peek() -> Int {
+        return stack[stack.count - 1]
+    }
+
+    func push(_ item: Int) -> Int {
+        stack.append(item)
+
+        if maxValueStack.isEmpty || item >= getStackMax() {
+            maxValueStack.append(item)
+        }
+        if minValueStack.isEmpty || item <= getStackMin() {
+            minValueStack.append(item)
+        }
+
+        return item
+    }
+
+    func pop() -> Int {
+        let item = stack.removeLast()
+
+        if item == getStackMax() {
+            maxValueStack.removeLast()
+        }
+        if item == getStackMin() {
+            minValueStack.removeLast()
+        }
+
+        return item
+    }
+
+    // Effectively a "peek()" for the max/min values of the stack
+    func getStackMax() -> Int {
+        return maxValueStack[maxValueStack.count - 1]
+    }
+
+    func getStackMin() -> Int {
+        return minValueStack[minValueStack.count - 1]
+    }
+}
+```
+
+The class’s arrays hold the value stack and extrema histories. End operations avoid the shifts caused by front removal.
+
+</LanguagePanel>
+
+<LanguagePanel language="rust">
+
+```rust
+struct MaxMinStack {
+    stack: Vec<i32>,
+
+    // Stacks for internal tracking of the max/min
+    max_value_stack: Vec<i32>,
+    min_value_stack: Vec<i32>,
+}
+
+impl MaxMinStack {
+    fn new() -> Self {
+        MaxMinStack {
+            stack: Vec::new(),
+            max_value_stack: Vec::new(),
+            min_value_stack: Vec::new(),
+        }
+    }
+
+    fn peek(&self) -> i32 {
+        *self.stack.last().expect("the stack is empty")
+    }
+
+    fn push(&mut self, item: i32) -> i32 {
+        self.stack.push(item);
+
+        if self.max_value_stack.is_empty() || item >= self.get_stack_max() {
+            self.max_value_stack.push(item);
+        }
+        if self.min_value_stack.is_empty() || item <= self.get_stack_min() {
+            self.min_value_stack.push(item);
+        }
+
+        item
+    }
+
+    fn pop(&mut self) -> i32 {
+        let item = self.stack.pop().expect("the stack is empty");
+
+        if item == self.get_stack_max() {
+            self.max_value_stack.pop();
+        }
+        if item == self.get_stack_min() {
+            self.min_value_stack.pop();
+        }
+
+        item
+    }
+
+    // Effectively a "peek()" for the max/min values of the stack
+    fn get_stack_max(&self) -> i32 {
+        *self.max_value_stack.last().expect("the stack is empty")
+    }
+
+    fn get_stack_min(&self) -> i32 {
+        *self.min_value_stack.last().expect("the stack is empty")
+    }
+}
+```
+
+The design object owns its vectors. Query methods read history tops; push and pop update all required histories through mutable access.
+
+</LanguagePanel>
+
+</LanguageTabs>
+
+## Keep histories of record values
+
+An ordinary stack already supports pushing and removing the most recent value. Scanning its contents for each minimum or maximum would make those queries O(n). Instead, keep two additional stacks containing the history of minimum and maximum values that may need to be restored after later pops.
+
+When pushing x, always push it onto the main stack. Also push it onto the maximum history when that history is empty or x is at least its top. Do the symmetric comparison for the minimum history. The tops of those histories then expose the current extrema without scanning the main stack.
+
+## Preserve duplicate extrema
+
+Push 4, then 9, then another 9. The maximum history must contain both occurrences of 9. Popping the latest 9 should reveal the earlier 9 as the maximum. If the history recorded only strict improvements, popping once would remove the only recorded 9 and incorrectly expose 4.
+
+The same issue occurs for repeated minima. Using `>=` and `<=` when adding history entries records duplicate records. An alternative stores a count beside each record value, but then pop must decrement that count and remove the record only when the count reaches zero.
+
+## Undo exactly the history created by a push
+
+Pop the main value. If it equals the top of the maximum history, pop that history too. Do the same for the minimum history. A value can match both, such as the only element or a stack of equal values, so the two checks must be independent rather than an either-or branch.
+
+For pushes `[4, 9, 2, 7]`, the maximum history is `[4, 9]` and the minimum history is `[4, 2]`. Popping 7 changes neither history. Popping 2 removes the minimum record and restores 4. Popping 9 removes the maximum record and restores 4. These histories describe earlier stack states, not sorted copies of the whole stack.
+
+## Prove the query invariant
+
+After every operation, each history's top equals the corresponding extreme of the main stack. A push that does not improve or equal an extreme leaves the correct top unchanged. A push that does records the new extreme. On pop, a non-record value cannot change the extreme; a record value reveals the previous valid record beneath it.
+
+That argument depends on recording equal extrema, because one occurrence can remain after another is removed. It also depends on updating the histories during pop. Returning the last value while leaving stale history entries would make a later query report a value that no longer exists in the stack.
+
+## Costs and operation-sequence tests
+
+Each method performs a fixed number of stack operations, giving O(1) query work and amortized O(1) pushes when backed by a growing array. The histories can each contain n entries, so storage is O(n). A strictly increasing input maximizes the maximum history, while equal values can fill both histories.
+
+Test increasing, decreasing, repeated, and mixed positive and negative values. Alternate queries with pops so restoration is exercised, not merely initial maxima. Compare generated legal operation sequences against a simple array model whose queries use a full scan. The oracle may be slow because it runs only in tests. As a follow-up, add a middle deletion operation and explain why these history stacks no longer support it with the same constant-time guarantees.

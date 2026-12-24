@@ -6,7 +6,7 @@ import ts from 'typescript';
 import videos from 'content/videos/catalog.json';
 import course from 'content/resources/course.json';
 const { validateVideoInventory } = require('../../../scripts/checkVideos');
-const { generate, marker, composeVideoNotes } = require('../../../scripts/generateVideos');
+const { generate, marker } = require('../../../scripts/generateVideos');
 
 const seed = {
   lessons: [
@@ -17,6 +17,7 @@ const seed = {
   ],
 };
 const published = { lessons: seed.lessons.filter((lesson) => lesson.status === 'ACTIVE') };
+const answers = { one: { answer: 'Use a "map".' }, two: { answer: 'Use two pointers.' } };
 const recordings = [{ slug: 'one', videoId: 'abcdefghijk' }, { slug: 'two', videoId: 'lmnopqrstuv' }];
 
 it('keeps watch chapters and corrections identical to the current course recording data', () => {
@@ -53,39 +54,16 @@ it('unpublishes owned static pages and preserves handwritten watch routes', () =
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'skilled-videos-'));
   const folder = path.join(root, 'src/pages/watch');
   try {
-    generate({ root, videos: recordings });
+    generate({ root, videos: recordings, answers });
     fs.writeFileSync(path.join(folder, 'index.tsx'), 'export default function Index() {}');
-    generate({ root, videos: recordings.slice(0, 1) });
+    generate({ root, videos: recordings.slice(0, 1), answers });
     expect(fs.existsSync(path.join(folder, 'two.tsx'))).toBe(false);
-    expect(fs.readFileSync(path.join(folder, 'one.tsx'), 'utf8')).toContain("content/videos/one.mdx");
+    expect(fs.readFileSync(path.join(folder, 'one.tsx'), 'utf8')).toContain(
+      '<WatchPage slug="one" answer={"Use a \\"map\\"."} />',
+    );
     expect(fs.readFileSync(path.join(folder, 'index.tsx'), 'utf8')).not.toContain(marker);
     fs.writeFileSync(path.join(folder, 'two.tsx'), 'handwritten');
-    expect(() => generate({ root, videos: recordings })).toThrow('Refusing to overwrite');
-  } finally {
-    fs.rmSync(root, { recursive: true, force: true });
-  }
-});
-
-it('refreshes shared notes from their chapter and removes only owned unpublished notes', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'skilled-video-notes-'));
-  const folder = path.join(root, 'src/content/videos');
-  const chapters = path.join(root, 'src/content/lesson-walkthroughs/curriculum');
-  try {
-    fs.mkdirSync(folder, { recursive: true });
-    fs.mkdirSync(chapters, { recursive: true });
-    fs.writeFileSync(path.join(folder, 'catalog.json'), JSON.stringify(recordings));
-    fs.writeFileSync(path.join(folder, 'notes-sources.json'), JSON.stringify({ one: 'one' }));
-    fs.writeFileSync(path.join(chapters, 'one.md'), 'Reviewed explanation.');
-    fs.writeFileSync(path.join(folder, 'two.mdx'), 'Separately edited explanation.');
-    composeVideoNotes(root);
-    expect(fs.readFileSync(path.join(folder, 'one.mdx'), 'utf8')).toContain('Reviewed explanation.');
-    fs.writeFileSync(path.join(chapters, 'one.md'), 'Corrected explanation.');
-    composeVideoNotes(root);
-    expect(fs.readFileSync(path.join(folder, 'one.mdx'), 'utf8')).toContain('Corrected explanation.');
-    fs.writeFileSync(path.join(folder, 'notes-sources.json'), '{}');
-    composeVideoNotes(root);
-    expect(fs.existsSync(path.join(folder, 'one.mdx'))).toBe(false);
-    expect(fs.readFileSync(path.join(folder, 'two.mdx'), 'utf8')).toBe('Separately edited explanation.');
+    expect(() => generate({ root, videos: recordings, answers })).toThrow('Refusing to overwrite');
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

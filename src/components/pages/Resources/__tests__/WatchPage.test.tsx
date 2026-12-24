@@ -25,9 +25,7 @@ afterEach(() => {
 it('shows each public player immediately with verified VideoObject metadata and current lesson links', () => {
   for (const video of videos) {
     const { container, unmount } = render(
-      <WatchPage slug={video.slug}>
-        <p>Reading notes</p>
-      </WatchPage>,
+      <WatchPage slug={video.slug} answer="The short answer." />,
     );
     const frame = screen.getByTitle(video.title);
     expect(frame).toHaveAttribute(
@@ -55,25 +53,24 @@ it('shows each public player immediately with verified VideoObject metadata and 
         absoluteUrl(`/watch/${video.slug}`) + '?t=' + video.chapters[index].start,
       );
     }
-    expect(screen.getByRole('link', { name: 'Open the current lesson' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Open the lesson' })).toHaveAttribute(
       'href',
       `/course/${video.slug}`,
     );
-    expect(screen.getByText(/not a verbatim transcript/)).toBeInTheDocument();
-    const readings = screen.getByRole('navigation', { name: 'Video lesson programming-language walkthroughs' });
-    expect(Array.from(readings.querySelectorAll('a')).map((link) => link.getAttribute('href'))).toEqual(
-      getLessonWalkthroughs(video.slug).map(walkthroughPath),
+    expect(screen.getByRole('heading', { name: 'Short answer' }).nextSibling).toHaveTextContent(
+      'The short answer.',
     );
-    expect(screen.getByText(/The recording is in English/)).toBeInTheDocument();
+    const readings = screen.getByRole('navigation', { name: 'Written walkthrough' });
+    expect(
+      Array.from(readings.querySelectorAll('a')).map((link) => link.getAttribute('href')),
+    ).toEqual(getLessonWalkthroughs(video.slug).map((page) => walkthroughPath(page)));
     unmount();
   }
 });
 
 it('seeks chapters without autoplay and leaves usable YouTube links for ordinary navigation', () => {
   render(
-    <WatchPage slug="debounce">
-      <p>Reading notes</p>
-    </WatchPage>,
+    <WatchPage slug="debounce" answer="Wait for a pause." />,
   );
   const link = screen.getByRole('link', { name: '2:56 Solution Breakdown' });
   expect(link).toHaveAttribute('href', '/watch/debounce?t=176');
@@ -82,7 +79,7 @@ it('seeks chapters without autoplay and leaves usable YouTube links for ordinary
     'src',
     'https://www.youtube-nocookie.com/embed/Lfdqz7FSS_g?start=176&rel=0',
   );
-  expect(screen.getByText(/Selected start: 2:56/)).toBeInTheDocument();
+  expect(screen.getByText('Press play to start at 2:56.')).toBeInTheDocument();
   expect(mockRouter.push).toHaveBeenCalledWith('/watch/debounce?t=176', undefined, {
     shallow: true,
     scroll: false,
@@ -96,9 +93,7 @@ it('seeks chapters without autoplay and leaves usable YouTube links for ordinary
 it('restores direct timestamps and browser-history changes without autoplay', () => {
   mockRouter.query = { t: '176' };
   const content = (
-    <WatchPage slug="debounce">
-      <p>Notes</p>
-    </WatchPage>
+    <WatchPage slug="debounce" answer="Wait for a pause." />
   );
   const { rerender } = render(content);
   expect(screen.getByTitle('Debounce | JavaScript Interview Question')).toHaveAttribute(
@@ -107,9 +102,7 @@ it('restores direct timestamps and browser-history changes without autoplay', ()
   );
   mockRouter.query = { t: '245' };
   rerender(
-    <WatchPage slug="debounce">
-      <p>Notes</p>
-    </WatchPage>,
+    <WatchPage slug="debounce" answer="Wait for a pause." />,
   );
   expect(screen.getByTitle('Debounce | JavaScript Interview Question')).toHaveAttribute(
     'src',
@@ -117,9 +110,7 @@ it('restores direct timestamps and browser-history changes without autoplay', ()
   );
   mockRouter.query = {};
   rerender(
-    <WatchPage slug="debounce">
-      <p>Notes</p>
-    </WatchPage>,
+    <WatchPage slug="debounce" answer="Wait for a pause." />,
   );
   expect(screen.getByTitle('Debounce | JavaScript Interview Question')).toHaveAttribute(
     'src',
@@ -131,9 +122,7 @@ it('restores direct timestamps and browser-history changes without autoplay', ()
 it('marks the chapter containing an offset between chapter boundaries', () => {
   mockRouter.query = { t: '177' };
   render(
-    <WatchPage slug="debounce">
-      <p>Notes</p>
-    </WatchPage>,
+    <WatchPage slug="debounce" answer="Wait for a pause." />,
   );
   expect(screen.getByRole('link', { name: '2:56 Solution Breakdown' })).toHaveAttribute(
     'aria-current',

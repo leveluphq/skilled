@@ -19,6 +19,8 @@ const withBundleAnalyzer = require('@next/bundle-analyzer')({
   enabled: process.env.ANALYZE === 'true',
 });
 
+const walkthroughs = require('./src/content/lesson-walkthroughs/catalog.json');
+
 const date = new Date();
 
 // TODO: add next-optimized-images
@@ -68,12 +70,22 @@ const nextConfig = {
     OPEN_ALL_LESSONS: process.env.OPEN_ALL_LESSONS || '',
   },
   async redirects() {
-    // The course was sold until it became free and open source
-    return ['/pricing', '/checkout'].map((source) => ({
-      source,
-      destination: '/',
-      permanent: true,
-    }));
+    // These lessons had a page per language, which are now tabs on one page.
+    const merged = walkthroughs.filter((page) => page.languages);
+    const languages = [...new Set(merged.flatMap((page) => page.languages))];
+    return [
+      // The course was sold until it became free and open source.
+      ...['/pricing', '/checkout'].map((source) => ({
+        source,
+        destination: '/',
+        permanent: true,
+      })),
+      {
+        source: `/course/:lesson(${merged.map((page) => page.lesson).join('|')})/:language(${languages.join('|')})`,
+        destination: '/course/:lesson/walkthrough#:language',
+        permanent: true,
+      },
+    ];
   },
   webpack: (config, { isServer }) => {
     // FROM: https://github.com/UnlyEd/next-typescript-api-zeit-boilerplate/blob/3adf3d3fda0bec763cf20b031b8dfa3d612fa81d/next.config.js

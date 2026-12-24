@@ -27,13 +27,14 @@ function validateCoverage(catalog, course, policy) {
   for (const slug of published)
     if (!assigned.has(slug)) throw new Error(`Published lesson has no language policy: ${slug}`);
   const actual = new Set();
-  for (const page of catalog) {
-    const key = `${page.lesson}/${page.language}`;
-    const rule = policy.find((entry) => entry.lesson === page.lesson);
-    if (!expected.has(key) || actual.has(key) || (page.kind || 'exercise') !== rule.kind)
-      throw new Error(`Unexpected language page or kind: ${key}`);
-    actual.add(key);
-  }
+  for (const page of catalog)
+    for (const language of page.language ? [page.language] : page.languages) {
+      const key = `${page.lesson}/${language}`;
+      const rule = policy.find((entry) => entry.lesson === page.lesson);
+      if (!expected.has(key) || actual.has(key) || (page.kind || 'exercise') !== rule.kind)
+        throw new Error(`Unexpected language page or kind: ${key}`);
+      actual.add(key);
+    }
   for (const key of expected)
     if (!actual.has(key)) throw new Error(`Missing required language page: ${key}`);
   return expected.size;

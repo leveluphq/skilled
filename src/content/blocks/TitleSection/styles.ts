@@ -14,6 +14,13 @@ export const Title = styled.h1`
   }
 `;
 
+export const KnownAs = styled.p`
+  margin-top: 12px;
+  font-size: 0.95em;
+  line-height: 1.5;
+  color: ${({ theme }) => theme.color.textSecondary};
+`;
+
 export const HeaderWrapper = styled.div`
   ${CONTAINER_STYLES};
 `;

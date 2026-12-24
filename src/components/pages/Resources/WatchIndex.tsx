@@ -83,7 +83,7 @@ export default function WatchIndex() {
     <Layout>
       <Head
         title="Free coding interview video lessons"
-        description={`Watch ${videos.length} free lessons on data structures, algorithms, and JavaScript. Browse by topic, jump to a chapter, and read the accompanying notes.`}
+        description={`Watch ${videos.length} free lessons on data structures, algorithms, and JavaScript. Browse by topic, jump to a chapter, and read the written solution.`}
         canonicalPath="/watch"
       />
       <StructuredData
@@ -103,8 +103,8 @@ export default function WatchIndex() {
         <h1>Free coding interview video lessons</h1>
         <p>
           Watch all {videos.length} course recordings without an account, from data structures and
-          algorithms to JavaScript. Each video includes chapters, written notes, and any corrections
-          made since recording.
+          algorithms to JavaScript. Each video has chapters, any corrections made since recording, and
+          a written solution.
         </p>
       </Hero>
       <Browse>

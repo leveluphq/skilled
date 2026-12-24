@@ -1,0 +1,264 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+## Short answer
+
+Memoization stores the result of a function call so that the same input is only worked out once. Check the cache first. If the answer is not there, compute it, store it, and return it. For Fibonacci this cuts the work from exponential to O(n), because there are only n + 1 different inputs. Check whether the key exists instead of whether the value is truthy, or a cached 0 is computed again.
+
+## Example code
+
+<LanguageTabs>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function fibMemoStats(n) {
+    const memo = new Map();
+    function fib(value) {
+        if (memo.has(value))
+            return memo.get(value);
+        const answer = value < 2 ? value : fib(value - 1) + fib(value - 2);
+        memo.set(value, answer);
+        return answer;
+    }
+    const answer = fib(n);
+    return [answer, memo.size];
+}
+```
+
+Map.has distinguishes an absent state from a cached result of zero. The helper stores base cases as well as larger states, so memo.size measures every distinct computed state. The cache belongs to one fibMemoStats call and is not global. A correct final number alone would not demonstrate this work reduction; the returned size provides an additional observable check.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function fibMemoStats(n: number): number[] {
+  const memo = new Map<number, number>();
+  function fib(value: number): number {
+    if (memo.has(value)) return memo.get(value)!;
+    const answer = value < 2 ? value : fib(value - 1) + fib(value - 2);
+    memo.set(value, answer);
+    return answer;
+  }
+  const answer = fib(n);
+  return [answer, memo.size];
+}
+```
+
+`Map<number, number>` describes state keys and results. The non-null assertion after has relies on the established presence check, including a cached zero. It is not a truthiness shortcut. The local helper and cache disappear after the call except for their returned numeric observations. TypeScript does not remove recursive stack depth or enforce a safe maximum n through the number annotation.
+
+</LanguagePanel>
+
+<LanguagePanel language="python">
+
+```python
+def fib_memo_stats(n: int) -> list[int]:
+    memo = {}
+    def fib(value):
+        if value in memo:
+            return memo[value]
+        answer = value if value < 2 else fib(value - 1) + fib(value - 2)
+        memo[value] = answer
+        return answer
+    answer = fib(n)
+    return [answer, len(memo)]
+```
+
+The in membership check tests whether a state was cached before reading its answer. This preserves F(0) = 0 without mistaking it for a miss. The local dictionary is fresh on each top-level invocation. Python arbitrary-precision arithmetic allows larger values than fixed-width versions, but recursive depth and the cost of larger additions still matter as inputs grow.
+
+</LanguagePanel>
+
+<LanguagePanel language="java">
+
+```java
+import java.util.*;
+
+class FibMemoStatsExample {
+static List<Integer> fibMemoStats(int n) {
+    Map<Integer, Integer> memo = new HashMap<>();
+    class Solver {
+        int fib(int value) {
+            if (memo.containsKey(value)) return memo.get(value);
+            int answer = value < 2 ? value : fib(value - 1) + fib(value - 2);
+            memo.put(value, answer);
+            return answer;
+        }
+    }
+    int answer = new Solver().fib(n);
+    return List.of(answer, memo.size());
+}
+}
+```
+
+containsKey separates cache presence from the Integer value being stored, and the local Solver class can mutate the captured map through its reference. Every computed state, including a base state, is inserted. memo.size therefore reports distinct work for this one invocation. The int representation and recursive stack keep the shared small-input contract relevant even after repeated subproblems are removed.
+
+</LanguagePanel>
+
+<LanguagePanel language="cpp">
+
+```cpp
+#include <vector>
+#include <optional>
+#include <functional>
+
+std::vector<int> fibMemoStats(int n) {
+    std::vector<std::optional<int>> memo(n + 1);
+    int computed = 0;
+    std::function<int(int)> fib = [&](int value) -> int {
+        if (memo[value]) return *memo[value];
+        const int answer = value < 2 ? value : fib(value - 1) + fib(value - 2);
+        memo[value] = answer;
+        ++computed;
+        return answer;
+    };
+    const int answer = fib(n);
+    return {answer, computed};
+}
+```
+
+A `vector<optional<int>>` represents cached states directly. Testing an optional asks whether it contains a value, so a stored zero is still a hit. The separate computed counter increases only when a previously absent state is filled. Allocating n + 1 optional slots costs O(n) before recursion, even if a particular tiny input touches just one state.
+
+</LanguagePanel>
+
+<LanguagePanel language="csharp">
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+public static class FibMemoStatsExample {
+public static List<int> FibMemoStats(int n) {
+    var memo = new Dictionary<int, int>();
+    int Fib(int value) {
+        if (memo.TryGetValue(value, out int cached)) return cached;
+        int answer = value < 2 ? value : Fib(value - 1) + Fib(value - 2);
+        memo[value] = answer;
+        return answer;
+    }
+    int answer = Fib(n);
+    return new List<int> { answer, memo.Count };
+}
+}
+```
+
+Dictionary.TryGetValue provides both a presence result and the cached integer, preserving zero correctly. The local Fib function inserts each state once and returns memo.Count with the answer. The cache is local to this method call. Avoid a shared static cache unless the API also defines its lifetime, concurrency behavior, and retained-memory policy across unrelated requests.
+
+</LanguagePanel>
+
+<LanguagePanel language="go">
+
+```go
+func FibMemoStats(n int) []int {
+    memo := make(map[int]int)
+    var fib func(int) int
+    fib = func(value int) int {
+        if answer, found := memo[value]; found { return answer }
+        answer := value
+        if value >= 2 { answer = fib(value-1)+fib(value-2) }
+        memo[value] = answer
+        return answer
+    }
+    answer := fib(n)
+    return []int{answer, len(memo)}
+}
+```
+
+The comma-ok map lookup distinguishes a missing state from its default integer zero. The recursive closure is assigned after declaring its function variable. The map is created per call, and len(memo) reports the number of computed states including base cases. A package-level cache would have different lifecycle and synchronization requirements from this independent teaching function.
+
+</LanguagePanel>
+
+<LanguagePanel language="kotlin">
+
+```kotlin
+fun fibMemoStats(n: Int): List<Int> {
+    val memo = mutableMapOf<Int, Int>()
+    fun fib(value: Int): Int {
+        if (memo.containsKey(value)) return memo.getValue(value)
+        val answer = if (value < 2) value else fib(value - 1) + fib(value - 2)
+        memo[value] = answer
+        return answer
+    }
+    val answer = fib(n)
+    return listOf(answer, memo.size)
+}
+```
+
+containsKey and getValue separate presence from payload, so zero is retained as a valid cached result. The local recursive function shares one mutable map and writes each previously absent state. The returned size counts base states too. Int arithmetic remains fixed-width, and top-down evaluation still has linear recursion depth; memoization improves repeated work without changing those constraints.
+
+</LanguagePanel>
+
+<LanguagePanel language="swift">
+
+```swift
+func fibMemoStats(_ n: Int) -> [Int] {
+    var memo: [Int: Int] = [:]
+    func fib(_ value: Int) -> Int {
+        if let cached = memo[value] { return cached }
+        let answer = value < 2 ? value : fib(value - 1) + fib(value - 2)
+        memo[value] = answer
+        return answer
+    }
+    let answer = fib(n)
+    return [answer, memo.count]
+}
+```
+
+Optional binding on memo[value] succeeds even when the stored integer is zero. The nested helper mutates one local Dictionary, then the outer function returns its count with the answer. Swift's value semantics do not clone the dictionary on every recursive call because the helper captures that local variable. The recursive stack still grows with the longest dependency chain.
+
+</LanguagePanel>
+
+<LanguagePanel language="rust">
+
+```rust
+use std::collections::HashMap;
+
+fn fib_memo_stats(n: i32) -> Vec<i32> {
+    fn fib(value: i32, memo: &mut HashMap<i32, i32>) -> i32 {
+        if let Some(&answer) = memo.get(&value) { return answer; }
+        let answer = if value < 2 { value } else { fib(value - 1, memo) + fib(value - 2, memo) };
+        memo.insert(value, answer);
+        answer
+    }
+    let mut memo = HashMap::new();
+    let answer = fib(n, &mut memo);
+    vec![answer, memo.len() as i32]
+}
+```
+
+The helper takes a mutable HashMap borrow explicitly. A cache hit copies the i32 answer out before any later recursive insertion, avoiding a retained immutable borrow across mutation. Both subcalls borrow the map sequentially. The returned Vec contains the answer and map length as integers. Cached zero is preserved through Option matching rather than a numeric sentinel.
+
+</LanguagePanel>
+
+</LanguageTabs>
+
+## Count distinct solved states
+
+The example returns the Fibonacci value and the number of states actually computed. For input 4, it returns `[3, 5]`: states 0 through 4 are each computed once. For input 0 or 1, only the requested base state is computed, so the state count is one.
+
+A cache lookup must distinguish “not stored” from a stored value of zero. F(0) is zero and is a perfectly valid cached answer. A truthiness check would treat it as missing in some languages. The examples use presence checks or explicit optional results instead.
+
+## Keep the cache lifetime visible
+
+A new cache is created for each top-level call. Calling the function twice therefore repeats its O(n) preparation, rather than sharing process-wide state. A global cache would need a different lifetime, memory, and concurrency discussion.
+
+For n at least two, the function solves n + 1 distinct states. With fixed-width arithmetic, the total work and retained cache are O(n), and the recursive stack is O(n). Memoization removes duplicate subtrees but does not remove stack depth. A large n can still overflow the host stack or numeric range.
+
+Test the base states and a small value with overlapping branches. Compare the state count with the naive call count to show what was saved. A correct final Fibonacci number alone cannot prove that memoization is effective; an implementation that recomputes every state might return the same value.
+
+## Cache the answer to a defined question
+
+For a fixed Fibonacci definition, the integer n identifies the subproblem. After computing its answer, store that value under n. A later call can return it without expanding its children again. During one evaluation up to n, only a linear number of distinct nonnegative states need computation under the usual recurrence.
+
+The base cases still matter. A cached recurrence that calls itself forever never produces a value to store. For recurrences that can revisit an active state, such as some graph problems, a completed-result cache alone is not enough to resolve a cycle. Define progress or retain additional active-state information when the problem needs it.
+
+## Treat zero and false as real results
+
+A truthiness check loses valid stored answers. A path-existence calculation may correctly cache false, and a minimum-cost or count calculation may correctly cache zero. Use membership or a distinct missing marker. The cache's key must also include all relevant inputs; an amount solved with one coin set is not automatically reusable with another.
+
+In a general JavaScript memoizer, object arguments introduce identity choices. Two separately allocated but equal-looking objects are distinct identity keys. Serializing inputs chooses another equivalence relation and can fail on cycles or discard distinctions. The [JavaScript memoization guide](/guides/javascript-memoization) provides a concrete receiver-and-argument identity contract, including promise rejection behavior.
+
+## Count states, transitions, and retained memory
+
+Memoized Fibonacci uses linear stored state and linear recursion depth for its top-down form. Arithmetic cost grows with integer size if the result is not treated as bounded-width. A rolling bottom-up implementation can retain only the previous two values, but that is an additional storage optimization based on the recurrence's dependencies.
+
+Continue with [Bottom-Up vs. Top-Down](/course/bottom-up-vs-top-down/walkthrough), then study [Vending Machine](/course/vending-machine/walkthrough). Before adding a cache, write a sentence explaining the answer stored at each key and show a case in which two branches request that exact same state.

@@ -108,7 +108,7 @@ it('keeps the index compact and links the complete grouped language reading libr
       <LanguageIndex />
     </ThemeProvider>,
   );
-  const links = screen.getAllByRole('link', { name: /Browse all \d+ lessons in this language/ });
+  const links = screen.getAllByRole('link', { name: /See all \d+ .+ walkthroughs/ });
   expect(links).toHaveLength(10);
   expect(links.map((link) => link.getAttribute('href'))).toContain(
     '/interview-prep/python#lesson-walkthroughs',

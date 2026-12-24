@@ -1,0 +1,191 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+## Short answer
+
+A string is a sequence of characters, and in many languages it cannot be changed after it is created. Adding to a string in a loop can copy everything built so far each time, which adds up to O(n²) work. Collect the pieces in a list or string builder and join them once at the end instead. Also ask what counts as a character: accented letters and emoji can take up more than one unit.
+
+## Example code
+
+<LanguageTabs>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function repeatText(text, count) {
+    const pieces = [];
+    for (let index = 0; index < count; index++)
+        pieces.push(text);
+    return pieces.join('');
+}
+```
+
+The function collects references to the original string in an array and joins them once. That avoids explicitly concatenating an ever-growing prefix in a loop. The pieces array adds O(k) slots, even when the string is empty, so account for O(k + mk) work/storage across construction and output. JavaScript string length measures UTF-16 code units, not visible characters.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function repeatText(text: string, count: number): string {
+  const pieces: string[] = [];
+  for (let index = 0; index < count; index++) pieces.push(text);
+  return pieces.join('');
+}
+```
+
+The string[] annotation constrains the temporary pieces array, and number describes the repeat count without proving it is an integer or nonnegative. A boundary accepting arbitrary numbers must validate those properties explicitly. Runtime joining is the same operation as in JavaScript. The temporary array uses O(k) slots in addition to the final string's UTF-16 storage.
+
+</LanguagePanel>
+
+<LanguagePanel language="python">
+
+```python
+def repeat_text(text: str, count: int) -> str:
+    pieces = []
+    for _ in range(count):
+        pieces.append(text)
+    return ''.join(pieces)
+```
+
+The pieces list retains k references and join allocates the final text once. With an empty string, those temporary references still account for O(k) overhead even though the result is empty. Python strings are immutable, so sharing the original string in pieces is safe. Repeating complete strings does not require indexing or normalizing individual Unicode characters.
+
+</LanguagePanel>
+
+<LanguagePanel language="java">
+
+```java
+import java.util.*;
+
+class RepeatTextExample {
+static String repeatText(String text, int count) {
+    StringBuilder output = new StringBuilder();
+    for (int index = 0; index < count; index++) output.append(text);
+    return output.toString();
+}
+}
+```
+
+StringBuilder accumulates the copies before toString creates the returned immutable String. The builder's buffer and final string contribute to peak memory, and growth can involve additional copying. Java string indexing and length use UTF-16 code units. That distinction does not split text here because append receives the whole input string on each iteration rather than individual indexed units.
+
+</LanguagePanel>
+
+<LanguagePanel language="cpp">
+
+```cpp
+#include <string>
+
+std::string repeatText(const std::string& text, int count) {
+    std::string output;
+    for (int index = 0; index < count; ++index) output += text;
+    return output;
+}
+```
+
+The function appends whole strings into an owned std::string. It does not reserve capacity up front, so allocation and growth are left to that buffer. size counts bytes, not visible characters; appending a complete UTF-8 string preserves its encoded sequence. The input is borrowed as const and remains unchanged. The nonnegative repeat count must be small enough for the output to fit in memory.
+
+</LanguagePanel>
+
+<LanguagePanel language="csharp">
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+public static class RepeatTextExample {
+public static string RepeatText(string text, int count) {
+    var output = new System.Text.StringBuilder();
+    for (int index = 0; index < count; index++) output.Append(text);
+    return output.ToString();
+}
+}
+```
+
+StringBuilder appends the complete input on each iteration and then produces an immutable string. Its Length is measured in UTF-16 code units. A char index would not necessarily identify one user-perceived character, but this function does not need such an index. The nonnegative, bounded repeat count is a caller precondition rather than something the int type can establish.
+
+</LanguagePanel>
+
+<LanguagePanel language="go">
+
+```go
+import "strings"
+
+func RepeatText(text string, count int) string {
+    var output strings.Builder
+    for index := 0; index < count; index++ { output.WriteString(text) }
+    return output.String()
+}
+```
+
+The example uses a strings.Builder for repeated writes. Go strings store bytes, so len(text) reports byte length even when the text contains multibyte UTF-8. Whole-string writes preserve the bytes without decoding runes. The builder reduces repeated prefix copying, but the requested output still needs to fit memory; a very large repeat count remains expensive even with an efficient API.
+
+</LanguagePanel>
+
+<LanguagePanel language="kotlin">
+
+```kotlin
+fun repeatText(text: String, count: Int): String = buildString {
+    repeat(count) { append(text) }
+}
+```
+
+buildString supplies a StringBuilder receiver for the block, and append adds the whole input on each repetition. The block returns its finished text as a String. Kotlin/JVM string indices describe UTF-16 code units, which differ from code points for supplementary characters. This operation avoids indexing individual units. Callers accepting external counts still need a nonnegative, practical output-size bound.
+
+</LanguagePanel>
+
+<LanguagePanel language="swift">
+
+```swift
+func repeatText(_ text: String, _ count: Int) -> String {
+    return String(repeating: text, count: count)
+}
+```
+
+String(repeating:count:) expresses the whole-string operation directly. Swift String works with extended grapheme clusters at its Character interface, but the function never indexes those characters. Its output still scales with the encoded text being repeated. A negative count violates the operation's precondition. Keep output-size limits separate from the fact that the parameter has the correct static Int type.
+
+</LanguagePanel>
+
+<LanguagePanel language="rust">
+
+```rust
+fn repeat_text(text: &str, count: i32) -> String {
+    let mut output = String::new();
+    for _ in 0..count { output.push_str(text); }
+    output
+}
+```
+
+The function borrows an &str and appends its contents to an owned String. Both represent valid UTF-8, and push_str copies complete text without indexing bytes as characters. The loop assumes a nonnegative count; converting a negative external request into a huge unsigned allocation would be a separate bug. The returned String owns its bytes and has no borrowed dependency on the input.
+
+</LanguagePanel>
+
+</LanguageTabs>
+
+## Repeat a value and count the actual output
+
+The example repeats a complete string a nonnegative number of times. Repeating `ab` three times gives `ababab`; repeating it zero times gives an empty string. If the input contains an emoji or a combining character sequence, this operation repeats that sequence intact. It does not need to decide where individual user-perceived characters begin.
+
+That distinction keeps the example's contract narrow. A separate task such as reversing visible characters requires an explicit text model: bytes, code points, or grapheme clusters. A repetition function should not be used as evidence that every indexing operation has the same Unicode behavior across these languages.
+
+## Account for construction strategy
+
+Let m be the size of one copy in the representation used by the language and k be the repeat count. The returned text occupies O(mk) space, and constructing its contents requires O(mk) copying work. Versions retaining k references before joining add O(k) temporary storage and loop work, including when m is zero. Implementations here use an appropriate repetition operation, builder, or growable buffer. Repeatedly copying a growing immutable prefix can do more work than the final output size suggests.
+
+The example assumes k is nonnegative and small enough for the result to fit in memory. Test an empty string, zero repetitions, one repetition, line breaks, and multibyte text. If accepting arbitrary external requests, put a product-specific bound on output size before allocating it. A valid integer can still request an impractically large string.
+
+## Decide what an index means
+
+JavaScript string indexes address UTF-16 code units. Iterating a JavaScript string with `for...of` yields code points, which still do not always correspond to a complete visible symbol. A base character followed by a combining mark is one example. Other languages expose different indexing and iteration APIs, so translating a loop character for character can change behavior.
+
+Before solving a text problem, clarify the allowed input and normalization rules. Case folding, removing punctuation, and treating accented spellings as equivalent are requirements to agree on. Applying them without permission can change an identifier or make two distinct inputs compare equal. A palindrome exercise and an exact-key lookup can need different policies.
+
+## Track the cost of building the answer
+
+Strings are immutable in languages such as JavaScript and Python. Creating a new substring or appending into a repeatedly rebuilt string can copy existing content. A loop with an apparent single assignment may therefore do increasing work. Collecting pieces and joining once can avoid repeated reconstruction under the language's usual representation model.
+
+Reversing text also requires a choice of unit. Reversing UTF-16 units can split a surrogate pair. Reversing code points still moves combining marks independently. State a limited alphabet when that is what the exercise promises, and choose segmentation deliberately when the requirement is visible-character reversal.
+
+## Practice frequency and order separately
+
+An anagram comparison ignores arrangement while retaining character counts. A palindrome comparison depends on symmetry in order. A permutation generator changes arrangement while retaining the original positions' contents. These are related uses of strings with different invariants.
+
+Continue with [Palindromes, Permutations, Anagrams](/course/palindromes-permutataions-anagrams/walkthrough) for examples. The [JavaScript preparation guide](/interview-prep/javascript) connects language behavior with interview practice. When testing a solution, include an empty input, repeated letters, and the exact text-unit boundary your stated contract supports.

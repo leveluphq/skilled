@@ -1,0 +1,668 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+## Short answer
+
+Each node stores a value, a link to the next node, and a link to the previous one. The list keeps its first node (head) and last node (tail). To append, link the new node back to the old tail, link the old tail forward to the new node, and make the new node the tail. Prepending is the mirror image at the head. Both take O(1) time, because neither one walks the list.
+
+## Full implementation
+
+<LanguageTabs>
+
+<LanguagePanel language="javascript">
+
+```javascript
+class DoublyNode {
+  constructor(data) {
+    this.data = data;
+    this.next = null;
+    this.prev = null;
+  }
+}
+
+class DoublyLinkedList {
+  constructor(data) {
+    const initialNode = new DoublyNode(data);
+
+    this.length = 1;
+    this.head = initialNode;
+    this.tail = initialNode;
+  }
+
+  // O(1)
+  prepend(data) {
+    const prependedNode = new DoublyNode(data);
+    const previousHead = this.head;
+
+    this.head = prependedNode;
+    this.head.next = previousHead;
+
+    previousHead.prev = this.head;
+
+    this.length++;
+
+    return this.head;
+  }
+
+  // O(1)
+  append(data) {
+    const appendedNode = new DoublyNode(data);
+    const previousTail = this.tail;
+
+    this.tail = appendedNode;
+    this.tail.prev = previousTail;
+
+    previousTail.next = this.tail;
+
+    this.length++;
+
+    return appendedNode;
+  }
+}
+```
+
+The head, tail, and neighbor fields are ordinary object references. Replacing an endpoint must also update the old endpoint's reciprocal link. The nonempty constructor makes those old endpoints available for prepend and append. Garbage collection handles reachable object lifetimes, including cycles, but holding any exposed node can retain other nodes through both directions. The class does not provide removal in this excerpt.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+class DoublyNode {
+  data: any;
+  next: DoublyNode | null;
+  prev: DoublyNode | null;
+
+  constructor(data: any) {
+    this.data = data;
+    this.next = null;
+    this.prev = null;
+  }
+}
+
+class DoublyLinkedList {
+  length: number;
+  head: DoublyNode;
+  tail: DoublyNode;
+
+  constructor(data: any) {
+    const initialNode = new DoublyNode(data);
+
+    this.length = 1;
+    this.head = initialNode;
+    this.tail = initialNode;
+  }
+
+  // O(1)
+  prepend(data: any): DoublyNode {
+    const prependedNode = new DoublyNode(data);
+    const previousHead = this.head;
+
+    this.head = prependedNode;
+    this.head.next = previousHead;
+
+    previousHead.prev = this.head;
+
+    this.length++;
+
+    return this.head;
+  }
+
+  // O(1)
+  append(data: any): DoublyNode {
+    const appendedNode = new DoublyNode(data);
+    const previousTail = this.tail;
+
+    this.tail = appendedNode;
+    this.tail.prev = previousTail;
+
+    previousTail.next = this.tail;
+
+    this.length++;
+
+    return appendedNode;
+  }
+}
+```
+
+DoublyNode | null describes nullable neighbor links, while the constructor establishes nonnull head and tail for the supported nonempty list, with matching endpoint types. The original methods rely on that invariant when updating the previous endpoint. A strict reusable type design could encode or check those endpoint assumptions more explicitly. Forward values alone cannot prove the backward links or stored length remain correct after mutation.
+
+</LanguagePanel>
+
+<LanguagePanel language="python">
+
+```python
+class DoublyNode:
+    def __init__(self, data):
+        self.data = data
+        self.next = None
+        self.prev = None
+
+class DoublyLinkedList:
+    def __init__(self, data):
+        initial_node = DoublyNode(data)
+
+        self.length = 1
+        self.head = initial_node
+        self.tail = initial_node
+
+    # O(1)
+    def prepend(self, data):
+        prepended_node = DoublyNode(data)
+        previous_head = self.head
+
+        self.head = prepended_node
+        self.head.next = previous_head
+
+        previous_head.prev = self.head
+
+        self.length += 1
+
+        return self.head
+
+    # O(1)
+    def append(self, data):
+        appended_node = DoublyNode(data)
+        previous_tail = self.tail
+
+        self.tail = appended_node
+        self.tail.prev = previous_tail
+
+        previous_tail.next = self.tail
+
+        self.length += 1
+
+        return appended_node
+```
+
+Each node exposes data, next, and prev attributes. Prepend and append retain the old endpoint before replacing it, then repair the reciprocal link. Python's reference management can collect cycles, but exposed references still affect lifetime and traversal. The constructor always creates one entry. Tests should compare both directions and object identity for reciprocal links, especially when several nodes contain equal payload values.
+
+</LanguagePanel>
+
+<LanguagePanel language="java">
+
+```java
+class DoublyNode<T> {
+    T data;
+    DoublyNode<T> next;
+    DoublyNode<T> prev;
+
+    DoublyNode(T data) {
+        this.data = data;
+        this.next = null;
+        this.prev = null;
+    }
+}
+
+class DoublyLinkedList<T> {
+    private int length;
+    private DoublyNode<T> head;
+    private DoublyNode<T> tail;
+
+    public DoublyLinkedList(T data) {
+        DoublyNode<T> initialNode = new DoublyNode<>(data);
+
+        this.length = 1;
+        this.head = initialNode;
+        this.tail = initialNode;
+    }
+
+    // O(1)
+    public DoublyNode<T> prepend(T data) {
+        DoublyNode<T> prependedNode = new DoublyNode<>(data);
+        DoublyNode<T> previousHead = this.head;
+
+        this.head = prependedNode;
+        this.head.next = previousHead;
+
+        previousHead.prev = this.head;
+
+        this.length++;
+
+        return this.head;
+    }
+
+    // O(1)
+    public DoublyNode<T> append(T data) {
+        DoublyNode<T> appendedNode = new DoublyNode<>(data);
+        DoublyNode<T> previousTail = this.tail;
+
+        this.tail = appendedNode;
+        this.tail.prev = previousTail;
+
+        previousTail.next = this.tail;
+
+        this.length++;
+
+        return appendedNode;
+    }
+}
+```
+
+`DoublyLinkedList<T>` holds private endpoints and length, while nodes carry generic payload references. The constructor establishes a singleton and methods return the newly added endpoint node. Tests inspect reciprocal links as well as values; a production public API could offer iterators without exposing representation fields. Garbage collection manages the cycles, but retained nodes can keep neighboring entries reachable through those links.
+
+</LanguagePanel>
+
+<LanguagePanel language="cpp">
+
+```cpp
+struct DoublyNode {
+    int data;
+    DoublyNode* next;
+    DoublyNode* prev;
+
+    DoublyNode(int data) : data(data), next(nullptr), prev(nullptr) {}
+};
+
+class DoublyLinkedList {
+public:
+    DoublyLinkedList(const DoublyLinkedList&) = delete;
+    DoublyLinkedList& operator=(const DoublyLinkedList&) = delete;
+    ~DoublyLinkedList() {
+        while (head) { auto node = head; head = head->next; delete node; }
+    }
+
+    int length;
+    DoublyNode* head;
+    DoublyNode* tail;
+
+    DoublyLinkedList(int data) {
+        DoublyNode* initialNode = new DoublyNode(data);
+
+        length = 1;
+        head = initialNode;
+        tail = initialNode;
+    }
+
+    // O(1)
+    DoublyNode* prepend(int data) {
+        DoublyNode* prependedNode = new DoublyNode(data);
+        DoublyNode* previousHead = head;
+
+        head = prependedNode;
+        head->next = previousHead;
+
+        previousHead->prev = head;
+
+        length++;
+
+        return head;
+    }
+
+    // O(1)
+    DoublyNode* append(int data) {
+        DoublyNode* appendedNode = new DoublyNode(data);
+        DoublyNode* previousTail = tail;
+
+        tail = appendedNode;
+        tail->prev = previousTail;
+
+        previousTail->next = tail;
+
+        length++;
+
+        return appendedNode;
+    }
+};
+```
+
+This version owns raw allocated nodes and deletes the remaining forward chain in its destructor. Copy construction and copy assignment are disabled to avoid two lists believing they own the same nodes. Returned node pointers are borrowed observations valid only while their owner remains alive. The backward links do not own separate allocations. No removal API transfers node ownership in this excerpt.
+
+</LanguagePanel>
+
+<LanguagePanel language="csharp">
+
+```csharp
+public class DoublyNode {
+    public int data;
+    public DoublyNode next;
+    public DoublyNode prev;
+
+    public DoublyNode(int data) {
+        this.data = data;
+        this.next = null;
+        this.prev = null;
+    }
+}
+
+public class DoublyLinkedList {
+    public int length;
+    public DoublyNode head;
+    public DoublyNode tail;
+
+    public DoublyLinkedList(int data) {
+        var initialNode = new DoublyNode(data);
+
+        this.length = 1;
+        this.head = initialNode;
+        this.tail = initialNode;
+    }
+
+    // O(1)
+    public DoublyNode Prepend(int data) {
+        var prependedNode = new DoublyNode(data);
+        DoublyNode previousHead = this.head;
+
+        this.head = prependedNode;
+        this.head.next = previousHead;
+
+        previousHead.prev = this.head;
+
+        this.length++;
+
+        return this.head;
+    }
+
+    // O(1)
+    public DoublyNode Append(int data) {
+        var appendedNode = new DoublyNode(data);
+        DoublyNode previousTail = this.tail;
+
+        this.tail = appendedNode;
+        this.tail.prev = previousTail;
+
+        previousTail.next = this.tail;
+
+        this.length++;
+
+        return appendedNode;
+    }
+}
+```
+
+The list and node classes use reference semantics, with public fields exposing the representation directly for the lesson. Equal payloads do not imply equal nodes, so reciprocal-link checks should compare references. The constructor creates one entry and there is no empty-list removal path here. Garbage collection handles unreferenced cycles, while externally retained nodes can keep a larger portion of the structure reachable.
+
+</LanguagePanel>
+
+<LanguagePanel language="go">
+
+```go
+type DoublyNode struct {
+	Data int
+	Next *DoublyNode
+	Prev *DoublyNode
+}
+
+type DoublyLinkedList struct {
+	length int
+	head   *DoublyNode
+	tail   *DoublyNode
+}
+
+func NewDoublyLinkedList(data int) *DoublyLinkedList {
+	initialNode := &DoublyNode{Data: data}
+
+	return &DoublyLinkedList{
+		length: 1,
+		head:   initialNode,
+		tail:   initialNode,
+	}
+}
+
+// O(1)
+func (l *DoublyLinkedList) Prepend(data int) *DoublyNode {
+	prependedNode := &DoublyNode{Data: data}
+	previousHead := l.head
+
+	l.head = prependedNode
+	l.head.Next = previousHead
+
+	previousHead.Prev = l.head
+
+	l.length++
+
+	return l.head
+}
+
+// O(1)
+func (l *DoublyLinkedList) Append(data int) *DoublyNode {
+	appendedNode := &DoublyNode{Data: data}
+	previousTail := l.tail
+
+	l.tail = appendedNode
+	l.tail.Prev = previousTail
+
+	previousTail.Next = l.tail
+
+	l.length++
+
+	return appendedNode
+}
+```
+
+DoublyNode exposes Data, Next, and Prev, while the list's endpoint and length fields stay package-private. The pointer links refer to shared nodes rather than struct copies. Go's garbage collector manages cyclic structures, but stale references still retain reachable data. Tests in the same package can verify both endpoints and reciprocal links without changing the teaching API to expose more state.
+
+</LanguagePanel>
+
+<LanguagePanel language="kotlin">
+
+```kotlin
+class DoublyNode(var data: Int) {
+    var next: DoublyNode? = null
+    var prev: DoublyNode? = null
+}
+
+class DoublyLinkedList(data: Int) {
+    var length: Int
+    var head: DoublyNode
+    var tail: DoublyNode
+
+    init {
+        val initialNode = DoublyNode(data)
+
+        length = 1
+        head = initialNode
+        tail = initialNode
+    }
+
+    // O(1)
+    fun prepend(data: Int): DoublyNode {
+        val prependedNode = DoublyNode(data)
+        val previousHead = head
+
+        head = prependedNode
+        head.next = previousHead
+
+        previousHead.prev = head
+
+        length++
+
+        return head
+    }
+
+    // O(1)
+    fun append(data: Int): DoublyNode {
+        val appendedNode = DoublyNode(data)
+        val previousTail = tail
+
+        tail = appendedNode
+        tail.prev = previousTail
+
+        previousTail.next = tail
+
+        length++
+
+        return appendedNode
+    }
+}
+```
+
+DoublyNode is a mutable reference object with nullable neighbors. The list constructor initializes nonnull head and tail, supporting the endpoint updates in prepend and append. Int payloads do not identify nodes uniquely, so use referential identity for structural checks. JVM garbage collection handles cycles; that does not make retaining a returned node free of the rest of its reachable chain.
+
+</LanguagePanel>
+
+<LanguagePanel language="swift">
+
+```swift
+class DoublyNode {
+    var data: Int
+    var next: DoublyNode?
+    // weak, so two neighboring nodes don't keep each other in memory forever
+    weak var prev: DoublyNode?
+
+    init(_ data: Int) {
+        self.data = data
+    }
+}
+
+class DoublyLinkedList {
+    var length: Int
+    var head: DoublyNode
+    var tail: DoublyNode
+
+    init(_ data: Int) {
+        let initialNode = DoublyNode(data)
+
+        length = 1
+        head = initialNode
+        tail = initialNode
+    }
+
+    // O(1)
+    func prepend(_ data: Int) -> DoublyNode {
+        let prependedNode = DoublyNode(data)
+        let previousHead = head
+
+        head = prependedNode
+        head.next = previousHead
+
+        previousHead.prev = head
+
+        length += 1
+
+        return head
+    }
+
+    // O(1)
+    func append(_ data: Int) -> DoublyNode {
+        let appendedNode = DoublyNode(data)
+        let previousTail = tail
+
+        tail = appendedNode
+        tail.prev = previousTail
+
+        previousTail.next = tail
+
+        length += 1
+
+        return appendedNode
+    }
+}
+```
+
+The previous link is weak so the two-way chain does not create an ARC ownership cycle. Forward next links and the list endpoints keep active nodes alive. A weak previous link becomes nil if its target is released. The nonempty constructor and endpoint invariants make prepend/append safe, while the class intentionally does not implement every removal or insertion operation in this excerpt.
+
+</LanguagePanel>
+
+<LanguagePanel language="rust">
+
+```rust
+use std::cell::RefCell;
+use std::rc::{Rc, Weak};
+
+struct DoublyNode {
+    data: i32,
+    next: Option<Rc<RefCell<DoublyNode>>>,
+    // Weak, so that a node and the one before it don't keep each other alive
+    prev: Option<Weak<RefCell<DoublyNode>>>,
+}
+
+impl DoublyNode {
+    fn new(data: i32) -> Self {
+        DoublyNode {
+            data,
+            next: None,
+            prev: None,
+        }
+    }
+}
+
+// The head and tail (and each node's neighbors) point to the same nodes,
+// so the nodes are shared with Rc<RefCell<...>>
+struct DoublyLinkedList {
+    length: usize,
+    head: Rc<RefCell<DoublyNode>>,
+    tail: Rc<RefCell<DoublyNode>>,
+}
+
+impl DoublyLinkedList {
+    fn new(data: i32) -> Self {
+        let initial_node = Rc::new(RefCell::new(DoublyNode::new(data)));
+
+        DoublyLinkedList {
+            length: 1,
+            head: Rc::clone(&initial_node),
+            tail: initial_node,
+        }
+    }
+
+    // O(1)
+    fn prepend(&mut self, data: i32) -> Rc<RefCell<DoublyNode>> {
+        let prepended_node = Rc::new(RefCell::new(DoublyNode::new(data)));
+        let previous_head = Rc::clone(&self.head);
+
+        self.head = prepended_node;
+        self.head.borrow_mut().next = Some(Rc::clone(&previous_head));
+
+        previous_head.borrow_mut().prev = Some(Rc::downgrade(&self.head));
+
+        self.length += 1;
+
+        Rc::clone(&self.head)
+    }
+
+    // O(1)
+    fn append(&mut self, data: i32) -> Rc<RefCell<DoublyNode>> {
+        let appended_node = Rc::new(RefCell::new(DoublyNode::new(data)));
+        let previous_tail = Rc::clone(&self.tail);
+
+        self.tail = Rc::clone(&appended_node);
+        self.tail.borrow_mut().prev = Some(Rc::downgrade(&previous_tail));
+
+        previous_tail.borrow_mut().next = Some(Rc::clone(&self.tail));
+
+        self.length += 1;
+
+        appended_node
+    }
+}
+```
+
+`Rc<RefCell<DoublyNode>>` permits shared endpoints and checked interior link updates. Previous links use Weak, preventing a reference-count cycle from retaining the whole chain. Upgrade is needed before following a weak link. Keep RefCell borrow scopes short when checking reciprocal neighbors. The list owns its nodes through forward strong links and endpoints, and its constructor always establishes one initial entry.
+
+</LanguagePanel>
+
+</LanguageTabs>
+
+## Verify links in both directions
+
+The complete example here is a doubly linked list with a nonempty constructor, prepend, and append. Starting at 5, prepend 2 and append 9. Forward traversal should read `[2, 5, 9]`; backward traversal should read `[9, 5, 2]`. Length should be three, the head's previous link absent, and the tail's next link absent.
+
+On prepend, retain the old head before replacing it. Connect the new head forward to the old head, then connect the old head backward to the new one. Append performs the corresponding endpoint updates. Checking only forward traversal can miss a broken previous link.
+
+## Describe the API that is actually provided
+
+The constructor creates one node. This excerpt does not implement an empty-list constructor, removal, or indexed insertion. The main lesson develops additional operations separately. Calling this a complete general-purpose list library would overstate what the shown class supports.
+
+Each prepend and append changes a fixed number of links, for O(1) structural work and one new allocation. Traversal takes O(n), and nodes occupy O(n) storage. Shared forward and backward ownership can form a retention cycle; Swift uses weak previous links and Rust uses Weak for that reason. Check several alternating prepends/appends, repeated payloads, both traversal directions, and the length. Compare node identity when verifying reciprocal links, because equal values can hide references to the wrong node.
+
+## The exercise in the course
+
+This lesson implements linked-list operations from a head node, then compares them with a doubly linked wrapper that retains a tail and length. Those interfaces expose different information. An operation that is direct with a saved tail may require traversal when the function receives only a head.
+
+## Make head replacement part of the contract
+
+Prepending creates a node whose next reference points to the old head, then returns the new node. The caller must retain that returned head. Appending from a head-only interface follows successors until it reaches the final node, then attaches the new node. Empty input needs a separate path because there is no final node to update.
+
+For an insertion into the middle, first locate the predecessor. Set the new node's next reference to the predecessor's old successor before connecting the predecessor to the new node. This order preserves the remaining chain. Removing a node similarly reconnects its predecessor to its successor. Removing the head changes the returned head instead.
+
+## Maintain both directions in a doubly linked wrapper
+
+A wrapper with head, tail, and length must keep them consistent after every mutation. In a nonempty doubly linked list, a next link and the corresponding previous link should agree. Prepending changes the old head's previous reference; appending changes the old tail's next reference. An empty-to-nonempty transition must establish both endpoints.
+
+The constructor in the current example creates a first node, so its initial length is one. A zero initial count would make later increments disagree with the chain. Test the constructor state before testing any method. A correct append cannot repair a count that was already wrong.
+
+## Charge for the traversal you perform
+
+Given the needed predecessor, changing a fixed number of links uses constant work. Finding a position from the head takes linear time. Retaining a tail makes append direct, but removing a singly linked tail still requires finding its predecessor. A recursive traversal also adds stack depth that a loop avoids.
+
+Check an empty chain, one node, insertion at the head, and insertion at the end. Walk forward after every mutation and backward for the doubly linked version. Use the [current implementation lesson](/course/implement-a-linked-list) for its exact index contracts, then apply the same reference discipline to [Reverse a Linked List](/course/reverse-a-linked-list/walkthrough).

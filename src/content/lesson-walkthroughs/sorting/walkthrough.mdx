@@ -1,0 +1,180 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+## Short answer
+
+Sorting puts values in order so that other problems get easier, such as finding duplicates, merging ranges, or running a binary search. A general comparison sort takes O(n log n) time at best. In an interview, use the built-in sort unless you are asked to write one, and say whether it changes the original list. In JavaScript, pass a comparison function for numbers, because the default sorts them as text.
+
+## Example code
+
+<LanguageTabs>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function sortCopy(values) {
+    return [...values].sort((left, right) => left - right);
+}
+```
+
+The numeric comparator is essential: default Array.sort converts values to strings for ordering. Spreading values first creates a separate array, and sorting mutates that copy. Inputs here are finite numbers within the tested range. A comparator receiving NaN or values requiring a special ordering would need another contract. The result is a shallow container copy, sufficient for integer payloads.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function sortCopy(values: readonly number[]): number[] {
+  return [...values].sort((left, right) => left - right);
+}
+```
+
+The readonly input rejects direct sort calls through that parameter. Spreading produces a mutable number[] on which the numeric comparator is applied. Readonly does not perform a runtime freeze, so the implementation's explicit copy supplies the nonmutation guarantee. Neither the type annotation nor the comparator promises a particular internal sorting algorithm across every JavaScript engine version.
+
+</LanguagePanel>
+
+<LanguagePanel language="python">
+
+```python
+def sort_copy(values: list[int]) -> list[int]:
+    return sorted(values)
+```
+
+sorted(values) returns a separate list and leaves the supplied list unchanged. The elements are integers, so their ordinary numeric order is the intended comparator. Python's sorting stability matters when equal keys belong to distinct records, but this example has only scalar payloads. Do not introduce an object-identity or deep-copy guarantee that sorted itself does not provide.
+
+</LanguagePanel>
+
+<LanguagePanel language="java">
+
+```java
+import java.util.*;
+
+class SortCopyExample {
+static List<Integer> sortCopy(List<Integer> values) {
+    List<Integer> copy = new ArrayList<>(values);
+    copy.sort(Integer::compare);
+    return copy;
+}
+}
+```
+
+The method copies values into an ArrayList and sorts that new container. Generic Integer elements are boxed, and their natural order is numeric. The caller can supply an unmodifiable input because no mutation is attempted through it. Sorting records with a custom comparator would require consistency and tie-policy discussion beyond this integer example's ascending-order and multiset-preservation contract.
+
+</LanguagePanel>
+
+<LanguagePanel language="cpp">
+
+```cpp
+#include <vector>
+#include <algorithm>
+
+std::vector<int> sortCopy(const std::vector<int>& values) {
+    auto copy = values;
+    std::sort(copy.begin(), copy.end());
+    return copy;
+}
+```
+
+Copying the vector creates an owned integer buffer, and std::sort reorders that copy in place. The const reference input remains unchanged. std::sort is not a stable sort, which would matter for records with equal keys and additional identity. This scalar example does not depend on stability. Count the copied vector's storage separately from any internal sorting workspace.
+
+</LanguagePanel>
+
+<LanguagePanel language="csharp">
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+public static class SortCopyExample {
+public static List<int> SortCopy(List<int> values) {
+    var copy = new List<int>(values);
+    copy.Sort();
+    return copy;
+}
+}
+```
+
+The method constructs a new `List<int>` before calling Sort on it. Assigning the input reference to another variable would not provide the same protection. Numeric values need no custom comparer here. List.Sort is an in-place operation on the new list; the method's nonmutating interface comes from that copy, not from the name or static type of Sort itself.
+
+</LanguagePanel>
+
+<LanguagePanel language="go">
+
+```go
+import "sort"
+
+func SortCopy(values []int) []int {
+    result := append([]int{}, values...)
+    sort.Ints(result)
+    return result
+}
+```
+
+The implementation copies the input slice before applying sort.Ints. A slice assignment alone would preserve shared backing storage and allow the sort to reorder the caller's data. The output therefore owns an independent element buffer. The standard-library import is required in a standalone program. No claim about record stability is needed because the elements are plain integer values.
+
+</LanguagePanel>
+
+<LanguagePanel language="kotlin">
+
+```kotlin
+fun sortCopy(values: List<Int>): List<Int> = values.sorted()
+```
+
+sorted returns a new list in ascending numeric order, keeping the original List unchanged through this operation. Kotlin's read-only interface alone would not establish that separation if the function had merely returned the input. The result uses generic Int elements on the JVM. For an in-place alternative, a mutable collection and an explicit changed mutation contract would be required.
+
+</LanguagePanel>
+
+<LanguagePanel language="swift">
+
+```swift
+func sortCopy(_ values: [Int]) -> [Int] { values.sorted() }
+```
+
+sorted() returns a new Array value in ascending order. Swift's value semantics protect the input even when buffers can be shared internally before mutation. The scalar Int contract avoids custom comparator rules. A version using sort() would mutate a variable in place instead, so choosing between those operations is part of the function's public behavior and memory discussion.
+
+</LanguagePanel>
+
+<LanguagePanel language="rust">
+
+```rust
+fn sort_copy(values: &[i32]) -> Vec<i32> {
+    let mut copy = values.to_vec();
+    copy.sort();
+    copy
+}
+```
+
+to_vec creates an owned copy from the borrowed slice, and sort reorders it before returning ownership to the caller. Rust also offers sort_unstable with different stability and workspace choices, but this function uses sort. Both would preserve the integer multiset; record-order guarantees would differ. The borrowed input remains untouched, and the result can outlive the original input owner.
+
+</LanguagePanel>
+
+</LanguageTabs>
+
+## Return a sorted copy with a clear mutation contract
+
+The example turns `[4, -1, 4, 2]` into `[-1, 2, 4, 4]` while leaving the caller's input unchanged. Its first obligation is preserving the multiset: every original value appears the same number of times. Its second is ordering each adjacent pair. Checking just the first and last values does not establish either property.
+
+Each language uses a standard numeric sorting operation and an explicit copy or value-semantic result. JavaScript and TypeScript pass a numeric comparator; their default array sort compares string representations and would place 10 before 2. The example uses integers, so subtraction is an adequate comparator within the supported range.
+
+## Separate library use from sorting-algorithm practice
+
+This function demonstrates an application-facing sorting contract. It does not implement merge sort or promise that every runtime uses the same algorithm. Library guarantees about stability, worst-case comparisons, and temporary storage should be read in the documentation for the specific operation and version.
+
+Include already sorted, reverse-sorted, empty, singleton, all-equal, and negative-valued inputs. Freeze or compare the input afterward to catch accidental mutation. The copied result requires O(n) storage before any internal sorting workspace is considered. When an interview asks for a particular sorting algorithm, explain its partition or merge invariant and use the library result as a test oracle, rather than treating this wrapper as that implementation.
+
+## Connect each method to its invariant
+
+Insertion sort grows a sorted prefix by placing the next value into that prefix. Merge sort recursively sorts parts and combines them in order. Quicksort partitions around a pivot and then handles the partitions. Tracing a small input should show what becomes true after each insertion, merge, or partition.
+
+Complexity depends on the algorithm and its implementation. A conventional merge sort takes O(n log n) time with linear auxiliary storage for merging. Quicksort has expected O(n log n) time under suitable pivot assumptions but can degrade to quadratic time. Its recursion depth also depends on partition balance; average stack usage is not a worst-case guarantee.
+
+## Define equality and stability
+
+A stable sort preserves the original order of elements that compare equal. That can matter when sorting records with more than one field. If an algorithm sorts intervals only by their start, consider whether ties need another comparison or whether any order of equal starts preserves the later invariant.
+
+In JavaScript, a comparator returns a negative number, zero, or a positive number. A boolean does not express both directions correctly. The default ordering also does not perform general numeric ascending comparison. Use an explicit numeric comparator when the contract is numeric, and define how unusual values should behave if they are permitted.
+
+## Include preparation in the full algorithm
+
+Sorting before a linear scan still gives an overall sorting-dominated bound. Copying first preserves input order but requires storage. An in-place sort may be acceptable for a disposable working array and surprising for an API whose caller expects the original order.
+
+Use the [sorting comparison tool](/tools/sorting-comparison) to inspect modeled comparisons and movements on the same input. Then try [Interview Scheduler](/course/interview-scheduler/walkthrough), which sorts intervals before merging, and [Age Sort](/course/age-sort/walkthrough), which can use a bounded key range instead of comparisons. State the key-range assumption before comparing its cost with a general-purpose sort.
