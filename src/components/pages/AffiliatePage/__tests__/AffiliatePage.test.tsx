@@ -113,7 +113,7 @@ describe('AffiliatePage dashboard', () => {
 
     expect(screen.getByText('ADA')).toBeInTheDocument();
     expect(screen.getByText('https://skilled.dev?friend=ADA')).toBeInTheDocument();
-    expect(screen.getByText('https://skilled.dev/pricing?friend=ADA')).toBeInTheDocument();
+    expect(screen.queryByText(/\/pricing/)).not.toBeInTheDocument();
   });
 
   it('falls back to the default revenue share when the user has no custom rate', () => {

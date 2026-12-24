@@ -1,6 +1,5 @@
 import * as React from 'react';
 import AuthModal from 'components/blocks/Modal/AuthModal';
-import UpgradeModal from 'components/blocks/Modal/UpgradeModal';
 import { LessonStatus } from 'utils/constants/lesson';
 // import { TEST_BUTTON_TEXT } from 'utils/constants/lesson';
 import { BasePalette } from 'style/theme';
@@ -65,13 +64,10 @@ const ValidateButtons: React.FC<ButtonProps> = ({
   // toggleCodeEditor,
 }) => {
   const [isModalOpen, setIsModalOpen] = React.useState(false);
-  const [isUpgradeModalOpen, setIsUpgradeModalOpen] = React.useState(false);
   const authCallback = React.useCallback(() => setIsModalOpen(true), []);
-  const upgradeCallback = React.useCallback(() => setIsUpgradeModalOpen(true), []);
-  const hasViewer = !!viewer;
 
   const validationCallback = useProgressCallback({
-    authCallback: hasViewer ? upgradeCallback : authCallback,
+    authCallback,
     actionCallback: incrementValidationStep,
     insertLessonStatus,
     loading,
@@ -100,11 +96,7 @@ const ValidateButtons: React.FC<ButtonProps> = ({
                 validationCallback(e);
                 scrollToSolution();
               } else {
-                if (hasViewer) {
-                  upgradeCallback();
-                } else {
-                  authCallback();
-                }
+                authCallback();
               }
             }}
           >
@@ -116,7 +108,6 @@ const ValidateButtons: React.FC<ButtonProps> = ({
         </SolutionButton> */}
       </Wrapper>
       <AuthModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
-      <UpgradeModal isOpen={isUpgradeModalOpen} onClose={() => setIsUpgradeModalOpen(false)} />
     </>
   );
 };

@@ -1,0 +1,277 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+## Short answer
+
+Dynamic programming solves a problem by combining stored answers to smaller versions of it. Decide what each stored answer means, work out how it depends on smaller ones, set the smallest case, and compute them in order. For the fewest coins, best[amount] is one more than the smallest best[amount - coin] over all the coins. Use it when subproblems repeat and the best answer is built from best answers to smaller parts.
+
+<NextSteps />
+
+## Example code
+
+<LanguageTabs>
+
+<LanguagePanel language="python">
+
+```python
+def minimum_coins(coins: list[int], amount: int) -> int:
+    impossible = amount + 1
+    best = [impossible] * (amount + 1)
+    best[0] = 0
+    for value in range(1, amount + 1):
+        for coin in coins:
+            if coin <= value and best[value - coin] != impossible:
+                best[value] = min(best[value], 1 + best[value - coin])
+    return -1 if best[amount] == impossible else best[amount]
+```
+
+The list table uses an integer sentinel above every possible valid coin count. Python's arbitrary-precision integers avoid fixed-width overflow, but a huge amount can still request an impractical list. Positive denominations ensure every dependency index is smaller than its current state. The empty-coin case leaves only dp[0] reachable, which the final return handles without special numeric guessing.
+
+</LanguagePanel>
+
+<LanguagePanel language="java">
+
+```java
+import java.util.*;
+
+class MinimumCoinsExample {
+static int minimumCoins(List<Integer> coins, int amount) {
+    int impossible = amount + 1;
+    int[] best = new int[amount + 1];
+    Arrays.fill(best, impossible);
+    best[0] = 0;
+    for (int value = 1; value <= amount; value++) {
+        for (int coin : coins) {
+            if (coin <= value && best[value - coin] != impossible) {
+                best[value] = Math.min(best[value], 1 + best[value - coin]);
+            }
+        }
+    }
+    return best[amount] == impossible ? -1 : best[amount];
+}
+}
+```
+
+Arrays.fill initializes the int[] table to an impossible count, followed by an explicit zero base state. The `List<Integer>` denominations are unboxed during iteration. The amount + 1 size and sentinel both require a bounded amount, even before memory limits are considered. This is a pseudo-polynomial table in the numeric amount, not in the bit length of its input encoding.
+
+</LanguagePanel>
+
+<LanguagePanel language="cpp">
+
+```cpp
+#include <vector>
+#include <algorithm>
+
+int minimumCoins(const std::vector<int>& coins, int amount) {
+    const int impossible = amount + 1;
+    std::vector<int> best(amount + 1, impossible);
+    best[0] = 0;
+    for (int value = 1; value <= amount; ++value) {
+        for (int coin : coins) {
+            if (coin <= value && best[value - coin] != impossible) {
+                best[value] = std::min(best[value], 1 + best[value - coin]);
+            }
+        }
+    }
+    return best[amount] == impossible ? -1 : best[amount];
+}
+```
+
+The vector is initialized with amount + 1 entries and the same value as its sentinel. The guard avoids extending an unreachable predecessor, and positive coins keep dependency indices valid. Input amount must be bounded before signed size conversion and allocation. The function returns a numeric minimum only, so reconstructing the actual selected coins would require additional predecessor storage.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function minimumCoins(coins, amount) {
+    const impossible = amount + 1;
+    const best = new Array(amount + 1).fill(impossible);
+    best[0] = 0;
+    for (let value = 1; value <= amount; value++) {
+        for (const coin of coins) {
+            if (coin <= value && best[value - coin] !== impossible) {
+                best[value] = Math.min(best[value], 1 + best[value - coin]);
+            }
+        }
+    }
+    return best[amount] === impossible ? -1 : best[amount];
+}
+```
+
+The table is filled with amount + 1 before setting the zero base state. That distinguishes unreachable amounts from a valid answer of zero. Numeric arrays and Math.min implement the recurrence directly. The contract assumes positive integer denominations and a bounded nonnegative integer amount; Number typing alone would not prevent a fraction or infinity from breaking allocation or indexing.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function minimumCoins(coins: readonly number[], amount: number): number {
+  const impossible = amount + 1;
+  const best = new Array<number>(amount + 1).fill(impossible);
+  best[0] = 0;
+  for (let value = 1; value <= amount; value++) {
+    for (const coin of coins) {
+      if (coin <= value && best[value - coin] !== impossible) {
+        best[value] = Math.min(best[value], 1 + best[value - coin]);
+      }
+    }
+  }
+  return best[amount] === impossible ? -1 : best[amount];
+}
+```
+
+number[] describes the table but cannot distinguish unreachable entries from established minima. The sentinel and increasing outer loop supply those semantics. Types also do not prove coins are positive integers. A wrapper accepting external data must validate denominations and amount before allocation. Within the stated contract, the final −1 result means unreachable rather than an exception or missing array position.
+
+</LanguagePanel>
+
+<LanguagePanel language="csharp">
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+public static class MinimumCoinsExample {
+public static int MinimumCoins(List<int> coins, int amount) {
+    int impossible = amount + 1;
+    var best = new int[amount + 1];
+    Array.Fill(best, impossible);
+    best[0] = 0;
+    for (int value = 1; value <= amount; value++) {
+        foreach (int coin in coins) {
+            if (coin <= value && best[value - coin] != impossible) {
+                best[value] = Math.Min(best[value], 1 + best[value - coin]);
+            }
+        }
+    }
+    return best[amount] == impossible ? -1 : best[amount];
+}
+}
+```
+
+Array.Fill establishes unreachable entries before best[0] becomes zero. Each candidate is considered only when the predecessor is reachable. The int amount must be nonnegative, bounded for amount + 1, and practical to allocate. The returned −1 is an explicit unreachable result, while zero is the valid answer for amount zero even when there are no denominations.
+
+</LanguagePanel>
+
+<LanguagePanel language="go">
+
+```go
+func MinimumCoins(coins []int, amount int) int {
+    impossible := amount+1
+    best := make([]int, amount+1)
+    for index := 1; index <= amount; index++ { best[index] = impossible }
+    for value := 1; value <= amount; value++ {
+        for _, coin := range coins {
+            if coin <= value && best[value-coin] != impossible && 1+best[value-coin] < best[value] {
+                best[value] = 1+best[value-coin]
+            }
+        }
+    }
+    if best[amount] == impossible { return -1 }
+    return best[amount]
+}
+```
+
+make initializes the table to zero, so the code explicitly replaces every positive amount with the impossible sentinel. Leaving those default zeros would falsely make every amount look free. The zero base state stays unchanged. Positive coin values prevent negative or forward dependencies, and a bounded amount keeps both slice allocation and integer arithmetic within the supported domain.
+
+</LanguagePanel>
+
+<LanguagePanel language="kotlin">
+
+```kotlin
+fun minimumCoins(coins: List<Int>, amount: Int): Int {
+    val impossible = amount + 1
+    val best = IntArray(amount + 1) { impossible }
+    best[0] = 0
+    for (value in 1..amount) {
+        for (coin in coins) {
+            if (coin <= value && best[value - coin] != impossible) {
+                best[value] = minOf(best[value], 1 + best[value - coin])
+            }
+        }
+    }
+    return if (best[amount] == impossible) -1 else best[amount]
+}
+```
+
+IntArray creates a primitive integer table initialized by the sentinel lambda, avoiding generic boxing for these states. best[0] is then set to zero. The inclusive amount loop is empty for zero, leaving its base result intact. Coin values must be positive and amount reasonably bounded; the Int and `List<Int>` types alone cannot enforce these mathematical and allocation preconditions.
+
+</LanguagePanel>
+
+<LanguagePanel language="swift">
+
+```swift
+func minimumCoins(_ coins: [Int], _ amount: Int) -> Int {
+    let impossible = amount + 1
+    var best = Array(repeating: impossible, count: amount + 1)
+    best[0] = 0
+    var value = 1
+    while value <= amount {
+        for coin in coins {
+            if coin <= value && best[value - coin] != impossible {
+                best[value] = min(best[value], 1 + best[value - coin])
+            }
+        }
+        value += 1
+    }
+    return best[amount] == impossible ? -1 : best[amount]
+}
+```
+
+Array(repeating:count:) initializes every state as unreachable, and the explicit zero base case starts the recurrence. The while loop safely handles amount zero without forming a descending closed range. Int arithmetic and allocation require practical bounded inputs. Each positive denomination refers to an earlier table entry, and the final comparison converts only the unreachable sentinel into −1.
+
+</LanguagePanel>
+
+<LanguagePanel language="rust">
+
+```rust
+fn minimum_coins(coins: &[i32], amount: i32) -> i32 {
+    let impossible = amount + 1;
+    let mut best = vec![impossible; amount as usize + 1];
+    best[0] = 0;
+    for value in 1..=amount as usize {
+        for &coin in coins {
+            let coin = coin as usize;
+            if coin <= value && best[value - coin] != impossible {
+                best[value] = best[value].min(1 + best[value - coin]);
+            }
+        }
+    }
+    if best[amount as usize] == impossible { -1 } else { best[amount as usize] }
+}
+```
+
+The borrowed coin slice is read without mutation, and an owned Vec holds state minima. The code converts amount and each coin to usize under a positive-coin, nonnegative-amount contract. Validate signed external values before those casts; a negative denomination is not a meaningful large coin. The predecessor guard preserves the sentinel, and the function returns −1 only for unreachable targets.
+
+</LanguagePanel>
+
+</LanguageTabs>
+
+## Solve minimum coin count as a state recurrence
+
+The example accepts positive integer denominations and a nonnegative target amount. Coins may be used repeatedly. With `[1, 3, 4]` and amount 6, it returns 2 by using two threes. A greedy choice of four followed by two ones would use three coins and miss the optimum.
+
+State dp[a] is the minimum number of coins that make amount a. The base state dp[0] is zero. For every usable coin c, a candidate for dp[a] is dp[a − c] + 1, provided that preceding amount is reachable. Filling amounts upward makes each required smaller state available.
+
+## Represent unreachable amounts explicitly
+
+The table uses amount + 1 as an unreachable sentinel. Positive integer coins imply that any reachable answer needs at most amount coins, so this sentinel lies above the valid result range. The function returns −1 when the target remains unreachable. An empty denomination list still makes amount zero with zero coins.
+
+For target A and k denominations, the implementation takes O(Ak) time and O(A) table space. Duplicate denominations repeat work but do not change the answer. Zero or negative denominations are outside the contract and should be rejected by a wrapper accepting untrusted data. Check `[2]` with target 3, the greedy counterexample, zero target, and no coins. To reconstruct the selected coins, retain a predecessor choice alongside each improved state.
+
+## Say what one stored answer means
+
+For a count problem, an entry might store the number of valid ways to reach a position. For a minimum problem, it might store the least cost for an amount. For a boolean problem, it may store whether a destination is reachable. These meanings determine the combination rule: summing counts, taking a minimum, and testing whether any branch succeeds are different operations.
+
+A state must contain enough information to determine the future. If the remaining choices depend on a previously selected item, include that restriction in the state or prove that a smaller summary captures it. Two histories can share a cached answer only when they represent the same remaining question.
+
+## Derive the recurrence from legal choices
+
+In [Three Moves](/course/three-moves/walkthrough), the last move can have length one, two, or three, so the count combines those predecessor counts. Zero length contributes one empty sequence. In [Steal Packages](/course/steal-packages/walkthrough), selecting a house excludes its neighbor, so the recurrence compares taking the current value with skipping it. The values stored in the two problems have different meanings despite similar-looking tables.
+
+In [Vending Machine](/course/vending-machine/walkthrough), an unreachable amount needs a distinct representation. Adding one to an unchecked maximum sentinel can overflow in fixed-width arithmetic. Guard impossible states before combining them, and keep zero as a legitimate answer for a zero target.
+
+## Prove order and estimate the actual work
+
+Top-down memoization evaluates requested dependencies and stores results. Bottom-up evaluation visits states in an order where dependencies are complete. Count distinct states and transitions per state to estimate time. Include cache storage, recursion depth, and any returned reconstruction in the space analysis.
+
+Test tiny cases against a deliberately simple exhaustive solution. Small generated inputs can catch a plausible recurrence that accidentally counts unordered combinations, skips a legal choice, or treats false as an uncached state. Use the [dynamic programming tool](/tools/dynamic-programming) to explain each stored value aloud before moving to a larger example.

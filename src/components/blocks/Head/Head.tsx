@@ -20,7 +20,12 @@ interface Props {
   type?: 'website' | 'article' | 'video.other';
 }
 
-const addBrandTitle = (title?: string) => `${title} | ${site.name}`;
+// Google cuts titles at about this many characters, so a long one keeps its own words.
+const MAX_TITLE = 60;
+const addBrandTitle = (title: string) => {
+  const branded = `${title} | ${site.name}`;
+  return branded.length <= MAX_TITLE ? branded : title;
+};
 
 const getTitle = (title?: string, preventBrandTitle?: boolean) => {
   if (!title) {

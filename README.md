@@ -7,7 +7,7 @@ It's a full-stack TypeScript app:
 - a Next.js web app, with the lessons written in MDX
 - a Hasura + Postgres backend
 - a code runner that runs learners' code in a throwaway container per run: on your machine in Docker, or on a hosted runner service for a public site
-- optional integrations for OAuth login, Stripe payments, email and error tracking
+- optional integrations for OAuth login, email and error tracking
 
 ## Explore the learning library
 
@@ -15,7 +15,7 @@ The official site is [skilled.dev](https://skilled.dev). Start with the [course]
 
 The public library has 88 resources, including 16 interactive tools: graph and tree traversal, linked-list pointers, sorting comparisons, recursion, dynamic programming, event timing, complexity, quizzes, spaced review, study planning, interview rehearsal, and accessible frontend components. Public articles render without an account or client-side JavaScript. Tools add browser interactions, with explanations available independently of them.
 
-Normal lessons keep `/course/<lesson>` URLs. Optional reading walkthroughs use `/course/<lesson>/<language>` and preserve the learner's editor preference. A supported exercise practice action can explicitly select its language. All 66 published lessons have reading coverage: 28 runnable problems, 23 concepts, and seven implementation lessons in ten languages, plus eight JavaScript-focused lessons in JavaScript and TypeScript, for 596 reading pages. The [video library](https://skilled.dev/watch) includes all 65 published recordings, free without an account, with topic browsing, search, chapters, corrections, and reading notes.
+Normal lessons keep `/course/<lesson>` URLs. Written walkthroughs use `/course/<lesson>/walkthrough`, with a short answer first and the code in each language behind tabs. All 66 published lessons have one: 28 runnable problems, 23 concepts, and seven implementation lessons in ten languages, plus eight JavaScript-focused lessons in JavaScript and TypeScript. Three of the problems have a separate page for each language. The [video library](https://skilled.dev/watch) includes all 65 published recordings, free without an account, with topic browsing, search, chapters, corrections, and a short written answer.
 
 Self-hosted deployments configure their own origin, identity, indexing policy, access rules, runner, and optional analytics. See [Publishing Guides and Tools](./docs/publishing-resources.md) for content generation, checks, structured data, and the anonymous public-site audit.
 
@@ -63,7 +63,7 @@ With a coding agent, ask it to set up the repo. The steps it needs are in [`.age
 - Hasura GraphQL Engine v2 + Postgres 16 (`hasura/`)
 - Styled Components + MDX content system
 - Lesson code (`src/services/server/runner/`) runs on the code runner ([treyhuffine/isobox](https://github.com/treyhuffine/isobox)): its images in Docker locally, and a hosted runner on the website
-- Optional: OAuth (GitHub, Google, Facebook), Stripe, Brevo (Sendinblue) email, Sentry, Judge0
+- Optional: OAuth (GitHub, Google, Facebook), Brevo (Sendinblue) email, Sentry, Judge0
 
 ## Repo Layout
 

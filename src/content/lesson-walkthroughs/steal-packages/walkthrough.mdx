@@ -1,0 +1,327 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+Choose package values from a row of houses so that no two chosen houses are adjacent, and return the greatest obtainable total. Choosing no house is allowed, so an empty input returns zero. For `[2, 7, 9, 3, 1]`, choose values 2, 9, and 1 for a total of 12. This is the linear house-robber dynamic-programming problem.
+
+## Short answer
+
+At each house you either skip it and keep the best total so far, or take it and add its value to the best total from two houses back. Keep the larger of the two. Only the last two totals matter, so two variables are enough. For [2, 7, 9, 3, 1] the best is 2 + 9 + 1 = 12. This takes O(n) time and O(1) space.
+
+<NextSteps />
+
+## Solution code
+
+<LanguageTabs>
+
+<LanguagePanel language="python">
+
+```python
+def steal_packages(package_values):
+    max_at_two_houses_before = 0
+    max_profit = 0
+
+    for current_value in package_values:
+        # Temp variable to remember the max before reaching this house
+        max_before_reaching_current_house = max_profit
+
+        # Find the max between the previous house or the current house + the house two spots back
+        max_profit = max(max_at_two_houses_before + current_value, max_profit)
+
+        # The max of the house before this one becomes the max of the house two spots back
+        # when entering the next iteration of the loop
+        max_at_two_houses_before = max_before_reaching_current_house
+
+
+    return max_profit
+```
+
+The loop uses scalar prefix optima and leaves the input list untouched. Starting from zero allows selecting no house.
+
+</LanguagePanel>
+
+<LanguagePanel language="java">
+
+```java
+class Solution {
+    public int stealPackages(int[] packageValues) {
+        int maxAtTwoHousesBefore = 0;
+        int maxProfit = 0;
+
+        for (int currentValue : packageValues) {
+            // Temp variable to remember the max before reaching this house
+            int maxBeforeReachingCurrentHouse = maxProfit;
+
+            // Find the max between the previous house or the current house + the house two spots back
+            maxProfit = Math.max(maxAtTwoHousesBefore + currentValue, maxProfit);
+
+            // The max of the house before this one becomes the max of the house two spots back
+            // when entering the next iteration of the loop
+            maxAtTwoHousesBefore = maxBeforeReachingCurrentHouse;
+        }
+
+        return maxProfit;
+    }
+}
+```
+
+The method uses bounded `int` sums. Expanded value ranges need a wider intermediate even when every individual house value fits.
+
+</LanguagePanel>
+
+<LanguagePanel language="cpp">
+
+```cpp
+class Solution {
+public:
+    int stealPackages(vector<int>& packageValues) {
+        int maxAtTwoHousesBefore = 0;
+        int maxProfit = 0;
+
+        for (int currentValue : packageValues) {
+            // Temp variable to remember the max before reaching this house
+            int maxBeforeReachingCurrentHouse = maxProfit;
+
+            // Find the max between the previous house or the current house + the house two spots back
+            maxProfit = max(maxAtTwoHousesBefore + currentValue, maxProfit);
+
+            // The max of the house before this one becomes the max of the house two spots back
+            // when entering the next iteration of the loop
+            maxAtTwoHousesBefore = maxBeforeReachingCurrentHouse;
+        }
+
+        return maxProfit;
+    }
+};
+```
+
+The vector reference is read only. Saving the old optimum before assignment prevents the rolling recurrence from using the new state twice.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+const stealPackages = (packageValues) => {
+  let maxAtTwoHousesBefore = 0;
+  let maxProfit = 0;
+
+  for (let currentValue of packageValues) {
+    // Temp variable to remember the max before reaching this house
+    let maxBeforeReachingCurrentHouse = maxProfit;
+
+    // Find the max between the previous house or the current house + the house two spots back
+    maxProfit = Math.max(maxAtTwoHousesBefore + currentValue, maxProfit);
+
+    // The max of the house before this one becomes the max of the house two spots back
+    // when entering the next iteration of the loop
+    maxAtTwoHousesBefore = maxBeforeReachingCurrentHouse;
+  }
+
+  return maxProfit;
+};
+```
+
+The temporary previous optimum must be saved before `maxProfit` changes. Otherwise the next step can combine adjacent houses.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+const stealPackages = (packageValues: number[]): number => {
+  let maxAtTwoHousesBefore = 0;
+  let maxProfit = 0;
+
+  for (let currentValue of packageValues) {
+    // Temp variable to remember the max before reaching this house
+    let maxBeforeReachingCurrentHouse = maxProfit;
+
+    // Find the max between the previous house or the current house + the house two spots back
+    maxProfit = Math.max(maxAtTwoHousesBefore + currentValue, maxProfit);
+
+    // The max of the house before this one becomes the max of the house two spots back
+    // when entering the next iteration of the loop
+    maxAtTwoHousesBefore = maxBeforeReachingCurrentHouse;
+  }
+
+  return maxProfit;
+};
+```
+
+The two numeric states summarize prefixes, not individual house values. Their update order preserves that meaning at the next iteration.
+
+</LanguagePanel>
+
+<LanguagePanel language="csharp">
+
+```csharp
+public class Solution {
+    public int StealPackages(int[] packageValues) {
+        int maxAtTwoHousesBefore = 0;
+        int maxProfit = 0;
+
+        foreach (int currentValue in packageValues) {
+            // Temp variable to remember the max before reaching this house
+            int maxBeforeReachingCurrentHouse = maxProfit;
+
+            // Find the max between the previous house or the current house + the house two spots back
+            maxProfit = Math.Max(maxAtTwoHousesBefore + currentValue, maxProfit);
+
+            // The max of the house before this one becomes the max of the house two spots back
+            // when entering the next iteration of the loop
+            maxAtTwoHousesBefore = maxBeforeReachingCurrentHouse;
+        }
+
+        return maxProfit;
+    }
+}
+```
+
+`Math.Max` chooses take or skip. The temporary old optimum becomes the two-houses-back state only after the new optimum is computed.
+
+</LanguagePanel>
+
+<LanguagePanel language="go">
+
+```go
+func stealPackages(packageValues []int) int {
+	maxAtTwoHousesBefore := 0
+	maxProfit := 0
+
+	for _, currentValue := range packageValues {
+		// Temp variable to remember the max before reaching this house
+		maxBeforeReachingCurrentHouse := maxProfit
+
+		// Find the max between the previous house or the current house + the house two spots back
+		maxProfit = max(maxAtTwoHousesBefore+currentValue, maxProfit)
+
+		// The max of the house before this one becomes the max of the house two spots back
+		// when entering the next iteration of the loop
+		maxAtTwoHousesBefore = maxBeforeReachingCurrentHouse
+	}
+
+	return maxProfit
+}
+```
+
+The slice is traversed by value. Two scalar states replace a full DP table when only the maximum total is required.
+
+</LanguagePanel>
+
+<LanguagePanel language="kotlin">
+
+```kotlin
+class Solution {
+    fun stealPackages(packageValues: IntArray): Int {
+        var maxAtTwoHousesBefore = 0
+        var maxProfit = 0
+
+        for (currentValue in packageValues) {
+            // Temp variable to remember the max before reaching this house
+            val maxBeforeReachingCurrentHouse = maxProfit
+
+            // Find the max between the previous house or the current house + the house two spots back
+            maxProfit = maxOf(maxAtTwoHousesBefore + currentValue, maxProfit)
+
+            // The max of the house before this one becomes the max of the house two spots back
+            // when entering the next iteration of the loop
+            maxAtTwoHousesBefore = maxBeforeReachingCurrentHouse
+        }
+
+        return maxProfit
+    }
+}
+```
+
+The loop reads primitive array values. `maxOf` compares two legal prefix constructions, and the saved old optimum advances the history.
+
+</LanguagePanel>
+
+<LanguagePanel language="swift">
+
+```swift
+class Solution {
+    func stealPackages(_ packageValues: [Int]) -> Int {
+        var maxAtTwoHousesBefore = 0
+        var maxProfit = 0
+
+        for currentValue in packageValues {
+            // Temp variable to remember the max before reaching this house
+            let maxBeforeReachingCurrentHouse = maxProfit
+
+            // Find the max between the previous house or the current house + the house two spots back
+            maxProfit = max(maxAtTwoHousesBefore + currentValue, maxProfit)
+
+            // The max of the house before this one becomes the max of the house two spots back
+            // when entering the next iteration of the loop
+            maxAtTwoHousesBefore = maxBeforeReachingCurrentHouse
+        }
+
+        return maxProfit
+    }
+}
+```
+
+The method keeps bounded Int totals while reading the array. No selection indexes are stored, so it cannot reconstruct chosen houses.
+
+</LanguagePanel>
+
+<LanguagePanel language="rust">
+
+```rust
+impl Solution {
+    pub fn steal_packages(package_values: Vec<i32>) -> i32 {
+        let mut max_at_two_houses_before = 0;
+        let mut max_profit = 0;
+
+        for current_value in package_values {
+            // Temp variable to remember the max before reaching this house
+            let max_before_reaching_current_house = max_profit;
+
+            // Find the max between the previous house or the current house + the house two spots back
+            max_profit = (max_at_two_houses_before + current_value).max(max_profit);
+
+            // The max of the house before this one becomes the max of the house two spots back
+            // when entering the next iteration of the loop
+            max_at_two_houses_before = max_before_reaching_current_house;
+        }
+
+        max_profit
+    }
+}
+```
+
+The vector is consumed for iteration, while the recurrence stores two totals. Arithmetic bounds must cover sums, not merely individual values.
+
+</LanguagePanel>
+
+</LanguageTabs>
+
+## Decide whether to take the current house
+
+For the first i houses, an optimal choice either skips the final house or takes it. Skipping preserves the best total for the previous prefix. Taking the final house forbids its immediate predecessor, so it adds the current value to the best total from two houses earlier.
+
+The recurrence is the maximum of those two totals. We need only the best values for the previous two prefixes, not the complete history of decisions. Initialize both to zero, representing the empty prefixes before the first house. For each value, compute the new optimum before shifting the older states forward.
+
+## Trace the rolling state
+
+For `[2, 7, 9, 3, 1]`, the best prefix totals become 2, 7, 11, 11, and 12. At the third house, taking 9 combines with the first house's optimum 2, giving 11. At the fourth, taking 3 gives 10, so skipping preserves 11. At the fifth, taking 1 combines with the three-house optimum 11, giving 12.
+
+The previous optimum must be saved before overwriting it. If both rolling variables are updated from the newly computed value, the next iteration can combine adjacent houses. State names should describe which prefix they summarize, and the assignment order should preserve that meaning at the start of each loop.
+
+## Prove that the two cases are exhaustive
+
+Every legal selection either contains the current final house or does not. The two cases cannot overlap. If it does not contain that house, an optimal selection for the shorter prefix is at least as good. If it does, removing the current house leaves a legal selection in the prefix ending two houses earlier.
+
+By induction, the stored prefix optima are correct. Taking the larger of the two cases therefore gives the correct optimum for the extended prefix. This reasoning also explains why locally taking whichever of two neighboring houses is larger can fail: a local choice affects the next available house and does not summarize the whole prefix.
+
+## Distinguish a value answer from a chosen route
+
+The rolling-state version returns only the maximum total. It does not retain which houses were selected. To reconstruct a selection, keep a full DP table or predecessor decisions and walk backward through take-or-skip choices. Several selections may have the same total, so a reconstruction task also needs a tie policy if exact indexes matter.
+
+The input remains unchanged. The scan takes O(n) time and O(1) auxiliary state. If expanded inputs permit negative values, allowing no house still makes zero a legal answer. Bounded integer implementations also need a contract that prevents the sum of selected values from overflowing, even when each individual value fits its type.
+
+## Test competing choices
+
+Use empty input, one house, two houses, all equal values, and a high middle value surrounded by smaller values. Include `[2, 1, 1, 2]`, where choosing both endpoints gives four. A greedy alternating-index rule can fail on other mixtures, so compare several patterns instead of relying on one canonical example.
+
+For short generated arrays, enumerate every subset, reject any subset containing adjacent indexes, and compare the largest remaining sum. That oracle checks the constraint independently of the recurrence. A circular-row follow-up makes the first and last houses adjacent; solve the two cases that exclude one endpoint or the other rather than applying the linear scan to the whole circle unchanged.

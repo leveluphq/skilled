@@ -15,7 +15,6 @@ import DropdownButton from './DropdownButton';
 import Timer from './Timer';
 import { Props } from './props';
 
-// import { Container, Title, ButtonWrapper, RegisterButton, UpgradeButton } from './styles';
 import { Wrapper, Logo, Item, Left, Right, FadedButton, RegisterButton } from './styles';
 
 const mapStatusToText: Record<string, string> = {

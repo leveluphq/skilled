@@ -1,7 +1,6 @@
 /**
- * AuthCard is the paywall/upsell card injected into lesson content. It has to
- * disappear entirely for anyone who already has access, and its copy + buttons
- * flip on the IS_FULL_COURSE_FREE kill switch.
+ * AuthCard asks signed-out readers of a lesson to log in. The course is free, so
+ * it never mentions paying, and it disappears for anyone who has access.
  */
 import * as React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
@@ -89,27 +88,15 @@ describe('AuthCard', () => {
   });
 
   describe('signed out', () => {
-    it('prompts for login with free-course copy and no upgrade button', () => {
+    it('prompts for a free login and never links to a price', () => {
       renderCard({ loading: false });
 
       expect(
         screen.getByText('Log in for free access to the full course'),
       ).toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Sign Up / Log In' })).toBeInTheDocument();
-      expect(screen.queryByText('Upgrade to Full Course')).not.toBeInTheDocument();
-    });
-
-    it('prompts for login with upgrade copy and an upgrade link when the course is paid', () => {
-      mockFlags.isFullCourseFree = false;
-      renderCard({ loading: false });
-
-      expect(
-        screen.getByText('Log in to continue or upgrade to the full course'),
-      ).toBeInTheDocument();
-      expect(screen.getByText('Upgrade to Full Course').closest('a')).toHaveAttribute(
-        'href',
-        '/pricing?from=auth_card',
-      );
+      expect(screen.queryByText(/upgrade|pricing/i)).not.toBeInTheDocument();
+      expect(screen.queryByRole('link')).not.toBeInTheDocument();
     });
 
     it('opens the auth modal when the register button is pressed', () => {
@@ -126,17 +113,6 @@ describe('AuthCard', () => {
   describe('signed in without access', () => {
     beforeEach(() => {
       mockFlags.isFullCourseFree = false;
-    });
-
-    it('shows the upgrade-only card with no login button', () => {
-      renderCard({ loading: false, data: viewerData() });
-
-      expect(screen.getByText('Upgrade to get access to the full course')).toBeInTheDocument();
-      expect(screen.queryByRole('button', { name: 'Sign Up / Log In' })).not.toBeInTheDocument();
-      expect(screen.getByText('Upgrade to Full Course').closest('a')).toHaveAttribute(
-        'href',
-        '/pricing?from=auth_card',
-      );
     });
 
     it('treats an expired subscription as still having access', () => {
@@ -170,9 +146,7 @@ describe('AuthCard', () => {
     }
   });
 
-  it('hides the upsell from any signed-in viewer while the course is free', () => {
-    // getHasSubscription() returns true for *any* logged-in viewer when
-    // IS_FULL_COURSE_FREE is on, so the "Upgrade" variant is unreachable.
+  it('is hidden from any signed-in viewer, because the course is free', () => {
     const { container } = renderCard({ loading: false, data: viewerData() });
 
     expect(container).toBeEmptyDOMElement();

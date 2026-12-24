@@ -77,6 +77,16 @@ export const Topbar = styled.header`
   a:hover {
     color: ${({ theme }) => theme.color.brand};
   }
+  @media (max-width: 600px) {
+    padding: 14px 18px;
+    gap: 10px;
+    nav {
+      flex-wrap: nowrap;
+      gap: 14px;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+  }
 `;
 export const Main = styled.main`
   max-width: 1200px;
@@ -98,6 +108,9 @@ export const Breadcrumbs = styled.nav`
     padding: 0;
     margin: 0 0 30px;
     list-style: none;
+    @media (max-width: 600px) {
+      margin-bottom: 18px;
+    }
   }
   li + li:before {
     content: '/';

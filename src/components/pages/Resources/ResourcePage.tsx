@@ -238,8 +238,8 @@ const ResourcePage: React.FC<Props> = ({ resourceId, headings, minutes, Tool, ch
               : 'Practice in the course'}
           </h2>
           <p>
-            Open a lesson to work through its explanation and examples. Coding exercises include an
-            editor; available code languages are shown in each lesson.
+            Open a lesson to learn the idea and solve the problem in the editor, or go straight to
+            the written solution.
           </p>
           <nav aria-label="Course lessons and language walkthroughs">
             <Grid>
@@ -259,9 +259,11 @@ const ResourcePage: React.FC<Props> = ({ resourceId, headings, minutes, Tool, ch
                       </Card>
                     </Link>
                     {reading && (
-                      <Link href={walkthroughPath(reading)}>
+                      <Link href={walkthroughPath(reading, resource.language)}>
                         <a>
-                          Read {lesson.title} in {programmingLanguageLabel(reading.language)}
+                          {resource.language
+                            ? `Read ${lesson.title} in ${programmingLanguageLabel(resource.language)}`
+                            : reading.title}
                         </a>
                       </Link>
                     )}

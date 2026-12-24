@@ -1,6 +1,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { getLanguageWalkthroughs, walkthroughPath } from 'content/lesson-walkthroughs';
+import { programmingLanguageLabel } from 'utils/shared/programmingLanguages';
 import { Section, Grid, Card } from './styles';
 
 export default function WalkthroughCards({
@@ -39,8 +40,10 @@ export default function WalkthroughCards({
       ].filter((group) => group.pages.length);
   return (
     <Section id={preview ? undefined : 'lesson-walkthroughs'}>
-      <Heading>Worked lesson walkthroughs</Heading>
-      <p>{pages.length} reading lessons with code examples in this language.</p>
+      <Heading>Solutions and explanations in {programmingLanguageLabel(language)}</Heading>
+      <p>
+        {pages.length} free walkthroughs, each with {programmingLanguageLabel(language)} code.
+      </p>
       {!preview && (
         <nav
           aria-label="Walkthrough categories"
@@ -66,7 +69,7 @@ export default function WalkthroughCards({
           )}
           <Grid>
             {group.pages.map((page) => (
-              <Link href={walkthroughPath(page)} passHref key={page.lesson}>
+              <Link href={walkthroughPath(page, language)} passHref key={page.lesson}>
                 <Card>
                   <small>
                     {page.kind === 'concept'
@@ -89,7 +92,7 @@ export default function WalkthroughCards({
         <p style={{ marginTop: 20 }}>
           <Link href={`/interview-prep/${language}#lesson-walkthroughs`}>
             <a style={{ textDecoration: 'underline' }}>
-              Browse all {pages.length} lessons in this language
+              See all {pages.length} {programmingLanguageLabel(language)} walkthroughs
             </a>
           </Link>
         </p>

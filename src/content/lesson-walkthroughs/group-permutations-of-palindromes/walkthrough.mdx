@@ -1,0 +1,669 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+Keep only strings whose characters can be rearranged into a palindrome, then group the retained strings by their character multiset. For `['naa', 'aan', 'todo', 'doto', 'code']`, only `naa` and `aan` qualify, so return one group containing those two strings. This task combines a palindrome-permutation filter with an anagram grouping step.
+
+## Short answer
+
+This is two smaller problems. First keep only strings that can be rearranged into a palindrome, which means at most one character appears an odd number of times. Then group the strings that are anagrams of each other by using their sorted letters as a hash map key. With n strings of up to c characters, sorting each one makes it O(n × c log c).
+
+<NextSteps />
+
+## Solution code
+
+<LanguageTabs>
+
+<LanguagePanel language="python">
+
+```python
+def group_permutations_of_palindromes(strings):
+    permutations_of_palindromes = {}
+
+    # Iterate through all O(n) strings in our array
+    for string in strings:
+        # Check if each string is a palindrome O(c)
+        if is_permutation_of_palindrome(string):
+            # Sort our string's order O(c log c)
+            # Permutations will sort to the same string
+            sorted_string = ''.join(sorted(string))
+
+            # Initialize the key to an array if we
+            # haven't seen any of the string's permutations yet
+            if sorted_string not in permutations_of_palindromes:
+                permutations_of_palindromes[sorted_string] = []
+
+            permutations_of_palindromes[sorted_string].append(string)
+
+    # This will return all the values of the hash table as an array
+    # Since the values are also arrays, this is the form of the result we want
+    return list(permutations_of_palindromes.values())
+
+
+# We use the modulo operator to determine if a number is odd
+def is_odd(num):
+    return num % 2 != 0
+
+# All O(c) operations
+def is_permutation_of_palindrome(string):
+    # Use a hash table to count the occurence of each character in a string
+    # These are sequential O(c) operations
+    character_count_table = {}
+
+    for char in string:
+        if char not in character_count_table:
+            character_count_table[char] = 0
+
+        character_count_table[char] += 1
+
+    # Sum the number of characters that contain an odd count
+    odd_character_count = 0
+    for character_count in character_count_table.values():
+        if is_odd(character_count):
+            odd_character_count += 1
+
+    # If only one character has an odd count, this function returns true
+    return odd_character_count <= 1
+```
+
+`sorted(string)` supplies a canonical character order. Dictionary groups retain the original strings, including repeated input occurrences.
+
+</LanguagePanel>
+
+<LanguagePanel language="java">
+
+```java
+class Solution {
+    public String[][] groupPermutationsOfPalindromes(String[] strings) {
+        Map<String, List<String>> permutationsOfPalindromes = new HashMap<>();
+
+        // Iterate through all O(n) strings in our array
+        for (String string : strings) {
+            // Check if each string is a palindrome O(c)
+            if (isPermutationOfPalindrome(string)) {
+                // Sort our string's order O(c log c)
+                // Permutations will sort to the same string
+                char[] characters = string.toCharArray();
+                Arrays.sort(characters);
+                String sortedString = new String(characters);
+
+                // Initialize the key to a list if we
+                // haven't seen any of the string's permutations yet
+                permutationsOfPalindromes.computeIfAbsent(sortedString, key -> new ArrayList<>()).add(string);
+            }
+        }
+
+        // Turn the values of the hash table into an array of arrays
+        // Since the values are lists of strings, this is the form of the result we want
+        return permutationsOfPalindromes.values().stream()
+            .map(group -> group.toArray(new String[0]))
+            .toArray(String[][]::new);
+    }
+
+    // We use the modulo operator to determine if a number is odd
+    private boolean isOdd(int num) {
+        return num % 2 != 0;
+    }
+
+    // All O(c) operations
+    private boolean isPermutationOfPalindrome(String string) {
+        // Use a hash table to count the occurrence of each character in a string
+        // These are sequential O(c) operations
+        Map<Character, Integer> characterCountTable = new HashMap<>();
+
+        for (char character : string.toCharArray()) {
+            characterCountTable.merge(character, 1, Integer::sum);
+        }
+
+        // Sum the number of characters that contain an odd count
+        int oddCharacterCount = 0;
+        for (int numCharacters : characterCountTable.values()) {
+            if (isOdd(numCharacters)) {
+                oddCharacterCount++;
+            }
+        }
+
+        // If only one character has an odd count, this function returns true
+        return oddCharacterCount <= 1;
+    }
+}
+```
+
+`computeIfAbsent` creates one list per sorted key. The parity helper uses character counts before each eligible string joins its group.
+
+</LanguagePanel>
+
+<LanguagePanel language="cpp">
+
+```cpp
+class Solution {
+public:
+    vector<vector<string>> groupPermutationsOfPalindromes(vector<string>& strings) {
+        unordered_map<string, vector<string>> permutationsOfPalindromes;
+
+        // Iterate through all O(n) strings in our array
+        for (const string& s : strings) {
+            // Check if each string is a palindrome O(c)
+            if (isPermutationOfPalindrome(s)) {
+                // Sort our string's order O(c log c)
+                // Permutations will sort to the same string
+                string sortedString = s;
+                sort(sortedString.begin(), sortedString.end());
+
+                // [] starts an empty group if we
+                // haven't seen any of the string's permutations yet
+                permutationsOfPalindromes[sortedString].push_back(s);
+            }
+        }
+
+        // Collect all the values of the hash table
+        // Since the values are also arrays, this is the form of the result we want
+        vector<vector<string>> groups;
+        for (auto& [sortedString, group] : permutationsOfPalindromes) {
+            groups.push_back(group);
+        }
+
+        return groups;
+    }
+
+private:
+    // We use the modulo operator to determine if a number is odd
+    bool isOdd(int num) {
+        return num % 2 != 0;
+    }
+
+    // All O(c) operations
+    bool isPermutationOfPalindrome(const string& s) {
+        // Use a hash table to count the occurrence of each character in a string
+        // These are sequential O(c) operations
+        unordered_map<char, int> characterCountTable;
+
+        for (char c : s) {
+            characterCountTable[c]++;
+        }
+
+        // Sum the number of characters that contain an odd count
+        int oddCharacterCount = 0;
+        for (const auto& [character, numCharacters] : characterCountTable) {
+            if (isOdd(numCharacters)) {
+                oddCharacterCount++;
+            }
+        }
+
+        // If only one character has an odd count, this function returns true
+        return oddCharacterCount <= 1;
+    }
+};
+```
+
+The code sorts a copy of each eligible string as its key. The original string is appended to the hash-table group.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function groupPermutationsOfPalindromes(strings) {
+  const permutationsOfPalindromes = {};
+
+  // Iterate through all O(n) strings in our array
+  strings.forEach((string) => {
+    // Check if each string is a palindrome O(c)
+    if (isPermutationOfPalindrome(string)) {
+      // Sort our string's order O(c log c)
+      // Permutations will sort to the same string
+      const sortedString = string
+        .split('')
+        .sort()
+        .join('');
+
+      // Initialize the key to an array if we
+      // haven't seen any of the string's permutations yet
+      if (!permutationsOfPalindromes[sortedString]) {
+        permutationsOfPalindromes[sortedString] = [];
+      }
+
+      permutationsOfPalindromes[sortedString].push(string);
+    }
+  });
+
+  // This will return all the values of the hash table as an array
+  // Since the values are also arrays, this is the form of the result we want
+  return Object.values(permutationsOfPalindromes);
+}
+
+
+// We use the modulo operator to determine if a number is odd
+const isOdd = (num) => num % 2 !== 0;
+
+// All O(c) operations
+function isPermutationOfPalindrome(string) {
+  // Use a hash table to count the occurence of each character in a string
+  // These are sequential O(c) operations
+  const characterCountTable = {};
+
+  for (let char of string) {
+    if (!characterCountTable[char]) {
+      characterCountTable[char] = 0;
+    }
+
+    characterCountTable[char]++;
+  }
+
+  // Sum the number of characters that contain an odd count
+  let oddCharacterCount = 0;
+  Object.values(characterCountTable).forEach((numCharacters) => {
+    if (isOdd(numCharacters)) {
+      oddCharacterCount++;
+    }
+  });
+
+  // If only one character has an odd count, this function returns true
+  return oddCharacterCount <= 1;
+}
+```
+
+Parity counting iterates characters, while the sorted key uses split-and-sort. Those units agree for the course’s lowercase alphanumeric input.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function groupPermutationsOfPalindromes(strings: string[]): string[][] {
+  const permutationsOfPalindromes = {};
+
+  // Iterate through all O(n) strings in our array
+  strings.forEach((string) => {
+    // Check if each string is a palindrome O(c)
+    if (isPermutationOfPalindrome(string)) {
+      // Sort our string's order O(c log c)
+      // Permutations will sort to the same string
+      const sortedString = string
+        .split('')
+        .sort()
+        .join('');
+
+      // Initialize the key to an array if we
+      // haven't seen any of the string's permutations yet
+      if (!permutationsOfPalindromes[sortedString]) {
+        permutationsOfPalindromes[sortedString] = [];
+      }
+
+      permutationsOfPalindromes[sortedString].push(string);
+    }
+  });
+
+  // This will return all the values of the hash table as an array
+  // Since the values are also arrays, this is the form of the result we want
+  return Object.values(permutationsOfPalindromes);
+}
+
+
+// We use the modulo operator to determine if a number is odd
+const isOdd = (num: number): boolean => num % 2 !== 0;
+
+// All O(c) operations
+function isPermutationOfPalindrome(string: string): boolean {
+  // Use a hash table to count the occurence of each character in a string
+  // These are sequential O(c) operations
+  const characterCountTable = {};
+
+  for (let char of string) {
+    if (!characterCountTable[char]) {
+      characterCountTable[char] = 0;
+    }
+
+    characterCountTable[char]++;
+  }
+
+  // Sum the number of characters that contain an odd count
+  let oddCharacterCount = 0;
+  Object.values(characterCountTable).forEach((numCharacters) => {
+    if (isOdd(numCharacters)) {
+      oddCharacterCount++;
+    }
+  });
+
+  // If only one character has an odd count, this function returns true
+  return oddCharacterCount <= 1;
+}
+```
+
+The nested string-array return preserves input occurrences. The table’s sorted keys group anagrams only after the palindrome parity check succeeds.
+
+</LanguagePanel>
+
+<LanguagePanel language="csharp">
+
+```csharp
+public class Solution {
+    public string[][] GroupPermutationsOfPalindromes(string[] strings) {
+        var permutationsOfPalindromes = new Dictionary<string, List<string>>();
+
+        // Iterate through all O(n) strings in our array
+        foreach (string s in strings) {
+            // Check if each string is a palindrome O(c)
+            if (IsPermutationOfPalindrome(s)) {
+                // Sort our string's order O(c log c)
+                // Permutations will sort to the same string
+                char[] characters = s.ToCharArray();
+                Array.Sort(characters);
+                string sortedString = new string(characters);
+
+                // Initialize the key to a list if we
+                // haven't seen any of the string's permutations yet
+                if (!permutationsOfPalindromes.ContainsKey(sortedString)) {
+                    permutationsOfPalindromes[sortedString] = new List<string>();
+                }
+
+                permutationsOfPalindromes[sortedString].Add(s);
+            }
+        }
+
+        // The values of the hash table are the groups of permutations,
+        // which is the form of the result we want
+        return permutationsOfPalindromes.Values.Select(group => group.ToArray()).ToArray();
+    }
+
+    // We use the modulo operator to determine if a number is odd
+    private static bool IsOdd(int num) => num % 2 != 0;
+
+    // All O(c) operations
+    private bool IsPermutationOfPalindrome(string s) {
+        // Use a hash table to count the occurrence of each character in a string
+        // These are sequential O(c) operations
+        var characterCountTable = new Dictionary<char, int>();
+
+        foreach (char character in s) {
+            if (!characterCountTable.ContainsKey(character)) {
+                characterCountTable[character] = 0;
+            }
+
+            characterCountTable[character]++;
+        }
+
+        // Sum the number of characters that contain an odd count
+        int oddCharacterCount = 0;
+        foreach (int numCharacters in characterCountTable.Values) {
+            if (IsOdd(numCharacters)) {
+                oddCharacterCount++;
+            }
+        }
+
+        // If only one character has an odd count, this function returns true
+        return oddCharacterCount <= 1;
+    }
+}
+```
+
+The dictionary stores `List<string>` groups and converts them to arrays on return. `Array.Sort` affects the temporary key characters.
+
+</LanguagePanel>
+
+<LanguagePanel language="go">
+
+```go
+import (
+	"maps"
+	"slices"
+)
+
+func groupPermutationsOfPalindromes(strings []string) [][]string {
+	permutationsOfPalindromes := map[string][]string{}
+
+	// Iterate through all O(n) strings in our slice
+	for _, s := range strings {
+		// Check if each string is a palindrome O(c)
+		if isPermutationOfPalindrome(s) {
+			// Sort our string's order O(c log c)
+			// Permutations will sort to the same string
+			characters := []byte(s)
+			slices.Sort(characters)
+			sortedString := string(characters)
+
+			// The first time we see one of the string's permutations, the key
+			// holds a nil slice, and append starts a new one
+			permutationsOfPalindromes[sortedString] = append(permutationsOfPalindromes[sortedString], s)
+		}
+	}
+
+	// This collects all the values of the hash table into a slice
+	// Since the values are also slices, this is the form of the result we want
+	return slices.Collect(maps.Values(permutationsOfPalindromes))
+}
+
+// We use the modulo operator to determine if a number is odd
+func isOdd(num int) bool {
+	return num%2 != 0
+}
+
+// All O(c) operations
+func isPermutationOfPalindrome(s string) bool {
+	// Use a hash table to count the occurrence of each character in a string
+	// These are sequential O(c) operations
+	characterCountTable := map[rune]int{}
+
+	for _, char := range s {
+		characterCountTable[char]++
+	}
+
+	// Sum the number of characters that contain an odd count
+	oddCharacterCount := 0
+	for _, numCharacters := range characterCountTable {
+		if isOdd(numCharacters) {
+			oddCharacterCount++
+		}
+	}
+
+	// If at most one character has an odd count, this function returns true
+	return oddCharacterCount <= 1
+}
+```
+
+The sorted key uses a byte slice, matching lowercase alphanumeric input. Map values are collected without promising a group iteration order.
+
+</LanguagePanel>
+
+<LanguagePanel language="kotlin">
+
+```kotlin
+class Solution {
+    fun groupPermutationsOfPalindromes(strings: Array<String>): List<List<String>> {
+        val permutationsOfPalindromes = mutableMapOf<String, MutableList<String>>()
+
+        // Iterate through all O(n) strings in our array
+        for (string in strings) {
+            // Check if each string is a palindrome O(c)
+            if (isPermutationOfPalindrome(string)) {
+                // Sort our string's order O(c log c)
+                // Permutations will sort to the same string
+                val sortedString = string.toCharArray().sorted().joinToString("")
+
+                // Initialize the key to a list if we haven't seen
+                // any of the string's permutations yet, then add the string
+                permutationsOfPalindromes.getOrPut(sortedString) { mutableListOf() }.add(string)
+            }
+        }
+
+        // The values of the hash table are lists of strings,
+        // which is the form of the result we want
+        return permutationsOfPalindromes.values.toList()
+    }
+
+    // We use the modulo operator to determine if a number is odd
+    private fun isOdd(num: Int) = num % 2 != 0
+
+    // All O(c) operations
+    private fun isPermutationOfPalindrome(string: String): Boolean {
+        // Use a hash table to count the occurrence of each character in a string
+        // These are sequential O(c) operations
+        val characterCountTable = mutableMapOf<Char, Int>()
+
+        for (char in string) {
+            characterCountTable[char] = (characterCountTable[char] ?: 0) + 1
+        }
+
+        // Sum the number of characters that contain an odd count
+        val oddCharacterCount = characterCountTable.values.count { numCharacters -> isOdd(numCharacters) }
+
+        // If only one character has an odd count, this function returns true
+        return oddCharacterCount <= 1
+    }
+}
+```
+
+`getOrPut` creates a mutable list for a new sorted key. The key and the output string have different roles and must not be interchanged.
+
+</LanguagePanel>
+
+<LanguagePanel language="swift">
+
+```swift
+class Solution {
+    func groupPermutationsOfPalindromes(_ strings: [String]) -> [[String]] {
+        var permutationsOfPalindromes: [String: [String]] = [:]
+
+        // Iterate through all O(n) strings in our array
+        for string in strings {
+            // Check if each string is a palindrome O(c)
+            if isPermutationOfPalindrome(string) {
+                // Sort our string's order O(c log c)
+                // Permutations will sort to the same string
+                let sortedString = String(string.sorted())
+
+                // Add the string to its group, starting with an empty
+                // array if we haven't seen any of the string's permutations yet
+                permutationsOfPalindromes[sortedString, default: []].append(string)
+            }
+        }
+
+        // This will return all the values of the hash table as an array
+        // Since the values are also arrays, this is the form of the result we want
+        return Array(permutationsOfPalindromes.values)
+    }
+
+    // We use the remainder operator to determine if a number is odd
+    private func isOdd(_ num: Int) -> Bool {
+        return num % 2 != 0
+    }
+
+    // All O(c) operations
+    private func isPermutationOfPalindrome(_ string: String) -> Bool {
+        // Use a hash table to count the occurrence of each character in a string
+        // These are sequential O(c) operations
+        var characterCountTable: [Character: Int] = [:]
+
+        for char in string {
+            characterCountTable[char, default: 0] += 1
+        }
+
+        // Sum the number of characters that contain an odd count
+        var oddCharacterCount = 0
+        for numCharacters in characterCountTable.values where isOdd(numCharacters) {
+            oddCharacterCount += 1
+        }
+
+        // If only one character has an odd count, this function returns true
+        return oddCharacterCount <= 1
+    }
+}
+```
+
+The dictionary’s default empty array lets a qualifying string append directly to its group. Sorting uses Swift Character ordering.
+
+</LanguagePanel>
+
+<LanguagePanel language="rust">
+
+```rust
+use std::collections::HashMap;
+
+impl Solution {
+    pub fn group_permutations_of_palindromes(strings: Vec<String>) -> Vec<Vec<String>> {
+        let mut permutations_of_palindromes: HashMap<String, Vec<String>> = HashMap::new();
+
+        // Iterate through all O(n) strings in our list
+        for string in strings {
+            // Check if each string is a palindrome O(c)
+            if is_permutation_of_palindrome(&string) {
+                // Sort our string's order O(c log c)
+                // Permutations will sort to the same string
+                let mut characters: Vec<char> = string.chars().collect();
+                characters.sort_unstable();
+                let sorted_string: String = characters.into_iter().collect();
+
+                // Initialize the key to an empty list if we
+                // haven't seen any of the string's permutations yet
+                permutations_of_palindromes
+                    .entry(sorted_string)
+                    .or_default()
+                    .push(string);
+            }
+        }
+
+        // This will return all the values of the hash table as a list
+        // Since the values are also lists, this is the form of the result we want
+        permutations_of_palindromes.into_values().collect()
+    }
+}
+
+// We use the modulo operator to determine if a number is odd
+fn is_odd(num: i32) -> bool {
+    num % 2 != 0
+}
+
+// All O(c) operations
+fn is_permutation_of_palindrome(string: &str) -> bool {
+    // Use a hash table to count the occurrence of each character in a string
+    // These are sequential O(c) operations
+    let mut character_count_table: HashMap<char, i32> = HashMap::new();
+
+    for character in string.chars() {
+        *character_count_table.entry(character).or_insert(0) += 1;
+    }
+
+    // Sum the number of characters that contain an odd count
+    let odd_character_count = character_count_table
+        .values()
+        .filter(|&&num_characters| is_odd(num_characters))
+        .count();
+
+    // If only one character has an odd count, this function returns true
+    odd_character_count <= 1
+}
+```
+
+The key is rebuilt from sorted Unicode scalars. `HashMap` entry updates preserve each owned input string in the matching group.
+
+</LanguagePanel>
+
+</LanguageTabs>
+
+## Test character-count parity
+
+A palindrome pairs equal characters around its center. Every character count must therefore be even, except that one character may have an odd count and occupy the center. Count each character and then count how many character frequencies are odd. The string qualifies exactly when that number is at most one.
+
+For `naa`, a appears twice and n appears once, so it qualifies. For `todo`, o appears twice while t and d each appear once. Two odd counts cannot share one center, so it fails. The original character order is irrelevant to this test; the question asks whether some rearrangement is a palindrome.
+
+## Group qualifying anagrams
+
+Sort a qualifying string's characters to form a canonical key. Any two strings with the same character multiset produce the same sorted key, and different multisets produce different keys. Append the original string to the group stored under that key. Return the groups after processing every input string.
+
+Both `naa` and `aan` produce key `aan`. A qualifying string such as `bob` produces a different key and belongs to another group. Keep the original strings in the output rather than their sorted keys. The keys are an internal lookup representation, not the requested answer.
+
+## Keep filtering separate from grouping
+
+Ordinary anagram grouping would retain `todo` and `doto` together. This lesson must exclude that entire group because neither can form a palindrome. Grouping first and forgetting the parity condition passes many familiar anagram examples while answering the wrong problem.
+
+An empty string has no odd counts and qualifies. A one-character string has one odd count and also qualifies. Duplicate input strings remain duplicate entries in their output group. The course comparator ignores group order and order within groups, but it still checks values and multiplicities. Replacing each group with a set would discard required occurrences.
+
+## Explain correctness through the key
+
+The parity test is necessary because all noncentral positions come in equal pairs. It is sufficient because even counts can be divided equally between the two sides, with the optional odd character placed in the center. Thus the filter retains exactly the eligible strings.
+
+For retained strings, equal sorted keys mean equal counts for every character, which is exactly the anagram relation. Appending each retained occurrence once preserves the input multiplicities. The result therefore partitions precisely the eligible input occurrences into the requested groups, without requiring an expensive generation of their possible palindromes.
+
+## Costs, text assumptions, and checks
+
+For n strings of length at most c, parity counting costs O(nc), and sorting keys costs O(nc log c). Stored keys and grouped text require space proportional to the retained input and distinct keys. A fixed alphabet can use a count-vector key in O(c) per string, but its serialization must distinguish counts unambiguously.
+
+The course uses lowercase alphanumeric text. General Unicode requires a defined unit and normalization policy before counting or sorting; byte order and displayed characters are different concepts. Test zero, one, and two odd counts, empty input, empty strings, duplicate strings, several eligible anagram groups, and ineligible anagrams. An independent oracle can compare frequency maps directly and use the parity rule without copying the implementation's sorted-key construction.

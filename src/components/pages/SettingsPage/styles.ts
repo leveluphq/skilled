@@ -1,7 +1,5 @@
 import styled from 'styled-components';
-import { rgba } from 'style/utils/color';
 import { BasePalette } from 'style/theme';
-import { CheckmarkOutline20, Timer20, ArrowRight16 } from '@carbon/icons-react';
 import { Input as BaseInput, Button as BaseButton, Label as BaseLabel } from 'style/elements';
 import { mobile } from 'style/breakpoints';
 
@@ -43,44 +41,6 @@ export const AlertItem = styled.p`
 export const SecondaryItem = styled.p`
   color: ${({ theme }) => theme.color.textSecondary};
   margin-top: 0.5rem;
-`;
-
-export const CTAButton = styled.a`
-  color: ${(props) => props.theme.color.textPrimary};
-  background-color: ${(props) => props.theme.color.cta};
-  border-radius: 2px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: background-color 0.2s ease;
-  font-size: 0.9em;
-  font-weight: 600;
-  padding: 4px 10px;
-  margin-right: 16px;
-
-  &:hover {
-    background-color: ${({ theme }) => rgba(theme.color.cta, 0.8)};
-  }
-`;
-
-export const CheckIcon = styled(CheckmarkOutline20)`
-  margin-left: 4px;
-  fill: ${({ theme }) => theme.color.cta};
-`;
-
-export const TimerIcon = styled(Timer20)`
-  margin-left: 4px;
-  fill: ${({ theme }) => theme.color.brand};
-`;
-
-export const ArrowIcon = styled(ArrowRight16)`
-  fill: ${({ theme }) => theme.color.textPrimary};
-  margin-left: 8px !important;
-`;
-
-export const StyledLink = styled.a`
-  display: inline-flex;
-  align-items: center;
 `;
 
 export const Input = styled(BaseInput)``;

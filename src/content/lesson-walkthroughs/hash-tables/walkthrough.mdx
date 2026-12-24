@@ -1,0 +1,209 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+## Short answer
+
+A hash table stores values under keys. A hash function turns each key into a storage position, so finding, adding, and removing a key take O(1) time on average. Two keys can land in the same position, called a collision, and many collisions can slow an operation down to O(n). In interviews, use one to count things, check whether you have seen a value, or look up a matching value without a second loop.
+
+<NextSteps />
+
+## Example code
+
+<LanguageTabs>
+
+<LanguagePanel language="python">
+
+```python
+def frequency_counts(values: list[int]) -> list[int]:
+    counts = {}
+    for value in values:
+        counts[value] = counts.get(value, 0) + 1
+    return [counts[value] for value in values]
+```
+
+The dictionary update uses get(value, 0) to distinguish a missing key by supplying a default. The final comprehension reads keys known to exist after the first pass. Python integers can grow beyond fixed-width limits, but dictionary entries and output list positions still consume memory. The function returns one count for every original element, not dictionary values in key order.
+
+</LanguagePanel>
+
+<LanguagePanel language="java">
+
+```java
+import java.util.*;
+
+class FrequencyCountsExample {
+static List<Integer> frequencyCounts(List<Integer> values) {
+    Map<Integer, Integer> counts = new HashMap<>();
+    for (int value : values) counts.put(value, counts.getOrDefault(value, 0) + 1);
+    List<Integer> output = new ArrayList<>();
+    for (int value : values) output.add(counts.get(value));
+    return output;
+}
+}
+```
+
+`HashMap<Integer, Integer>` boxes both keys and counts. getOrDefault provides the initial zero before put writes the incremented count. The second pass reads from the original List and appends to a separate output list. Autounboxing is safe there because the first pass established each key. Iterating counts.values would lose the requested correspondence with original input positions.
+
+</LanguagePanel>
+
+<LanguagePanel language="cpp">
+
+```cpp
+#include <vector>
+#include <unordered_map>
+
+std::vector<int> frequencyCounts(const std::vector<int>& values) {
+    std::unordered_map<int, int> counts;
+    for (int value : values) ++counts[value];
+    std::vector<int> output;
+    for (int value : values) output.push_back(counts.at(value));
+    return output;
+}
+```
+
+operator[] inserts a zero-initialized count for a missing integer key before incrementing it. In the output pass, at(value) expresses that every key must already exist and avoids accidental insertion. unordered_map iteration order is irrelevant because output follows the input vector. Rehashing may occur during counting; no iterators into the map are held across those updates.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function frequencyCounts(values) {
+    const counts = new Map();
+    for (const value of values)
+        counts.set(value, (counts.get(value) ?? 0) + 1);
+    return values.map(value => counts.get(value));
+}
+```
+
+Map stores numeric keys directly, avoiding string conversion through object property names. The nullish fallback supplies zero only when get returns undefined; it does not treat a stored zero as missing. The second pass follows values rather than Map iteration, which preserves the required per-input-position order even if repeated keys were first encountered in a different sequence.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function frequencyCounts(values: readonly number[]): number[] {
+  const counts = new Map<number, number>();
+  for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1);
+  return values.map(value => counts.get(value)!);
+}
+```
+
+`Map<number, number>` records the key and count types. The non-null assertion in the output pass relies on a runtime invariant: the first pass inserted every input value. It does not insert or validate anything by itself. If those passes could observe a mutated input or an external map, that assertion would need a stronger design or an explicit missing-key branch.
+
+</LanguagePanel>
+
+<LanguagePanel language="csharp">
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+public static class FrequencyCountsExample {
+public static List<int> FrequencyCounts(List<int> values) {
+    var counts = new Dictionary<int, int>();
+    foreach (int value in values) {
+        counts.TryGetValue(value, out int count);
+        counts[value] = count + 1;
+    }
+    var output = new List<int>();
+    foreach (int value in values) output.Add(counts[value]);
+    return output;
+}
+}
+```
+
+TryGetValue reports presence separately while assigning the default integer zero on a miss. The code then stores count + 1. This makes zero initialization explicit without catching lookup exceptions. A second loop uses the original input order to build the output. Dictionary iteration order is therefore outside the result contract, and the caller's `List<int>` is never modified.
+
+</LanguagePanel>
+
+<LanguagePanel language="go">
+
+```go
+func FrequencyCounts(values []int) []int {
+    counts := make(map[int]int)
+    for _, value := range values { counts[value]++ }
+    output := make([]int, len(values))
+    for index, value := range values { output[index] = counts[value] }
+    return output
+}
+```
+
+Reading a missing map[int]int entry returns zero, so counts[value]++ correctly handles the first occurrence. This convenience would be insufficient if zero itself needed to distinguish presence, as it does in some memoization tasks. The output slice is allocated to the exact input length and filled by index. Neither map iteration order nor append growth controls result ordering.
+
+</LanguagePanel>
+
+<LanguagePanel language="kotlin">
+
+```kotlin
+fun frequencyCounts(values: List<Int>): List<Int> {
+    val counts = mutableMapOf<Int, Int>()
+    for (value in values) counts[value] = (counts[value] ?: 0) + 1
+    return values.map { counts.getValue(it) }
+}
+```
+
+mutableMapOf holds counts, and the Elvis expression supplies zero for a missing entry. getValue in the output pass throws if a supposedly established key is missing, making the invariant stronger than a silent fallback. The final map operation runs over the input list, not the count map. Generic Int values are boxed on the JVM in these collections.
+
+</LanguagePanel>
+
+<LanguagePanel language="swift">
+
+```swift
+func frequencyCounts(_ values: [Int]) -> [Int] {
+    var counts: [Int: Int] = [:]
+    for value in values { counts[value, default: 0] += 1 }
+    return values.map { counts[$0]! }
+}
+```
+
+Dictionary's default subscript permits an in-place increment with counts[value, default: 0] += 1. The output map follows the input array. Its forced unwrap is justified by the completed first pass inserting every encountered key; it would be unsafe without that invariant. The dictionary is local, so this function does not accumulate counts across independent calls.
+
+</LanguagePanel>
+
+<LanguagePanel language="rust">
+
+```rust
+use std::collections::HashMap;
+
+fn frequency_counts(values: &[i32]) -> Vec<i32> {
+    let mut counts: HashMap<i32, i32> = HashMap::new();
+    for &value in values { *counts.entry(value).or_default() += 1; }
+    values.iter().map(|value| counts[value]).collect()
+}
+```
+
+HashMap::entry provides mutable access to an existing count or inserts its default zero. The loop copies i32 values from the borrowed input slice. The output iterator then indexes only established keys and collects owned integers. A missing-key index would panic, so preserving the complete first pass is essential. No borrow into the map survives an insertion or potential reallocation.
+
+</LanguagePanel>
+
+</LanguageTabs>
+
+## Trace frequency updates without losing input order
+
+For `[7, 3, 7, 7]`, the example builds a frequency map and then returns `[3, 1, 3, 3]`. Each result position reports the total count of the value at the same input position. It is not a list of unique keys or an iteration over the map's entries. The second pass over the original input makes that ordering explicit.
+
+After processing the first three values, the map contains 7 → 2 and 3 → 1. Reading the final 7 must retrieve its existing count before storing 3. Creating a fresh count of one on every visit would turn every result into one and discard the work already done.
+
+## Distinguish expected performance from a guarantee
+
+With expected constant-time map operations, the two passes take O(n) expected time. The map stores O(u) distinct keys, where u is the number of unique input values, and the returned list uses O(n) storage. Hashing, equality, collisions, and resizing belong to the implementation behind that expected bound.
+
+Use an empty input, all-equal values, alternating values, zero, and negative keys as checks. A missing key and a stored zero are different states; this algorithm stores only positive counts, but your lookup logic should still make its default policy readable. The [hash table implementation lesson](/course/implement-a-hash-table) makes collisions visible by storing multiple key/value pairs in a bucket.
+
+## Separate a key from its bucket
+
+Suppose two different names hash to bucket 3. Storing only a value at that index would lose the ability to distinguish the names. A chained table stores key-value pairs in the bucket and compares keys when looking up a match. The hash narrows the search; it does not prove that two keys are equal.
+
+Updating a key should replace that key's value without creating a duplicate entry. Removing one key must leave colliding neighbors intact. Missing keys also need a defined result. If a table permits storing an absent-looking value, use a membership operation when you need to distinguish that stored value from a missing entry.
+
+## Qualify the constant-time claim
+
+Expected constant-time lookup assumes a suitable hash distribution and a controlled load factor. A bucket holding every entry degenerates into a linear search. Growing a table can keep chains short, but rehashing moves existing entries and makes that particular operation more expensive. Explain the expected or amortized model instead of promising an unconditional constant worst case.
+
+String keys have a length too. Computing a hash may inspect their characters, and an equality check may compare multiple characters. Treating those costs as constant can be reasonable for bounded identifiers; name that assumption when comparing algorithms over arbitrary text.
+
+## Choose key semantics before writing the loop
+
+In JavaScript, a `Map` supports object identity keys and avoids the inherited-property behavior of an ordinary object. A dictionary intended for arbitrary string keys should handle those keys deliberately. The right representation depends on the contract, including whether two separately created objects count as the same key.
+
+Follow [Implement a Hash Table](/course/implement-a-hash-table/walkthrough) to trace collisions and deletion. Then compare [Target Two Sum](/course/target-two-sum), where the table remembers earlier indexes, with [Catch the Hacker](/course/catch-the-hacker/walkthrough), where it accumulates counts. Both use a table, but they store different facts and maintain different invariants.

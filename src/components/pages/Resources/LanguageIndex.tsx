@@ -72,9 +72,8 @@ export default function LanguageIndex() {
         <p>{description}</p>
       </Hero>
       <p style={{ lineHeight: 1.9, maxWidth: 800 }}>
-        Start with the preparation guide for a language you can use comfortably, then practice its
-        collections and implementation details. Each guide links to relevant exercises. A lesson’s
-        editor shows which languages are available for that exercise. Use the{' '}
+        Start with the guide for the language you know best, then practice with its collections. Every
+        algorithm solution has code in all ten languages. Use the{' '}
         <Link href="/tools/study-plan-builder">
           <a style={{ textDecoration: 'underline' }}>study-plan builder</a>
         </Link>{' '}

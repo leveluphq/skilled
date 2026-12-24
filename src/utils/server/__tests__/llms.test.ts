@@ -1,5 +1,5 @@
 import catalog from 'content/resources/catalog.json';
-import walkthroughs from 'content/lesson-walkthroughs/catalog.json';
+import { lessonWalkthroughs, walkthroughPath } from 'content/lesson-walkthroughs';
 import videos from 'content/videos/catalog.json';
 export {};
 
@@ -31,7 +31,7 @@ it('lists the complete public resource inventory with the configured publisher a
     '/course',
     '/docs',
     ...catalog.map((r) => `/${r.section}/${r.slug}`),
-    ...walkthroughs.map((page) => `/course/${page.lesson}/${page.language}`),
+    ...lessonWalkthroughs.map((page) => walkthroughPath(page)),
     ...videos.map((video) => `/watch/${video.slug}`),
   ]);
   expect(new Set(links.map((url) => new URL(url).pathname))).toEqual(expected);

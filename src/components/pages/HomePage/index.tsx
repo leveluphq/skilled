@@ -10,9 +10,9 @@ import {
 } from 'utils/shared/programmingLanguages';
 import HomePage from './HomePage';
 
-const DEFAULT_TITLE = 'Coding interview practice, guides, and interactive tools';
+const DEFAULT_TITLE = 'Free, Open-Source Coding Interview Course';
 const DESCRIPTION =
-  'Prepare with data structures, algorithms, and guides for JavaScript, TypeScript, Python, Java, C++, C#, Go, Kotlin, Swift, and Rust.';
+  'Learn data structures and algorithms with 60+ free video lessons and exercises you run in the browser, in Python, Java, JavaScript, C++ and six more languages.';
 
 const homeData = {
   '@context': 'https://schema.org',

@@ -18,7 +18,6 @@ import { programmingLanguageLabel } from 'utils/shared/programmingLanguages';
 import { site } from 'utils/shared/site';
 import { runsOnIsobox } from 'utils/shared/runner/settings';
 import { ISOBOX_SOURCE_URL, ISOBOX_URL } from 'utils/constants/isobox';
-import { GIFT_CARD_ID } from 'components/pages/PricingPage/PricingPage';
 import { PageRoot } from 'utils/constants/routes';
 import PageLayoutDefault from 'components/pages/PageLayout/Default';
 import AuthModal from 'components/blocks/Modal/AuthModal';
@@ -61,7 +60,6 @@ import {
   Projects,
   Teacher,
   Closing,
-  GiftCard,
 } from './styles';
 
 const DEVS_HELPED = '12k+';
@@ -361,28 +359,6 @@ const HomePage: React.FC<Props> = () => {
                   </TextLink>
                 </Link>
               </ButtonRow>
-              {!IS_FULL_COURSE_FREE && (
-                <GiftCard>
-                  <SectionLead>
-                    Not ready to start? Lock in today's price with a gift card for yourself and
-                    activate it when you are, for example if you're:
-                  </SectionLead>
-                  <ul>
-                    <li>waiting for your language to be added</li>
-                    <li>not on the job hunt yet</li>
-                    <li>short on time for a full course right now</li>
-                  </ul>
-                  <Link href={`/${PageRoot.Pricing}#${GIFT_CARD_ID}`} passHref>
-                    <SecondaryButton>
-                      Buy a gift card <ArrowRight20 />
-                    </SecondaryButton>
-                  </Link>
-                  <small>
-                    Gift cards are added to your account automatically and can be redeemed from
-                    the settings page at any time.
-                  </small>
-                </GiftCard>
-              )}
             </Container>
           </Section>
 

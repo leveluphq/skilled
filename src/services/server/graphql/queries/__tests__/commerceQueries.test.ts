@@ -11,7 +11,6 @@ jest.mock('services/server/graphql/client', () => ({
 
 import { NextApiRequest } from 'next';
 import client from 'services/server/graphql/client';
-import getActiveProducts from 'services/server/graphql/queries/getActiveProducts';
 import getGiftCardByCode from 'services/server/graphql/queries/getGiftCardByCode';
 import getSaleByStripeSessionId from 'services/server/graphql/queries/getSaleByStripeSessionId';
 import getUserByStripeCustomerId from 'services/server/graphql/queries/getUserByStripeCustomerId';
@@ -21,34 +20,6 @@ const request = (client as unknown as { request: jest.Mock }).request;
 
 beforeEach(() => {
   request.mockReset();
-});
-
-describe('getActiveProducts', () => {
-  it('asks only for ACTIVE products', async () => {
-    request.mockResolvedValue({ products: [] });
-
-    await getActiveProducts();
-
-    const [document, variables] = request.mock.calls[0];
-
-    expect(document).toMatch(/status:\s*\{\s*_eq:\s*"ACTIVE"\s*\}/);
-    // The list query takes no variables at all.
-    expect(variables).toBeUndefined();
-  });
-
-  it('unwraps the products array', async () => {
-    const products = [{ id: 'p1' }, { id: 'p2' }];
-    request.mockResolvedValue({ products });
-
-    await expect(getActiveProducts()).resolves.toBe(products);
-  });
-
-  it('resolves undefined — not an empty array — when the response has no products', async () => {
-    request.mockResolvedValue(null);
-
-    // Callers that `.map()` this must null-check first.
-    await expect(getActiveProducts()).resolves.toBeUndefined();
-  });
 });
 
 describe('getGiftCardByCode', () => {

@@ -7,6 +7,9 @@ export function videoStart(value: string | string[] | undefined, duration: numbe
   return seconds >= 0 && seconds < duration ? seconds : 0;
 }
 
+export const timestamp = (seconds: number) =>
+  `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+
 export const chapterPath = (slug: string, start: number) => `/watch/${slug}?t=${start}`;
 
 export function videoClips(video: {

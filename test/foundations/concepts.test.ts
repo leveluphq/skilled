@@ -5,6 +5,7 @@ import { CodingLanguage } from 'utils/constants/lesson';
 import { runtimeFor } from 'services/server/runner/runtimes';
 import { Program } from 'services/server/runner/program';
 import { runPublished } from '../walkthroughs/native';
+import { publishedPanel } from '../walkthroughs/panel';
 import { prepare } from './program';
 import concepts from '../../src/content/lesson-walkthroughs/foundations/concepts.json';
 
@@ -30,11 +31,9 @@ function examples(language: string) {
       expect(blocks).toHaveLength(1);
       const code = blocks[0][1].trim();
       if (process.env.FOUNDATION_SOURCE_ONLY !== '1') {
-        const published = fs.readFileSync(
-          path.join(content, 'lesson-walkthroughs', entry.lesson, `${language}.mdx`),
-          'utf8',
+        expect(publishedPanel(entry.lesson, language)).toContain(
+          `\`\`\`${language}\n${code}\n\`\`\``,
         );
-        expect(published).toContain(`\`\`\`${language}\n${code}\n\`\`\``);
       }
       if (['java', 'csharp', 'rust', 'go'].includes(language))
         return code.replace(/^(?:import |using |use )[^\n]+\n?/gm, (line) => {

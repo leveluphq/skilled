@@ -6,6 +6,7 @@ import StructuredData from 'components/blocks/StructuredData/StructuredData';
 import videos from 'content/videos/catalog.json';
 import course from 'content/resources/course.json';
 import { absoluteUrl } from 'utils/shared/site';
+import { knownAs } from 'utils/shared/lessonNames';
 import Layout from './Layout';
 import { Hero, Section, Grid, Card } from './styles';
 
@@ -62,7 +63,17 @@ const Browse = styled.div`
 
 const ordered = course.lessons.flatMap((lesson) => {
   const video = videos.find((item) => item.slug === lesson.slug);
-  return video ? [{ ...video, lessonTitle: lesson.title, category: lesson.category, type: lesson.type }] : [];
+  return video
+    ? [
+        {
+          ...video,
+          lessonTitle: lesson.title,
+          known: knownAs(lesson.slug, lesson.title),
+          category: lesson.category,
+          type: lesson.type,
+        },
+      ]
+    : [];
 });
 
 export default function WatchIndex() {
@@ -71,7 +82,9 @@ export default function WatchIndex() {
   const search = query.trim().toLocaleLowerCase();
   const matches = ordered.filter((video) => {
     const category = course.categories.find((item) => item.slug === video.category)!;
-    return `${video.title} ${video.description} ${category.title}`.toLocaleLowerCase().includes(search);
+    return `${video.title} ${video.known || ''} ${video.description} ${category.title}`
+      .toLocaleLowerCase()
+      .includes(search);
   });
   const groups = course.categories
     .map((category) => ({
@@ -83,7 +96,7 @@ export default function WatchIndex() {
     <Layout>
       <Head
         title="Free coding interview video lessons"
-        description={`Watch ${videos.length} free lessons on data structures, algorithms, and JavaScript. Browse by topic, jump to a chapter, and read the accompanying notes.`}
+        description={`Watch ${videos.length} free lessons on data structures, algorithms, and JavaScript. Browse by topic, jump to a chapter, and read the written solution.`}
         canonicalPath="/watch"
       />
       <StructuredData
@@ -103,8 +116,8 @@ export default function WatchIndex() {
         <h1>Free coding interview video lessons</h1>
         <p>
           Watch all {videos.length} course recordings without an account, from data structures and
-          algorithms to JavaScript. Each video includes chapters, written notes, and any corrections
-          made since recording.
+          algorithms to JavaScript. Each video has chapters, any corrections made since recording, and
+          a written solution.
         </p>
       </Hero>
       <Browse>
@@ -144,7 +157,8 @@ export default function WatchIndex() {
                     <small>{video.type === 'INSTRUCTIONAL' ? 'Concept lesson' : 'Worked problem'}</small>
                     <h3>{video.lessonTitle}</h3>
                     <p>{video.description}</p>
-                    <p>{Math.ceil(video.durationSeconds / 60)} min · Chapters and lesson notes</p>
+                    {video.known && <p>{video.known}</p>}
+                    <p>{Math.ceil(video.durationSeconds / 60)} min · Chapters and written answer</p>
                   </Card>
                 </Link>
               ))}

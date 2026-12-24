@@ -36,7 +36,7 @@ const Layout: React.FC = ({ children }) => (
             <a>Tools</a>
           </Link>
           <Link href="/study-plans">
-            <a>Study plans</a>
+            <a>Plans</a>
           </Link>
         </nav>
       </Topbar>

@@ -1,6 +1,5 @@
 const urls = [
   '', // root url
-  'pricing',
   'about',
   'course',
   'privacy',

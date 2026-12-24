@@ -1,4 +1,5 @@
 const { site, absoluteUrl } = require('../shared/site');
+const { walkthroughPath } = require('../shared/walkthroughPath');
 const catalog = require('../../content/resources/catalog.json');
 const walkthroughs = require('../../content/lesson-walkthroughs/catalog.json');
 const videos = require('../../content/videos/catalog.json');
@@ -52,7 +53,7 @@ const buildLlms = () => {
   ];
   lines.push('## Programming-language lesson walkthroughs', '');
   for (const page of walkthroughs) {
-    lines.push(entry(page.title, `/course/${page.lesson}/${page.language}`, page.description));
+    lines.push(entry(page.title, walkthroughPath(page), page.description));
   }
   lines.push('');
   lines.push('## Public video lessons', '');

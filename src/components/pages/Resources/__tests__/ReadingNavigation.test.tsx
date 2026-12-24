@@ -2,8 +2,9 @@ import * as React from 'react';
 import { render, screen, within, fireEvent } from '@testing-library/react';
 import {
   lessonWalkthroughs,
+  getLessonWalkthrough,
   getWalkthroughNeighbors,
-  walkthroughPath,
+  walkthroughLanguages,
 } from 'content/lesson-walkthroughs';
 import { resources, resourcePath, lessons } from 'content/resources';
 import { LANGUAGE_KEY } from 'utils/client/programmingLanguagePreference';
@@ -20,29 +21,28 @@ jest.mock('next/link', () => ({
 afterEach(() => window.localStorage.clear());
 
 it('keeps every reading trail reciprocal, in the same language and topic, and in curriculum order', () => {
-  for (const page of lessonWalkthroughs) {
-    const { previous, next } = getWalkthroughNeighbors(page);
-    const lesson = lessons.find((item) => item.slug === page.lesson)!;
-    for (const neighbor of [previous, next]) {
-      if (!neighbor) continue;
-      expect(neighbor.language).toBe(page.language);
-      expect(lessonWalkthroughs).toContain(neighbor);
-      const target = lessons.find((item) => item.slug === neighbor.lesson)!;
-      expect(target.category).toBe(lesson.category);
-      if (neighbor === next) {
-        expect(target.position).toBeGreaterThan(lesson.position);
-        expect(getWalkthroughNeighbors(neighbor).previous).toBe(page);
-      } else {
-        expect(target.position).toBeLessThan(lesson.position);
-        expect(getWalkthroughNeighbors(neighbor).next).toBe(page);
+  for (const page of lessonWalkthroughs)
+    for (const language of walkthroughLanguages(page)) {
+      const { previous, next } = getWalkthroughNeighbors(page, language);
+      const lesson = lessons.find((item) => item.slug === page.lesson)!;
+      for (const neighbor of [previous, next]) {
+        if (!neighbor) continue;
+        expect(walkthroughLanguages(neighbor)).toContain(language);
+        const target = lessons.find((item) => item.slug === neighbor.lesson)!;
+        expect(target.category).toBe(lesson.category);
+        if (neighbor === next) {
+          expect(target.position).toBeGreaterThan(lesson.position);
+          expect(getWalkthroughNeighbors(neighbor, language).previous).toBe(page);
+        } else {
+          expect(target.position).toBeLessThan(lesson.position);
+          expect(getWalkthroughNeighbors(neighbor, language).next).toBe(page);
+        }
       }
     }
-  }
 });
 
 it('handles topic boundaries, a singleton topic, and unpublished input without inventing destinations', () => {
-  const page = (lesson: string, language = 'java') =>
-    lessonWalkthroughs.find((item) => item.lesson === lesson && item.language === language)!;
+  const page = (lesson: string) => getLessonWalkthrough(lesson, 'typescript')!;
   expect(getWalkthroughNeighbors(page('arrays')).previous).toBeUndefined();
   expect(getWalkthroughNeighbors(page('arrays')).next?.lesson).toBe('implement-an-array');
   expect(getWalkthroughNeighbors(page('best-time-to-buy-and-sell-stock')).next).toBeUndefined();
@@ -51,29 +51,26 @@ it('handles topic boundaries, a singleton topic, and unpublished input without i
     next: undefined,
   });
   expect(getWalkthroughNeighbors({ ...page('arrays'), lesson: 'knapsack' })).toEqual({});
-  expect(getWalkthroughNeighbors({ ...page('arrays'), language: 'missing' })).toEqual({});
-  expect(getWalkthroughNeighbors(page('debounce', 'typescript')).next?.lesson).toBe('throttle');
+  expect(getWalkthroughNeighbors(page('arrays'), 'missing')).toEqual({});
+  expect(getWalkthroughNeighbors(page('debounce')).next?.lesson).toBe('throttle');
 });
 
-it('renders ordinary previous/next anchors without changing the saved editor language', () => {
-  const page = lessonWalkthroughs.find(
-    (item) => item.lesson === 'implement-an-array' && item.language === 'java',
-  )!;
-  const neighbors = getWalkthroughNeighbors(page);
+it('keeps the reader in their language without changing the saved editor language', () => {
+  const page = getLessonWalkthrough('implement-an-array')!;
   window.localStorage.setItem(LANGUAGE_KEY, JSON.stringify('RUST'));
   render(
     <ThemeProvider>
-      <ReadingTrail page={page} />
+      <ReadingTrail page={page} language="java" />
     </ThemeProvider>,
   );
-  const nav = screen.getByRole('navigation', { name: 'Java reading sequence' });
+  const nav = screen.getByRole('navigation', { name: 'Reading sequence' });
   expect(nav.querySelector('a[rel="prev"]')).toHaveAttribute(
     'href',
-    walkthroughPath(neighbors.previous!),
+    '/course/arrays/walkthrough#java',
   );
   expect(nav.querySelector('a[rel="next"]')).toHaveAttribute(
     'href',
-    walkthroughPath(neighbors.next!),
+    '/course/walk-a-matrix/walkthrough#java',
   );
   fireEvent.click(nav.querySelector('a[rel="next"]')!);
   expect(window.localStorage.getItem(LANGUAGE_KEY)).toBe(JSON.stringify('RUST'));
@@ -91,23 +88,21 @@ it('pairs matching reading companions with unchanged course actions on every lan
     });
     for (const slug of resource.lessons) {
       expect(nav.querySelector(`a[href="/course/${slug}"]`)).not.toBeNull();
-      const page = lessonWalkthroughs.find(
-        (item) => item.lesson === slug && item.language === resource.language,
-      );
+      const page = getLessonWalkthrough(slug, resource.language);
       if (page) {
         const lesson = lessons.find((item) => item.slug === slug)!;
         expect(
           within(nav).getByRole('link', {
-            name: `Read ${lesson.title} in ${programmingLanguageLabel(page.language)}`,
+            name: `Read ${lesson.title} in ${programmingLanguageLabel(resource.language!)}`,
           }),
-        ).toHaveAttribute('href', walkthroughPath(page));
+        ).toHaveAttribute(
+          'href',
+          page.language
+            ? `/course/${slug}/${resource.language}`
+            : `/course/${slug}/walkthrough#${resource.language}`,
+        );
       }
     }
-    expect(
-      Array.from(nav.querySelectorAll('a[href^="/course/"]'))
-        .filter((link) => link.getAttribute('href')!.split('/').length === 4)
-        .every((link) => link.getAttribute('href')!.endsWith('/' + resource.language)),
-    ).toBe(true);
     unmount();
   }
 });

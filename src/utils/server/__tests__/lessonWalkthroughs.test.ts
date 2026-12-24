@@ -1,4 +1,7 @@
-import catalog from 'content/lesson-walkthroughs/catalog.json';
+import {
+  lessonWalkthroughs as catalog,
+  walkthroughLanguages,
+} from 'content/lesson-walkthroughs';
 import policy from 'content/lesson-walkthroughs/coverage.json';
 import { readFileSync } from 'fs';
 import { join } from 'path';
@@ -12,7 +15,7 @@ it('validates every edited walkthrough and keeps its generated public route curr
     expect(
       catalog
         .filter((page) => page.lesson === slug)
-        .map((page) => page.language)
+        .flatMap(walkthroughLanguages)
         .sort(),
     ).toEqual(
       policy
@@ -23,7 +26,7 @@ it('validates every edited walkthrough and keeps its generated public route curr
   }
   for (const { page, info } of entries) {
     const route = readFileSync(
-      join(process.cwd(), 'src/pages/course', page.lesson, `${page.language}.tsx`),
+      join(process.cwd(), 'src/pages/course', page.lesson, `${page.language || 'walkthrough'}.tsx`),
       'utf8',
     );
     expect(route).toContain(JSON.stringify(page));

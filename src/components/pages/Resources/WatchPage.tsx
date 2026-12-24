@@ -7,10 +7,11 @@ import StructuredData from 'components/blocks/StructuredData/StructuredData';
 import videos from 'content/videos/catalog.json';
 import course from 'content/resources/course.json';
 import { absoluteUrl, site } from 'utils/shared/site';
-import { videoStart, chapterPath, videoClips } from 'utils/shared/videoChapters';
+import { lessonName } from 'utils/shared/lessonNames';
+import { videoStart, chapterPath, timestamp, videoClips } from 'utils/shared/videoChapters';
 import Layout from './Layout';
 import LessonReadingLinks from './LessonReadingLinks';
-import { Article, Breadcrumbs, Hero, Metadata, Section } from './styles';
+import { Breadcrumbs, Hero, Metadata, Section } from './styles';
 
 const Player = styled.div`
   width: 100%;
@@ -61,10 +62,15 @@ const Related = styled.nav`
     overflow-wrap: anywhere;
   }
 `;
-export const timestamp = (seconds: number) =>
-  `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+/** Course names such as Steal Packages hide the problem people search for. */
+const watchTitle = (slug: string, title: string, isExercise: boolean) => {
+  const known = lessonName(slug);
+  return isExercise && known && !title.includes(known.name)
+    ? `${known.name}: Video Explanation`
+    : title;
+};
 
-export default function WatchPage({ slug, children }: { slug: string; children: React.ReactNode }) {
+export default function WatchPage({ slug, answer }: { slug: string; answer: string }) {
   const video = videos.find((item) => item.slug === slug)!;
   const router = useRouter();
   const [start, setStart] = React.useState(0);
@@ -76,6 +82,7 @@ export default function WatchPage({ slug, children }: { slug: string; children: 
   const url = absoluteUrl(path);
   const embed = `https://www.youtube-nocookie.com/embed/${video.videoId}`;
   const lesson = course.lessons.find((item) => item.slug === slug)!;
+  const title = watchTitle(slug, video.title, lesson.type !== 'INSTRUCTIONAL');
   const category = course.categories.find((item) => item.slug === lesson.category)!;
   const related = videos.filter(
     (item) =>
@@ -87,7 +94,7 @@ export default function WatchPage({ slug, children }: { slug: string; children: 
   return (
     <Layout>
       <Head
-        title={video.title}
+        title={title}
         description={video.description}
         canonicalPath={path}
         type="video.other"
@@ -126,7 +133,7 @@ export default function WatchPage({ slug, children }: { slug: string; children: 
             '@type': 'BreadcrumbList',
             itemListElement: [
               { '@type': 'ListItem', position: 1, name: 'Watch', item: absoluteUrl('/watch') },
-              { '@type': 'ListItem', position: 2, name: video.title, item: url },
+              { '@type': 'ListItem', position: 2, name: title, item: url },
             ],
           },
         ]}
@@ -138,11 +145,11 @@ export default function WatchPage({ slug, children }: { slug: string; children: 
               <a>Video lessons</a>
             </Link>
           </li>
-          <li aria-current="page">{video.title}</li>
+          <li aria-current="page">{title}</li>
         </ol>
       </Breadcrumbs>
       <Hero>
-        <h1>{video.title}</h1>
+        <h1>{title}</h1>
         <p>{video.description}</p>
         <Metadata>
           {timestamp(video.durationSeconds)} · Trey Huffine · Published{' '}
@@ -159,15 +166,20 @@ export default function WatchPage({ slug, children }: { slug: string; children: 
           referrerPolicy="strict-origin-when-cross-origin"
         />
       </Player>
-      <p>
+      <p style={{ marginTop: 16 }}>
         <a href={`https://www.youtube.com/watch?v=${video.videoId}${start ? `&t=${start}s` : ''}`}>
           Watch on YouTube
         </a>{' '}
-        · <a href="#lesson-notes">Read lesson notes</a> ·{' '}
+        ·{' '}
         <Link href={`/course/${slug}`}>
-          <a>Open the current lesson</a>
+          <a>Open the lesson</a>
         </Link>
       </p>
+      <Section style={{ maxWidth: 780 }}>
+        <h2>Short answer</h2>
+        <p>{answer}</p>
+      </Section>
+      <LessonReadingLinks slug={slug} />
       <Section aria-label="Video chapters">
         <h2>Chapters</h2>
         <Chapters>
@@ -195,10 +207,7 @@ export default function WatchPage({ slug, children }: { slug: string; children: 
             </li>
           ))}
         </Chapters>
-        <p aria-live="polite">
-          Selected start: {timestamp(start)}. Press play in the video to watch.
-        </p>
-        <p>Chapter links can be bookmarked or shared.</p>
+        <p aria-live="polite">{start > 0 && `Press play to start at ${timestamp(start)}.`}</p>
       </Section>
       {video.corrections.length > 0 && (
         <Section>
@@ -208,18 +217,8 @@ export default function WatchPage({ slug, children }: { slug: string; children: 
               <li key={text}>{text}</li>
             ))}
           </ul>
-          <p>Use the current lesson code when checking behavior.</p>
         </Section>
       )}
-      <Article id="lesson-notes">
-        <h2>Lesson notes</h2>
-        <p>
-          These notes explain the problem and current implementation. They are a reading companion,
-          not a verbatim transcript of the recording.
-        </p>
-        {children}
-      </Article>
-      <LessonReadingLinks slug={slug} />
       {related.length > 0 && (
         <Section>
           <h2>More in {category.title}</h2>

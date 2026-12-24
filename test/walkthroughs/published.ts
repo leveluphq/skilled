@@ -1,4 +1,3 @@
-import fs from 'fs';
 import path from 'path';
 import manifest from '../../src/content/lesson-walkthroughs/curriculum/manifest.json';
 import { readCode, LESSONS_DIR } from '../conformance/lessonCode';
@@ -8,6 +7,7 @@ import { CodingLanguage } from 'utils/constants/lesson';
 import { LessonSpec } from 'utils/shared/runner/types';
 import { withGeneratedCases } from './cases';
 import { runPublished } from './native';
+import { publishedPanel } from './panel';
 
 export function definePublishedTests(language: CodingLanguage) {
   const selected = (process.env.WALKTHROUGH_LANGUAGES || 'javascript,typescript,python').split(',');
@@ -19,29 +19,19 @@ export function definePublishedTests(language: CodingLanguage) {
     for (const entry of manifest)
       it(`${entry.lesson}: published code passes contract and independent cases`, async () => {
         const slug = language.toLowerCase();
-        const file = path.resolve(
-          __dirname,
-          '../../src/content/lesson-walkthroughs',
-          entry.lesson,
-          `${slug}.mdx`,
-        );
-        const published = readCode(file);
-        expect(published).toBeTruthy();
+        const published = readCode(
+          path.join(LESSONS_DIR, entry.lesson, 'Solution/code', entry.variant, `${slug}.mdx`),
+        )!.trim();
         // This assertion prevents an editor from changing only the reference asset
         // while the public page keeps showing an older implementation.
-        expect(published!.trim()).toBe(
-          readCode(
-            path.join(LESSONS_DIR, entry.lesson, 'Solution/code', entry.variant, `${slug}.mdx`),
-          )!.trim(),
-        );
-        expect(fs.readFileSync(file, 'utf8')).toContain(
-          entry.notes[slug as keyof typeof entry.notes],
-        );
+        const panel = publishedPanel(entry.lesson, slug);
+        expect(panel).toContain(`\`\`\`${slug}\n${published}\n\`\`\``);
+        expect(panel).toContain(entry.notes[slug as keyof typeof entry.notes]);
         const original: LessonSpec = require(
           path.join(LESSONS_DIR, entry.lesson, 'runner.spec.ts'),
         ).default;
         const spec = withGeneratedCases(entry.lesson, original);
-        const result = buildProgram(spec, language, published!);
+        const result = buildProgram(spec, language, published);
         if (!result.ok) throw new Error(result.errors.join('\n'));
         const outcome = await runPublished(result.program);
         const verdict = evaluate(spec, result.program, outcome).verdict;

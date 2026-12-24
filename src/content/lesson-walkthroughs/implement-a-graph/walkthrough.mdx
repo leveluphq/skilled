@@ -1,0 +1,448 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+## Short answer
+
+Store a map from each vertex to a list of its neighbors. Adding a vertex creates an empty list. Adding an edge puts the destination in the source's list, and an undirected graph also puts the source in the destination's list. Removing a vertex takes two steps: delete its own list, then remove it from every other list, which takes O(V + E) time.
+
+<NextSteps />
+
+## Full implementation
+
+<LanguageTabs>
+
+<LanguagePanel language="python">
+
+```python
+class Graph:
+    def __init__(self, undirected = True):
+        self.adjacency_list = {}
+        self.undirected = undirected
+
+    def add_vertex(self, vertex):
+        self.adjacency_list[vertex] = []
+
+    def add_edge(self, source, destination):
+        self.adjacency_list[source].append(destination)
+
+        if self.undirected:
+            self.adjacency_list[destination].append(source)
+
+    def remove_vertex(self, vertex):
+        self.adjacency_list.pop(vertex)
+
+        for node in self.adjacency_list.keys():
+            self.adjacency_list[node] = [v for v in self.adjacency_list[node] if v != vertex]
+```
+
+The adjacency dictionary stores a list for each vertex, and removal filters every remaining list after deleting the vertex's entry. Missing endpoints and repeated add_vertex calls are outside the shared insertion contract. Dictionaries preserve their own iteration behavior, but structural checks compare vertex/edge counts rather than treating map order as graph meaning. Duplicate edge entries remain until removed or filtered.
+
+</LanguagePanel>
+
+<LanguagePanel language="java">
+
+```java
+import java.util.*;
+
+class Graph {
+    private Map<String, List<String>> adjacencyList;
+    private boolean undirected;
+
+    // The graph is undirected by default
+    public Graph() {
+        this(true);
+    }
+
+    public Graph(boolean undirected) {
+        this.adjacencyList = new HashMap<>();
+        this.undirected = undirected;
+    }
+
+    public void addVertex(String vertex) {
+        adjacencyList.put(vertex, new ArrayList<>());
+    }
+
+    public void addEdge(String source, String destination) {
+        adjacencyList.get(source).add(destination);
+
+        if (undirected) {
+            adjacencyList.get(destination).add(source);
+        }
+    }
+
+    public void removeVertex(String vertex) {
+        adjacencyList.remove(vertex);
+
+        for (String node : adjacencyList.keySet()) {
+            adjacencyList.get(node).removeIf(v -> v.equals(vertex));
+        }
+    }
+}
+```
+
+The graph uses a private `HashMap<String, List<String>>` and supports a Boolean undirected constructor. String keys use content equality. Removal iterates remaining entries and removes every matching incoming edge. Both endpoints must exist before adding an edge. A repeated addVertex overwrites that list, so a reusable API should choose an explicit replacement or rejection policy rather than assuming idempotent insertion.
+
+</LanguagePanel>
+
+<LanguagePanel language="cpp">
+
+```cpp
+#include <unordered_map>
+#include <vector>
+#include <string>
+#include <algorithm>
+
+using namespace std;
+
+class Graph {
+public:
+    unordered_map<string, vector<string>> adjacencyList;
+    bool undirected;
+
+    Graph(bool undirected = true) : undirected(undirected) {}
+
+    void addVertex(const string& vertex) {
+        adjacencyList[vertex] = {};
+    }
+
+    void addEdge(const string& source, const string& destination) {
+        adjacencyList[source].push_back(destination);
+
+        if (undirected) {
+            adjacencyList[destination].push_back(source);
+        }
+    }
+
+    void removeVertex(const string& vertex) {
+        adjacencyList.erase(vertex);
+
+        for (auto& [node, edges] : adjacencyList) {
+            edges.erase(remove(edges.begin(), edges.end(), vertex), edges.end());
+        }
+    }
+};
+```
+
+The standalone source includes its map, vector, string, and algorithm headers. Vertex removal uses the erase-remove pattern, keeping this example compatible with C++17 rather than requiring C++20 std::erase. The graph owns adjacency containers by value. Iteration order of unordered_map is not a traversal promise. Duplicate edges and the doubled undirected self-loop remain consequences of the shown append policy.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+class Graph {
+  constructor(undirected = true) {
+    this.adjacencyList = {};
+    this.undirected = undirected;
+  }
+
+  addVertex(vertex)  {
+    this.adjacencyList[vertex] = [];
+  }
+
+  addEdge(source, destination) {
+    this.adjacencyList[source].push(destination);
+
+    if (this.undirected) {
+      this.adjacencyList[destination].push(source);
+    }
+  }
+
+  removeVertex(vertex) {
+    delete this.adjacencyList[vertex];
+
+    Object.keys(this.adjacencyList).forEach(node => {
+      this.adjacencyList[node] = this.adjacencyList[node].filter(v => v !== vertex);
+    });
+  }
+}
+```
+
+The object maps vertex names to neighbor arrays. Use the named A/B/C vertices in the shared trace; this original object-backed API is not hardened for prototype-like external keys. addVertex replaces any existing list, and removeVertex filters incoming references from all other lists. A production arbitrary-key graph should use Map and define duplicate-vertex behavior before exposing untrusted names.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+interface AdjacencyList {
+  [node: string]: string[];
+}
+
+class Graph {
+  adjacencyList: AdjacencyList;
+  undirected: boolean;
+
+
+  constructor(undirected: boolean = true) {
+    this.adjacencyList = {};
+    this.undirected = undirected;
+  }
+
+  addVertex(vertex: string): void  {
+    this.adjacencyList[vertex] = [];
+  }
+
+  addEdge(source: string, destination: string): void {
+    this.adjacencyList[source].push(destination);
+
+    if (this.undirected) {
+      this.adjacencyList[destination].push(source);
+    }
+  }
+
+  removeVertex(vertex: string): void {
+    delete this.adjacencyList[vertex];
+
+    Object.keys(this.adjacencyList).forEach(node => {
+      this.adjacencyList[node] = this.adjacencyList[node].filter(v => v !== vertex);
+    });
+  }
+}
+```
+
+The string index signature describes adjacency lists but does not guarantee a requested endpoint exists. addEdge assumes both vertices were added first, and addVertex resets an existing entry. Those runtime preconditions remain necessary despite the types. The original object-backed structure is suitable for the lesson's named vertices; Map would give a clearer arbitrary-string-key boundary for a reusable graph API.
+
+</LanguagePanel>
+
+<LanguagePanel language="csharp">
+
+```csharp
+using System.Collections.Generic;
+
+public class Graph {
+    public Dictionary<string, List<string>> adjacencyList;
+    public bool undirected;
+
+    public Graph(bool undirected = true) {
+        this.adjacencyList = new Dictionary<string, List<string>>();
+        this.undirected = undirected;
+    }
+
+    public void AddVertex(string vertex) {
+        this.adjacencyList[vertex] = new List<string>();
+    }
+
+    public void AddEdge(string source, string destination) {
+        this.adjacencyList[source].Add(destination);
+
+        if (this.undirected) {
+            this.adjacencyList[destination].Add(source);
+        }
+    }
+
+    public void RemoveVertex(string vertex) {
+        this.adjacencyList.Remove(vertex);
+
+        foreach (List<string> edges in this.adjacencyList.Values) {
+            edges.RemoveAll(v => v == vertex);
+        }
+    }
+}
+```
+
+`Dictionary<string, List<string>>` stores the adjacency representation. AddEdge indexes existing endpoints, so callers create vertices first. RemoveVertex deletes the selected key and removes incoming occurrences from every remaining list. Public fields allow direct representation mutation in the teaching API. A production wrapper should encapsulate those lists if it needs to enforce vertex existence and edge-policy invariants consistently.
+
+</LanguagePanel>
+
+<LanguagePanel language="go">
+
+```go
+import "slices"
+
+type Graph struct {
+	adjacencyList map[string][]string
+	undirected    bool
+}
+
+// Go has no default arguments, so pass true for an undirected graph
+func NewGraph(undirected bool) *Graph {
+	return &Graph{
+		adjacencyList: map[string][]string{},
+		undirected:    undirected,
+	}
+}
+
+func (g *Graph) AddVertex(vertex string) {
+	g.adjacencyList[vertex] = []string{}
+}
+
+func (g *Graph) AddEdge(source, destination string) {
+	g.adjacencyList[source] = append(g.adjacencyList[source], destination)
+
+	if g.undirected {
+		g.adjacencyList[destination] = append(g.adjacencyList[destination], source)
+	}
+}
+
+func (g *Graph) RemoveVertex(vertex string) {
+	delete(g.adjacencyList, vertex)
+
+	for node, edges := range g.adjacencyList {
+		g.adjacencyList[node] = slices.DeleteFunc(edges, func(v string) bool {
+			return v == vertex
+		})
+	}
+}
+```
+
+The snippet imports slices and uses DeleteFunc to filter incoming edges. That standard-library helper requires Go 1.21 or later; a full standalone file also needs package main or another package declaration. Adjacency slices store string values, and map iteration order is irrelevant to graph meaning. Create endpoints once before adding edges, and compare structural results independently of iteration order.
+
+</LanguagePanel>
+
+<LanguagePanel language="kotlin">
+
+```kotlin
+class Graph(val undirected: Boolean = true) {
+    val adjacencyList = HashMap<String, MutableList<String>>()
+
+    fun addVertex(vertex: String) {
+        adjacencyList[vertex] = mutableListOf()
+    }
+
+    fun addEdge(source: String, destination: String) {
+        adjacencyList.getValue(source).add(destination)
+
+        if (undirected) {
+            adjacencyList.getValue(destination).add(source)
+        }
+    }
+
+    fun removeVertex(vertex: String) {
+        adjacencyList.remove(vertex)
+
+        for (edges in adjacencyList.values) {
+            edges.removeAll { v -> v == vertex }
+        }
+    }
+}
+```
+
+The HashMap stores `MutableList<String>` adjacency entries. addVertex assigns a new list, so calling it twice discards that vertex's previous outgoing entries. addEdge expects existing endpoints under the shared contract. Removal filters all incoming references. The val map binding prevents rebinding the property, not mutation of its contents, so the teaching class remains structurally mutable through that public map.
+
+</LanguagePanel>
+
+<LanguagePanel language="swift">
+
+```swift
+class Graph {
+    var adjacencyList: [String: [String]]
+    let undirected: Bool
+
+    init(undirected: Bool = true) {
+        self.adjacencyList = [:]
+        self.undirected = undirected
+    }
+
+    func addVertex(_ vertex: String) {
+        adjacencyList[vertex] = []
+    }
+
+    func addEdge(_ source: String, _ destination: String) {
+        adjacencyList[source]?.append(destination)
+
+        if undirected {
+            adjacencyList[destination]?.append(source)
+        }
+    }
+
+    func removeVertex(_ vertex: String) {
+        adjacencyList.removeValue(forKey: vertex)
+
+        for node in adjacencyList.keys {
+            adjacencyList[node]?.removeAll { $0 == vertex }
+        }
+    }
+}
+```
+
+The adjacency dictionary holds Array values, and mutation writes updated lists through dictionary access. Class Graph has reference semantics even though those nested containers use value semantics. Construct vertices before adding edges and avoid repeating addVertex, which replaces the list. Dictionary iteration order is not used as a graph-order guarantee. The undirected flag controls whether both endpoint arrays receive each edge.
+
+</LanguagePanel>
+
+<LanguagePanel language="rust">
+
+```rust
+use std::collections::HashMap;
+
+struct Graph {
+    adjacency_list: HashMap<char, Vec<char>>,
+    undirected: bool,
+}
+
+impl Graph {
+    // Rust has no default arguments, so pass `true` for the usual undirected graph
+    fn new(undirected: bool) -> Self {
+        Graph {
+            adjacency_list: HashMap::new(),
+            undirected,
+        }
+    }
+
+    fn add_vertex(&mut self, vertex: char) {
+        self.adjacency_list.insert(vertex, Vec::new());
+    }
+
+    fn add_edge(&mut self, source: char, destination: char) {
+        self.adjacency_list
+            .entry(source)
+            .or_default()
+            .push(destination);
+
+        if self.undirected {
+            self.adjacency_list
+                .entry(destination)
+                .or_default()
+                .push(source);
+        }
+    }
+
+    fn remove_vertex(&mut self, vertex: char) {
+        self.adjacency_list.remove(&vertex);
+
+        // Keep only the edges that don't point to the removed vertex
+        for edges in self.adjacency_list.values_mut() {
+            edges.retain(|&v| v != vertex);
+        }
+    }
+}
+```
+
+The graph owns a `HashMap<char, Vec<char>>`, using character vertex IDs for the small trace. entry(...).or_default can create a missing endpoint, but the shared cross-language contract still creates all vertices first. retain removes every incoming occurrence after vertex deletion. The Boolean constructor explicitly selects directed or undirected behavior because Rust has no default argument syntax for this method.
+
+</LanguagePanel>
+
+</LanguageTabs>
+
+## Follow a directed and an undirected edge
+
+Create vertices A, B, and C. In directed mode, adding A → B stores B in A's adjacency list only. In undirected mode, it also stores A in B's list. Removing B deletes its own list and filters B from every remaining list, including incoming directed edges.
+
+This implementation stores adjacency entries in lists, so duplicate edges are preserved. In undirected mode, adding a self-loop appends twice to the same list. Those are consequences of the shown representation, not a claim that every graph API chooses the same policies.
+
+## Establish preconditions before mutation
+
+Add each vertex once before adding edges. Calling addVertex again replaces that vertex's existing adjacency list in these teaching versions. Some languages also create or tolerate missing endpoint entries differently, so missing vertices are outside the shared cross-language contract. A product API should choose and enforce one policy explicitly.
+
+With ordinary map assumptions, adding a vertex and appending an edge have expected or amortized constant structural cost. Removing a vertex scans remaining adjacency lists, for O(V + E) work. Storage is O(V + E), counting every stored adjacency entry. Tests include directed edges, reciprocal edges, repeated edges, self-loops, and removal of a vertex with both incoming and outgoing edges. Compare adjacency counts by vertex rather than relying on hash-map iteration order.
+
+## The exercise in the course
+
+The lesson implements a graph as an adjacency list. Each vertex's unique data value identifies a key, and its entry stores neighboring vertices. The constructor chooses directed or undirected behavior, defaulting to undirected. This makes edge insertion and vertex removal concrete without requiring a separate object for every possible pair of vertices.
+
+## Establish vertices before connecting them
+
+Adding a vertex creates an empty neighbor collection. A newly created isolated vertex still belongs to the graph even though it has no edges. Decide what repeated insertion of the same key should do; blindly replacing an existing neighbor collection would erase connections.
+
+Adding an edge updates the source vertex's neighbors. In an undirected graph it must also update the reverse relationship. That symmetry is an invariant to check after every mutation. A directed graph adds only the requested direction. The choice affects reachability, so a traversal cannot infer the reverse edge unless it is actually stored or guaranteed by the model.
+
+## Remove incoming references as well as the vertex
+
+Deleting a vertex's own entry does not remove references to it from other adjacency lists. The removal operation must also delete those incoming edges. In an undirected graph, affected neighbors contain the reverse entries. In a directed graph, incoming edges may originate anywhere unless another index records them.
+
+Test a vertex with several neighbors, an isolated vertex, a self-loop if permitted, and a missing vertex. Decide whether repeated edges are allowed or whether neighbor collections represent sets. Arrays and sets provide different duplicate behavior and removal costs, so the API should choose deliberately.
+
+## Analyze operations using the stored collections
+
+An adjacency list occupies O(V + E) storage, counting an undirected edge in both endpoint lists. Adding a neighbor can be direct, while checking uniqueness or removing it from an array may require a scan. Removing a vertex may inspect many neighbor collections; it is not automatically constant time because a top-level key deletion is quick.
+
+Open the [current implementation](/course/implement-a-graph) and trace an add-remove-add sequence to check for stale edges. Then apply [Depth-First Search](/course/depth-first-search/walkthrough) and [Breadth-First Search](/course/breadth-first-search/walkthrough) to the same stored graph. A traversal should visit the structure left by its actual mutations, including isolated vertices when the task asks for complete coverage.

@@ -25,10 +25,10 @@ it('describes every published lesson with matching metadata, course membership, 
     expect(resource.offers).toBeUndefined();
     expect(resource.text).toBeUndefined();
     const policy = coverage.find((entry) => entry.lesson === lesson.slug)!;
-    expect((resource.about as any[]).map((item) => item.name)).toEqual(
-      policy.languages.map(
-        (language) => LanguageName[language.toUpperCase() as keyof typeof LanguageName],
-      ),
+    expect((resource.about as any[]).map((item) => item.name).sort()).toEqual(
+      policy.languages
+        .map((language) => LanguageName[language.toUpperCase() as keyof typeof LanguageName])
+        .sort(),
     );
     expect((resource.hasPart as any[]).map((item) => item.url)).toEqual(
       getLessonWalkthroughs(lesson.slug).map((page) => absoluteUrl(walkthroughPath(page))),

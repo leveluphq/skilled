@@ -1,0 +1,436 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+Determine whether a binary tree obeys the strict binary-search-tree rule. Every value in a node's left subtree must be smaller than that node, and every value in its right subtree must be larger. Duplicate values are invalid. An empty tree is valid. The course supplies nodes with `data`, `left`, and `right` fields.
+
+## Short answer
+
+Give every node a lower and an upper bound. The root has no bounds. Going left makes the current value the new upper bound, and going right makes it the new lower bound. If any value falls outside its bounds, or equals one, the tree is not a binary search tree. Comparing a node only with its parent misses violations further up. Each node is visited once: O(n) time and O(h) stack space for a tree of height h.
+
+<NextSteps />
+
+## Solution code
+
+<LanguageTabs>
+
+<LanguagePanel language="python">
+
+```python
+def recursive_validate(root, lower_bound, upper_bound):
+    # Base case 1 (reached leaf, valid)
+    if root == None:
+        return True
+
+    # Base case 2 (invalid)
+    if (root.data <= lower_bound) or (root.data >= upper_bound):
+        return False
+
+    # When we traverse left, the current node's value must be the newest upper bound
+    # This ensures it's always strictly decreaseing from the current node
+    is_valid_left = recursive_validate(root.left, lower_bound, root.data)
+
+    # When we traverse right, the current node's value must be the newest lower bound
+    # This ensures it's always strictly increasing from the current node
+    is_valid_right = recursive_validate(root.right, root.data, upper_bound)
+
+    # Both must be true for this to return true
+    return (is_valid_left and is_valid_right)
+
+
+def is_bst(root):
+    is_valid = recursive_validate(root, float("-inf"), float("inf"))
+    return is_valid
+```
+
+The recursive bounds use numeric infinities. The null base case accepts an empty subtree without reading any node fields.
+
+</LanguagePanel>
+
+<LanguagePanel language="java">
+
+```java
+class Solution {
+    private boolean recursiveValidate(BinaryNode root, long lowerBound, long upperBound) {
+        // Base case 1 (reached leaf, valid)
+        if (root == null) {
+            return true;
+        }
+
+        // Base case 2 (invalid)
+        if (root.data <= lowerBound || root.data >= upperBound) {
+            return false;
+        }
+
+        // When we traverse left, the current node's value must be the newest upper bound
+        // This ensures it's always strictly decreasing from the current node
+        boolean isValidLeft = recursiveValidate(root.left, lowerBound, root.data);
+
+        // When we traverse right, the current node's value must be the newest lower bound
+        // This ensures it's always strictly increasing from the current node
+        boolean isValidRight = recursiveValidate(root.right, root.data, upperBound);
+
+        // Both must be true for this to return true
+        return isValidLeft && isValidRight;
+    }
+
+    public boolean isBST(BinaryNode root) {
+        // A long holds every int, so its smallest and largest values act as -Infinity and Infinity
+        boolean isValid = recursiveValidate(root, Long.MIN_VALUE, Long.MAX_VALUE);
+        return isValid;
+    }
+}
+```
+
+The bounds are `long`, wider than the node’s `int` data. This permits both endpoint int values without special subtraction or addition.
+
+</LanguagePanel>
+
+<LanguagePanel language="cpp">
+
+```cpp
+class Solution {
+    bool recursiveValidate(BinaryNode* root, long long lowerBound, long long upperBound) {
+        // Base case 1 (reached leaf, valid)
+        if (root == nullptr) {
+            return true;
+        }
+
+        // Base case 2 (invalid)
+        if (root->data <= lowerBound || root->data >= upperBound) {
+            return false;
+        }
+
+        // When we traverse left, the current node's value must be the newest upper bound
+        // This ensures it's always strictly decreasing from the current node
+        bool isValidLeft = recursiveValidate(root->left, lowerBound, root->data);
+
+        // When we traverse right, the current node's value must be the newest lower bound
+        // This ensures it's always strictly increasing from the current node
+        bool isValidRight = recursiveValidate(root->right, root->data, upperBound);
+
+        // Both must be true for this to return true
+        return isValidLeft && isValidRight;
+    }
+
+public:
+    bool isBST(BinaryNode* root) {
+        // The long long limits are beyond every int, like -Infinity and Infinity
+        bool isValid = recursiveValidate(root, LLONG_MIN, LLONG_MAX);
+        return isValid;
+    }
+};
+```
+
+The helper uses `long long` bounds around integer node data. Pointer null checks precede every field access.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+const recursiveValidate = (root, lowerBound, upperBound) => {
+  // Base case 1 (reached leaf, valid)
+  if (root === null) {
+    return true;
+  }
+
+  // Base case 2 (invalid)
+  if (root.data <= lowerBound || root.data >= upperBound) {
+    return false;
+  }
+
+  // When we traverse left, the current node's value must be the newest upper bound
+  // This ensures it's always strictly decreaseing from the current node
+  const isValidLeft = recursiveValidate(root.left, lowerBound, root.data);
+
+  // When we traverse right, the current node's value must be the newest lower bound
+  // This ensures it's always strictly increasing from the current node
+  const isValidRight = recursiveValidate(root.right, root.data, upperBound);
+
+  // Both must be true for this to return true
+  return isValidLeft && isValidRight;
+}
+
+const isBST = (root) => {
+  const isValid = recursiveValidate(root, -Infinity, Infinity);
+  return isValid;
+}
+```
+
+The initial bounds are negative and positive infinity. Strict comparisons reject duplicate data values while admitting finite endpoint integers.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function recursiveValidate(
+  root: BinaryNode,
+  lowerBound: number,
+  upperBound: number,
+): boolean {
+  // Base case 1 (reached leaf, valid)
+  if (root === null) {
+    return true;
+  }
+
+  // Base case 2 (invalid)
+  if (root.data <= lowerBound || root.data >= upperBound) {
+    return false;
+  }
+
+  // When we traverse left, the current node's value must be the newest upper bound
+  // This ensures it's always strictly decreaseing from the current node
+  const isValidLeft = recursiveValidate(root.left, lowerBound, root.data);
+
+  // When we traverse right, the current node's value must be the newest lower bound
+  // This ensures it's always strictly increasing from the current node
+  const isValidRight = recursiveValidate(root.right, root.data, upperBound);
+
+  // Both must be true for this to return true
+  return isValidLeft && isValidRight;
+}
+
+const isBST = (root: BinaryNode): boolean => {
+  const isValid = recursiveValidate(root, -Infinity, Infinity);
+  return isValid;
+}
+```
+
+The bound parameters are numbers, and infinities represent an unrestricted root. Child calls narrow one bound while retaining the inherited other bound.
+
+</LanguagePanel>
+
+<LanguagePanel language="csharp">
+
+```csharp
+public class Solution {
+    public bool IsBST(BinaryNode root) {
+        // Every int is strictly between these, so they work like -Infinity and Infinity
+        bool isValid = RecursiveValidate(root, long.MinValue, long.MaxValue);
+        return isValid;
+    }
+
+    private bool RecursiveValidate(BinaryNode root, long lowerBound, long upperBound) {
+        // Base case 1 (reached leaf, valid)
+        if (root == null) {
+            return true;
+        }
+
+        // Base case 2 (invalid)
+        if (root.data <= lowerBound || root.data >= upperBound) {
+            return false;
+        }
+
+        // When we traverse left, the current node's value must be the newest upper bound
+        // This ensures it's always strictly decreasing from the current node
+        bool isValidLeft = RecursiveValidate(root.left, lowerBound, root.data);
+
+        // When we traverse right, the current node's value must be the newest lower bound
+        // This ensures it's always strictly increasing from the current node
+        bool isValidRight = RecursiveValidate(root.right, root.data, upperBound);
+
+        // Both must be true for this to return true
+        return isValidLeft && isValidRight;
+    }
+}
+```
+
+The helper’s `long` bounds extend beyond the `int` node range. Strict comparisons encode the lesson’s duplicate-rejection rule.
+
+</LanguagePanel>
+
+<LanguagePanel language="go">
+
+```go
+import "math"
+
+func recursiveValidate(root *BinaryNode, lowerBound int, upperBound int) bool {
+	// Base case 1 (reached leaf, valid)
+	if root == nil {
+		return true
+	}
+
+	// Base case 2 (invalid)
+	if root.Data <= lowerBound || root.Data >= upperBound {
+		return false
+	}
+
+	// When we traverse left, the current node's value must be the newest upper bound
+	// This ensures it's always strictly decreasing from the current node
+	isValidLeft := recursiveValidate(root.Left, lowerBound, root.Data)
+
+	// When we traverse right, the current node's value must be the newest lower bound
+	// This ensures it's always strictly increasing from the current node
+	isValidRight := recursiveValidate(root.Right, root.Data, upperBound)
+
+	// Both must be true for this to return true
+	return isValidLeft && isValidRight
+}
+
+func isBST(root *BinaryNode) bool {
+	// The smallest and largest ints stand in for minus and plus infinity
+	isValid := recursiveValidate(root, math.MinInt, math.MaxInt)
+	return isValid
+}
+```
+
+The root is a node pointer, while the initial bounds use machine-sized integer extremes. The runner’s 32-bit node values fit inside those bounds.
+
+</LanguagePanel>
+
+<LanguagePanel language="kotlin">
+
+```kotlin
+class Solution {
+    private fun recursiveValidate(root: BinaryNode?, lowerBound: Long, upperBound: Long): Boolean {
+        // Base case 1 (reached leaf, valid)
+        if (root == null) {
+            return true
+        }
+
+        // Base case 2 (invalid)
+        if (root.data <= lowerBound || root.data >= upperBound) {
+            return false
+        }
+
+        // When we traverse left, the current node's value must be the newest upper bound
+        // This ensures it's always strictly decreasing from the current node
+        val isValidLeft = recursiveValidate(root.left, lowerBound, root.data.toLong())
+
+        // When we traverse right, the current node's value must be the newest lower bound
+        // This ensures it's always strictly increasing from the current node
+        val isValidRight = recursiveValidate(root.right, root.data.toLong(), upperBound)
+
+        // Both must be true for this to return true
+        return isValidLeft && isValidRight
+    }
+
+    fun isBST(root: BinaryNode?): Boolean {
+        // Long bounds lie beyond every Int, like -Infinity and Infinity
+        val isValid = recursiveValidate(root, Long.MIN_VALUE, Long.MAX_VALUE)
+        return isValid
+    }
+}
+```
+
+The nullable node check is separate from `Long` bounds. Converting node data to the bound type preserves strict comparisons at Int endpoints.
+
+</LanguagePanel>
+
+<LanguagePanel language="swift">
+
+```swift
+class Solution {
+    func isBST(_ root: BinaryNode?) -> Bool {
+        // Int.min and Int.max stand in for -infinity and infinity: no node is outside them
+        let isValid = recursiveValidate(root, Int.min, Int.max)
+        return isValid
+    }
+
+    private func recursiveValidate(_ root: BinaryNode?, _ lowerBound: Int, _ upperBound: Int) -> Bool {
+        // Base case 1 (reached leaf, valid)
+        guard let root else {
+            return true
+        }
+
+        // Base case 2 (invalid)
+        if root.data <= lowerBound || root.data >= upperBound {
+            return false
+        }
+
+        // When we traverse left, the current node's value must be the newest upper bound
+        // This ensures it's always strictly decreasing from the current node
+        let isValidLeft = recursiveValidate(root.left, lowerBound, root.data)
+
+        // When we traverse right, the current node's value must be the newest lower bound
+        // This ensures it's always strictly increasing from the current node
+        let isValidRight = recursiveValidate(root.right, root.data, upperBound)
+
+        // Both must be true for this to return true
+        return isValidLeft && isValidRight
+    }
+}
+```
+
+The initial `Int.min` and `Int.max` surround the runner’s 32-bit node values on this platform. A full-width Int contract would need optional bounds.
+
+</LanguagePanel>
+
+<LanguagePanel language="rust">
+
+```rust
+use std::cell::RefCell;
+use std::rc::Rc;
+
+// The bounds are i64, so they can sit beyond every i32 value (as -Infinity and Infinity would)
+fn recursive_validate(
+    root: &Option<Rc<RefCell<BinaryNode>>>,
+    lower_bound: i64,
+    upper_bound: i64,
+) -> bool {
+    // Base case 1 (reached leaf, valid)
+    let Some(node) = root else {
+        return true;
+    };
+    let node = node.borrow();
+    let data = i64::from(node.data);
+
+    // Base case 2 (invalid)
+    if data <= lower_bound || data >= upper_bound {
+        return false;
+    }
+
+    // When we traverse left, the current node's value must be the newest upper bound
+    // This ensures it's always strictly decreasing from the current node
+    let is_valid_left = recursive_validate(&node.left, lower_bound, data);
+
+    // When we traverse right, the current node's value must be the newest lower bound
+    // This ensures it's always strictly increasing from the current node
+    let is_valid_right = recursive_validate(&node.right, data, upper_bound);
+
+    // Both must be true for this to return true
+    is_valid_left && is_valid_right
+}
+
+impl Solution {
+    pub fn is_bst(root: Option<Rc<RefCell<BinaryNode>>>) -> bool {
+        recursive_validate(&root, i64::MIN, i64::MAX)
+    }
+}
+```
+
+Tree links use shared `Rc<RefCell<BinaryNode>>` handles. Borrowed node data and child handles carry recursive bounds without replacing tree identities.
+
+</LanguagePanel>
+
+</LanguageTabs>
+
+## Carry ancestor bounds into each subtree
+
+Checking a node against only its immediate children is insufficient. Consider root 10, left child 5, and 5's right child 12. Twelve is greater than its parent 5, but it still belongs to the left subtree of 10 and violates that ancestor's constraint.
+
+Pass an allowed lower and upper bound into each recursive call. A node must fall strictly between them. Its left child inherits the lower bound and receives the current value as a new upper bound. Its right child receives the current value as a new lower bound and inherits the upper bound. A null child satisfies the rule because there are no values to violate it.
+
+## Trace a violation below a valid edge
+
+At root 10, the initial interval permits every input value. Descending left to 5 narrows the interval to values below 10. Descending right from 5 narrows it again to values greater than 5 but still below 10. Value 12 fails that combined interval immediately.
+
+For a valid tree with root 10, left child 5, and 5's right child 7, the same final interval accepts 7. The bounds summarize every ancestor decision on the path, so each node can be validated without rereading that path or scanning its entire subtree.
+
+## Prove the recursive condition
+
+A subtree is valid when its root satisfies the inherited bounds and both child subtrees satisfy their newly narrowed bounds. The left child's upper bound forces every descendant in that subtree below the current root. The right child's lower bound forces every descendant above it. Inherited bounds continue to enforce all earlier ancestors.
+
+The null base case and those two conditions establish the result by induction on subtree size. Returning true after checking only the current root would miss deeper violations. Returning the left result without the right result would ignore half the tree. Both recursive results are necessary, although a short-circuit implementation may stop after the first failure.
+
+## Choose sentinels that admit endpoint values
+
+An initial exclusive bound equal to the minimum input integer would incorrectly reject that exact integer as a root. JavaScript can use infinities; other implementations use a wider bound type or optional bounds. Inspect the code's actual choice before changing the input type. Arithmetic such as `value - 1` is unnecessary and can overflow at endpoints.
+
+An alternative validates that an in-order traversal produces strictly increasing values. That method also needs a safe representation for the absence of a previous value. It should reject equality rather than silently allowing duplicates. Both methods express the same strict ordering contract, but their state and implementation differ.
+
+## Costs and tests that reach ancestors
+
+The bound-based traversal visits at most n nodes, giving O(n) time. Recursive storage is O(h), where h is tree height. A balanced tree has logarithmic height; a chain has linear height. Large skewed inputs may need an explicit stack to avoid the language's recursion limit.
+
+Test empty and singleton trees, duplicate values on either side, minimum and maximum input integers, and a deep node that violates a distant ancestor while satisfying its parent. Include both left and right chains. For an independent oracle, collect an in-order sequence and require every adjacent pair to increase strictly. A follow-up can allow duplicates on one designated side, but then every equality rule and inherited bound needs to match that policy.

@@ -1,0 +1,213 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+## Short answer
+
+A queue returns items in the order they arrived: first in, first out. You add at the back and remove from the front. Both should take O(1) time. Removing the first item of a plain array shifts everything after it, which takes O(n), so use a deque, a linked list, or an index that marks the front. Breadth-first search uses a queue to visit nearer nodes before farther ones.
+
+<NextSteps />
+
+## Example code
+
+<LanguageTabs>
+
+<LanguagePanel language="python">
+
+```python
+from collections import deque
+
+def fifo_order(values: list[int]) -> list[int]:
+    queue = deque(values)
+    output = []
+    while queue:
+        output.append(queue.popleft())
+    return output
+```
+
+collections.deque supplies append and popleft behavior suited to queue order. Initializing it from values leaves the input list unchanged. The loop tests whether entries remain before removing one, so a zero payload never affects emptiness. The output is a new list. deque avoids the repeated suffix movement that list.pop(0) would introduce when draining a large input.
+
+</LanguagePanel>
+
+<LanguagePanel language="java">
+
+```java
+import java.util.*;
+
+class FifoOrderExample {
+static List<Integer> fifoOrder(List<Integer> values) {
+    Deque<Integer> queue = new ArrayDeque<>(values);
+    List<Integer> output = new ArrayList<>();
+    while (!queue.isEmpty()) output.add(queue.removeFirst());
+    return output;
+}
+}
+```
+
+ArrayDeque implements the `Deque<Integer>` interface used by the example. removeFirst reads the oldest entry, while construction preserves the source collection's iteration order. Null entries are outside ArrayDeque's supported contents; the shared example uses integer values. Testing isEmpty before removal avoids the empty-deque exception. Boxing affects representation overhead but does not change the FIFO sequence contract.
+
+</LanguagePanel>
+
+<LanguagePanel language="cpp">
+
+```cpp
+#include <vector>
+#include <deque>
+
+std::vector<int> fifoOrder(const std::vector<int>& values) {
+    std::deque<int> queue(values.begin(), values.end());
+    std::vector<int> output;
+    while (!queue.empty()) { output.push_back(queue.front()); queue.pop_front(); }
+    return output;
+}
+```
+
+std::deque owns a copy of the integer input and supports front access followed by pop_front. The value is copied into output before removal invalidates access to that removed element. The input vector is borrowed as const. This code retains no deque references across mutations, avoiding lifetime questions that would arise if callers were handed references to removed entries.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function fifoOrder(values) {
+    const queue = [...values];
+    const output = [];
+    let head = 0;
+    while (head < queue.length)
+        output.push(queue[head++]);
+    return output;
+}
+```
+
+The queue is a copied array plus a head cursor. Reading queue[head++] avoids repeated shift operations and leaves the caller's array unchanged. This short-lived function retains the whole copied buffer until completion, including consumed slots. A long-lived queue implementation would need a separate storage-reclamation strategy. The returned array records values in the same order they were enqueued.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function fifoOrder(values: readonly number[]): number[] {
+  const queue = [...values];
+  const output: number[] = [];
+  let head = 0;
+  while (head < queue.length) output.push(queue[head++]);
+  return output;
+}
+```
+
+readonly number[] describes the input view, while spreading produces the local queue buffer. The head index marks consumed entries without mutating or shifting that buffer. TypeScript annotations do not reclaim earlier elements as the cursor advances. This example is a finite fill-and-drain trace, so retaining the buffer until return is consistent with its linear-space contract.
+
+</LanguagePanel>
+
+<LanguagePanel language="csharp">
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+public static class FifoOrderExample {
+public static List<int> FifoOrder(List<int> values) {
+    var queue = new Queue<int>(values);
+    var output = new List<int>();
+    while (queue.Count > 0) output.Add(queue.Dequeue());
+    return output;
+}
+}
+```
+
+`Queue<int>` copies the input sequence into its own queue storage. Dequeue removes the oldest value, and Count protects the empty case before each call. A valid zero is handled exactly like any other integer. The method returns a separate `List<int>`; it does not expose the queue or mutate the supplied list. Queue capacity management belongs to the library implementation.
+
+</LanguagePanel>
+
+<LanguagePanel language="go">
+
+```go
+func FifoOrder(values []int) []int {
+    queue := append([]int{}, values...)
+    output := make([]int, 0, len(queue))
+    for head := 0; head < len(queue); head++ { output = append(output, queue[head]) }
+    return output
+}
+```
+
+append([]int{}, values...) creates a separate element buffer for this integer input. A head cursor then reads the buffer without shifting or reslicing it. The output allocation reserves enough capacity for the full drain. Since no references are stored in these entries, consumed values do not retain an object graph, but the buffer itself remains allocated until the function finishes.
+
+</LanguagePanel>
+
+<LanguagePanel language="kotlin">
+
+```kotlin
+fun fifoOrder(values: List<Int>): List<Int> {
+    val queue = java.util.ArrayDeque<Int>(values)
+    val output = mutableListOf<Int>()
+    while (queue.isNotEmpty()) output.add(queue.removeFirst())
+    return output
+}
+```
+
+The example explicitly uses java.util.ArrayDeque on the JVM, making its deque dependency clear. Construction follows the input list's order and removeFirst drains from the same end. isNotEmpty protects removal from an empty deque. The generic Int representation may box values. A missing result is not encoded with zero because this function controls removal through the emptiness check.
+
+</LanguagePanel>
+
+<LanguagePanel language="swift">
+
+```swift
+func fifoOrder(_ values: [Int]) -> [Int] {
+    let queue = values
+    var head = 0
+    var output: [Int] = []
+    while head < queue.count { output.append(queue[head]); head += 1 }
+    return output
+}
+```
+
+The queue is an Array value with a separate head index. Advancing that index avoids Array.removeFirst repeatedly moving or reorganizing front storage. Swift may initially share the immutable input buffer, but value semantics preserve the caller's value. The output is built separately. For a queue that lives across many calls, choose explicit buffer compaction or a deque implementation.
+
+</LanguagePanel>
+
+<LanguagePanel language="rust">
+
+```rust
+use std::collections::VecDeque;
+
+fn fifo_order(values: &[i32]) -> Vec<i32> {
+    let mut queue: VecDeque<i32> = values.iter().copied().collect();
+    let mut output = Vec::new();
+    while let Some(value) = queue.pop_front() { output.push(value); }
+    output
+}
+```
+
+VecDeque is initialized from copied integers and drained with pop_front. The while let pattern handles Option directly, so None ends the loop while Some(0) remains a valid item. Borrowing the input slice does not transfer ownership. The output owns copied payloads and can outlive the original data; it has no references into the temporary queue's ring buffer.
+
+</LanguagePanel>
+
+</LanguageTabs>
+
+## Preserve first-in, first-out order
+
+The example enqueues every input value and then drains the queue. For `[6, 2, 6]`, the output is `[6, 2, 6]`. The repeated six is a separate queue entry each time; equal payloads do not collapse into one item. An empty input produces an empty result.
+
+The implementation varies with the host language. A deque or linked queue offers a direct front-removal operation. An array-backed example can instead advance a head cursor, avoiding a full shift on every removal. Advancing that cursor does not itself release earlier array entries, so an indefinitely growing service queue would need a compaction or ring-buffer policy.
+
+## Include the cost of draining the queue
+
+With constant-time queue operations, filling and draining n entries takes O(n) time. The queue and returned list together use O(n) storage. Repeated front removal from a contiguous array may require moving the remaining suffix and turn draining into O(n²) work.
+
+Test one item, repeated values, negative values, and the empty stream. The complete queue implementation lesson adds the more revealing lifecycle check: remove the last item, enqueue again, and verify that both endpoint references describe the new queue. Queue order also matters in [breadth-first search](/course/breadth-first-search), where a stack would produce a different traversal and would not establish unweighted shortest-path layers.
+
+## Trace the front and the back
+
+Enqueue A, then B, then C. The front is A and the back is C. A dequeue returns A and moves the front to B. Enqueuing D afterward should leave the remaining order B, C, D. A structure that returns D next has implemented stack ordering instead.
+
+Peeking reads the next item without removing it. Empty behavior needs a defined contract, especially when the queue permits values such as null or undefined. A size or explicit emptiness check can distinguish an absent item from an allowed stored value. Do not assume every language's queue API chooses the same return or error behavior.
+
+## Choose a representation with efficient endpoints
+
+A linked queue that retains both endpoints can append at the back and remove at the front with constant link changes. A dynamic array that shifts every remaining value after each front removal can turn a long processing sequence into quadratic work. A moving head index avoids that repeated shift but may retain consumed storage until compaction or reuse.
+
+A circular buffer reuses capacity by wrapping indexes. Its implementation must distinguish a full buffer from an empty one and decide whether it grows, rejects, or overwrites when full. Those policies belong to the implementation contract; FIFO ordering alone does not choose them.
+
+## Connect FIFO order to graph distance
+
+Breadth-first search uses a queue so vertices are expanded by increasing distance from the start in an unweighted graph. Newly discovered neighbors wait behind previously discovered vertices at the same or earlier depth. Replacing the queue with a stack changes that guarantee. A visited set remains necessary when the graph can cycle or offer several routes to the same vertex.
+
+Continue with [Implement a Queue](/course/implement-a-queue/walkthrough) to follow endpoint changes. Then study [Breadth-First Search](/course/breadth-first-search/walkthrough) and [Pilot a Rocket](/course/pilot-a-rocket/walkthrough), where FIFO processing supports a shortest route measured in number of edges. Weighted shortest paths require additional reasoning and a different ordering policy.

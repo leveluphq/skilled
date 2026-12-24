@@ -33,7 +33,7 @@ The objects a and b contain the same visible score, but a === b is false. Assign
 
 Deep equality is an additional algorithm with its own data contract. It must decide how to compare cycles, prototypes, sparse arrays, non-enumerable properties, symbols, Maps, Sets, dates, and functions. Serializing two objects to JSON and comparing text does not establish a general deep-equality relation over all JavaScript values.
 
-Identity can be required even when value equality looks sufficient. The course's [common-ancestor problem](/course/closest-common-ancestor-in-binary-tree/javascript) returns an original tree node. A newly allocated node with equal data is not that node. Conversely, an API returning independent value records may care about their fields and allow separate identities.
+Identity can be required even when value equality looks sufficient. The course's [common-ancestor problem](/course/closest-common-ancestor-in-binary-tree/walkthrough#javascript) returns an original tree node. A newly allocated node with equal data is not that node. Conversely, an API returning independent value records may care about their fields and allow separate identities.
 
 ## Separate absence from falsy values
 

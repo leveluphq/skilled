@@ -136,7 +136,6 @@ const AffiliatePage: React.FC<Props> = ({ data, loading, error }) => {
             <BoldText>?friend={affiliateId}</BoldText>. For example:
           </Paragraph>
           <Paragraph>https://skilled.dev?friend={affiliateId}</Paragraph>
-          <Paragraph>https://skilled.dev/pricing?friend={affiliateId}</Paragraph>
         </Card>
       </Section>
       <Section>

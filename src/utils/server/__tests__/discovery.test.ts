@@ -37,7 +37,8 @@ it('includes published course and resource pages on an independent domain withou
   expect(xml).toContain('https://school.example/watch/debounce');
   expect(xml).toContain('<video:duration>831</video:duration>');
   expect(xml).toContain('<video:publication_date>2025-10-15T15:32:27-07:00</video:publication_date>');
-  expect(paths).toContain('/course/count-islands/java');
+  expect(paths).toContain('/course/count-islands/walkthrough');
+  expect(paths).not.toContain('/course/count-islands/java');
   expect(xml).toContain('<image:loc>https://school.example/images/algorithms/url-shortener-architecture.svg</image:loc>');
 });
 

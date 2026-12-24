@@ -1,4 +1,4 @@
-Count connected islands in a rectangular grid where `#` is land and `~` is water. Land cells connect only through shared sides, not diagonally. The selected solution changes visited land to water in its working map. Reference-based versions consume the caller's map; a version that explicitly copies it preserves the original. For `[['#', '~'], ['~', '#']]`, return two, because the two land cells touch only at a corner.
+Count connected islands in a rectangular grid where `#` is land and `~` is water. Land cells connect only through shared sides, not diagonally. For `[['#', '~'], ['~', '#']]`, return two, because the two land cells touch only at a corner.
 
 ## Start one flood fill per unseen island
 

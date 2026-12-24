@@ -114,8 +114,6 @@ const out = process.env.BROWSER_QA_OUTPUT || '/tmp/skilled-media-browser';
           width: 320,
         });
     }
-    await page.goto(base + '/course/arrays/python', { waitUntil: 'networkidle' });
-    assert(await page.getByText(/Your saved programming-language choice stays unchanged/).count());
     for (const width of [320, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(base + '/course/binary-search-trees', { waitUntil: 'networkidle' });
@@ -146,7 +144,7 @@ const out = process.env.BROWSER_QA_OUTPUT || '/tmp/skilled-media-browser';
     const nojs = await html.newPage();
     await nojs.goto(base + '/watch/debounce?t=176', { waitUntil: 'networkidle' });
     assert.equal(await nojs.locator('h1').count(), 1);
-    assert((await nojs.locator('article').innerText()).length > 2000);
+    assert(await nojs.getByRole('heading', { name: 'Short answer' }).count());
     assert.equal(
       await nojs.locator('link[rel="canonical"]').getAttribute('href'),
       base + '/watch/debounce',

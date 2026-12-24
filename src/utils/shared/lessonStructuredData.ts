@@ -5,7 +5,7 @@ import lessonLanguages from 'content/lessonLanguages.gen';
 import {
   getLessonWalkthroughs,
   walkthroughPath,
-  walkthroughLanguage,
+  walkthroughLanguages,
 } from 'content/lesson-walkthroughs';
 import { programmingLanguageSubject } from './programmingLanguages';
 import overviews from 'content/resources/lesson-overviews.json';
@@ -16,7 +16,7 @@ export const lessonStructuredData = (slug: string): Record<string, unknown>[] | 
   if (!lesson) return null;
   const metadata = lessonMetadata({ slug: lesson.slug, title: lesson.title });
   const url = absoluteUrl(`/course/${lesson.slug}`);
-  const languages = lessonLanguages[slug] || getLessonWalkthroughs(slug).map(walkthroughLanguage);
+  const languages = lessonLanguages[slug] || getLessonWalkthroughs(slug).flatMap(walkthroughLanguages);
   return [
     {
       '@context': 'https://schema.org',

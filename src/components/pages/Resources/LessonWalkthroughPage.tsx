@@ -7,19 +7,23 @@ import { lessons } from 'content/resources';
 import videos from 'content/videos/catalog.json';
 import {
   LessonWalkthrough,
+  codingLanguage,
   getLessonWalkthroughs,
-  walkthroughLanguage,
+  walkthroughLanguages,
   walkthroughPath,
 } from 'content/lesson-walkthroughs';
 import { LanguageName, codingLanguageList } from 'utils/constants/lesson';
 import { rememberLanguage } from 'utils/client/programmingLanguagePreference';
 import { learningEvent } from 'utils/client/learningEvents';
 import { runnableLanguages } from 'utils/shared/runner/settings';
-import { programmingLanguageSubject } from 'utils/shared/programmingLanguages';
+import { programmingLanguageLabel, programmingLanguageSubject } from 'utils/shared/programmingLanguages';
 import { absoluteUrl, site } from 'utils/shared/site';
 import { headingId } from 'utils/shared/headings';
+import { leetcodeName } from 'utils/shared/lessonNames';
+import { LanguageChoice, LanguagePanel, LanguageTabs, useLanguageChoice } from './LanguageTabs';
 import Layout from './Layout';
 import ReadingTrail from './ReadingTrail';
+import VideoLink from './VideoLink';
 import {
   Article,
   Breadcrumbs,
@@ -104,6 +108,27 @@ const Languages = styled.nav`
   }
 `;
 
+// Below this width the list would sit above the answer.
+const SideContents = styled(Contents)`
+  @media (max-width: 950px) {
+    display: none;
+  }
+`;
+
+// The question and its answer should be on the first screen, on a phone too.
+const Opening = styled(Hero)`
+  margin-bottom: 28px;
+  h1 {
+    margin-bottom: 14px;
+  }
+  @media (max-width: 600px) {
+    margin-bottom: 20px;
+    h1 {
+      font-size: 27px;
+    }
+  }
+`;
+
 const headingText = (node: React.ReactNode): string =>
   React.Children.toArray(node)
     .map((child) =>
@@ -114,6 +139,8 @@ const components = {
   h2: ({ children }: { children?: React.ReactNode }) => (
     <h2 id={headingId(headingText(children))}>{children}</h2>
   ),
+  LanguageTabs,
+  LanguagePanel,
 };
 
 interface Props {
@@ -124,13 +151,19 @@ interface Props {
 
 const LessonWalkthroughPage: React.FC<Props> = ({ walkthrough, headings, minutes, children }) => {
   const lesson = lessons.find((item) => item.slug === walkthrough.lesson)!;
-  const language = walkthroughLanguage(walkthrough);
+  const languages = walkthroughLanguages(walkthrough);
+  const choice = useLanguageChoice(languages);
+  const language = codingLanguage(choice.selected);
   const label = LanguageName[language];
+  // A page written for one language is about that language; the others hold them all.
+  const only = walkthrough.language ? label : null;
+  const crumb = only ? `${only} walkthrough` : 'Walkthrough';
   const path = walkthroughPath(walkthrough);
   const url = absoluteUrl(path);
   const exercise = `/course/${lesson.slug}`;
   const isExercise = !walkthrough.kind;
   const canRun = isExercise && runnableLanguages([language]).length > 0;
+  const hasVideo = videos.some((video) => video.slug === lesson.slug);
   const practice = (
     <Link href={exercise}>
       <a
@@ -147,6 +180,29 @@ const LessonWalkthroughPage: React.FC<Props> = ({ walkthrough, headings, minutes
       </a>
     </Link>
   );
+  const nextSteps = (
+    <>
+      <Actions>
+        {practice}
+        {only && (
+          <Link href={`/interview-prep/${walkthrough.language}`}>
+            <a>{only} preparation guide</a>
+          </Link>
+        )}
+      </Actions>
+      {isExercise && !canRun && (
+        <p style={{ fontSize: 15 }}>
+          The online editor runs{' '}
+          {runnableLanguages(codingLanguageList)
+            .map((item) => LanguageName[item])
+            .join(', ')}
+          , so read the {label} code here.
+        </p>
+      )}
+      <VideoLink slug={lesson.slug} />
+    </>
+  );
+  const alsoKnownAs = leetcodeName(lesson.slug);
   return (
     <Layout>
       <Head
@@ -154,6 +210,11 @@ const LessonWalkthroughPage: React.FC<Props> = ({ walkthrough, headings, minutes
         description={walkthrough.description}
         canonicalPath={path}
         type="article"
+        {...(hasVideo && {
+          ogImage: absoluteUrl(`/images/videos/${lesson.slug}.jpg`),
+          ogImageWidth: 480,
+          ogImageHeight: 360,
+        })}
       />
       <StructuredData
         data={[
@@ -173,11 +234,13 @@ const LessonWalkthroughPage: React.FC<Props> = ({ walkthrough, headings, minutes
                 ? 'Implementation tutorial'
                 : 'Worked example',
             isAccessibleForFree: true,
-            about: programmingLanguageSubject(walkthrough.language),
+            about: only
+              ? programmingLanguageSubject(walkthrough.language)
+              : languages.map((item) => programmingLanguageSubject(item)),
             isPartOf: { '@id': `${absoluteUrl(exercise)}#lesson` },
             author: { '@type': 'Organization', name: site.name, url: absoluteUrl('/') },
             publisher: { '@id': `${site.origin}/#publisher` },
-            image: site.image,
+            image: hasVideo ? absoluteUrl(`/images/videos/${lesson.slug}.jpg`) : site.image,
           },
           {
             '@context': 'https://schema.org',
@@ -185,7 +248,7 @@ const LessonWalkthroughPage: React.FC<Props> = ({ walkthrough, headings, minutes
             itemListElement: [
               { '@type': 'ListItem', position: 1, name: 'Course', item: absoluteUrl('/course') },
               { '@type': 'ListItem', position: 2, name: lesson.title, item: absoluteUrl(exercise) },
-              { '@type': 'ListItem', position: 3, name: `${label} walkthrough`, item: url },
+              { '@type': 'ListItem', position: 3, name: crumb, item: url },
             ],
           },
         ]}
@@ -202,54 +265,48 @@ const LessonWalkthroughPage: React.FC<Props> = ({ walkthrough, headings, minutes
               <a>{lesson.title}</a>
             </Link>
           </li>
-          <li aria-current="page">{label} walkthrough</li>
+          <li aria-current="page">{crumb}</li>
         </ol>
       </Breadcrumbs>
-      <Hero>
-        <Eyebrow>Free lesson walkthrough · {label}</Eyebrow>
+      <Opening>
+        {alsoKnownAs && <Eyebrow>{alsoKnownAs}</Eyebrow>}
         <h1>{walkthrough.title}</h1>
-        <p>{walkthrough.description}</p>
-        <Metadata>{minutes} min read · Worked code, edge cases, and complexity</Metadata>
-        <Actions>
-          {practice}
-          <Link href={`/interview-prep/${walkthrough.language}`}>
-            <a>{label} preparation guide</a>
+        <Metadata>
+          {minutes} min read · Part of{' '}
+          <Link href="/about">
+            <a>Trey Huffine’s coding interview course</a>
           </Link>
-        </Actions>
-        {isExercise && !canRun && (
-          <p style={{ fontSize: 15 }}>
-            Read the {label} implementation below. The online editor currently runs{' '}
-            {runnableLanguages(codingLanguageList)
-              .map((item) => LanguageName[item])
-              .join(', ')}
-            .
-          </p>
-        )}
-      </Hero>
-      <Languages aria-label="Walkthrough programming language">
-        <p>Read a walkthrough in your programming language:</p>
-        <ul>
-          {getLessonWalkthroughs(lesson.slug).map((page) => (
-            <li key={page.language}>
-              <Link href={walkthroughPath(page)}>
-                <a aria-current={page.language === walkthrough.language ? 'page' : undefined}>
-                  {LanguageName[walkthroughLanguage(page)]}
-                </a>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </Languages>
+        </Metadata>
+        {only && nextSteps}
+      </Opening>
+      {only && (
+        <Languages aria-label="Walkthrough programming language">
+          <p>Read this solution in another language:</p>
+          <ul>
+            {getLessonWalkthroughs(lesson.slug).map((page) => (
+              <li key={page.language}>
+                <Link href={walkthroughPath(page)}>
+                  <a aria-current={page.language === walkthrough.language ? 'page' : undefined}>
+                    {programmingLanguageLabel(page.language!)}
+                  </a>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Languages>
+      )}
       <ReadingLayout>
         <Article>
-          {React.isValidElement(children)
-            ? React.cloneElement(
-                children as React.ReactElement<{ components?: typeof components }>,
-                { components },
-              )
-            : children}
+          <LanguageChoice.Provider value={choice}>
+            {React.isValidElement(children)
+              ? React.cloneElement(
+                  children as React.ReactElement<{ components?: Record<string, React.ElementType> }>,
+                  { components: { ...components, NextSteps: () => nextSteps } },
+                )
+              : children}
+          </LanguageChoice.Provider>
         </Article>
-        <Contents aria-label="On this page">
+        <SideContents aria-label="On this page">
           <p>On this page</p>
           <ol>
             {headings.map((heading) => (
@@ -258,25 +315,18 @@ const LessonWalkthroughPage: React.FC<Props> = ({ walkthrough, headings, minutes
               </li>
             ))}
           </ol>
-        </Contents>
+        </SideContents>
       </ReadingLayout>
       <Section>
-        <h2>{isExercise ? 'Try the exercise' : 'Continue with the lesson'}</h2>
+        <h2>{isExercise ? 'Now solve it yourself' : 'Take the lesson'}</h2>
         <p>
           {isExercise
-            ? 'Write your own implementation in the course editor. This walkthrough belongs to the same lesson; your course progress stays with that exercise. Exercise access follows the course’s access settings.'
-            : 'Open the original lesson to explore its full explanation and examples. Your saved programming-language choice stays unchanged. This reading page belongs to that lesson and does not create a separate progress record.'}
+            ? 'Write your own version in the course editor and run it against the tests.'
+            : 'The course lesson explains this topic from the start and keeps your place in the course.'}
         </p>
-        <Actions>
-          {practice}
-          {videos.some((video) => video.slug === lesson.slug) && (
-            <Link href={`/watch/${lesson.slug}`}>
-              <a>Watch the video explanation</a>
-            </Link>
-          )}
-        </Actions>
+        <Actions>{practice}</Actions>
       </Section>
-      <ReadingTrail page={walkthrough} />
+      <ReadingTrail page={walkthrough} language={choice.selected} />
     </Layout>
   );
 };

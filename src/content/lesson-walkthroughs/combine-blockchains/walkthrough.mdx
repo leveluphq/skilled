@@ -1,0 +1,588 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+Merge two nonempty singly linked chains whose timestamps are already sorted in ascending order. Return one chain containing every original timestamp in sorted order, including duplicates. For `[1, 4, 8]` and `[2, 4, 9]`, the merged values are `[1, 2, 4, 4, 8, 9]`. The blockchain framing does not require cryptographic operations; the task is sorted linked-list merging.
+
+## Short answer
+
+Compare the first remaining node of each list, attach the smaller one to the result, and move forward in the list it came from. When one list runs out, attach the rest of the other list in one step, because it is already sorted. Relinking the existing nodes takes O(n + m) time and constant extra space.
+
+<NextSteps />
+
+## Solution code
+
+<LanguageTabs>
+
+<LanguagePanel language="python">
+
+```python
+def combine_blockchains(chain_head1, chain_head2):
+    # Store the head of the first item in the combined chain
+    result_head =  chain_head1 if (chain_head1.data < chain_head2.data) else chain_head2
+    # Init the combined list with the first item
+    combined_tail = result_head
+    current_node1 = chain_head1
+    current_node2 = chain_head2
+
+    # Move the node forward that was already added to our result_head
+    if chain_head1.data < chain_head2.data:
+        current_node1 = current_node1.next
+    else:
+        current_node2 = current_node2.next
+
+    # We iterate through until one of the linked lists has been depleted
+    while (current_node1 != None and current_node2 != None):
+        # In either case, we do the same thing.
+        # We attach the node to our combined list,
+        # and then we move forward in the contributed chain's list
+        if current_node1.data < current_node2.data:
+            combined_tail.next = current_node1
+            current_node1 = current_node1.next
+        else:
+            combined_tail.next = current_node2
+            current_node2 = current_node2.next
+
+        # Move to the new tail in the combined chain
+        combined_tail= combined_tail.next
+
+    # One of the chains has been depleted (reached null)
+    # The other has it's remaining items in sorted order,
+    # so we can just set the next value of our
+    # combined list to the non-null node
+    combined_tail.next = current_node1 or current_node2
+
+    # ^ NOTE: We use || above which is a short circuit evalution.
+    # If current_node1 has a value, it will be the `next`,
+    # otherwise it will yield to current_node2
+
+    return result_head
+```
+
+The conditional head selection retains an original node. Python’s `or` selects the non-None suffix when one input is exhausted.
+
+</LanguagePanel>
+
+<LanguagePanel language="java">
+
+```java
+class Solution {
+    public ListNode combineBlockchains(ListNode chainHead1, ListNode chainHead2) {
+        // Store the head of the first item in the combined chain
+        ListNode resultHead = chainHead1.data < chainHead2.data ? chainHead1 : chainHead2;
+        // Init the combined list with the first item
+        ListNode combinedTail = resultHead;
+        ListNode currentNode1 = chainHead1;
+        ListNode currentNode2 = chainHead2;
+
+        // Move the node forward that was already added to our resultHead
+        if (chainHead1.data < chainHead2.data) {
+            currentNode1 = currentNode1.next;
+        } else {
+            currentNode2 = currentNode2.next;
+        }
+
+        // We iterate through until one of the linked lists has been depleted
+        while (currentNode1 != null && currentNode2 != null) {
+            // In either case, we do the same thing.
+            // We attach the node to our combined list,
+            // and then we move forward in the contributed chain's list
+            if (currentNode1.data < currentNode2.data) {
+                combinedTail.next = currentNode1;
+                currentNode1 = currentNode1.next;
+            } else {
+                combinedTail.next = currentNode2;
+                currentNode2 = currentNode2.next;
+            }
+
+            // Move to the new tail in the combined chain
+            combinedTail = combinedTail.next;
+        }
+
+        // One of the chains has been depleted (reached null)
+        // The other has its remaining items in sorted order,
+        // so we can just set the next value of our
+        // combined list to the non-null node
+        combinedTail.next = currentNode1 != null ? currentNode1 : currentNode2;
+
+        return resultHead;
+    }
+}
+```
+
+All traversal variables reference supplied nodes. The selected head remains fixed while the tail advances, avoiding a return of only the last node.
+
+</LanguagePanel>
+
+<LanguagePanel language="cpp">
+
+```cpp
+class Solution {
+public:
+    ListNode* combineBlockchains(ListNode* chainHead1, ListNode* chainHead2) {
+        // Store the head of the first item in the combined chain
+        ListNode* resultHead = chainHead1->data < chainHead2->data ? chainHead1 : chainHead2;
+        // Init the combined list with the first item
+        ListNode* combinedTail = resultHead;
+        ListNode* currentNode1 = chainHead1;
+        ListNode* currentNode2 = chainHead2;
+
+        // Move the node forward that was already added to our resultHead
+        if (chainHead1->data < chainHead2->data) {
+            currentNode1 = currentNode1->next;
+        } else {
+            currentNode2 = currentNode2->next;
+        }
+
+        // We iterate through until one of the linked lists has been depleted
+        while (currentNode1 != nullptr && currentNode2 != nullptr) {
+            // In either case, we do the same thing.
+            // We attach the node to our combined list,
+            // and then we move forward in the contributed chain's list
+            if (currentNode1->data < currentNode2->data) {
+                combinedTail->next = currentNode1;
+                currentNode1 = currentNode1->next;
+            } else {
+                combinedTail->next = currentNode2;
+                currentNode2 = currentNode2->next;
+            }
+
+            // Move to the new tail in the combined chain
+            combinedTail = combinedTail->next;
+        }
+
+        // One of the chains has been depleted (reached nullptr)
+        // The other has its remaining items in sorted order,
+        // so we can just set the next value of our
+        // combined list to the non-null node
+        combinedTail->next = currentNode1 != nullptr ? currentNode1 : currentNode2;
+
+        return resultHead;
+    }
+};
+```
+
+Pointer relinking reuses original nodes. The strict timestamp comparison chooses the second chain on ties while retaining both equal-valued nodes.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+const combineBlockchains = (chainHead1, chainHead2) => {
+  // Store the head of the first item in the combined chain
+  const resultHead = chainHead1.data < chainHead2.data ? chainHead1 : chainHead2;
+  // Init the combined list with the first item
+  let combinedTail = resultHead;
+  let currentNode1 = chainHead1;
+  let currentNode2 = chainHead2;
+
+  // Move the node forward that was already added to our resultHead
+  if (chainHead1.data < chainHead2.data) {
+    currentNode1 = currentNode1.next;
+  } else {
+    currentNode2 = currentNode2.next;
+  }
+
+  // We iterate through until one of the linked lists has been depleted
+  while (currentNode1 !== null && currentNode2 !== null) {
+    // In either case, we do the same thing.
+    // We attach the node to our combined list,
+    // and then we move forward in the contributed chain's list
+    if (currentNode1.data < currentNode2.data) {
+      combinedTail.next = currentNode1;
+      currentNode1 = currentNode1.next;
+    } else {
+      combinedTail.next = currentNode2;
+      currentNode2 = currentNode2.next;
+    }
+
+    // Move to the new tail in the combined chain
+    combinedTail = combinedTail.next;
+  }
+
+  // One of the chains has been depleted (reached null)
+  // The other has it's remaining items in sorted order,
+  // so we can just set the next value of our
+  // combined list to the non-null node
+  combinedTail.next = currentNode1 || currentNode2;
+
+  // ^ NOTE: We use || above which is a short circuit evalution.
+  // If currentNode1 has a value, it will be the `next`,
+  // otherwise it will yield to currentNode2
+
+  return resultHead;
+};
+```
+
+The final `currentNode1 || currentNode2` selects the remaining node reference. It attaches a whole sorted suffix without copying its values.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+const combineBlockchains = (chainHead1: ListNode, chainHead2: ListNode): ListNode => {
+  // Store the head of the first item in the combined chain
+  const resultHead = chainHead1.data < chainHead2.data ? chainHead1 : chainHead2;
+  // Init the combined list with the first item
+  let combinedTail = resultHead;
+  let currentNode1 = chainHead1;
+  let currentNode2 = chainHead2;
+
+  // Move the node forward that was already added to our resultHead
+  if (chainHead1.data < chainHead2.data) {
+    currentNode1 = currentNode1.next;
+  } else {
+    currentNode2 = currentNode2.next;
+  }
+
+  // We iterate through until one of the linked lists has been depleted
+  while (currentNode1 !== null && currentNode2 !== null) {
+    // In either case, we do the same thing.
+    // We attach the node to our combined list,
+    // and then we move forward in the contributed chain's list
+    if (currentNode1.data < currentNode2.data) {
+      combinedTail.next = currentNode1;
+      currentNode1 = currentNode1.next;
+    } else {
+      combinedTail.next = currentNode2;
+      currentNode2 = currentNode2.next;
+    }
+
+    // Move to the new tail in the combined chain
+    combinedTail = combinedTail.next;
+  }
+
+  // One of the chains has been depleted (reached null)
+  // The other has it's remaining items in sorted order,
+  // so we can just set the next value of our
+  // combined list to the non-null node
+  combinedTail.next = currentNode1 || currentNode2;
+
+  // ^ NOTE: We use || above which is a short circuit evalution.
+  // If currentNode1 has a value, it will be the `next`,
+  // otherwise it will yield to currentNode2
+
+  return resultHead;
+};
+```
+
+The node parameters are mutable references. Reassigning `combinedTail.next` joins original chains, so callers should treat both inputs as consumed.
+
+</LanguagePanel>
+
+<LanguagePanel language="csharp">
+
+```csharp
+public class Solution {
+    public ListNode CombineBlockchains(ListNode chainHead1, ListNode chainHead2) {
+        // Store the head of the first item in the combined chain
+        ListNode resultHead = chainHead1.data < chainHead2.data ? chainHead1 : chainHead2;
+        // Init the combined list with the first item
+        ListNode combinedTail = resultHead;
+        ListNode currentNode1 = chainHead1;
+        ListNode currentNode2 = chainHead2;
+
+        // Move the node forward that was already added to our resultHead
+        if (chainHead1.data < chainHead2.data) {
+            currentNode1 = currentNode1.next;
+        } else {
+            currentNode2 = currentNode2.next;
+        }
+
+        // We iterate through until one of the linked lists has been depleted
+        while (currentNode1 != null && currentNode2 != null) {
+            // In either case, we do the same thing.
+            // We attach the node to our combined list,
+            // and then we move forward in the contributed chain's list
+            if (currentNode1.data < currentNode2.data) {
+                combinedTail.next = currentNode1;
+                currentNode1 = currentNode1.next;
+            } else {
+                combinedTail.next = currentNode2;
+                currentNode2 = currentNode2.next;
+            }
+
+            // Move to the new tail in the combined chain
+            combinedTail = combinedTail.next;
+        }
+
+        // One of the chains has been depleted (reached null)
+        // The other has its remaining items in sorted order,
+        // so we can just set the next value of our
+        // combined list to the non-null node
+        combinedTail.next = currentNode1 ?? currentNode2;
+
+        // ^ NOTE: ?? is the null-coalescing operator.
+        // If currentNode1 isn't null, it will be the `next`,
+        // otherwise it will yield to currentNode2
+
+        return resultHead;
+    }
+}
+```
+
+The merge changes `next` fields on original node instances. Its output therefore shares those instances rather than containing copied timestamps.
+
+</LanguagePanel>
+
+<LanguagePanel language="go">
+
+```go
+func combineBlockchains(chainHead1 *ListNode, chainHead2 *ListNode) *ListNode {
+	// Store the head of the first item in the combined chain
+	resultHead := chainHead2
+	if chainHead1.Data < chainHead2.Data {
+		resultHead = chainHead1
+	}
+	// Init the combined list with the first item
+	combinedTail := resultHead
+	currentNode1 := chainHead1
+	currentNode2 := chainHead2
+
+	// Move the node forward that was already added to our resultHead
+	if chainHead1.Data < chainHead2.Data {
+		currentNode1 = currentNode1.Next
+	} else {
+		currentNode2 = currentNode2.Next
+	}
+
+	// We iterate through until one of the linked lists has been depleted
+	for currentNode1 != nil && currentNode2 != nil {
+		// In either case, we do the same thing.
+		// We attach the node to our combined list,
+		// and then we move forward in the contributed chain's list
+		if currentNode1.Data < currentNode2.Data {
+			combinedTail.Next = currentNode1
+			currentNode1 = currentNode1.Next
+		} else {
+			combinedTail.Next = currentNode2
+			currentNode2 = currentNode2.Next
+		}
+
+		// Move to the new tail in the combined chain
+		combinedTail = combinedTail.Next
+	}
+
+	// One of the chains has been depleted (reached nil)
+	// The other has its remaining items in sorted order,
+	// so we can just set the next value of our
+	// combined list to the node that isn't nil
+	if currentNode1 != nil {
+		combinedTail.Next = currentNode1
+	} else {
+		combinedTail.Next = currentNode2
+	}
+
+	return resultHead
+}
+```
+
+Exported `Data` and `Next` fields belong to the provided node type. Only the contributing chain pointer advances after a comparison.
+
+</LanguagePanel>
+
+<LanguagePanel language="kotlin">
+
+```kotlin
+class Solution {
+    fun combineBlockchains(chainHead1: ListNode?, chainHead2: ListNode?): ListNode? {
+        // If one of the chains is empty, the combined chain is the other one
+        if (chainHead1 == null) {
+            return chainHead2
+        } else if (chainHead2 == null) {
+            return chainHead1
+        }
+
+        // Store the head of the first item in the combined chain
+        val resultHead = if (chainHead1.data < chainHead2.data) chainHead1 else chainHead2
+        // Init the combined list with the first item
+        var combinedTail: ListNode = resultHead
+        var currentNode1: ListNode? = chainHead1
+        var currentNode2: ListNode? = chainHead2
+
+        // Move the node forward that was already added to our resultHead
+        if (chainHead1.data < chainHead2.data) {
+            currentNode1 = chainHead1.next
+        } else {
+            currentNode2 = chainHead2.next
+        }
+
+        // We iterate through until one of the linked lists has been depleted
+        while (currentNode1 != null && currentNode2 != null) {
+            // In either case, we do the same thing.
+            // We attach the node to our combined list,
+            // and then we move forward in the contributed chain's list
+            val nextNode: ListNode
+            if (currentNode1.data < currentNode2.data) {
+                nextNode = currentNode1
+                currentNode1 = currentNode1.next
+            } else {
+                nextNode = currentNode2
+                currentNode2 = currentNode2.next
+            }
+            combinedTail.next = nextNode
+
+            // Move to the new tail in the combined chain
+            combinedTail = nextNode
+        }
+
+        // One of the chains has been depleted (reached null)
+        // The other has its remaining items in sorted order,
+        // so we can just set the next value of our
+        // combined list to the non-null node
+        combinedTail.next = currentNode1 ?: currentNode2
+
+        // ^ NOTE: The elvis operator ?: yields currentNode1 if it isn't null,
+        // otherwise it yields currentNode2
+
+        return resultHead
+    }
+}
+```
+
+The implementation handles nullable initial heads before selecting a non-null result tail. Subsequent nullable links describe each remaining suffix.
+
+</LanguagePanel>
+
+<LanguagePanel language="swift">
+
+```swift
+class Solution {
+    func combineBlockchains(_ chainHead1: ListNode?, _ chainHead2: ListNode?) -> ListNode? {
+        // If either chain is empty, the other one is already the combined chain
+        guard let chainHead1, let chainHead2 else {
+            return chainHead1 ?? chainHead2
+        }
+
+        // Store the head of the first item in the combined chain
+        let resultHead = chainHead1.data < chainHead2.data ? chainHead1 : chainHead2
+        // Init the combined list with the first item
+        var combinedTail = resultHead
+        var currentNode1: ListNode? = chainHead1
+        var currentNode2: ListNode? = chainHead2
+
+        // Move the node forward that was already added to our resultHead
+        if chainHead1.data < chainHead2.data {
+            currentNode1 = chainHead1.next
+        } else {
+            currentNode2 = chainHead2.next
+        }
+
+        // We iterate through until one of the linked lists has been depleted
+        while let node1 = currentNode1, let node2 = currentNode2 {
+            // In either case, we do the same thing.
+            // We attach the node to our combined list,
+            // and then we move forward in the contributed chain's list
+            if node1.data < node2.data {
+                combinedTail.next = node1
+                currentNode1 = node1.next
+            } else {
+                combinedTail.next = node2
+                currentNode2 = node2.next
+            }
+
+            // Move to the new tail in the combined chain (we just attached it, so it exists)
+            combinedTail = combinedTail.next!
+        }
+
+        // One of the chains has been depleted (reached nil)
+        // The other has its remaining items in sorted order,
+        // so we can just set the next value of our
+        // combined list to the non-nil node
+        combinedTail.next = currentNode1 ?? currentNode2
+
+        // ^ NOTE: ?? gives currentNode1 if it has a value,
+        // and otherwise yields to currentNode2
+
+        return resultHead
+    }
+}
+```
+
+The initial guard also handles an absent chain. Node classes retain reference identity, so sorting the links consumes the original chain structure.
+
+</LanguagePanel>
+
+<LanguagePanel language="rust">
+
+```rust
+impl Solution {
+    pub fn combine_blockchains(
+        chain_head1: Option<Box<ListNode>>,
+        chain_head2: Option<Box<ListNode>>,
+    ) -> Option<Box<ListNode>> {
+        let mut current_node1 = chain_head1;
+        let mut current_node2 = chain_head2;
+        // The head of the combined chain, and its tail: the empty `next` where the
+        // following block goes. Each block is moved, so we hold the tail by reference.
+        let mut result_head: Option<Box<ListNode>> = None;
+        let mut combined_tail = &mut result_head;
+
+        // We iterate through until one of the linked lists has been depleted
+        while let (Some(node1), Some(node2)) = (&current_node1, &current_node2) {
+            // In either case, we do the same thing.
+            // We take the earlier block off the front of its chain (moving that chain forward),
+            // and we attach it to our combined chain
+            let contributing_chain = if node1.data < node2.data {
+                &mut current_node1
+            } else {
+                &mut current_node2
+            };
+
+            if let Some(mut node) = contributing_chain.take() {
+                *contributing_chain = node.next.take();
+
+                // Move to the new tail in the combined chain
+                combined_tail = &mut combined_tail.insert(node).next;
+            }
+        }
+
+        // One of the chains has been depleted (reached None)
+        // The other has its remaining items in sorted order,
+        // so we can just set the next value of our
+        // combined chain to the non-empty one
+        *combined_tail = current_node1.or(current_node2);
+
+        // ^ NOTE: `or` returns current_node1 if it has a value,
+        // otherwise it yields to current_node2
+
+        result_head
+    }
+}
+```
+
+The contributing option is taken, its next link is detached, and the owned box moves to the result. No cloned suffix is needed.
+
+</LanguagePanel>
+
+</LanguageTabs>
+
+## Compare the two remaining heads
+
+At any step, the smallest remaining timestamp must be at the head of one of the two unconsumed chains. Compare those heads, choose the smaller one, and advance only the chain that contributed it. There is no need to scan either chain to find another minimum because its own ordering already supplies that information.
+
+The implementation first selects a result head and initializes a result tail to it. It then repeats the same selection while both chains still have nodes. Attach the selected node after the result tail, advance the contributing pointer, and move the tail to the node just attached. Keep the result head fixed throughout the traversal.
+
+## Trace duplicate timestamps
+
+For the example, choose 1 before 2, then choose 2 before 4. Both remaining heads now contain 4. Either can be chosen first because the required output is ordered by timestamp alone. After consuming one four, the other still remains at its chain's head and will also be attached.
+
+Using a strict less-than comparison chooses from the second chain on a tie in several versions. That is a deterministic tie policy, but it does not promise stability across separate chains. If records carry an original global ordering that must be preserved, define that ordering explicitly and make the tie comparison reflect it.
+
+## Attach an exhausted chain's remainder
+
+Once one chain is empty, every node left in the other chain is already sorted. Its first node is no smaller than the current result tail, because the preceding selection chose the smallest available head. Connect that entire suffix to the result tail in one link assignment.
+
+The invariant is that the result prefix is sorted and contains exactly the nodes already consumed from the two inputs. Choosing the minimum head preserves both properties. Attaching the sorted remainder finishes the result without dropping or duplicating any timestamp. Returning the moving tail would expose only the last node; return the fixed result head.
+
+## Understand mutation and storage
+
+The reference-based versions reuse nodes by changing their next links. A caller should regard the original chains as consumed by the merge. Rust's owned representation makes that transfer explicit by taking nodes from their input options and moving them into the result. Do not claim the original separate chains remain intact unless the implementation deliberately clones them.
+
+For chain lengths n and m, time is O(n + m). Iterative relinking uses O(1) auxiliary link state. A recursive merge would use up to O(n + m) call frames. A version that creates replacement nodes instead of moving them needs O(n + m) new storage, so check the actual code when discussing a language adaptation.
+
+## Exercise the boundaries
+
+Use two singleton chains, one chain entirely before the other, alternating timestamps, equal timestamps across chains, and unequal chain lengths. Check that the output length is n + m and that its multiset of timestamps equals the union of the inputs. Traverse with a bound to detect accidental cycles.
+
+The lesson's chosen solution assumes both initial heads exist. Supporting an empty input requires an early return of the other chain before reading either head's data. For a follow-up with k sorted chains, a heap can choose the smallest available head in O(log k) per node. Repeatedly scanning all k heads would add a linear factor in k.

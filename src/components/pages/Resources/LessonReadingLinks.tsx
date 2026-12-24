@@ -3,17 +3,18 @@ import Link from 'next/link';
 import styled from 'styled-components';
 import { getLessonWalkthroughs, walkthroughPath } from 'content/lesson-walkthroughs';
 import { programmingLanguageLabel } from 'utils/shared/programmingLanguages';
-import { Section } from './styles';
+import { Card, Section } from './styles';
 
 const Links = styled.nav`
+  max-width: 780px;
   ul {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
     gap: 10px;
     padding: 0;
     list-style: none;
   }
-  a {
+  li a {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -25,7 +26,7 @@ const Links = styled.nav`
     line-height: 1.5;
     text-decoration: none;
   }
-  a:hover {
+  li a:hover {
     border-color: ${({ theme }) => theme.color.brand};
   }
 `;
@@ -33,23 +34,29 @@ const Links = styled.nav`
 export default function LessonReadingLinks({ slug }: { slug: string }) {
   const pages = getLessonWalkthroughs(slug);
   if (!pages.length) return null;
+  const [page] = pages;
   return (
     <Section className="screen-related">
-      <h2>Read this lesson in your programming language</h2>
-      <p>
-        The written walkthroughs use code examples in the language you choose. The recording is in
-        English. Opening a walkthrough keeps your saved editor language unchanged.
-      </p>
-      <Links aria-label="Video lesson programming-language walkthroughs">
-        <ul>
-          {pages.map((page) => (
-            <li key={page.language}>
-              <Link href={walkthroughPath(page)}>
-                <a>{programmingLanguageLabel(page.language)} walkthrough</a>
-              </Link>
-            </li>
-          ))}
-        </ul>
+      <h2>Read it with code</h2>
+      <Links aria-label="Written walkthrough">
+        {page.language ? (
+          <ul>
+            {pages.map((item) => (
+              <li key={item.language}>
+                <Link href={walkthroughPath(item)}>
+                  <a>{programmingLanguageLabel(item.language!)}</a>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <Link href={walkthroughPath(page)} passHref>
+            <Card>
+              <h3>{page.title}</h3>
+              <p>{page.description}</p>
+            </Card>
+          </Link>
+        )}
       </Links>
     </Section>
   );
