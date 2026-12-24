@@ -6,85 +6,11 @@ Determine whether a binary tree obeys the strict binary-search-tree rule. Every 
 
 Give every node a lower and an upper bound. The root has no bounds. Going left makes the current value the new upper bound, and going right makes it the new lower bound. If any value falls outside its bounds, or equals one, the tree is not a binary search tree. Comparing a node only with its parent misses violations further up. Each node is visited once: O(n) time and O(h) stack space for a tree of height h.
 
+<NextSteps />
+
 ## Solution code
 
 <LanguageTabs>
-
-<LanguagePanel language="javascript">
-
-```javascript
-const recursiveValidate = (root, lowerBound, upperBound) => {
-  // Base case 1 (reached leaf, valid)
-  if (root === null) {
-    return true;
-  }
-
-  // Base case 2 (invalid)
-  if (root.data <= lowerBound || root.data >= upperBound) {
-    return false;
-  }
-
-  // When we traverse left, the current node's value must be the newest upper bound
-  // This ensures it's always strictly decreaseing from the current node
-  const isValidLeft = recursiveValidate(root.left, lowerBound, root.data);
-
-  // When we traverse right, the current node's value must be the newest lower bound
-  // This ensures it's always strictly increasing from the current node
-  const isValidRight = recursiveValidate(root.right, root.data, upperBound);
-
-  // Both must be true for this to return true
-  return isValidLeft && isValidRight;
-}
-
-const isBST = (root) => {
-  const isValid = recursiveValidate(root, -Infinity, Infinity);
-  return isValid;
-}
-```
-
-The initial bounds are negative and positive infinity. Strict comparisons reject duplicate data values while admitting finite endpoint integers.
-
-</LanguagePanel>
-
-<LanguagePanel language="typescript">
-
-```typescript
-function recursiveValidate(
-  root: BinaryNode,
-  lowerBound: number,
-  upperBound: number,
-): boolean {
-  // Base case 1 (reached leaf, valid)
-  if (root === null) {
-    return true;
-  }
-
-  // Base case 2 (invalid)
-  if (root.data <= lowerBound || root.data >= upperBound) {
-    return false;
-  }
-
-  // When we traverse left, the current node's value must be the newest upper bound
-  // This ensures it's always strictly decreaseing from the current node
-  const isValidLeft = recursiveValidate(root.left, lowerBound, root.data);
-
-  // When we traverse right, the current node's value must be the newest lower bound
-  // This ensures it's always strictly increasing from the current node
-  const isValidRight = recursiveValidate(root.right, root.data, upperBound);
-
-  // Both must be true for this to return true
-  return isValidLeft && isValidRight;
-}
-
-const isBST = (root: BinaryNode): boolean => {
-  const isValid = recursiveValidate(root, -Infinity, Infinity);
-  return isValid;
-}
-```
-
-The bound parameters are numbers, and infinities represent an unrestricted root. Child calls narrow one bound while retaining the inherited other bound.
-
-</LanguagePanel>
 
 <LanguagePanel language="python">
 
@@ -195,6 +121,82 @@ public:
 ```
 
 The helper uses `long long` bounds around integer node data. Pointer null checks precede every field access.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+const recursiveValidate = (root, lowerBound, upperBound) => {
+  // Base case 1 (reached leaf, valid)
+  if (root === null) {
+    return true;
+  }
+
+  // Base case 2 (invalid)
+  if (root.data <= lowerBound || root.data >= upperBound) {
+    return false;
+  }
+
+  // When we traverse left, the current node's value must be the newest upper bound
+  // This ensures it's always strictly decreaseing from the current node
+  const isValidLeft = recursiveValidate(root.left, lowerBound, root.data);
+
+  // When we traverse right, the current node's value must be the newest lower bound
+  // This ensures it's always strictly increasing from the current node
+  const isValidRight = recursiveValidate(root.right, root.data, upperBound);
+
+  // Both must be true for this to return true
+  return isValidLeft && isValidRight;
+}
+
+const isBST = (root) => {
+  const isValid = recursiveValidate(root, -Infinity, Infinity);
+  return isValid;
+}
+```
+
+The initial bounds are negative and positive infinity. Strict comparisons reject duplicate data values while admitting finite endpoint integers.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function recursiveValidate(
+  root: BinaryNode,
+  lowerBound: number,
+  upperBound: number,
+): boolean {
+  // Base case 1 (reached leaf, valid)
+  if (root === null) {
+    return true;
+  }
+
+  // Base case 2 (invalid)
+  if (root.data <= lowerBound || root.data >= upperBound) {
+    return false;
+  }
+
+  // When we traverse left, the current node's value must be the newest upper bound
+  // This ensures it's always strictly decreaseing from the current node
+  const isValidLeft = recursiveValidate(root.left, lowerBound, root.data);
+
+  // When we traverse right, the current node's value must be the newest lower bound
+  // This ensures it's always strictly increasing from the current node
+  const isValidRight = recursiveValidate(root.right, root.data, upperBound);
+
+  // Both must be true for this to return true
+  return isValidLeft && isValidRight;
+}
+
+const isBST = (root: BinaryNode): boolean => {
+  const isValid = recursiveValidate(root, -Infinity, Infinity);
+  return isValid;
+}
+```
+
+The bound parameters are numbers, and infinities represent an unrestricted root. Child calls narrow one bound while retaining the inherited other bound.
 
 </LanguagePanel>
 

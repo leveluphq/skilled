@@ -6,63 +6,11 @@ Choose package values from a row of houses so that no two chosen houses are adja
 
 At each house you either skip it and keep the best total so far, or take it and add its value to the best total from two houses back. Keep the larger of the two. Only the last two totals matter, so two variables are enough. For [2, 7, 9, 3, 1] the best is 2 + 9 + 1 = 12. This takes O(n) time and O(1) space.
 
+<NextSteps />
+
 ## Solution code
 
 <LanguageTabs>
-
-<LanguagePanel language="javascript">
-
-```javascript
-const stealPackages = (packageValues) => {
-  let maxAtTwoHousesBefore = 0;
-  let maxProfit = 0;
-
-  for (let currentValue of packageValues) {
-    // Temp variable to remember the max before reaching this house
-    let maxBeforeReachingCurrentHouse = maxProfit;
-
-    // Find the max between the previous house or the current house + the house two spots back
-    maxProfit = Math.max(maxAtTwoHousesBefore + currentValue, maxProfit);
-
-    // The max of the house before this one becomes the max of the house two spots back
-    // when entering the next iteration of the loop
-    maxAtTwoHousesBefore = maxBeforeReachingCurrentHouse;
-  }
-
-  return maxProfit;
-};
-```
-
-The temporary previous optimum must be saved before `maxProfit` changes. Otherwise the next step can combine adjacent houses.
-
-</LanguagePanel>
-
-<LanguagePanel language="typescript">
-
-```typescript
-const stealPackages = (packageValues: number[]): number => {
-  let maxAtTwoHousesBefore = 0;
-  let maxProfit = 0;
-
-  for (let currentValue of packageValues) {
-    // Temp variable to remember the max before reaching this house
-    let maxBeforeReachingCurrentHouse = maxProfit;
-
-    // Find the max between the previous house or the current house + the house two spots back
-    maxProfit = Math.max(maxAtTwoHousesBefore + currentValue, maxProfit);
-
-    // The max of the house before this one becomes the max of the house two spots back
-    // when entering the next iteration of the loop
-    maxAtTwoHousesBefore = maxBeforeReachingCurrentHouse;
-  }
-
-  return maxProfit;
-};
-```
-
-The two numeric states summarize prefixes, not individual house values. Their update order preserves that meaning at the next iteration.
-
-</LanguagePanel>
 
 <LanguagePanel language="python">
 
@@ -146,6 +94,60 @@ public:
 ```
 
 The vector reference is read only. Saving the old optimum before assignment prevents the rolling recurrence from using the new state twice.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+const stealPackages = (packageValues) => {
+  let maxAtTwoHousesBefore = 0;
+  let maxProfit = 0;
+
+  for (let currentValue of packageValues) {
+    // Temp variable to remember the max before reaching this house
+    let maxBeforeReachingCurrentHouse = maxProfit;
+
+    // Find the max between the previous house or the current house + the house two spots back
+    maxProfit = Math.max(maxAtTwoHousesBefore + currentValue, maxProfit);
+
+    // The max of the house before this one becomes the max of the house two spots back
+    // when entering the next iteration of the loop
+    maxAtTwoHousesBefore = maxBeforeReachingCurrentHouse;
+  }
+
+  return maxProfit;
+};
+```
+
+The temporary previous optimum must be saved before `maxProfit` changes. Otherwise the next step can combine adjacent houses.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+const stealPackages = (packageValues: number[]): number => {
+  let maxAtTwoHousesBefore = 0;
+  let maxProfit = 0;
+
+  for (let currentValue of packageValues) {
+    // Temp variable to remember the max before reaching this house
+    let maxBeforeReachingCurrentHouse = maxProfit;
+
+    // Find the max between the previous house or the current house + the house two spots back
+    maxProfit = Math.max(maxAtTwoHousesBefore + currentValue, maxProfit);
+
+    // The max of the house before this one becomes the max of the house two spots back
+    // when entering the next iteration of the loop
+    maxAtTwoHousesBefore = maxBeforeReachingCurrentHouse;
+  }
+
+  return maxProfit;
+};
+```
+
+The two numeric states summarize prefixes, not individual house values. Their update order preserves that meaning at the next iteration.
 
 </LanguagePanel>
 

@@ -6,67 +6,11 @@ Sort a list of whole-number ages from 0 through 100, preserving every occurrence
 
 Ages only run from 0 to 100, so count them instead of comparing them. Make an array of 101 zeros, add one to the slot for each age you read, then walk the slots from 0 to 100 and write each age out as many times as it was counted. That is O(n) time with a fixed amount of counting space. In general, counting sort takes O(n + k) time for k possible values.
 
+<NextSteps />
+
 ## Solution code
 
 <LanguageTabs>
-
-<LanguagePanel language="javascript">
-
-```javascript
-const MIN_AGE = 0;
-const MAX_AGE = 100;
-
-
-const sortByAge = (ageList) => {
-  const sortedAgeList = [];
-  const ageCount = new Array(MAX_AGE + 1).fill(0);
-
-  ageList.forEach(age => ageCount[age]++);
-
-  for (let age = MIN_AGE; age <= MAX_AGE; age++) {
-    const count = ageCount[age];
-
-    for (let i = 0; i < count; i++) {
-      sortedAgeList.push(age);
-    }
-  }
-
-  return sortedAgeList;
-}
-```
-
-Initialize all 101 array counters with `fill(0)`. An uninitialized JavaScript slot would make an increment produce `NaN`.
-
-</LanguagePanel>
-
-<LanguagePanel language="typescript">
-
-```typescript
-const MIN_AGE = 0;
-const MAX_AGE = 100;
-
-
-const sortByAge = (ageList: number[]): number[] => {
-  const sortedAgeList = [];
-  const ageCount = new Array(MAX_AGE + 1).fill(0);
-
-  ageList.forEach(age => ageCount[age]++);
-
-  for (let age = MIN_AGE; age <= MAX_AGE; age++) {
-    const count = ageCount[age];
-
-    for (let i = 0; i < count; i++) {
-      sortedAgeList.push(age);
-    }
-  }
-
-  return sortedAgeList;
-}
-```
-
-The `number[]` contract still requires integer ages in range. The type annotation cannot make an out-of-range counter index valid.
-
-</LanguagePanel>
 
 <LanguagePanel language="python">
 
@@ -161,6 +105,64 @@ public:
 ```
 
 The counter array indexes the bounded age directly. The returned vector grows as counts are expanded; the input reference is only read.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+const MIN_AGE = 0;
+const MAX_AGE = 100;
+
+
+const sortByAge = (ageList) => {
+  const sortedAgeList = [];
+  const ageCount = new Array(MAX_AGE + 1).fill(0);
+
+  ageList.forEach(age => ageCount[age]++);
+
+  for (let age = MIN_AGE; age <= MAX_AGE; age++) {
+    const count = ageCount[age];
+
+    for (let i = 0; i < count; i++) {
+      sortedAgeList.push(age);
+    }
+  }
+
+  return sortedAgeList;
+}
+```
+
+Initialize all 101 array counters with `fill(0)`. An uninitialized JavaScript slot would make an increment produce `NaN`.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+const MIN_AGE = 0;
+const MAX_AGE = 100;
+
+
+const sortByAge = (ageList: number[]): number[] => {
+  const sortedAgeList = [];
+  const ageCount = new Array(MAX_AGE + 1).fill(0);
+
+  ageList.forEach(age => ageCount[age]++);
+
+  for (let age = MIN_AGE; age <= MAX_AGE; age++) {
+    const count = ageCount[age];
+
+    for (let i = 0; i < count; i++) {
+      sortedAgeList.push(age);
+    }
+  }
+
+  return sortedAgeList;
+}
+```
+
+The `number[]` contract still requires integer ages in range. The type annotation cannot make an out-of-range counter index valid.
 
 </LanguagePanel>
 

@@ -4,42 +4,11 @@
 
 A tree is a set of nodes where one root has children, those children have children, and there are no loops. A binary tree allows at most two children per node. Its height is the longest path down from the root. Compute it with recursion: one plus the larger height of the two children, with -1 for an empty tree when you count edges. That visits every node once, for O(n) time.
 
+<NextSteps />
+
 ## Example code
 
 <LanguageTabs>
-
-<LanguagePanel language="javascript">
-
-```javascript
-function maxDepth(values) {
-    function height(index) {
-        if (index >= values.length || values[index] === null)
-            return -1;
-        return 1 + Math.max(height(2 * index + 1), height(2 * index + 2));
-    }
-    return height(0);
-}
-```
-
-The input is a dense array whose missing nodes are explicit null values. Undefined holes are outside this representation contract. The helper checks the array bound before reading a slot, then returns −1 for a missing subtree. Math.max combines child heights. The number arithmetic assumes practical array sizes where computing child indices remains an exact safe-integer operation.
-
-</LanguagePanel>
-
-<LanguagePanel language="typescript">
-
-```typescript
-function maxDepth(values: readonly (number | null)[]): number {
-  function height(index: number): number {
-    if (index >= values.length || values[index] === null) return -1;
-    return 1 + Math.max(height(2 * index + 1), height(2 * index + 2));
-  }
-  return height(0);
-}
-```
-
-The union number | null describes the distinction between a payload and an absent node. readonly limits writes through the parameter, and the nested helper captures that stable input. A numeric payload of zero remains a real node because the code compares explicitly with null. The return type is an edge height, including −1 for an empty tree rather than a nullable result.
-
-</LanguagePanel>
 
 <LanguagePanel language="python">
 
@@ -98,6 +67,39 @@ int maxDepth(const std::vector<std::optional<int>>& values) {
 ```
 
 std::`optional<int>` explicitly represents whether a slot contains a node, including a node whose value is zero. The recursive lambda captures the const input reference only for this function's lifetime. std::function provides a named recursive callable. Child indices use size_t; this small-example representation assumes index arithmetic stays within range rather than accepting arbitrarily huge sparse arrays.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function maxDepth(values) {
+    function height(index) {
+        if (index >= values.length || values[index] === null)
+            return -1;
+        return 1 + Math.max(height(2 * index + 1), height(2 * index + 2));
+    }
+    return height(0);
+}
+```
+
+The input is a dense array whose missing nodes are explicit null values. Undefined holes are outside this representation contract. The helper checks the array bound before reading a slot, then returns −1 for a missing subtree. Math.max combines child heights. The number arithmetic assumes practical array sizes where computing child indices remains an exact safe-integer operation.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function maxDepth(values: readonly (number | null)[]): number {
+  function height(index: number): number {
+    if (index >= values.length || values[index] === null) return -1;
+    return 1 + Math.max(height(2 * index + 1), height(2 * index + 2));
+  }
+  return height(0);
+}
+```
+
+The union number | null describes the distinction between a payload and an absent node. readonly limits writes through the parameter, and the nested helper captures that stable input. A numeric payload of zero remains a real node because the code compares explicitly with null. The return type is an edge height, including −1 for an empty tree rather than a nullable result.
 
 </LanguagePanel>
 

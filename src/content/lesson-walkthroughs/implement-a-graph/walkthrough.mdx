@@ -4,87 +4,11 @@
 
 Store a map from each vertex to a list of its neighbors. Adding a vertex creates an empty list. Adding an edge puts the destination in the source's list, and an undirected graph also puts the source in the destination's list. Removing a vertex takes two steps: delete its own list, then remove it from every other list, which takes O(V + E) time.
 
+<NextSteps />
+
 ## Full implementation
 
 <LanguageTabs>
-
-<LanguagePanel language="javascript">
-
-```javascript
-class Graph {
-  constructor(undirected = true) {
-    this.adjacencyList = {};
-    this.undirected = undirected;
-  }
-
-  addVertex(vertex)  {
-    this.adjacencyList[vertex] = [];
-  }
-
-  addEdge(source, destination) {
-    this.adjacencyList[source].push(destination);
-
-    if (this.undirected) {
-      this.adjacencyList[destination].push(source);
-    }
-  }
-
-  removeVertex(vertex) {
-    delete this.adjacencyList[vertex];
-
-    Object.keys(this.adjacencyList).forEach(node => {
-      this.adjacencyList[node] = this.adjacencyList[node].filter(v => v !== vertex);
-    });
-  }
-}
-```
-
-The object maps vertex names to neighbor arrays. Use the named A/B/C vertices in the shared trace; this original object-backed API is not hardened for prototype-like external keys. addVertex replaces any existing list, and removeVertex filters incoming references from all other lists. A production arbitrary-key graph should use Map and define duplicate-vertex behavior before exposing untrusted names.
-
-</LanguagePanel>
-
-<LanguagePanel language="typescript">
-
-```typescript
-interface AdjacencyList {
-  [node: string]: string[];
-}
-
-class Graph {
-  adjacencyList: AdjacencyList;
-  undirected: boolean;
-
-
-  constructor(undirected: boolean = true) {
-    this.adjacencyList = {};
-    this.undirected = undirected;
-  }
-
-  addVertex(vertex: string): void  {
-    this.adjacencyList[vertex] = [];
-  }
-
-  addEdge(source: string, destination: string): void {
-    this.adjacencyList[source].push(destination);
-
-    if (this.undirected) {
-      this.adjacencyList[destination].push(source);
-    }
-  }
-
-  removeVertex(vertex: string): void {
-    delete this.adjacencyList[vertex];
-
-    Object.keys(this.adjacencyList).forEach(node => {
-      this.adjacencyList[node] = this.adjacencyList[node].filter(v => v !== vertex);
-    });
-  }
-}
-```
-
-The string index signature describes adjacency lists but does not guarantee a requested endpoint exists. addEdge assumes both vertices were added first, and addVertex resets an existing entry. Those runtime preconditions remain necessary despite the types. The original object-backed structure is suitable for the lesson's named vertices; Map would give a clearer arbitrary-string-key boundary for a reusable graph API.
-
-</LanguagePanel>
 
 <LanguagePanel language="python">
 
@@ -199,6 +123,84 @@ public:
 ```
 
 The standalone source includes its map, vector, string, and algorithm headers. Vertex removal uses the erase-remove pattern, keeping this example compatible with C++17 rather than requiring C++20 std::erase. The graph owns adjacency containers by value. Iteration order of unordered_map is not a traversal promise. Duplicate edges and the doubled undirected self-loop remain consequences of the shown append policy.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+class Graph {
+  constructor(undirected = true) {
+    this.adjacencyList = {};
+    this.undirected = undirected;
+  }
+
+  addVertex(vertex)  {
+    this.adjacencyList[vertex] = [];
+  }
+
+  addEdge(source, destination) {
+    this.adjacencyList[source].push(destination);
+
+    if (this.undirected) {
+      this.adjacencyList[destination].push(source);
+    }
+  }
+
+  removeVertex(vertex) {
+    delete this.adjacencyList[vertex];
+
+    Object.keys(this.adjacencyList).forEach(node => {
+      this.adjacencyList[node] = this.adjacencyList[node].filter(v => v !== vertex);
+    });
+  }
+}
+```
+
+The object maps vertex names to neighbor arrays. Use the named A/B/C vertices in the shared trace; this original object-backed API is not hardened for prototype-like external keys. addVertex replaces any existing list, and removeVertex filters incoming references from all other lists. A production arbitrary-key graph should use Map and define duplicate-vertex behavior before exposing untrusted names.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+interface AdjacencyList {
+  [node: string]: string[];
+}
+
+class Graph {
+  adjacencyList: AdjacencyList;
+  undirected: boolean;
+
+
+  constructor(undirected: boolean = true) {
+    this.adjacencyList = {};
+    this.undirected = undirected;
+  }
+
+  addVertex(vertex: string): void  {
+    this.adjacencyList[vertex] = [];
+  }
+
+  addEdge(source: string, destination: string): void {
+    this.adjacencyList[source].push(destination);
+
+    if (this.undirected) {
+      this.adjacencyList[destination].push(source);
+    }
+  }
+
+  removeVertex(vertex: string): void {
+    delete this.adjacencyList[vertex];
+
+    Object.keys(this.adjacencyList).forEach(node => {
+      this.adjacencyList[node] = this.adjacencyList[node].filter(v => v !== vertex);
+    });
+  }
+}
+```
+
+The string index signature describes adjacency lists but does not guarantee a requested endpoint exists. addEdge assumes both vertices were added first, and addVertex resets an existing entry. Those runtime preconditions remain necessary despite the types. The original object-backed structure is suitable for the lesson's named vertices; Map would give a clearer arbitrary-string-key boundary for a reusable graph API.
 
 </LanguagePanel>
 

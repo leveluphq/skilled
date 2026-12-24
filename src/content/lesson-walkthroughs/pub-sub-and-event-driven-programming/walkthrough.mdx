@@ -4,6 +4,8 @@
 
 Keep a map from each event name to a list of callbacks. Subscribe adds a callback and returns a function that removes it. Publish calls every callback for that event with the data. Copy the list before you loop over it, so a callback that unsubscribes partway through does not cause another one to be skipped. Always remove callbacks you no longer need, or they and everything they refer to stay in memory.
 
+<NextSteps />
+
 ## Example code
 
 <LanguageTabs>

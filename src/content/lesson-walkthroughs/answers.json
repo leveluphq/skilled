@@ -186,7 +186,7 @@
   "sorting": {
     "title": "Sorting in Coding Interviews: Costs and Code",
     "description": "What sorting costs, when a sort is stable, and how to sort a copy without changing the input. Examples in Python, Java, JavaScript, C++, and six more.",
-    "answer": "Sorting puts values in order so that other problems get easier, such as finding duplicates, merging ranges, or running a binary search. A general comparison sort takes O(n log n) time at best. In an interview, use the built-in sort unless you are asked to write one, and say whether it changes the original list. In JavaScript, pass a comparison function for numbers, because the default sorts them as text."
+    "answer": "Sorting puts values in order so that other problems get easier, such as finding duplicates, merging ranges, or running a binary search. No sort that only compares values can beat O(n log n) time in the worst case. In an interview, use the built-in sort unless you are asked to write one, and say whether it changes the original list. In JavaScript, pass a comparison function for numbers, because the default sorts them as text."
   },
   "linked-lists": {
     "title": "Linked Lists Explained: Find the Middle With Two Pointers",

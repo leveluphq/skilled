@@ -34,13 +34,16 @@ afterEach(() => {
 
 /** Stands in for the compiled MDX, which receives its components as a prop. */
 const Content = ({ languages, components: C }: { languages: string[]; components?: any }) => (
-  <C.LanguageTabs>
-    {languages.map((language) => (
-      <C.LanguagePanel language={language} key={language}>
-        Code in {language}
-      </C.LanguagePanel>
-    ))}
-  </C.LanguageTabs>
+  <>
+    <C.NextSteps />
+    <C.LanguageTabs>
+      {languages.map((language) => (
+        <C.LanguagePanel language={language} key={language}>
+          Code in {language}
+        </C.LanguagePanel>
+      ))}
+    </C.LanguageTabs>
+  </>
 );
 const show = (page: LessonWalkthrough) =>
   render(
@@ -71,6 +74,14 @@ it('gives every walkthrough one title, its own languages as subjects, and the or
   }
 });
 
+it('names the LeetCode problem a solution answers, and says when it only resembles it', () => {
+  const { unmount } = show(getLessonWalkthrough('count-islands')!);
+  expect(screen.getByText('LeetCode 200')).toBeInTheDocument();
+  unmount();
+  show(getLessonWalkthrough('three-moves')!);
+  expect(screen.getByText('Similar to LeetCode 70, Climbing Stairs')).toBeInTheDocument();
+});
+
 it('links the other languages of a lesson written separately for each one', () => {
   const page = getLessonWalkthrough('target-two-sum', 'python')!;
   show(page);
@@ -90,18 +101,19 @@ it('keeps every language in the page and shows the one the reader picks', () => 
   const tabs = within(screen.getByRole('tablist', { name: 'Programming language' }));
   expect(tabs.getAllByRole('tab')).toHaveLength(10);
   expect(screen.getAllByRole('tabpanel', { hidden: true })).toHaveLength(10);
-  expect(screen.getByRole('tabpanel')).toHaveTextContent('Code in javascript');
-
-  fireEvent.click(tabs.getByRole('tab', { name: 'Python' }));
   expect(screen.getByRole('tabpanel')).toHaveTextContent('Code in python');
-  expect(tabs.getByRole('tab', { selected: true })).toHaveTextContent('Python');
-  expect(window.location.hash).toBe('#python');
-  expect(savedLanguage()).toBe(JSON.stringify('PYTHON'));
-  expect(screen.getAllByRole('link', { name: 'Practice in Python' })).toHaveLength(2);
+  expect(savedLanguage()).toBeNull();
 
-  fireEvent.keyDown(tabs.getByRole('tab', { name: 'Python' }), { key: 'ArrowRight' });
+  fireEvent.click(tabs.getByRole('tab', { name: 'Java' }));
   expect(screen.getByRole('tabpanel')).toHaveTextContent('Code in java');
-  expect(tabs.getByRole('tab', { name: 'Java' })).toHaveFocus();
+  expect(tabs.getByRole('tab', { selected: true })).toHaveTextContent('Java');
+  expect(window.location.hash).toBe('#java');
+  expect(savedLanguage()).toBe(JSON.stringify('JAVA'));
+  expect(screen.getAllByRole('link', { name: 'Practice in Java' })).toHaveLength(2);
+
+  fireEvent.keyDown(tabs.getByRole('tab', { name: 'Java' }), { key: 'ArrowRight' });
+  expect(screen.getByRole('tabpanel')).toHaveTextContent('Code in cpp');
+  expect(tabs.getByRole('tab', { name: 'C++' })).toHaveFocus();
 });
 
 it('opens the language in the link before the saved one, and follows later links', () => {

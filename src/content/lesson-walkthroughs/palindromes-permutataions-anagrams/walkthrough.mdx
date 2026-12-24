@@ -4,42 +4,11 @@
 
 A palindrome reads the same in both directions, so compare characters from both ends and move inward. An anagram uses the same characters in a different order, so compare how often each character appears. A permutation is any arrangement of the characters, and n different characters have n! of them. Order matters for a palindrome. For an anagram only the counts matter.
 
+<NextSteps />
+
 ## Example code
 
 <LanguageTabs>
-
-<LanguagePanel language="javascript">
-
-```javascript
-function asciiPalindrome(text) {
-    const clean = text.replace(/[^A-Za-z0-9]/g, '').toLowerCase();
-    for (let left = 0, right = clean.length - 1; left < right; left++, right--) {
-        if (clean[left] !== clean[right])
-            return false;
-    }
-    return true;
-}
-```
-
-The regular expression retains only ASCII ranges before lowercasing. String indexing is safe for the resulting restricted alphabet because each retained character occupies one UTF-16 code unit. Applying the same indexing logic to unrestricted Unicode would need a new text contract. Empty normalized text starts with right equal to −1, so the comparison loop correctly performs no iterations.
-
-</LanguagePanel>
-
-<LanguagePanel language="typescript">
-
-```typescript
-function asciiPalindrome(text: string): boolean {
-  const clean = text.replace(/[^A-Za-z0-9]/g, '').toLowerCase();
-  for (let left = 0, right = clean.length - 1; left < right; left++, right--) {
-    if (clean[left] !== clean[right]) return false;
-  }
-  return true;
-}
-```
-
-The filtered string and numeric positions have ordinary TypeScript types, but those types do not describe the ASCII restriction. That guarantee comes from the regular expression at runtime. The two-pointer comparison therefore relies on an executable normalization step. Changing the regex to a broader Unicode predicate should trigger a review of indexing, case folding, and expected outputs together.
-
-</LanguagePanel>
 
 <LanguagePanel language="python">
 
@@ -105,6 +74,39 @@ bool asciiPalindrome(const std::string& text) {
 ```
 
 The loop treats input units as unsigned char and applies explicit ASCII comparisons. It does not pass a potentially negative signed char into a locale character-classification function. UTF-8 bytes outside ASCII are ignored under the stated contract. The clean buffer owns its bytes, and the signed right index allows an empty buffer to produce −1 before the loop guard.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function asciiPalindrome(text) {
+    const clean = text.replace(/[^A-Za-z0-9]/g, '').toLowerCase();
+    for (let left = 0, right = clean.length - 1; left < right; left++, right--) {
+        if (clean[left] !== clean[right])
+            return false;
+    }
+    return true;
+}
+```
+
+The regular expression retains only ASCII ranges before lowercasing. String indexing is safe for the resulting restricted alphabet because each retained character occupies one UTF-16 code unit. Applying the same indexing logic to unrestricted Unicode would need a new text contract. Empty normalized text starts with right equal to −1, so the comparison loop correctly performs no iterations.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function asciiPalindrome(text: string): boolean {
+  const clean = text.replace(/[^A-Za-z0-9]/g, '').toLowerCase();
+  for (let left = 0, right = clean.length - 1; left < right; left++, right--) {
+    if (clean[left] !== clean[right]) return false;
+  }
+  return true;
+}
+```
+
+The filtered string and numeric positions have ordinary TypeScript types, but those types do not describe the ASCII restriction. That guarantee comes from the regular expression at runtime. The two-pointer comparison therefore relies on an executable normalization step. Changing the regex to a broader Unicode predicate should trigger a review of indexing, case folding, and expected outputs together.
 
 </LanguagePanel>
 

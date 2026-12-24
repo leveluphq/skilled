@@ -11,6 +11,15 @@ interface LessonName {
 export const lessonName = (slug: string) =>
   (names as Record<string, LessonName | undefined>)[slug];
 
+/** The LeetCode problem a solution answers, such as "LeetCode 200". */
+export const leetcodeName = (slug: string) => {
+  const known = lessonName(slug);
+  if (!known?.leetcode) return null;
+  return known.similar
+    ? `Similar to LeetCode ${known.leetcode}, ${known.name}`
+    : `LeetCode ${known.leetcode}`;
+};
+
 export const knownAs = (slug: string, title: string) => {
   const known = lessonName(slug);
   if (!known) return null;

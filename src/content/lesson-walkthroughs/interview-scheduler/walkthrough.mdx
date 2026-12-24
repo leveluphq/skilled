@@ -6,96 +6,11 @@ Merge overlapping interview intervals into a sorted list of combined intervals. 
 
 Sort the intervals by start time and put the first one in the result. For each next interval, compare its start with the end of the last interval in the result. If it starts at or before that end, they overlap, so extend the end to the larger of the two. Otherwise add it as a new interval. Sorting dominates the cost: O(n log n) time.
 
+<NextSteps />
+
 ## Solution code
 
 <LanguageTabs>
-
-<LanguagePanel language="javascript">
-
-```javascript
-const mergeOverlappingIntervals = (intervals) => {
-  if (intervals.length === 0) {
-    return [];
-  }
-
-  // Sort by start time to get the meetings in the order they occur throughout the day
-  intervals.sort((a, b) => a.start - b.start);
-
-  // The combined intervals array is initialized to the first meeting
-  const mergedIntervals = [intervals[0]];
-
-  intervals.forEach((currentInterval) => {
-    const latestMergedInterval = mergedIntervals[mergedIntervals.length - 1];
-    const isOverlapping = currentInterval.start <= latestMergedInterval.end;
-
-    if (isOverlapping) {
-      // Get the latest end-time since they overlap and set it as the end time of the combined interval
-      latestMergedInterval.end = Math.max(currentInterval.end, latestMergedInterval.end);
-    } else {
-      /*
-        Since currentInterval had the earliest start time of the remaining items,
-        no additional items can overlap the latestMergedInterval interval we compared currentInterval to.
-
-        Add the currentInterval as the last item to the merged interval's output since it did not overlap.
-        This will be the latest merged interval on the next iteration that we compare against.
-      */
-      mergedIntervals.push(currentInterval);
-    }
-  });
-
-  return mergedIntervals;
-}
-```
-
-The numeric comparator avoids JavaScript’s default text sorting. Sorting and extending interval objects can change the input and its shared objects.
-
-</LanguagePanel>
-
-<LanguagePanel language="typescript">
-
-```typescript
-interface MeetingInterval {
-  start: number;
-  end: number;
-}
-
-const mergeOverlappingIntervals = (intervals: MeetingInterval[]): MeetingInterval[] => {
-  if (intervals.length === 0) {
-    return [];
-  }
-
-  // Sort by start time to get the meetings in the order they occur throughout the day
-  intervals.sort((a, b) => a.start - b.start);
-
-  // The combined intervals array is initialized to the first meeting
-  const mergedIntervals = [intervals[0]];
-
-  intervals.forEach((currentInterval) => {
-    const latestMergedInterval = mergedIntervals[mergedIntervals.length - 1];
-    const isOverlapping = currentInterval.start <= latestMergedInterval.end;
-
-    if (isOverlapping) {
-      // Get the latest end-time since they overlap and set it as the end time of the combined interval
-      latestMergedInterval.end = Math.max(currentInterval.end, latestMergedInterval.end);
-    } else {
-      /*
-        Since currentInterval had the earliest start time of the remaining items,
-        no additional items can overlap the latestMergedInterval interval we compared currentInterval to.
-
-        Add the currentInterval as the last item to the merged interval's output since it did not overlap.
-        This will be the latest merged interval on the next iteration that we compare against.
-      */
-      mergedIntervals.push(currentInterval);
-    }
-  });
-
-  return mergedIntervals;
-}
-```
-
-The interval objects are mutable references. A copied outer array would still share their end fields with the caller.
-
-</LanguagePanel>
 
 <LanguagePanel language="python">
 
@@ -222,6 +137,93 @@ public:
 ```
 
 The interval vector is sorted through its reference parameter. The merge must use the larger end to avoid shrinking a containing interval.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+const mergeOverlappingIntervals = (intervals) => {
+  if (intervals.length === 0) {
+    return [];
+  }
+
+  // Sort by start time to get the meetings in the order they occur throughout the day
+  intervals.sort((a, b) => a.start - b.start);
+
+  // The combined intervals array is initialized to the first meeting
+  const mergedIntervals = [intervals[0]];
+
+  intervals.forEach((currentInterval) => {
+    const latestMergedInterval = mergedIntervals[mergedIntervals.length - 1];
+    const isOverlapping = currentInterval.start <= latestMergedInterval.end;
+
+    if (isOverlapping) {
+      // Get the latest end-time since they overlap and set it as the end time of the combined interval
+      latestMergedInterval.end = Math.max(currentInterval.end, latestMergedInterval.end);
+    } else {
+      /*
+        Since currentInterval had the earliest start time of the remaining items,
+        no additional items can overlap the latestMergedInterval interval we compared currentInterval to.
+
+        Add the currentInterval as the last item to the merged interval's output since it did not overlap.
+        This will be the latest merged interval on the next iteration that we compare against.
+      */
+      mergedIntervals.push(currentInterval);
+    }
+  });
+
+  return mergedIntervals;
+}
+```
+
+The numeric comparator avoids JavaScript’s default text sorting. Sorting and extending interval objects can change the input and its shared objects.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+interface MeetingInterval {
+  start: number;
+  end: number;
+}
+
+const mergeOverlappingIntervals = (intervals: MeetingInterval[]): MeetingInterval[] => {
+  if (intervals.length === 0) {
+    return [];
+  }
+
+  // Sort by start time to get the meetings in the order they occur throughout the day
+  intervals.sort((a, b) => a.start - b.start);
+
+  // The combined intervals array is initialized to the first meeting
+  const mergedIntervals = [intervals[0]];
+
+  intervals.forEach((currentInterval) => {
+    const latestMergedInterval = mergedIntervals[mergedIntervals.length - 1];
+    const isOverlapping = currentInterval.start <= latestMergedInterval.end;
+
+    if (isOverlapping) {
+      // Get the latest end-time since they overlap and set it as the end time of the combined interval
+      latestMergedInterval.end = Math.max(currentInterval.end, latestMergedInterval.end);
+    } else {
+      /*
+        Since currentInterval had the earliest start time of the remaining items,
+        no additional items can overlap the latestMergedInterval interval we compared currentInterval to.
+
+        Add the currentInterval as the last item to the merged interval's output since it did not overlap.
+        This will be the latest merged interval on the next iteration that we compare against.
+      */
+      mergedIntervals.push(currentInterval);
+    }
+  });
+
+  return mergedIntervals;
+}
+```
+
+The interval objects are mutable references. A copied outer array would still share their end fields with the caller.
 
 </LanguagePanel>
 

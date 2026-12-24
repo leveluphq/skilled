@@ -6,51 +6,11 @@ Given prices in chronological order, return the largest profit from at most one 
 
 Scan the prices once and remember the lowest price seen so far. For each day, the best sale is that day's price minus the lowest earlier price, so keep the largest of those profits. For [7, 1, 5, 3, 6, 4] you buy at 1 and sell at 6 for a profit of 5. If prices only fall, the answer is 0. This takes O(n) time and O(1) space.
 
+<NextSteps />
+
 ## Solution code
 
 <LanguageTabs>
-
-<LanguagePanel language="javascript">
-
-```javascript
-const getMaxProfit = (prices) => {
-  let maxProfit = 0;
-  let minPrice = prices[0];
-
-  for (let price of prices) {
-    const profitAtCurrentDay = price - minPrice;
-    maxProfit = Math.max(maxProfit, profitAtCurrentDay);
-    minPrice = Math.min(price, minPrice);
-  }
-
-  return maxProfit;
-}
-```
-
-The empty loop preserves a zero profit for empty input. No array sorting is used, so the original chronology remains available throughout.
-
-</LanguagePanel>
-
-<LanguagePanel language="typescript">
-
-```typescript
-const getMaxProfit = (prices: number[]) => {
-  let maxProfit = 0;
-  let minPrice = prices[0];
-
-  for (let price of prices) {
-    const profitAtCurrentDay = price - minPrice;
-    maxProfit = Math.max(maxProfit, profitAtCurrentDay);
-    minPrice = Math.min(price, minPrice);
-  }
-
-  return maxProfit;
-}
-```
-
-Both running states are numbers. Keep the profit comparison before the minimum update to make the earlier-purchase invariant explicit.
-
-</LanguagePanel>
 
 <LanguagePanel language="python">
 
@@ -128,6 +88,48 @@ public:
 ```
 
 The vector is passed by reference but only read. The running minimum replaces an O(n²) enumeration of all legal buy-and-sell pairs.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+const getMaxProfit = (prices) => {
+  let maxProfit = 0;
+  let minPrice = prices[0];
+
+  for (let price of prices) {
+    const profitAtCurrentDay = price - minPrice;
+    maxProfit = Math.max(maxProfit, profitAtCurrentDay);
+    minPrice = Math.min(price, minPrice);
+  }
+
+  return maxProfit;
+}
+```
+
+The empty loop preserves a zero profit for empty input. No array sorting is used, so the original chronology remains available throughout.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+const getMaxProfit = (prices: number[]) => {
+  let maxProfit = 0;
+  let minPrice = prices[0];
+
+  for (let price of prices) {
+    const profitAtCurrentDay = price - minPrice;
+    maxProfit = Math.max(maxProfit, profitAtCurrentDay);
+    minPrice = Math.min(price, minPrice);
+  }
+
+  return maxProfit;
+}
+```
+
+Both running states are numbers. Keep the profit comparison before the minimum update to make the earlier-purchase invariant explicit.
 
 </LanguagePanel>
 

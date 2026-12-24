@@ -4,61 +4,11 @@
 
 A linked list is a chain of nodes where each node holds a value and a link to the next one. Adding or removing a node you already hold takes O(1) time, but reaching a position means walking there, which takes O(n). To find the middle in one pass, move one pointer by one node and another by two. When the fast one reaches the end, the slow one is in the middle.
 
+<NextSteps />
+
 ## Example code
 
 <LanguageTabs>
-
-<LanguagePanel language="javascript">
-
-```javascript
-function middleValue(values) {
-    class ListNode {
-        value;
-        next;
-        constructor(value, next = null) {
-            this.value = value;
-            this.next = next;
-        }
-    }
-    let head = null;
-    for (let index = values.length - 1; index >= 0; index--)
-        head = new ListNode(values[index], head);
-    let slow = head;
-    let fast = head;
-    while (fast !== null && fast.next !== null) {
-        slow = slow.next;
-        fast = fast.next.next;
-    }
-    return slow === null ? null : slow.value;
-}
-```
-
-The local ListNode class stores ordinary object references. Construction works backward through the input so each new head preserves the original sequence. Both runners initially reference the same head without cloning nodes. The null guard protects fast.next.next, and returning a payload rather than a node avoids exposing the internally built list to callers after the function completes.
-
-</LanguagePanel>
-
-<LanguagePanel language="typescript">
-
-```typescript
-function middleValue(values: readonly number[]): number | null {
-  class ListNode {
-    constructor(public value: number, public next: ListNode | null = null) {}
-  }
-  let head: ListNode | null = null;
-  for (let index = values.length - 1; index >= 0; index--) head = new ListNode(values[index], head);
-  let slow = head;
-  let fast = head;
-  while (fast !== null && fast.next !== null) {
-    slow = slow!.next;
-    fast = fast.next.next;
-  }
-  return slow === null ? null : slow.value;
-}
-```
-
-ListNode | null makes the empty-link case explicit. The slow non-null assertion inside the loop relies on the invariant that slow cannot have reached the end while fast still has two positions available. It is not a runtime check. Returning number | null keeps an empty result distinguishable from a valid zero-valued middle node in the constructed list.
-
-</LanguagePanel>
 
 <LanguagePanel language="python">
 
@@ -136,6 +86,58 @@ std::optional<int> middleValue(const std::vector<int>& values) {
 ```
 
 unique_ptr owns each next node, while slow and fast are nonowning raw pointers used only during the function. Moving the prior head into a new node transfers ownership rather than copying the chain. std::`optional<int>` returns the payload safely before the owned nodes are destroyed. Very deep ownership chains can also have recursive destruction costs beyond this small worked example.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function middleValue(values) {
+    class ListNode {
+        value;
+        next;
+        constructor(value, next = null) {
+            this.value = value;
+            this.next = next;
+        }
+    }
+    let head = null;
+    for (let index = values.length - 1; index >= 0; index--)
+        head = new ListNode(values[index], head);
+    let slow = head;
+    let fast = head;
+    while (fast !== null && fast.next !== null) {
+        slow = slow.next;
+        fast = fast.next.next;
+    }
+    return slow === null ? null : slow.value;
+}
+```
+
+The local ListNode class stores ordinary object references. Construction works backward through the input so each new head preserves the original sequence. Both runners initially reference the same head without cloning nodes. The null guard protects fast.next.next, and returning a payload rather than a node avoids exposing the internally built list to callers after the function completes.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function middleValue(values: readonly number[]): number | null {
+  class ListNode {
+    constructor(public value: number, public next: ListNode | null = null) {}
+  }
+  let head: ListNode | null = null;
+  for (let index = values.length - 1; index >= 0; index--) head = new ListNode(values[index], head);
+  let slow = head;
+  let fast = head;
+  while (fast !== null && fast.next !== null) {
+    slow = slow!.next;
+    fast = fast.next.next;
+  }
+  return slow === null ? null : slow.value;
+}
+```
+
+ListNode | null makes the empty-link case explicit. The slow non-null assertion inside the loop relies on the invariant that slow cannot have reached the end while fast still has two positions available. It is not a runtime check. Returning number | null keeps an empty result distinguishable from a valid zero-valued middle node in the constructed list.
 
 </LanguagePanel>
 

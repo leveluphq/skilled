@@ -4,104 +4,11 @@
 
 Keep one link to the top node, and let each node link to the one below it. To push, point the new node at the current top and make it the top. To pop, save the top node, move the top link to the node below, and return the saved one. Peek returns the top without moving anything. All three take O(1) time, and an empty stack is simply a top link that points to nothing.
 
+<NextSteps />
+
 ## Full implementation
 
 <LanguageTabs>
-
-<LanguagePanel language="javascript">
-
-```javascript
-class Node {
-  constructor(data) {
-    this.data = data;
-    this.prev = null;
-  }
-}
-
-class Stack {
-  constructor() {
-    this.last = null;
-  }
-
-  peek() {
-    return this.last;
-  }
-
-  push(item) {
-    const previousLastItem = this.last;
-
-    this.last = new Node(item);
-    this.last.prev = previousLastItem;
-
-    return this.last;
-  }
-
-  pop() {
-    const removedItem = this.last;
-
-    // Update `last` as long as we have items left in the stack
-    if (removedItem) {
-      this.last = removedItem.prev;
-    }
-
-    return removedItem;
-  }
-}
-```
-
-The last field is the top reference. Push creates a node pointing toward the older top, and pop moves last to that link. Peek does not mutate it. Null marks an empty result; the returned Node may contain zero or another falsy payload. A consumer retaining a popped node can also retain the older chain through that node's prev field.
-
-</LanguagePanel>
-
-<LanguagePanel language="typescript">
-
-```typescript
-class StackNode {
-  data: any;
-  prev: StackNode | null;
-
-  constructor(data: any) {
-    this.data = data;
-    this.prev = null;
-  }
-}
-
-class Stack {
-  last: StackNode | null;
-
-  constructor() {
-    this.last = null;
-  }
-
-  peek(): StackNode | null {
-    return this.last;
-  }
-
-  push(item: any): StackNode | null {
-    const previousLastItem = this.last;
-
-    this.last = new StackNode(item);
-    this.last.prev = previousLastItem;
-
-    return this.last;
-  }
-
-  pop(): StackNode | null {
-    const removedItem = this.last;
-
-    // Update `last` as long as we have items left in the stack
-    if (removedItem) {
-      this.last = removedItem.prev;
-    }
-
-    return removedItem;
-  }
-}
-```
-
-Stack.last and StackNode.prev use explicit nullable types. Pop returns the removed node or null, while push returns the new node. The compiler annotations do not establish that user code leaves public links untouched. The example assumes mutations happen through the class methods. A production stack can return payloads and hide nodes to reduce accidental representation changes and unwanted chain retention.
-
-</LanguagePanel>
 
 <LanguagePanel language="python">
 
@@ -242,6 +149,101 @@ public:
 ```
 
 The class owns the chain still reachable from last and deletes it in its destructor. Copy construction and assignment are disabled. pop transfers ownership of a returned raw node to the caller, which must delete it after reading; peek is a borrowed pointer. The nonowning prev pointer does not recursively delete older nodes. Tests avoid retaining pointers across owner destruction.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+class Node {
+  constructor(data) {
+    this.data = data;
+    this.prev = null;
+  }
+}
+
+class Stack {
+  constructor() {
+    this.last = null;
+  }
+
+  peek() {
+    return this.last;
+  }
+
+  push(item) {
+    const previousLastItem = this.last;
+
+    this.last = new Node(item);
+    this.last.prev = previousLastItem;
+
+    return this.last;
+  }
+
+  pop() {
+    const removedItem = this.last;
+
+    // Update `last` as long as we have items left in the stack
+    if (removedItem) {
+      this.last = removedItem.prev;
+    }
+
+    return removedItem;
+  }
+}
+```
+
+The last field is the top reference. Push creates a node pointing toward the older top, and pop moves last to that link. Peek does not mutate it. Null marks an empty result; the returned Node may contain zero or another falsy payload. A consumer retaining a popped node can also retain the older chain through that node's prev field.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+class StackNode {
+  data: any;
+  prev: StackNode | null;
+
+  constructor(data: any) {
+    this.data = data;
+    this.prev = null;
+  }
+}
+
+class Stack {
+  last: StackNode | null;
+
+  constructor() {
+    this.last = null;
+  }
+
+  peek(): StackNode | null {
+    return this.last;
+  }
+
+  push(item: any): StackNode | null {
+    const previousLastItem = this.last;
+
+    this.last = new StackNode(item);
+    this.last.prev = previousLastItem;
+
+    return this.last;
+  }
+
+  pop(): StackNode | null {
+    const removedItem = this.last;
+
+    // Update `last` as long as we have items left in the stack
+    if (removedItem) {
+      this.last = removedItem.prev;
+    }
+
+    return removedItem;
+  }
+}
+```
+
+Stack.last and StackNode.prev use explicit nullable types. Pop returns the removed node or null, while push returns the new node. The compiler annotations do not establish that user code leaves public links untouched. The example assumes mutations happen through the class methods. A production stack can return payloads and hide nodes to reduce accidental representation changes and unwanted chain retention.
 
 </LanguagePanel>
 

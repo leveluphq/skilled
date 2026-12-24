@@ -19,6 +19,7 @@ import { runnableLanguages } from 'utils/shared/runner/settings';
 import { programmingLanguageLabel, programmingLanguageSubject } from 'utils/shared/programmingLanguages';
 import { absoluteUrl, site } from 'utils/shared/site';
 import { headingId } from 'utils/shared/headings';
+import { leetcodeName } from 'utils/shared/lessonNames';
 import { LanguageChoice, LanguagePanel, LanguageTabs, useLanguageChoice } from './LanguageTabs';
 import Layout from './Layout';
 import ReadingTrail from './ReadingTrail';
@@ -114,6 +115,20 @@ const SideContents = styled(Contents)`
   }
 `;
 
+// The question and its answer should be on the first screen, on a phone too.
+const Opening = styled(Hero)`
+  margin-bottom: 28px;
+  h1 {
+    margin-bottom: 14px;
+  }
+  @media (max-width: 600px) {
+    margin-bottom: 20px;
+    h1 {
+      font-size: 27px;
+    }
+  }
+`;
+
 const headingText = (node: React.ReactNode): string =>
   React.Children.toArray(node)
     .map((child) =>
@@ -165,6 +180,29 @@ const LessonWalkthroughPage: React.FC<Props> = ({ walkthrough, headings, minutes
       </a>
     </Link>
   );
+  const nextSteps = (
+    <>
+      <Actions>
+        {practice}
+        {only && (
+          <Link href={`/interview-prep/${walkthrough.language}`}>
+            <a>{only} preparation guide</a>
+          </Link>
+        )}
+      </Actions>
+      {isExercise && !canRun && (
+        <p style={{ fontSize: 15 }}>
+          The online editor runs{' '}
+          {runnableLanguages(codingLanguageList)
+            .map((item) => LanguageName[item])
+            .join(', ')}
+          , so read the {label} code here.
+        </p>
+      )}
+      <VideoLink slug={lesson.slug} />
+    </>
+  );
+  const alsoKnownAs = leetcodeName(lesson.slug);
   return (
     <Layout>
       <Head
@@ -230,36 +268,17 @@ const LessonWalkthroughPage: React.FC<Props> = ({ walkthrough, headings, minutes
           <li aria-current="page">{crumb}</li>
         </ol>
       </Breadcrumbs>
-      <Hero>
-        <Eyebrow>{only ? `Free walkthrough · ${only}` : 'Free walkthrough'}</Eyebrow>
+      <Opening>
+        {alsoKnownAs && <Eyebrow>{alsoKnownAs}</Eyebrow>}
         <h1>{walkthrough.title}</h1>
-        <p>{walkthrough.description}</p>
         <Metadata>
-          {minutes} min read
-          {!only && ` · Code in ${languages.map(programmingLanguageLabel).join(', ')}`} · Part of{' '}
+          {minutes} min read · Part of{' '}
           <Link href="/about">
             <a>Trey Huffine’s coding interview course</a>
           </Link>
         </Metadata>
-        <Actions>
-          {practice}
-          {only && (
-            <Link href={`/interview-prep/${walkthrough.language}`}>
-              <a>{only} preparation guide</a>
-            </Link>
-          )}
-        </Actions>
-        {isExercise && !canRun && (
-          <p style={{ fontSize: 15 }}>
-            The online editor runs{' '}
-            {runnableLanguages(codingLanguageList)
-              .map((item) => LanguageName[item])
-              .join(', ')}
-            , so read the {label} code here.
-          </p>
-        )}
-        <VideoLink slug={lesson.slug} />
-      </Hero>
+        {only && nextSteps}
+      </Opening>
       {only && (
         <Languages aria-label="Walkthrough programming language">
           <p>Read this solution in another language:</p>
@@ -281,8 +300,8 @@ const LessonWalkthroughPage: React.FC<Props> = ({ walkthrough, headings, minutes
           <LanguageChoice.Provider value={choice}>
             {React.isValidElement(children)
               ? React.cloneElement(
-                  children as React.ReactElement<{ components?: typeof components }>,
-                  { components },
+                  children as React.ReactElement<{ components?: Record<string, React.ElementType> }>,
+                  { components: { ...components, NextSteps: () => nextSteps } },
                 )
               : children}
           </LanguageChoice.Provider>

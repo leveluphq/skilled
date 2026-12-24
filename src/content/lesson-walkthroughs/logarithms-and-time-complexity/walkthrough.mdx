@@ -4,43 +4,11 @@
 
 A logarithm counts how many times you can divide a number before reaching 1. If each step cuts the remaining input in half, n items need about log₂ n steps. Halving 13 goes 13, 6, 3, 1: three steps. Doubling the input adds only one more step, which is why binary search stays fast on huge lists: a million items take about 20 steps.
 
+<NextSteps />
+
 ## Example code
 
 <LanguageTabs>
-
-<LanguagePanel language="javascript">
-
-```javascript
-function halvingSteps(n) {
-    let steps = 0;
-    while (n > 1) {
-        n = Math.floor(n / 2);
-        steps++;
-    }
-    return steps;
-}
-```
-
-Math.floor(n / 2) performs the integer reduction explicitly. Replacing it with a bitwise shift would coerce Number values to a 32-bit integer representation and silently narrow the accepted range. The example instead assumes positive safe integers. Counting divisions in a loop also avoids using an imprecisely rounded floating-point logarithm as the source of an exact step count.
-
-</LanguagePanel>
-
-<LanguagePanel language="typescript">
-
-```typescript
-function halvingSteps(n: number): number {
-  let steps = 0;
-  while (n > 1) {
-    n = Math.floor(n / 2);
-    steps++;
-  }
-  return steps;
-}
-```
-
-The parameter remains a runtime JavaScript Number despite its TypeScript annotation. Math.floor ensures the intended halving rule for positive integer inputs. A number type alone also admits NaN, infinities, and fractions, so a public-input wrapper must narrow that domain. The returned count measures completed reductions and is zero when the initial value is already one.
-
-</LanguagePanel>
 
 <LanguagePanel language="python">
 
@@ -86,6 +54,40 @@ int halvingSteps(int n) {
 ```
 
 Dividing a positive int by two discards the fractional part. The loop never relies on floating-point logarithms or signed right-shift rules. Its bounded integer representation keeps each reduction constant-time under the stated cost model. A caller must enforce a positive starting value if zero and negative inputs should be rejected, because the simple loop would otherwise return zero.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function halvingSteps(n) {
+    let steps = 0;
+    while (n > 1) {
+        n = Math.floor(n / 2);
+        steps++;
+    }
+    return steps;
+}
+```
+
+Math.floor(n / 2) performs the integer reduction explicitly. Replacing it with a bitwise shift would coerce Number values to a 32-bit integer representation and silently narrow the accepted range. The example instead assumes positive safe integers. Counting divisions in a loop also avoids using an imprecisely rounded floating-point logarithm as the source of an exact step count.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function halvingSteps(n: number): number {
+  let steps = 0;
+  while (n > 1) {
+    n = Math.floor(n / 2);
+    steps++;
+  }
+  return steps;
+}
+```
+
+The parameter remains a runtime JavaScript Number despite its TypeScript annotation. Math.floor ensures the intended halving rule for positive integer inputs. A number type alone also admits NaN, infinities, and fractions, so a public-input wrapper must narrow that domain. The returned count measures completed reductions and is zero when the initial value is already one.
 
 </LanguagePanel>
 

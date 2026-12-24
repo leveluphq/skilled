@@ -4,33 +4,11 @@
 
 A graph is a set of vertices joined by edges. Edges can point one way (directed) or both ways (undirected). The usual way to store one is an adjacency list: for each vertex, a list of the vertices it connects to. That uses O(V + E) space and makes it quick to visit neighbors. An adjacency matrix uses O(V²) space but checks for a single edge in O(1) time.
 
+<NextSteps />
+
 ## Example code
 
 <LanguageTabs>
-
-<LanguagePanel language="javascript">
-
-```javascript
-function outDegrees(graph) {
-    return graph.map(neighbors => neighbors.length);
-}
-```
-
-graph.map reads each neighbor array's length, returning one degree per vertex in outer-array order. It never enumerates individual neighbors, so this operation takes O(V) time even when there are many edges. Dense arrays are assumed: a sparse outer array would have different map behavior and would not satisfy the complete vertex-position representation used by the examples.
-
-</LanguagePanel>
-
-<LanguagePanel language="typescript">
-
-```typescript
-function outDegrees(graph: readonly (readonly number[])[]): number[] {
-  return graph.map(neighbors => neighbors.length);
-}
-```
-
-The nested readonly array type prevents mutation through either graph or its neighbor lists inside this function. It does not validate the integer vertex identifiers or eliminate duplicate adjacency entries. The result number[] is newly allocated. Degree depends only on each stored list's length, so an unreachable vertex still receives an output position just like any other vertex.
-
-</LanguagePanel>
 
 <LanguagePanel language="python">
 
@@ -74,6 +52,30 @@ std::vector<int> outDegrees(const std::vector<std::vector<int>>& graph) {
 ```
 
 The const vector-of-vectors input exposes each adjacency list's stored size. The output converts those sizes to int under the small-example range assumption. A library handling lists beyond that range should preserve a wider size type or validate conversion. No neighbor is dereferenced as a vertex index, and the function allocates only the degree result.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function outDegrees(graph) {
+    return graph.map(neighbors => neighbors.length);
+}
+```
+
+graph.map reads each neighbor array's length, returning one degree per vertex in outer-array order. It never enumerates individual neighbors, so this operation takes O(V) time even when there are many edges. Dense arrays are assumed: a sparse outer array would have different map behavior and would not satisfy the complete vertex-position representation used by the examples.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function outDegrees(graph: readonly (readonly number[])[]): number[] {
+  return graph.map(neighbors => neighbors.length);
+}
+```
+
+The nested readonly array type prevents mutation through either graph or its neighbor lists inside this function. It does not validate the integer vertex identifiers or eliminate duplicate adjacency entries. The result number[] is newly allocated. Degree depends only on each stored list's length, so an unreachable vertex still receives an output position just like any other vertex.
 
 </LanguagePanel>
 

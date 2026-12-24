@@ -4,129 +4,11 @@
 
 Each node stores a value, a link to the next node, and a link to the previous one. The list keeps its first node (head) and last node (tail). To append, link the new node back to the old tail, link the old tail forward to the new node, and make the new node the tail. Prepending is the mirror image at the head. Both take O(1) time, because neither one walks the list.
 
+<NextSteps />
+
 ## Full implementation
 
 <LanguageTabs>
-
-<LanguagePanel language="javascript">
-
-```javascript
-class DoublyNode {
-  constructor(data) {
-    this.data = data;
-    this.next = null;
-    this.prev = null;
-  }
-}
-
-class DoublyLinkedList {
-  constructor(data) {
-    const initialNode = new DoublyNode(data);
-
-    this.length = 1;
-    this.head = initialNode;
-    this.tail = initialNode;
-  }
-
-  // O(1)
-  prepend(data) {
-    const prependedNode = new DoublyNode(data);
-    const previousHead = this.head;
-
-    this.head = prependedNode;
-    this.head.next = previousHead;
-
-    previousHead.prev = this.head;
-
-    this.length++;
-
-    return this.head;
-  }
-
-  // O(1)
-  append(data) {
-    const appendedNode = new DoublyNode(data);
-    const previousTail = this.tail;
-
-    this.tail = appendedNode;
-    this.tail.prev = previousTail;
-
-    previousTail.next = this.tail;
-
-    this.length++;
-
-    return appendedNode;
-  }
-}
-```
-
-The head, tail, and neighbor fields are ordinary object references. Replacing an endpoint must also update the old endpoint's reciprocal link. The nonempty constructor makes those old endpoints available for prepend and append. Garbage collection handles reachable object lifetimes, including cycles, but holding any exposed node can retain other nodes through both directions. The class does not provide removal in this excerpt.
-
-</LanguagePanel>
-
-<LanguagePanel language="typescript">
-
-```typescript
-class DoublyNode {
-  data: any;
-  next: DoublyNode | null;
-  prev: DoublyNode | null;
-
-  constructor(data: any) {
-    this.data = data;
-    this.next = null;
-    this.prev = null;
-  }
-}
-
-class DoublyLinkedList {
-  length: number;
-  head: DoublyNode;
-  tail: DoublyNode;
-
-  constructor(data: any) {
-    const initialNode = new DoublyNode(data);
-
-    this.length = 1;
-    this.head = initialNode;
-    this.tail = initialNode;
-  }
-
-  // O(1)
-  prepend(data: any): DoublyNode {
-    const prependedNode = new DoublyNode(data);
-    const previousHead = this.head;
-
-    this.head = prependedNode;
-    this.head.next = previousHead;
-
-    previousHead.prev = this.head;
-
-    this.length++;
-
-    return this.head;
-  }
-
-  // O(1)
-  append(data: any): DoublyNode {
-    const appendedNode = new DoublyNode(data);
-    const previousTail = this.tail;
-
-    this.tail = appendedNode;
-    this.tail.prev = previousTail;
-
-    previousTail.next = this.tail;
-
-    this.length++;
-
-    return appendedNode;
-  }
-}
-```
-
-DoublyNode | null describes nullable neighbor links, while the constructor establishes nonnull head and tail for the supported nonempty list, with matching endpoint types. The original methods rely on that invariant when updating the previous endpoint. A strict reusable type design could encode or check those endpoint assumptions more explicitly. Forward values alone cannot prove the backward links or stored length remain correct after mutation.
-
-</LanguagePanel>
 
 <LanguagePanel language="python">
 
@@ -306,6 +188,126 @@ public:
 ```
 
 This version owns raw allocated nodes and deletes the remaining forward chain in its destructor. Copy construction and copy assignment are disabled to avoid two lists believing they own the same nodes. Returned node pointers are borrowed observations valid only while their owner remains alive. The backward links do not own separate allocations. No removal API transfers node ownership in this excerpt.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+class DoublyNode {
+  constructor(data) {
+    this.data = data;
+    this.next = null;
+    this.prev = null;
+  }
+}
+
+class DoublyLinkedList {
+  constructor(data) {
+    const initialNode = new DoublyNode(data);
+
+    this.length = 1;
+    this.head = initialNode;
+    this.tail = initialNode;
+  }
+
+  // O(1)
+  prepend(data) {
+    const prependedNode = new DoublyNode(data);
+    const previousHead = this.head;
+
+    this.head = prependedNode;
+    this.head.next = previousHead;
+
+    previousHead.prev = this.head;
+
+    this.length++;
+
+    return this.head;
+  }
+
+  // O(1)
+  append(data) {
+    const appendedNode = new DoublyNode(data);
+    const previousTail = this.tail;
+
+    this.tail = appendedNode;
+    this.tail.prev = previousTail;
+
+    previousTail.next = this.tail;
+
+    this.length++;
+
+    return appendedNode;
+  }
+}
+```
+
+The head, tail, and neighbor fields are ordinary object references. Replacing an endpoint must also update the old endpoint's reciprocal link. The nonempty constructor makes those old endpoints available for prepend and append. Garbage collection handles reachable object lifetimes, including cycles, but holding any exposed node can retain other nodes through both directions. The class does not provide removal in this excerpt.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+class DoublyNode {
+  data: any;
+  next: DoublyNode | null;
+  prev: DoublyNode | null;
+
+  constructor(data: any) {
+    this.data = data;
+    this.next = null;
+    this.prev = null;
+  }
+}
+
+class DoublyLinkedList {
+  length: number;
+  head: DoublyNode;
+  tail: DoublyNode;
+
+  constructor(data: any) {
+    const initialNode = new DoublyNode(data);
+
+    this.length = 1;
+    this.head = initialNode;
+    this.tail = initialNode;
+  }
+
+  // O(1)
+  prepend(data: any): DoublyNode {
+    const prependedNode = new DoublyNode(data);
+    const previousHead = this.head;
+
+    this.head = prependedNode;
+    this.head.next = previousHead;
+
+    previousHead.prev = this.head;
+
+    this.length++;
+
+    return this.head;
+  }
+
+  // O(1)
+  append(data: any): DoublyNode {
+    const appendedNode = new DoublyNode(data);
+    const previousTail = this.tail;
+
+    this.tail = appendedNode;
+    this.tail.prev = previousTail;
+
+    previousTail.next = this.tail;
+
+    this.length++;
+
+    return appendedNode;
+  }
+}
+```
+
+DoublyNode | null describes nullable neighbor links, while the constructor establishes nonnull head and tail for the supported nonempty list, with matching endpoint types. The original methods rely on that invariant when updating the previous endpoint. A strict reusable type design could encode or check those endpoint assumptions more explicitly. Forward values alone cannot prove the backward links or stored length remain correct after mutation.
 
 </LanguagePanel>
 

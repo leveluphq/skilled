@@ -6,97 +6,11 @@ Return the lowest common ancestor of two target values in an ordinary binary tre
 
 Search the tree recursively. A call returns the current node if it is one of the two targets, and otherwise searches both children. If both sides return a node, the targets sit in different subtrees, so the current node is their lowest common ancestor. If only one side returns a node, pass that result up. This assumes both targets are in the tree. It takes O(n) time and O(h) stack space.
 
+<NextSteps />
+
 ## Solution code
 
 <LanguageTabs>
-
-<LanguagePanel language="javascript">
-
-```javascript
-const findClosestAncestor = (root, firstChildValue, secondChildValue) => {
-  // Base case 1: We recursed to the end of a path
-  if (root === null) {
-    return null;
-  }
-
-  // Base case 2: We found one of the target child nodes
-  if (root.data === firstChildValue || root.data === secondChildValue) {
-    return root;
-  }
-
-  /*
-    Continue searching left and right.
-    This ensures we check all the nodes below this one recursively before we handle the current value.
-    This is a post-order traversal.
-  */
-  const leftSearchResult = findClosestAncestor(root.left, firstChildValue, secondChildValue);
-  const rightSearchResult = findClosestAncestor(root.right, firstChildValue, secondChildValue);
-
-  /*
-    We found the common ancestor node.
-    Return it, and it will propagate up and be the solution.
-  */
-  if (leftSearchResult !== null && rightSearchResult !== null) {
-    return root;
-  }
-
-  /*
-    Return whichever node isn't null.
-    If they both are null, it doesn't matter which we return.
-  */
-  return leftSearchResult !== null ? leftSearchResult : rightSearchResult;
-}
-```
-
-The function returns an original object reference from the tree. Constructing a new object with matching data would violate the identity contract.
-
-</LanguagePanel>
-
-<LanguagePanel language="typescript">
-
-```typescript
-const findClosestAncestor = (
-  root: BinaryNode | null,
-  firstChildValue: number,
-  secondChildValue: number,
-): BinaryNode | null => {
-  // Base case 1: We recursed to the end of a path
-  if (root === null) {
-    return null;
-  }
-
-  // Base case 2: We found one of the target child nodes
-  if (root.data === firstChildValue || root.data === secondChildValue) {
-    return root;
-  }
-
-  /*
-    Continue searching left and right.
-    This ensures we check all the nodes below this one recursively before we handle the current value.
-    This is a post-order traversal.
-  */
-  const leftSearchResult = findClosestAncestor(root.left, firstChildValue, secondChildValue);
-  const rightSearchResult = findClosestAncestor(root.right, firstChildValue, secondChildValue);
-
-  /*
-    We found the common ancestor node.
-    Return it, and it will propagate up and be the solution.
-  */
-  if (leftSearchResult !== null && rightSearchResult !== null) {
-    return root;
-  }
-
-  /*
-    Return whichever node isn't null.
-    If they both are null, it doesn't matter which we return.
-  */
-  return leftSearchResult !== null ? leftSearchResult : rightSearchResult;
-}
-```
-
-The nullable return type describes either an original node or absence. Both non-null child results identify a split beneath the current node.
-
-</LanguagePanel>
 
 <LanguagePanel language="python">
 
@@ -222,6 +136,94 @@ public:
 ```
 
 The returned `BinaryNode*` must point into the input tree. A newly allocated node with equal data is not a valid ancestor reference.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+const findClosestAncestor = (root, firstChildValue, secondChildValue) => {
+  // Base case 1: We recursed to the end of a path
+  if (root === null) {
+    return null;
+  }
+
+  // Base case 2: We found one of the target child nodes
+  if (root.data === firstChildValue || root.data === secondChildValue) {
+    return root;
+  }
+
+  /*
+    Continue searching left and right.
+    This ensures we check all the nodes below this one recursively before we handle the current value.
+    This is a post-order traversal.
+  */
+  const leftSearchResult = findClosestAncestor(root.left, firstChildValue, secondChildValue);
+  const rightSearchResult = findClosestAncestor(root.right, firstChildValue, secondChildValue);
+
+  /*
+    We found the common ancestor node.
+    Return it, and it will propagate up and be the solution.
+  */
+  if (leftSearchResult !== null && rightSearchResult !== null) {
+    return root;
+  }
+
+  /*
+    Return whichever node isn't null.
+    If they both are null, it doesn't matter which we return.
+  */
+  return leftSearchResult !== null ? leftSearchResult : rightSearchResult;
+}
+```
+
+The function returns an original object reference from the tree. Constructing a new object with matching data would violate the identity contract.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+const findClosestAncestor = (
+  root: BinaryNode | null,
+  firstChildValue: number,
+  secondChildValue: number,
+): BinaryNode | null => {
+  // Base case 1: We recursed to the end of a path
+  if (root === null) {
+    return null;
+  }
+
+  // Base case 2: We found one of the target child nodes
+  if (root.data === firstChildValue || root.data === secondChildValue) {
+    return root;
+  }
+
+  /*
+    Continue searching left and right.
+    This ensures we check all the nodes below this one recursively before we handle the current value.
+    This is a post-order traversal.
+  */
+  const leftSearchResult = findClosestAncestor(root.left, firstChildValue, secondChildValue);
+  const rightSearchResult = findClosestAncestor(root.right, firstChildValue, secondChildValue);
+
+  /*
+    We found the common ancestor node.
+    Return it, and it will propagate up and be the solution.
+  */
+  if (leftSearchResult !== null && rightSearchResult !== null) {
+    return root;
+  }
+
+  /*
+    Return whichever node isn't null.
+    If they both are null, it doesn't matter which we return.
+  */
+  return leftSearchResult !== null ? leftSearchResult : rightSearchResult;
+}
+```
+
+The nullable return type describes either an original node or absence. Both non-null child results identify a split beneath the current node.
 
 </LanguagePanel>
 

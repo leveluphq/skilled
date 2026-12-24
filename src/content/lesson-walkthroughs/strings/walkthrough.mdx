@@ -4,38 +4,11 @@
 
 A string is a sequence of characters, and in many languages it cannot be changed after it is created. Adding to a string in a loop can copy everything built so far each time, which adds up to O(n²) work. Collect the pieces in a list or string builder and join them once at the end instead. Also ask what counts as a character: accented letters and emoji can take up more than one unit.
 
+<NextSteps />
+
 ## Example code
 
 <LanguageTabs>
-
-<LanguagePanel language="javascript">
-
-```javascript
-function repeatText(text, count) {
-    const pieces = [];
-    for (let index = 0; index < count; index++)
-        pieces.push(text);
-    return pieces.join('');
-}
-```
-
-The function collects references to the original string in an array and joins them once. That avoids explicitly concatenating an ever-growing prefix in a loop. The pieces array adds O(k) slots, even when the string is empty, so account for O(k + mk) work/storage across construction and output. JavaScript string length measures UTF-16 code units, not visible characters.
-
-</LanguagePanel>
-
-<LanguagePanel language="typescript">
-
-```typescript
-function repeatText(text: string, count: number): string {
-  const pieces: string[] = [];
-  for (let index = 0; index < count; index++) pieces.push(text);
-  return pieces.join('');
-}
-```
-
-The string[] annotation constrains the temporary pieces array, and number describes the repeat count without proving it is an integer or nonnegative. A boundary accepting arbitrary numbers must validate those properties explicitly. Runtime joining is the same operation as in JavaScript. The temporary array uses O(k) slots in addition to the final string's UTF-16 storage.
-
-</LanguagePanel>
 
 <LanguagePanel language="python">
 
@@ -82,6 +55,35 @@ std::string repeatText(const std::string& text, int count) {
 ```
 
 The function appends whole strings into an owned std::string. It does not reserve capacity up front, so allocation and growth are left to that buffer. size counts bytes, not visible characters; appending a complete UTF-8 string preserves its encoded sequence. The input is borrowed as const and remains unchanged. The nonnegative repeat count must be small enough for the output to fit in memory.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function repeatText(text, count) {
+    const pieces = [];
+    for (let index = 0; index < count; index++)
+        pieces.push(text);
+    return pieces.join('');
+}
+```
+
+The function collects references to the original string in an array and joins them once. That avoids explicitly concatenating an ever-growing prefix in a loop. The pieces array adds O(k) slots, even when the string is empty, so account for O(k + mk) work/storage across construction and output. JavaScript string length measures UTF-16 code units, not visible characters.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function repeatText(text: string, count: number): string {
+  const pieces: string[] = [];
+  for (let index = 0; index < count; index++) pieces.push(text);
+  return pieces.join('');
+}
+```
+
+The string[] annotation constrains the temporary pieces array, and number describes the repeat count without proving it is an integer or nonnegative. A boundary accepting arbitrary numbers must validate those properties explicitly. Runtime joining is the same operation as in JavaScript. The temporary array uses O(k) slots in addition to the final string's UTF-16 storage.
 
 </LanguagePanel>
 

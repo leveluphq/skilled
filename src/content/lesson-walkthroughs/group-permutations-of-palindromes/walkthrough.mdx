@@ -6,143 +6,11 @@ Keep only strings whose characters can be rearranged into a palindrome, then gro
 
 This is two smaller problems. First keep only strings that can be rearranged into a palindrome, which means at most one character appears an odd number of times. Then group the strings that are anagrams of each other by using their sorted letters as a hash map key. With n strings of up to c characters, sorting each one makes it O(n × c log c).
 
+<NextSteps />
+
 ## Solution code
 
 <LanguageTabs>
-
-<LanguagePanel language="javascript">
-
-```javascript
-function groupPermutationsOfPalindromes(strings) {
-  const permutationsOfPalindromes = {};
-
-  // Iterate through all O(n) strings in our array
-  strings.forEach((string) => {
-    // Check if each string is a palindrome O(c)
-    if (isPermutationOfPalindrome(string)) {
-      // Sort our string's order O(c log c)
-      // Permutations will sort to the same string
-      const sortedString = string
-        .split('')
-        .sort()
-        .join('');
-
-      // Initialize the key to an array if we
-      // haven't seen any of the string's permutations yet
-      if (!permutationsOfPalindromes[sortedString]) {
-        permutationsOfPalindromes[sortedString] = [];
-      }
-
-      permutationsOfPalindromes[sortedString].push(string);
-    }
-  });
-
-  // This will return all the values of the hash table as an array
-  // Since the values are also arrays, this is the form of the result we want
-  return Object.values(permutationsOfPalindromes);
-}
-
-
-// We use the modulo operator to determine if a number is odd
-const isOdd = (num) => num % 2 !== 0;
-
-// All O(c) operations
-function isPermutationOfPalindrome(string) {
-  // Use a hash table to count the occurence of each character in a string
-  // These are sequential O(c) operations
-  const characterCountTable = {};
-
-  for (let char of string) {
-    if (!characterCountTable[char]) {
-      characterCountTable[char] = 0;
-    }
-
-    characterCountTable[char]++;
-  }
-
-  // Sum the number of characters that contain an odd count
-  let oddCharacterCount = 0;
-  Object.values(characterCountTable).forEach((numCharacters) => {
-    if (isOdd(numCharacters)) {
-      oddCharacterCount++;
-    }
-  });
-
-  // If only one character has an odd count, this function returns true
-  return oddCharacterCount <= 1;
-}
-```
-
-Parity counting iterates characters, while the sorted key uses split-and-sort. Those units agree for the course’s lowercase alphanumeric input.
-
-</LanguagePanel>
-
-<LanguagePanel language="typescript">
-
-```typescript
-function groupPermutationsOfPalindromes(strings: string[]): string[][] {
-  const permutationsOfPalindromes = {};
-
-  // Iterate through all O(n) strings in our array
-  strings.forEach((string) => {
-    // Check if each string is a palindrome O(c)
-    if (isPermutationOfPalindrome(string)) {
-      // Sort our string's order O(c log c)
-      // Permutations will sort to the same string
-      const sortedString = string
-        .split('')
-        .sort()
-        .join('');
-
-      // Initialize the key to an array if we
-      // haven't seen any of the string's permutations yet
-      if (!permutationsOfPalindromes[sortedString]) {
-        permutationsOfPalindromes[sortedString] = [];
-      }
-
-      permutationsOfPalindromes[sortedString].push(string);
-    }
-  });
-
-  // This will return all the values of the hash table as an array
-  // Since the values are also arrays, this is the form of the result we want
-  return Object.values(permutationsOfPalindromes);
-}
-
-
-// We use the modulo operator to determine if a number is odd
-const isOdd = (num: number): boolean => num % 2 !== 0;
-
-// All O(c) operations
-function isPermutationOfPalindrome(string: string): boolean {
-  // Use a hash table to count the occurence of each character in a string
-  // These are sequential O(c) operations
-  const characterCountTable = {};
-
-  for (let char of string) {
-    if (!characterCountTable[char]) {
-      characterCountTable[char] = 0;
-    }
-
-    characterCountTable[char]++;
-  }
-
-  // Sum the number of characters that contain an odd count
-  let oddCharacterCount = 0;
-  Object.values(characterCountTable).forEach((numCharacters) => {
-    if (isOdd(numCharacters)) {
-      oddCharacterCount++;
-    }
-  });
-
-  // If only one character has an odd count, this function returns true
-  return oddCharacterCount <= 1;
-}
-```
-
-The nested string-array return preserves input occurrences. The table’s sorted keys group anagrams only after the palindrome parity check succeeds.
-
-</LanguagePanel>
 
 <LanguagePanel language="python">
 
@@ -327,6 +195,140 @@ private:
 ```
 
 The code sorts a copy of each eligible string as its key. The original string is appended to the hash-table group.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function groupPermutationsOfPalindromes(strings) {
+  const permutationsOfPalindromes = {};
+
+  // Iterate through all O(n) strings in our array
+  strings.forEach((string) => {
+    // Check if each string is a palindrome O(c)
+    if (isPermutationOfPalindrome(string)) {
+      // Sort our string's order O(c log c)
+      // Permutations will sort to the same string
+      const sortedString = string
+        .split('')
+        .sort()
+        .join('');
+
+      // Initialize the key to an array if we
+      // haven't seen any of the string's permutations yet
+      if (!permutationsOfPalindromes[sortedString]) {
+        permutationsOfPalindromes[sortedString] = [];
+      }
+
+      permutationsOfPalindromes[sortedString].push(string);
+    }
+  });
+
+  // This will return all the values of the hash table as an array
+  // Since the values are also arrays, this is the form of the result we want
+  return Object.values(permutationsOfPalindromes);
+}
+
+
+// We use the modulo operator to determine if a number is odd
+const isOdd = (num) => num % 2 !== 0;
+
+// All O(c) operations
+function isPermutationOfPalindrome(string) {
+  // Use a hash table to count the occurence of each character in a string
+  // These are sequential O(c) operations
+  const characterCountTable = {};
+
+  for (let char of string) {
+    if (!characterCountTable[char]) {
+      characterCountTable[char] = 0;
+    }
+
+    characterCountTable[char]++;
+  }
+
+  // Sum the number of characters that contain an odd count
+  let oddCharacterCount = 0;
+  Object.values(characterCountTable).forEach((numCharacters) => {
+    if (isOdd(numCharacters)) {
+      oddCharacterCount++;
+    }
+  });
+
+  // If only one character has an odd count, this function returns true
+  return oddCharacterCount <= 1;
+}
+```
+
+Parity counting iterates characters, while the sorted key uses split-and-sort. Those units agree for the course’s lowercase alphanumeric input.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function groupPermutationsOfPalindromes(strings: string[]): string[][] {
+  const permutationsOfPalindromes = {};
+
+  // Iterate through all O(n) strings in our array
+  strings.forEach((string) => {
+    // Check if each string is a palindrome O(c)
+    if (isPermutationOfPalindrome(string)) {
+      // Sort our string's order O(c log c)
+      // Permutations will sort to the same string
+      const sortedString = string
+        .split('')
+        .sort()
+        .join('');
+
+      // Initialize the key to an array if we
+      // haven't seen any of the string's permutations yet
+      if (!permutationsOfPalindromes[sortedString]) {
+        permutationsOfPalindromes[sortedString] = [];
+      }
+
+      permutationsOfPalindromes[sortedString].push(string);
+    }
+  });
+
+  // This will return all the values of the hash table as an array
+  // Since the values are also arrays, this is the form of the result we want
+  return Object.values(permutationsOfPalindromes);
+}
+
+
+// We use the modulo operator to determine if a number is odd
+const isOdd = (num: number): boolean => num % 2 !== 0;
+
+// All O(c) operations
+function isPermutationOfPalindrome(string: string): boolean {
+  // Use a hash table to count the occurence of each character in a string
+  // These are sequential O(c) operations
+  const characterCountTable = {};
+
+  for (let char of string) {
+    if (!characterCountTable[char]) {
+      characterCountTable[char] = 0;
+    }
+
+    characterCountTable[char]++;
+  }
+
+  // Sum the number of characters that contain an odd count
+  let oddCharacterCount = 0;
+  Object.values(characterCountTable).forEach((numCharacters) => {
+    if (isOdd(numCharacters)) {
+      oddCharacterCount++;
+    }
+  });
+
+  // If only one character has an odd count, this function returns true
+  return oddCharacterCount <= 1;
+}
+```
+
+The nested string-array return preserves input occurrences. The table’s sorted keys group anagrams only after the palindrome parity check succeeds.
 
 </LanguagePanel>
 

@@ -4,42 +4,11 @@
 
 A queue returns items in the order they arrived: first in, first out. You add at the back and remove from the front. Both should take O(1) time. Removing the first item of a plain array shifts everything after it, which takes O(n), so use a deque, a linked list, or an index that marks the front. Breadth-first search uses a queue to visit nearer nodes before farther ones.
 
+<NextSteps />
+
 ## Example code
 
 <LanguageTabs>
-
-<LanguagePanel language="javascript">
-
-```javascript
-function fifoOrder(values) {
-    const queue = [...values];
-    const output = [];
-    let head = 0;
-    while (head < queue.length)
-        output.push(queue[head++]);
-    return output;
-}
-```
-
-The queue is a copied array plus a head cursor. Reading queue[head++] avoids repeated shift operations and leaves the caller's array unchanged. This short-lived function retains the whole copied buffer until completion, including consumed slots. A long-lived queue implementation would need a separate storage-reclamation strategy. The returned array records values in the same order they were enqueued.
-
-</LanguagePanel>
-
-<LanguagePanel language="typescript">
-
-```typescript
-function fifoOrder(values: readonly number[]): number[] {
-  const queue = [...values];
-  const output: number[] = [];
-  let head = 0;
-  while (head < queue.length) output.push(queue[head++]);
-  return output;
-}
-```
-
-readonly number[] describes the input view, while spreading produces the local queue buffer. The head index marks consumed entries without mutating or shifting that buffer. TypeScript annotations do not reclaim earlier elements as the cursor advances. This example is a finite fill-and-drain trace, so retaining the buffer until return is consistent with its linear-space contract.
-
-</LanguagePanel>
 
 <LanguagePanel language="python">
 
@@ -92,6 +61,39 @@ std::vector<int> fifoOrder(const std::vector<int>& values) {
 ```
 
 std::deque owns a copy of the integer input and supports front access followed by pop_front. The value is copied into output before removal invalidates access to that removed element. The input vector is borrowed as const. This code retains no deque references across mutations, avoiding lifetime questions that would arise if callers were handed references to removed entries.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function fifoOrder(values) {
+    const queue = [...values];
+    const output = [];
+    let head = 0;
+    while (head < queue.length)
+        output.push(queue[head++]);
+    return output;
+}
+```
+
+The queue is a copied array plus a head cursor. Reading queue[head++] avoids repeated shift operations and leaves the caller's array unchanged. This short-lived function retains the whole copied buffer until completion, including consumed slots. A long-lived queue implementation would need a separate storage-reclamation strategy. The returned array records values in the same order they were enqueued.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function fifoOrder(values: readonly number[]): number[] {
+  const queue = [...values];
+  const output: number[] = [];
+  let head = 0;
+  while (head < queue.length) output.push(queue[head++]);
+  return output;
+}
+```
+
+readonly number[] describes the input view, while spreading produces the local queue buffer. The head index marks consumed entries without mutating or shifting that buffer. TypeScript annotations do not reclaim earlier elements as the cursor advances. This example is a finite fill-and-drain trace, so retaining the buffer until return is consistent with its linear-space contract.
 
 </LanguagePanel>
 

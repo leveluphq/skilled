@@ -4,135 +4,11 @@
 
 Keep links to the first and last nodes. To enqueue, attach the new node after the last one and make it the last. To dequeue, take the first node and move the first link to the node after it. Both take O(1) time. The bug to watch for is the final removal: when the queue becomes empty, clear the last link as well, or the next item gets attached to a node that is gone.
 
+<NextSteps />
+
 ## Full implementation
 
 <LanguageTabs>
-
-<LanguagePanel language="javascript">
-
-```javascript
-class Node {
-  constructor(data) {
-    this.data = data;
-    this.prev = null;
-  }
-}
-
-class Queue {
-  constructor() {
-    this.first = null;
-    this.last = null;
-  }
-
-  // Get the first item
-  peek() {
-    return this.first;
-  }
-
-  // Add a new last item
-  enqueue(item) {
-    const newLastNode = new Node(item);
-    const isEmptyList = !this.first && !this.last;
-
-    if (isEmptyList) {
-      this.first = newLastNode;
-      this.last = newLastNode;
-    } else {
-      this.last.prev = newLastNode;
-      this.last = newLastNode;
-    }
-
-    return newLastNode;
-  }
-
-  // Remove the first item
-  dequeue() {
-    const removedItem = this.first;
-
-    if (!removedItem) {
-      return null;
-    }
-
-    if (this.first === this.last) {
-      this.last = null;
-    }
-
-    this.first = removedItem.prev;
-
-    return removedItem;
-  }
-}
-```
-
-Node objects carry data and a prev link toward newer items. first and last refer to the same object for a singleton queue. Dequeue must clear last on that final removal and then advance first to null. The returned node can retain its later chain through prev, so a production value-returning API could make ownership and retention simpler for consumers.
-
-</LanguagePanel>
-
-<LanguagePanel language="typescript">
-
-```typescript
-class QueueNode {
-  data: any;
-  prev: QueueNode | null;
-
-  constructor(data: any) {
-    this.data = data;
-    this.prev = null;
-  }
-}
-
-class Queue {
-  first: QueueNode | null;
-  last: QueueNode | null;
-
-  constructor() {
-    this.first = null;
-    this.last = null;
-  }
-
-  // Get the first item
-  peek(): QueueNode | null {
-    return this.first;
-  }
-
-  // Add a new last item
-  enqueue(item: any): QueueNode {
-    const newLastNode = new QueueNode(item);
-    const isEmptyList = !this.first && !this.last;
-
-    if (isEmptyList) {
-      this.first = newLastNode;
-      this.last = newLastNode;
-    } else {
-      this.last!.prev = newLastNode;
-      this.last = newLastNode;
-    }
-
-    return newLastNode;
-  }
-
-  // Remove the first item
-  dequeue(): QueueNode | null {
-    const removedItem = this.first;
-
-    if (!removedItem) {
-      return null;
-    }
-
-    if (this.first === this.last) {
-      this.last = null;
-    }
-
-    this.first = removedItem.prev;
-
-    return removedItem;
-  }
-}
-```
-
-The nullable QueueNode fields describe empty endpoints, while enqueue relies on the invariant that either both endpoints are absent or both are valid. The original annotation does not encode that relationship as a discriminated union. Peek and dequeue return QueueNode | null, preserving zero payloads. Reading the new language page does not change editor state or claim this article has a runnable exercise.
-
-</LanguagePanel>
 
 <LanguagePanel language="python">
 
@@ -318,6 +194,132 @@ public:
 ```
 
 The queue owns nodes still linked from first and releases them in its destructor. Copying the queue is disabled to prevent duplicate ownership. dequeue transfers ownership of its returned raw pointer to the caller, which must delete it after use; peek remains borrowed. The removed node's prev field is nonowning in that ownership policy. Tests delete removed nodes after reading their payloads.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+class Node {
+  constructor(data) {
+    this.data = data;
+    this.prev = null;
+  }
+}
+
+class Queue {
+  constructor() {
+    this.first = null;
+    this.last = null;
+  }
+
+  // Get the first item
+  peek() {
+    return this.first;
+  }
+
+  // Add a new last item
+  enqueue(item) {
+    const newLastNode = new Node(item);
+    const isEmptyList = !this.first && !this.last;
+
+    if (isEmptyList) {
+      this.first = newLastNode;
+      this.last = newLastNode;
+    } else {
+      this.last.prev = newLastNode;
+      this.last = newLastNode;
+    }
+
+    return newLastNode;
+  }
+
+  // Remove the first item
+  dequeue() {
+    const removedItem = this.first;
+
+    if (!removedItem) {
+      return null;
+    }
+
+    if (this.first === this.last) {
+      this.last = null;
+    }
+
+    this.first = removedItem.prev;
+
+    return removedItem;
+  }
+}
+```
+
+Node objects carry data and a prev link toward newer items. first and last refer to the same object for a singleton queue. Dequeue must clear last on that final removal and then advance first to null. The returned node can retain its later chain through prev, so a production value-returning API could make ownership and retention simpler for consumers.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+class QueueNode {
+  data: any;
+  prev: QueueNode | null;
+
+  constructor(data: any) {
+    this.data = data;
+    this.prev = null;
+  }
+}
+
+class Queue {
+  first: QueueNode | null;
+  last: QueueNode | null;
+
+  constructor() {
+    this.first = null;
+    this.last = null;
+  }
+
+  // Get the first item
+  peek(): QueueNode | null {
+    return this.first;
+  }
+
+  // Add a new last item
+  enqueue(item: any): QueueNode {
+    const newLastNode = new QueueNode(item);
+    const isEmptyList = !this.first && !this.last;
+
+    if (isEmptyList) {
+      this.first = newLastNode;
+      this.last = newLastNode;
+    } else {
+      this.last!.prev = newLastNode;
+      this.last = newLastNode;
+    }
+
+    return newLastNode;
+  }
+
+  // Remove the first item
+  dequeue(): QueueNode | null {
+    const removedItem = this.first;
+
+    if (!removedItem) {
+      return null;
+    }
+
+    if (this.first === this.last) {
+      this.last = null;
+    }
+
+    this.first = removedItem.prev;
+
+    return removedItem;
+  }
+}
+```
+
+The nullable QueueNode fields describe empty endpoints, while enqueue relies on the invariant that either both endpoints are absent or both are valid. The original annotation does not encode that relationship as a discriminated union. Peek and dequeue return QueueNode | null, preserving zero payloads. Reading the new language page does not change editor state or claim this article has a runnable exercise.
 
 </LanguagePanel>
 

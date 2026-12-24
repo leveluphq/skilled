@@ -4,50 +4,11 @@
 
 All three visit every node and always go left before right. They differ in when they handle the node itself. Pre-order handles it before both children, in-order between them, and post-order after both. In-order gives sorted values on a binary search tree. Post-order suits work that needs the children's results first, such as height. Each takes O(n) time and O(h) stack space for a tree of height h.
 
+<NextSteps />
+
 ## Example code
 
 <LanguageTabs>
-
-<LanguagePanel language="javascript">
-
-```javascript
-function inOrder(values) {
-    const output = [];
-    function walk(index) {
-        if (index >= values.length || values[index] === null)
-            return;
-        walk(2 * index + 1);
-        output.push(values[index]);
-        walk(2 * index + 2);
-    }
-    walk(0);
-    return output;
-}
-```
-
-The helper pushes a payload between its left and right recursive calls. Explicit null tests preserve nodes containing zero, while the bound guard prevents reading beyond the array. The output is newly allocated. Sparse holes are outside this example's dense nullable-slot contract. Moving the push statement changes visit order, so test a nonsymmetric tree when comparing traversal variants.
-
-</LanguagePanel>
-
-<LanguagePanel language="typescript">
-
-```typescript
-function inOrder(values: readonly (number | null)[]): number[] {
-  const output: number[] = [];
-  function walk(index: number): void {
-    if (index >= values.length || values[index] === null) return;
-    walk(2 * index + 1);
-    output.push(values[index]!);
-    walk(2 * index + 2);
-  }
-  walk(0);
-  return output;
-}
-```
-
-The non-null assertion on values[index] reflects the earlier guard for an absent slot. It has no runtime effect. readonly describes this function's input access, and number[] describes the owned result being accumulated. Keep values stable during traversal so the guarded slot cannot change before its payload is appended. The type does not verify that the tree is a BST.
-
-</LanguagePanel>
 
 <LanguagePanel language="python">
 
@@ -117,6 +78,47 @@ std::vector<int> inOrder(const std::vector<std::optional<int>>& values) {
 ```
 
 The recursive std::function captures the const input and mutable output by reference within their valid lifetime. Dereferencing an optional occurs only after its presence guard. Appending copied int values produces an owned result with no borrowed dependency on the input vector. Recursion uses stack space in addition to that result, and a long chain can exhaust that stack.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function inOrder(values) {
+    const output = [];
+    function walk(index) {
+        if (index >= values.length || values[index] === null)
+            return;
+        walk(2 * index + 1);
+        output.push(values[index]);
+        walk(2 * index + 2);
+    }
+    walk(0);
+    return output;
+}
+```
+
+The helper pushes a payload between its left and right recursive calls. Explicit null tests preserve nodes containing zero, while the bound guard prevents reading beyond the array. The output is newly allocated. Sparse holes are outside this example's dense nullable-slot contract. Moving the push statement changes visit order, so test a nonsymmetric tree when comparing traversal variants.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function inOrder(values: readonly (number | null)[]): number[] {
+  const output: number[] = [];
+  function walk(index: number): void {
+    if (index >= values.length || values[index] === null) return;
+    walk(2 * index + 1);
+    output.push(values[index]!);
+    walk(2 * index + 2);
+  }
+  walk(0);
+  return output;
+}
+```
+
+The non-null assertion on values[index] reflects the earlier guard for an absent slot. It has no runtime effect. readonly describes this function's input access, and number[] describes the owned result being accumulated. Keep values stable during traversal so the guarded slot cannot change before its payload is appended. The type does not verify that the tree is a BST.
 
 </LanguagePanel>
 

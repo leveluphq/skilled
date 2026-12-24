@@ -4,64 +4,11 @@
 
 Depth-first search follows one path as far as it goes, then backs up and tries the next. Keep a stack of vertices to visit and a set of the ones already visited. Pop a vertex, skip it if it was visited, mark it, and push its neighbors. Pushing them in reverse keeps the listed order. The visited set stops cycles from looping forever. It takes O(V + E) time. Recursion does the same thing using the call stack.
 
+<NextSteps />
+
 ## Example code
 
 <LanguageTabs>
-
-<LanguagePanel language="javascript">
-
-```javascript
-function dfsOrder(graph, start) {
-    if (start < 0 || start >= graph.length)
-        return [];
-    const stack = [start];
-    const visited = new Set();
-    const output = [];
-    while (stack.length > 0) {
-        const node = stack.pop();
-        if (visited.has(node))
-            continue;
-        visited.add(node);
-        output.push(node);
-        for (let index = graph[node].length - 1; index >= 0; index--) {
-            const neighbor = graph[node][index];
-            if (!visited.has(neighbor))
-                stack.push(neighbor);
-        }
-    }
-    return output;
-}
-```
-
-The stack is an array using push and pop. A Set records completed first visits, and neighbors are pushed from the end toward the beginning so the next pop follows listed order. The graph and its neighbor arrays remain unchanged. Shared descendants can create duplicate pending entries, which are skipped at pop time rather than emitted twice in the output.
-
-</LanguagePanel>
-
-<LanguagePanel language="typescript">
-
-```typescript
-function dfsOrder(graph: readonly (readonly number[])[], start: number): number[] {
-  if (start < 0 || start >= graph.length) return [];
-  const stack = [start];
-  const visited = new Set<number>();
-  const output: number[] = [];
-  while (stack.length > 0) {
-    const node = stack.pop()!;
-    if (visited.has(node)) continue;
-    visited.add(node);
-    output.push(node);
-    for (let index = graph[node].length - 1; index >= 0; index--) {
-      const neighbor = graph[node][index];
-      if (!visited.has(neighbor)) stack.push(neighbor);
-    }
-  }
-  return output;
-}
-```
-
-readonly nested arrays restrict graph mutation through this function. `Set<number>` separates visited state from payload values, and stack.pop is asserted present only inside a nonempty loop. A valid start is checked explicitly, while neighbor IDs remain a precondition. The types do not enforce that graph neighbors are integers within bounds, so external graph data needs validation before traversal.
-
-</LanguagePanel>
 
 <LanguagePanel language="python">
 
@@ -140,6 +87,61 @@ std::vector<int> dfsOrder(const std::vector<std::vector<int>>& graph, int start)
 ```
 
 The stack and output are vectors, while visited is a `vector<bool>` initialized for every graph vertex. That initialization adds O(V) time and storage even if the start reaches only a small component. Reverse iterators preserve adjacency order on the LIFO stack. All followed neighbor IDs must be valid, because unchecked vector subscripting is used for graph and visited access.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function dfsOrder(graph, start) {
+    if (start < 0 || start >= graph.length)
+        return [];
+    const stack = [start];
+    const visited = new Set();
+    const output = [];
+    while (stack.length > 0) {
+        const node = stack.pop();
+        if (visited.has(node))
+            continue;
+        visited.add(node);
+        output.push(node);
+        for (let index = graph[node].length - 1; index >= 0; index--) {
+            const neighbor = graph[node][index];
+            if (!visited.has(neighbor))
+                stack.push(neighbor);
+        }
+    }
+    return output;
+}
+```
+
+The stack is an array using push and pop. A Set records completed first visits, and neighbors are pushed from the end toward the beginning so the next pop follows listed order. The graph and its neighbor arrays remain unchanged. Shared descendants can create duplicate pending entries, which are skipped at pop time rather than emitted twice in the output.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function dfsOrder(graph: readonly (readonly number[])[], start: number): number[] {
+  if (start < 0 || start >= graph.length) return [];
+  const stack = [start];
+  const visited = new Set<number>();
+  const output: number[] = [];
+  while (stack.length > 0) {
+    const node = stack.pop()!;
+    if (visited.has(node)) continue;
+    visited.add(node);
+    output.push(node);
+    for (let index = graph[node].length - 1; index >= 0; index--) {
+      const neighbor = graph[node][index];
+      if (!visited.has(neighbor)) stack.push(neighbor);
+    }
+  }
+  return output;
+}
+```
+
+readonly nested arrays restrict graph mutation through this function. `Set<number>` separates visited state from payload values, and stack.pop is asserted present only inside a nonempty loop. A valid start is checked explicitly, while neighbor IDs remain a precondition. The types do not enforce that graph neighbors are integers within bounds, so external graph data needs validation before traversal.
 
 </LanguagePanel>
 

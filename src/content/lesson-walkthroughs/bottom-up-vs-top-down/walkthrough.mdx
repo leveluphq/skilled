@@ -4,41 +4,11 @@
 
 Both solve each subproblem once. Top-down starts from the question you were asked, recurses, and caches the results. Bottom-up starts from the smallest case and fills in a table until it reaches the answer. Top-down works out only what it needs but uses the call stack. Bottom-up needs you to choose the order of work, avoids deep recursion, and often lets you keep just the last few values instead of the whole table.
 
+<NextSteps />
+
 ## Example code
 
 <LanguageTabs>
-
-<LanguagePanel language="javascript">
-
-```javascript
-function fibTable(n) {
-    const table = [0];
-    if (n >= 1)
-        table.push(1);
-    for (let index = 2; index <= n; index++)
-        table.push(table[index - 1] + table[index - 2]);
-    return table;
-}
-```
-
-The array starts with one zero, and one is appended only when requested. Later push calls extend the table after reading two already initialized positions. The result is the full sequence, not only its final value. Number arithmetic is exact only within a suitable range; the shared examples keep inputs small rather than treating every Number as an arbitrary-precision integer.
-
-</LanguagePanel>
-
-<LanguagePanel language="typescript">
-
-```typescript
-function fibTable(n: number): number[] {
-  const table = [0];
-  if (n >= 1) table.push(1);
-  for (let index = 2; index <= n; index++) table.push(table[index - 1] + table[index - 2]);
-  return table;
-}
-```
-
-number[] records the table's element type but does not establish that every dependency position exists. The initialization and loop order establish that invariant at runtime. The function assumes a nonnegative integer input within the supported range. Returning the entire table requires linear output storage even though a different last-value-only API could use two rolling numeric variables.
-
-</LanguagePanel>
 
 <LanguagePanel language="python">
 
@@ -90,6 +60,38 @@ std::vector<int> fibTable(int n) {
 ```
 
 The vector owns the complete table and starts with exactly one base entry. Conditional push_back adds the second entry only when needed. Later pushes may reallocate, but the code reads values by index without retaining element references across growth. Integer results must stay in range. The returned vector transfers ownership of the complete sequence to its caller.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function fibTable(n) {
+    const table = [0];
+    if (n >= 1)
+        table.push(1);
+    for (let index = 2; index <= n; index++)
+        table.push(table[index - 1] + table[index - 2]);
+    return table;
+}
+```
+
+The array starts with one zero, and one is appended only when requested. Later push calls extend the table after reading two already initialized positions. The result is the full sequence, not only its final value. Number arithmetic is exact only within a suitable range; the shared examples keep inputs small rather than treating every Number as an arbitrary-precision integer.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function fibTable(n: number): number[] {
+  const table = [0];
+  if (n >= 1) table.push(1);
+  for (let index = 2; index <= n; index++) table.push(table[index - 1] + table[index - 2]);
+  return table;
+}
+```
+
+number[] records the table's element type but does not establish that every dependency position exists. The initialization and loop order establish that invariant at runtime. The function assumes a nonnegative integer input within the supported range. Returning the entire table requires linear output storage even though a different last-value-only API could use two rolling numeric variables.
 
 </LanguagePanel>
 

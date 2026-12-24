@@ -1,12 +1,13 @@
 const fs = require('fs');
 const path = require('path');
 
+// The order of the tabs. A first-time reader sees the first language.
 const languages = {
-  javascript: 'JavaScript',
-  typescript: 'TypeScript',
   python: 'Python',
   java: 'Java',
   cpp: 'C++',
+  javascript: 'JavaScript',
+  typescript: 'TypeScript',
   csharp: 'C#',
   go: 'Go',
   kotlin: 'Kotlin',
@@ -61,7 +62,7 @@ function foundationPage(entry, { content, root }) {
   return {
     intro: '',
     after: [chapter, notes],
-    languages: entry.languages,
+    languages: Object.keys(languages).filter((language) => entry.languages.includes(language)),
     code: (language) => {
       const relative = entry.source.replace('{language}', language);
       if (!/^[a-zA-Z0-9/._-]+$/.test(relative) || relative.split('/').includes('..'))
@@ -71,7 +72,7 @@ function foundationPage(entry, { content, root }) {
   };
 }
 
-/** One page per lesson: the answer, the code in every language, then the explanation. */
+/** One page per lesson: the problem, the answer, the code in every language, then the explanation. */
 function compose(options = {}) {
   const content = options.content || defaultRoot;
   const root = path.join(content, 'lesson-walkthroughs');
@@ -109,7 +110,7 @@ function compose(options = {}) {
     const text = [
       marker,
       page.intro,
-      `## Short answer\n\n${words.answer}`,
+      `## Short answer\n\n${words.answer}\n\n<NextSteps />`,
       `## ${headings[entry.kind || 'exercise']}\n\n<LanguageTabs>\n\n${panels.join(
         '\n\n',
       )}\n\n</LanguageTabs>`,

@@ -15,6 +15,11 @@ const Wrapper = styled.a`
   border-radius: 8px;
   background: ${({ theme }) => theme.color.backgroundSecondary};
   line-height: 1.6;
+  /* Articles underline their links; this one is a card. */
+  && {
+    color: ${({ theme }) => theme.color.textPrimary};
+    text-decoration: none;
+  }
   &:hover {
     border-color: ${({ theme }) => theme.color.brand};
   }

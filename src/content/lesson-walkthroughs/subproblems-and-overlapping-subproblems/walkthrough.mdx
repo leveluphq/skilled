@@ -4,48 +4,11 @@
 
 A subproblem is a smaller version of the problem you are solving. Subproblems overlap when the same one is needed more than once. Plain recursive Fibonacci makes 9 calls to find F(4), and many of them repeat, so the work grows exponentially. If the calls overlap, storing each answer pays off. If every call is different, as in factorial, a cache saves nothing within one calculation.
 
+<NextSteps />
+
 ## Example code
 
 <LanguageTabs>
-
-<LanguagePanel language="javascript">
-
-```javascript
-function fibCalls(n) {
-    let calls = 0;
-    function fib(value) {
-        calls++;
-        if (value < 2)
-            return value;
-        return fib(value - 1) + fib(value - 2);
-    }
-    const answer = fib(n);
-    return [answer, calls];
-}
-```
-
-The inner function closes over one calls binding for the entire top-level invocation. Incrementing it at entry counts base cases and the root call as well as internal branching calls. A fresh counter is created each time fibCalls runs. Number arithmetic is exact for the small tested range, but the exponential call count makes increasing the input expensive before type syntax changes anything.
-
-</LanguagePanel>
-
-<LanguagePanel language="typescript">
-
-```typescript
-function fibCalls(n: number): number[] {
-  let calls = 0;
-  function fib(value: number): number {
-    calls++;
-    if (value < 2) return value;
-    return fib(value - 1) + fib(value - 2);
-  }
-  const answer = fib(n);
-  return [answer, calls];
-}
-```
-
-The nested function's return annotation describes its numeric result, while the shared calls variable measures actual invocations. Returning number[] does not encode which slot is the Fibonacci value and which is the count; the prose and examples establish that order. The bounded nonnegative input contract is a runtime assumption. No cache or compiler annotation removes repeated subproblems here.
-
-</LanguagePanel>
 
 <LanguagePanel language="python">
 
@@ -107,6 +70,45 @@ std::vector<int> fibCalls(int n) {
 ```
 
 The recursive std::function captures calls by reference within the top-level function's lifetime. Incrementing that counter on every entry includes base cases. The returned vector copies two integer observations after recursion finishes, so it retains no reference to the local counter. Signed arithmetic remains within range for the bounded examples; larger counts would need both a numeric and runtime-cost review.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function fibCalls(n) {
+    let calls = 0;
+    function fib(value) {
+        calls++;
+        if (value < 2)
+            return value;
+        return fib(value - 1) + fib(value - 2);
+    }
+    const answer = fib(n);
+    return [answer, calls];
+}
+```
+
+The inner function closes over one calls binding for the entire top-level invocation. Incrementing it at entry counts base cases and the root call as well as internal branching calls. A fresh counter is created each time fibCalls runs. Number arithmetic is exact for the small tested range, but the exponential call count makes increasing the input expensive before type syntax changes anything.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function fibCalls(n: number): number[] {
+  let calls = 0;
+  function fib(value: number): number {
+    calls++;
+    if (value < 2) return value;
+    return fib(value - 1) + fib(value - 2);
+  }
+  const answer = fib(n);
+  return [answer, calls];
+}
+```
+
+The nested function's return annotation describes its numeric result, while the shared calls variable measures actual invocations. Returning number[] does not encode which slot is the Fibonacci value and which is the count; the prose and examples establish that order. The bounded nonnegative input contract is a runtime assumption. No cache or compiler annotation removes repeated subproblems here.
 
 </LanguagePanel>
 

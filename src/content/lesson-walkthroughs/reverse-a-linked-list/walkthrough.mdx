@@ -6,73 +6,11 @@ Reverse a singly linked list by changing its links and return the new head. For 
 
 Walk the list with two pointers, previous and current. At each node, save the next node, point the current node back at previous, then move both pointers forward. When current reaches the end, previous is the new head. Saving the next node first matters, because the link to it is about to be overwritten. This takes O(n) time and O(1) space.
 
+<NextSteps />
+
 ## Solution code
 
 <LanguageTabs>
-
-<LanguagePanel language="javascript">
-
-```javascript
-const reverseLinkedList = (head) => {
-  let previousNode = null;
-  let currentNode = head;
-
-  while (currentNode !== null) {
-    // Store the actual next node in the linked list
-    const nextNode = currentNode.next;
-
-    // This reverses the current node to point to the previous node
-    currentNode.next = previousNode;
-
-    // We now step our previous node forward
-    previousNode = currentNode;
-
-    // We step our current node forward
-    currentNode = nextNode;
-  }
-
-  // Since currentNode becomes null at the tail,
-  // we return the previousNode which is the new head
-  // and the front of our linked list
-  return previousNode;
-};
-```
-
-The temporary next-node variable preserves the suffix before `currentNode.next` is overwritten. The returned object is the new head, not an array.
-
-</LanguagePanel>
-
-<LanguagePanel language="typescript">
-
-```typescript
-const reverseLinkedList = (head: ListNode): ListNode => {
-  let previousNode = null;
-  let currentNode = head;
-
-  while (currentNode !== null) {
-    // Store the actual next node in the linked list
-    const nextNode = currentNode.next;
-
-    // This reverses the current node to point to the previous node
-    currentNode.next = previousNode;
-
-    // We now step our previous node forward
-    previousNode = currentNode;
-
-    // We step our current node forward
-    currentNode = nextNode;
-  }
-
-  // Since currentNode becomes null at the tail,
-  // we return the previousNode which is the new head
-  // and the front of our linked list
-  return previousNode;
-};
-```
-
-Node references describe mutable links. The null terminator must remain a real absence value even if the original annotation is permissive.
-
-</LanguagePanel>
 
 <LanguagePanel language="python">
 
@@ -170,6 +108,70 @@ public:
 ```
 
 The `ListNode*` values are non-owning traversal pointers here. Relinking does not allocate replacement nodes or reverse their data values.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+const reverseLinkedList = (head) => {
+  let previousNode = null;
+  let currentNode = head;
+
+  while (currentNode !== null) {
+    // Store the actual next node in the linked list
+    const nextNode = currentNode.next;
+
+    // This reverses the current node to point to the previous node
+    currentNode.next = previousNode;
+
+    // We now step our previous node forward
+    previousNode = currentNode;
+
+    // We step our current node forward
+    currentNode = nextNode;
+  }
+
+  // Since currentNode becomes null at the tail,
+  // we return the previousNode which is the new head
+  // and the front of our linked list
+  return previousNode;
+};
+```
+
+The temporary next-node variable preserves the suffix before `currentNode.next` is overwritten. The returned object is the new head, not an array.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+const reverseLinkedList = (head: ListNode): ListNode => {
+  let previousNode = null;
+  let currentNode = head;
+
+  while (currentNode !== null) {
+    // Store the actual next node in the linked list
+    const nextNode = currentNode.next;
+
+    // This reverses the current node to point to the previous node
+    currentNode.next = previousNode;
+
+    // We now step our previous node forward
+    previousNode = currentNode;
+
+    // We step our current node forward
+    currentNode = nextNode;
+  }
+
+  // Since currentNode becomes null at the tail,
+  // we return the previousNode which is the new head
+  // and the front of our linked list
+  return previousNode;
+};
+```
+
+Node references describe mutable links. The null terminator must remain a real absence value even if the original annotation is permissive.
 
 </LanguagePanel>
 

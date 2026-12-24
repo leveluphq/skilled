@@ -4,64 +4,11 @@
 
 Breadth-first search visits everything one edge away, then two edges away, and so on. Put the start in a queue and mark it as seen. Take a vertex from the front, then add each neighbor you have not seen and mark it right away, so it is never queued twice. Because it moves outward in layers, BFS finds the path with the fewest edges when edges have no weights. It takes O(V + E) time.
 
+<NextSteps />
+
 ## Example code
 
 <LanguageTabs>
-
-<LanguagePanel language="javascript">
-
-```javascript
-function bfsOrder(graph, start) {
-    if (start < 0 || start >= graph.length)
-        return [];
-    const queue = [start];
-    const visited = new Set([start]);
-    const output = [];
-    let head = 0;
-    while (head < queue.length) {
-        const node = queue[head++];
-        output.push(node);
-        for (const neighbor of graph[node]) {
-            if (!visited.has(neighbor)) {
-                visited.add(neighbor);
-                queue.push(neighbor);
-            }
-        }
-    }
-    return output;
-}
-```
-
-An array plus a head cursor implements the FIFO queue without repeated shift operations. The start is marked in a Set before traversal, and every neighbor is marked before enqueueing. This ensures at most one queue entry per reachable vertex. The queue retains earlier numeric slots until return, which is acceptable for this finite traversal but relevant to a long-lived service queue.
-
-</LanguagePanel>
-
-<LanguagePanel language="typescript">
-
-```typescript
-function bfsOrder(graph: readonly (readonly number[])[], start: number): number[] {
-  if (start < 0 || start >= graph.length) return [];
-  const queue = [start];
-  const visited = new Set<number>([start]);
-  const output: number[] = [];
-  let head = 0;
-  while (head < queue.length) {
-    const node = queue[head++];
-    output.push(node);
-    for (const neighbor of graph[node]) {
-      if (!visited.has(neighbor)) {
-        visited.add(neighbor);
-        queue.push(neighbor);
-      }
-    }
-  }
-  return output;
-}
-```
-
-`Set<number>` records discovery, while readonly nested arrays restrict graph mutations through the parameter. The queue uses an integer head rather than shifting front storage. The start guard does not validate every neighbor ID, so valid edges remain a caller precondition. TypeScript does not encode shortest-path layer invariants; enqueue-time marking and FIFO order establish them at runtime.
-
-</LanguagePanel>
 
 <LanguagePanel language="python">
 
@@ -139,6 +86,61 @@ std::vector<int> bfsOrder(const std::vector<std::vector<int>>& graph, int start)
 ```
 
 std::deque supplies front removal, while `vector<bool>` stores one discovery flag for every graph vertex. Initializing that vector costs O(V) time and storage before reachable traversal begins. A neighbor is marked before push_back, suppressing duplicate queue entries. Unchecked indexing assumes valid nonnegative IDs; validating only the starting vertex does not establish the same property for every edge.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function bfsOrder(graph, start) {
+    if (start < 0 || start >= graph.length)
+        return [];
+    const queue = [start];
+    const visited = new Set([start]);
+    const output = [];
+    let head = 0;
+    while (head < queue.length) {
+        const node = queue[head++];
+        output.push(node);
+        for (const neighbor of graph[node]) {
+            if (!visited.has(neighbor)) {
+                visited.add(neighbor);
+                queue.push(neighbor);
+            }
+        }
+    }
+    return output;
+}
+```
+
+An array plus a head cursor implements the FIFO queue without repeated shift operations. The start is marked in a Set before traversal, and every neighbor is marked before enqueueing. This ensures at most one queue entry per reachable vertex. The queue retains earlier numeric slots until return, which is acceptable for this finite traversal but relevant to a long-lived service queue.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function bfsOrder(graph: readonly (readonly number[])[], start: number): number[] {
+  if (start < 0 || start >= graph.length) return [];
+  const queue = [start];
+  const visited = new Set<number>([start]);
+  const output: number[] = [];
+  let head = 0;
+  while (head < queue.length) {
+    const node = queue[head++];
+    output.push(node);
+    for (const neighbor of graph[node]) {
+      if (!visited.has(neighbor)) {
+        visited.add(neighbor);
+        queue.push(neighbor);
+      }
+    }
+  }
+  return output;
+}
+```
+
+`Set<number>` records discovery, while readonly nested arrays restrict graph mutations through the parameter. The queue uses an integer head rather than shifting front storage. The start guard does not validate every neighbor ID, so valid edges remain a caller precondition. TypeScript does not encode shortest-path layer invariants; enqueue-time marking and FIFO order establish them at runtime.
 
 </LanguagePanel>
 

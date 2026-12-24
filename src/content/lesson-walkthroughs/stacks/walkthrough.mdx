@@ -4,43 +4,11 @@
 
 A stack returns the most recent item first: last in, first out. Push adds to the top and pop removes from the top, both in O(1) time on average with a growable array. Use a stack when the newest unfinished thing has to be finished first, such as matching brackets, undoing actions, or exploring a tree or graph depth-first. Function calls use one too, called the call stack.
 
+<NextSteps />
+
 ## Example code
 
 <LanguageTabs>
-
-<LanguagePanel language="javascript">
-
-```javascript
-function lifoOrder(values) {
-    const stack = [];
-    const output = [];
-    for (const value of values)
-        stack.push(value);
-    while (stack.length > 0)
-        output.push(stack.pop());
-    return output;
-}
-```
-
-The local stack is filled with push and drained with pop, using the array's end for both operations. The loop checks length before popping, separating emptiness from falsy payloads such as zero. The original input is untouched. This also demonstrates why using unshift or shift at the front would be a different, potentially more expensive representation for the same LIFO contract.
-
-</LanguagePanel>
-
-<LanguagePanel language="typescript">
-
-```typescript
-function lifoOrder(values: readonly number[]): number[] {
-  const stack: number[] = [];
-  const output: number[] = [];
-  for (const value of values) stack.push(value);
-  while (stack.length > 0) output.push(stack.pop()!);
-  return output;
-}
-```
-
-The stack and result are mutable number arrays, while the input is readonly. TypeScript's pop result can include undefined, so the code asserts presence only inside a nonempty-length loop. That assertion reflects the loop invariant and adds no runtime validation. Retaining this guard is necessary if the function is refactored to accept externally mutable or asynchronous stack state.
-
-</LanguagePanel>
 
 <LanguagePanel language="python">
 
@@ -93,6 +61,40 @@ std::vector<int> lifoOrder(const std::vector<int>& values) {
 ```
 
 The vector's back operation reads the top value and pop_back removes it. The read is copied into output before removal, so no dangling reference is retained. The nonempty guard is required because back and pop_back do not provide an optional empty result. The separate local vector preserves the const input and makes the stack's owned storage explicit.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function lifoOrder(values) {
+    const stack = [];
+    const output = [];
+    for (const value of values)
+        stack.push(value);
+    while (stack.length > 0)
+        output.push(stack.pop());
+    return output;
+}
+```
+
+The local stack is filled with push and drained with pop, using the array's end for both operations. The loop checks length before popping, separating emptiness from falsy payloads such as zero. The original input is untouched. This also demonstrates why using unshift or shift at the front would be a different, potentially more expensive representation for the same LIFO contract.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function lifoOrder(values: readonly number[]): number[] {
+  const stack: number[] = [];
+  const output: number[] = [];
+  for (const value of values) stack.push(value);
+  while (stack.length > 0) output.push(stack.pop()!);
+  return output;
+}
+```
+
+The stack and result are mutable number arrays, while the input is readonly. TypeScript's pop result can include undefined, so the code asserts presence only inside a nonempty-length loop. That assertion reflects the loop invariant and adds no runtime validation. Retaining this guard is necessary if the function is refactored to accept externally mutable or asynchronous stack state.
 
 </LanguagePanel>
 

@@ -4,41 +4,11 @@
 
 Big O describes how the work or memory an algorithm needs grows as its input grows. Count the operations as a function of n, keep the fastest-growing term, and drop constants. Look inside each operation too: copying a slice takes time in proportion to its length. The example below copies every suffix of a list, which is n + (n - 1) + ... + 1 values, or O(n²) time and space, from a single loop.
 
+<NextSteps />
+
 ## Example code
 
 <LanguageTabs>
-
-<LanguagePanel language="javascript">
-
-```javascript
-function suffixCopies(values) {
-    const suffixes = [];
-    for (let index = 0; index < values.length; index++) {
-        suffixes.push(values.slice(index));
-    }
-    return suffixes;
-}
-```
-
-slice(index) copies the remaining elements into a new array on every iteration. Those are shallow copies, but integers need no additional deep-copy policy. The outer suffix array also stores n array references. Using subarray on a typed array would instead create a view and change the allocation and mutation contract; it would not be the same example with a faster spelling.
-
-</LanguagePanel>
-
-<LanguagePanel language="typescript">
-
-```typescript
-function suffixCopies(values: readonly number[]): number[][] {
-  const suffixes: number[][] = [];
-  for (let index = 0; index < values.length; index++) {
-    suffixes.push(values.slice(index));
-  }
-  return suffixes;
-}
-```
-
-The return type number[][] describes independent mutable arrays of numeric results. The readonly parameter restricts this function's access to the original input, while slice constructs each output row. TypeScript does not encode the quadratic total length in that type. You still have to sum the suffix lengths to justify time and space, regardless of how short the loop looks.
-
-</LanguagePanel>
 
 <LanguagePanel language="python">
 
@@ -89,6 +59,38 @@ std::vector<std::vector<int>> suffixCopies(const std::vector<int>& values) {
 ```
 
 Each suffix vector is constructed from an iterator range in the const input vector. The elements are copied into owned storage, so there are no borrowed iterator lifetimes in the returned result. The final vector of vectors owns all of those buffers. Moving temporary vectors into it can avoid extra buffer copies, but cannot remove the quadratic number of stored integers.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function suffixCopies(values) {
+    const suffixes = [];
+    for (let index = 0; index < values.length; index++) {
+        suffixes.push(values.slice(index));
+    }
+    return suffixes;
+}
+```
+
+slice(index) copies the remaining elements into a new array on every iteration. Those are shallow copies, but integers need no additional deep-copy policy. The outer suffix array also stores n array references. Using subarray on a typed array would instead create a view and change the allocation and mutation contract; it would not be the same example with a faster spelling.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function suffixCopies(values: readonly number[]): number[][] {
+  const suffixes: number[][] = [];
+  for (let index = 0; index < values.length; index++) {
+    suffixes.push(values.slice(index));
+  }
+  return suffixes;
+}
+```
+
+The return type number[][] describes independent mutable arrays of numeric results. The readonly parameter restricts this function's access to the original input, while slice constructs each output row. TypeScript does not encode the quadratic total length in that type. You still have to sum the suffix lengths to justify time and space, regardless of how short the loop looks.
 
 </LanguagePanel>
 

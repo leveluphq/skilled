@@ -6,65 +6,11 @@ Count ordered sequences of moves of length 1, 2, or 3 that advance exactly n pos
 
 The last move is 1, 2, or 3 steps, so the number of ways to reach step n is the sum of the ways to reach the three steps before it. There is one way to climb zero steps: do nothing. Three steps can be climbed in 4 ways. Keep only the last three totals in variables, and the answer takes O(n) time and O(1) space. The classic Climbing Stairs problem is the same with two totals.
 
+<NextSteps />
+
 ## Solution code
 
 <LanguageTabs>
-
-<LanguagePanel language="javascript">
-
-```javascript
-function countTotalMoves(boardLength) {
-  if (boardLength < 0) return 0;
-
-	let threeSpotBack = 0;
-  let twoSpotsBack = 0;
-  let oneSpotBack = 1;
-
-  for (let i = 0; i < boardLength; i++) {
-    let finalSpot = oneSpotBack + twoSpotsBack + threeSpotBack;
-
-    threeSpotBack = twoSpotsBack;
-    twoSpotsBack = oneSpotBack;
-    oneSpotBack = finalSpot;
-  }
-
-  // We return oneSpotBack because it was actually updated to the finalSpot
-  // during the last iteration of the loop when we moved values forward
-  return oneSpotBack;
-}
-```
-
-The three scalar counts start at 0, 0, and 1. Compute their sum before shifting to preserve the empty-sequence seed.
-
-</LanguagePanel>
-
-<LanguagePanel language="typescript">
-
-```typescript
-function countTotalMoves(boardLength: number): number {
-  if (boardLength < 0) return 0;
-
-	let threeSpotBack = 0;
-  let twoSpotsBack = 0;
-  let oneSpotBack = 1;
-
-  for (let i = 0; i < boardLength; i++) {
-    let finalSpot = oneSpotBack + twoSpotsBack + threeSpotBack;
-
-    threeSpotBack = twoSpotsBack;
-    twoSpotsBack = oneSpotBack;
-    oneSpotBack = finalSpot;
-  }
-
-  // We return oneSpotBack because it was actually updated to the finalSpot
-  // during the last iteration of the loop when we moved values forward
-  return oneSpotBack;
-}
-```
-
-The numeric states count complete sequences, not move lengths. Very large targets can exceed Number’s safe integer range.
-
-</LanguagePanel>
 
 <LanguagePanel language="python">
 
@@ -151,6 +97,62 @@ public:
 ```
 
 The iterative loop retains only three preceding counts. Signed integer overflow is invalid, so larger targets need a wider or arbitrary-precision result.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function countTotalMoves(boardLength) {
+  if (boardLength < 0) return 0;
+
+	let threeSpotBack = 0;
+  let twoSpotsBack = 0;
+  let oneSpotBack = 1;
+
+  for (let i = 0; i < boardLength; i++) {
+    let finalSpot = oneSpotBack + twoSpotsBack + threeSpotBack;
+
+    threeSpotBack = twoSpotsBack;
+    twoSpotsBack = oneSpotBack;
+    oneSpotBack = finalSpot;
+  }
+
+  // We return oneSpotBack because it was actually updated to the finalSpot
+  // during the last iteration of the loop when we moved values forward
+  return oneSpotBack;
+}
+```
+
+The three scalar counts start at 0, 0, and 1. Compute their sum before shifting to preserve the empty-sequence seed.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function countTotalMoves(boardLength: number): number {
+  if (boardLength < 0) return 0;
+
+	let threeSpotBack = 0;
+  let twoSpotsBack = 0;
+  let oneSpotBack = 1;
+
+  for (let i = 0; i < boardLength; i++) {
+    let finalSpot = oneSpotBack + twoSpotsBack + threeSpotBack;
+
+    threeSpotBack = twoSpotsBack;
+    twoSpotsBack = oneSpotBack;
+    oneSpotBack = finalSpot;
+  }
+
+  // We return oneSpotBack because it was actually updated to the finalSpot
+  // during the last iteration of the loop when we moved values forward
+  return oneSpotBack;
+}
+```
+
+The numeric states count complete sequences, not move lengths. Very large targets can exceed Number’s safe integer range.
 
 </LanguagePanel>
 

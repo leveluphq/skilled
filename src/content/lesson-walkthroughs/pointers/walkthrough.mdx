@@ -4,47 +4,11 @@
 
 A pointer, or reference, tells you where a value lives instead of holding the value itself. Two variables can refer to the same object, so a change made through one shows up through the other. Assigning a new object to one variable only moves that variable, and the other still refers to the original. Most linked-list and tree bugs come from mixing up those two actions.
 
+<NextSteps />
+
 ## Example code
 
 <LanguageTabs>
-
-<LanguagePanel language="javascript">
-
-```javascript
-function aliasTrace() {
-    const original = { value: 1 };
-    let alias = original;
-    const trace = [original.value];
-    alias.value = 2;
-    trace.push(original.value);
-    alias = { value: 9 };
-    trace.push(original.value, alias.value);
-    return trace;
-}
-```
-
-const prevents reassignment of original, but it does not freeze the object's value property. alias is a let binding so it can later refer to a second object. The first write mutates the shared allocation; the later assignment changes that binding only. This distinction also appears in callbacks that retain an object while another variable is reassigned elsewhere.
-
-</LanguagePanel>
-
-<LanguagePanel language="typescript">
-
-```typescript
-function aliasTrace(): number[] {
-  const original = { value: 1 };
-  let alias = original;
-  const trace = [original.value];
-  alias.value = 2;
-  trace.push(original.value);
-  alias = { value: 9 };
-  trace.push(original.value, alias.value);
-  return trace;
-}
-```
-
-Structural typing gives both object literals compatible shapes, allowing alias to be reassigned. It does not make the objects identical or copy their storage. The const original binding still refers to a mutable object. A readonly property annotation would restrict writes through a typed reference, while Object.freeze would add a different runtime constraint; neither is part of this example.
-
-</LanguagePanel>
 
 <LanguagePanel language="python">
 
@@ -112,6 +76,44 @@ std::vector<int> aliasTrace() {
 ```
 
 shared_ptr is chosen to demonstrate two owners of one allocation safely. Copying it shares ownership; assigning a new shared_ptr to alias releases that owner's old reference without destroying the object still owned by original. The arrow operator accesses the shared Box. This example does not use raw-pointer lifetime tricks, and its behavior should not be generalized to copying a Box value.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function aliasTrace() {
+    const original = { value: 1 };
+    let alias = original;
+    const trace = [original.value];
+    alias.value = 2;
+    trace.push(original.value);
+    alias = { value: 9 };
+    trace.push(original.value, alias.value);
+    return trace;
+}
+```
+
+const prevents reassignment of original, but it does not freeze the object's value property. alias is a let binding so it can later refer to a second object. The first write mutates the shared allocation; the later assignment changes that binding only. This distinction also appears in callbacks that retain an object while another variable is reassigned elsewhere.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function aliasTrace(): number[] {
+  const original = { value: 1 };
+  let alias = original;
+  const trace = [original.value];
+  alias.value = 2;
+  trace.push(original.value);
+  alias = { value: 9 };
+  trace.push(original.value, alias.value);
+  return trace;
+}
+```
+
+Structural typing gives both object literals compatible shapes, allowing alias to be reassigned. It does not make the objects identical or copy their storage. The const original binding still refers to a mutable object. A readonly property annotation would restrict writes through a typed reference, while Object.freeze would add a different runtime constraint; neither is part of this example.
 
 </LanguagePanel>
 

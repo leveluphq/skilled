@@ -4,166 +4,11 @@
 
 Track the length yourself and store each item under its position. Push writes at the current length and adds one. Pop removes the item at length minus one. Insert moves every later item one place right, starting from the end so nothing is overwritten. Remove moves every later item one place left and deletes the last slot. Push and pop take O(1) time. Insert and remove take O(n).
 
+<NextSteps />
+
 ## Full implementation
 
 <LanguageTabs>
-
-<LanguagePanel language="javascript">
-
-```javascript
-class DynamicArray {
-  constructor() {
-    this.length = 0;
-    this.data = {};
-  }
-
-  get(index) {
-    return this.data[index];
-  }
-
-  push(item) {
-    this.data[this.length] = item;
-    this.length++;
-
-    return this.length;
-  }
-
-  pop() {
-    if (this.length === 0) {
-      return undefined;
-    }
-
-    const poppedItem = this.data[this.length - 1];
-    delete this.data[this.length - 1];
-    this.length--;
-
-    return poppedItem;
-  }
-
-  insert(index, item) {
-    if (index > this.length - 1 || index < 0) {
-      return undefined;
-    }
-
-    this.length++;
-
-    for (let i = this.length - 1; i > index; i--) {
-      this.data[i] = this.data[i - 1];
-    }
-
-    this.data[index] = item;
-
-    return this.data;
-  }
-
-  remove(index) {
-    if (this.length === 0) {
-      return undefined;
-    }
-
-    if (index > this.length - 1 || index < 0) {
-      return undefined;
-    }
-
-    const itemToBeRemoved = this.data[index];
-
-    for (let i = index; i < this.length - 1; i++) {
-      this.data[i] = this.data[i + 1];
-    }
-
-    delete this.data[this.length - 1];
-    this.length--;
-
-    return itemToBeRemoved;
-  }
-}
-```
-
-The object-backed store uses numeric property names, with delete removing obsolete entries after pop and remove. get returns undefined for an absent property. The right-to-left insertion loop prevents overwriting the suffix before it is copied. This implementation does not expose native array capacity or contiguous storage. Avoid describing its object assignments as the actual resize mechanism used by JavaScript engines.
-
-</LanguagePanel>
-
-<LanguagePanel language="typescript">
-
-```typescript
-interface HashTable {
-  [key: number]: any;
-}
-
-class DynamicArray {
-  length: number;
-  data: HashTable;
-
-  constructor() {
-    this.length = 0;
-    this.data = {};
-  }
-
-  get(index: number): any {
-    return this.data[index];
-  }
-
-  push(item: any) {
-    this.data[this.length] = item;
-    this.length++;
-
-    return this.length;
-  }
-
-  pop(): any {
-    if (this.length === 0) {
-      return undefined;
-    }
-
-    const poppedItem = this.data[this.length - 1];
-    delete this.data[this.length - 1];
-    this.length--;
-
-    return poppedItem;
-  }
-
-  insert(index: number, item: any): HashTable | undefined {
-    if (index > this.length - 1 || index < 0) {
-      return undefined;
-    }
-
-    this.length++;
-
-    for (let i = this.length - 1; i > index; i--) {
-      this.data[i] = this.data[i - 1];
-    }
-
-    this.data[index] = item;
-
-    return this.data;
-  }
-
-  remove(index: number): any {
-    if (this.length === 0) {
-      return undefined;
-    }
-
-    if (index > this.length - 1 || index < 0) {
-      return undefined;
-    }
-
-    const itemToBeRemoved = this.data[index];
-
-    for (let i = index; i < this.length - 1; i++) {
-      this.data[i] = this.data[i + 1];
-    }
-
-    delete this.data[this.length - 1];
-    this.length--;
-
-    return itemToBeRemoved;
-  }
-}
-```
-
-The numeric index signature describes the object-backed positions, while any permits arbitrary payloads in this original teaching API. insert explicitly includes undefined in its return type for an invalid position. Static annotations do not establish contiguous allocation. The length invariant and deletion of obsolete keys supply the implementation's actual logical-array behavior.
-
-</LanguagePanel>
 
 <LanguagePanel language="python">
 
@@ -388,6 +233,163 @@ public:
 ```
 
 The backing unordered_map and optional removal results are included in the standalone source. get uses at and throws for an absent index, while pop/remove return nullopt on failure. Those policies are intentionally documented instead of being treated as identical to JavaScript undefined. The class owns its map by value; it does not need manual node cleanup or a contiguous-vector capacity strategy.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+class DynamicArray {
+  constructor() {
+    this.length = 0;
+    this.data = {};
+  }
+
+  get(index) {
+    return this.data[index];
+  }
+
+  push(item) {
+    this.data[this.length] = item;
+    this.length++;
+
+    return this.length;
+  }
+
+  pop() {
+    if (this.length === 0) {
+      return undefined;
+    }
+
+    const poppedItem = this.data[this.length - 1];
+    delete this.data[this.length - 1];
+    this.length--;
+
+    return poppedItem;
+  }
+
+  insert(index, item) {
+    if (index > this.length - 1 || index < 0) {
+      return undefined;
+    }
+
+    this.length++;
+
+    for (let i = this.length - 1; i > index; i--) {
+      this.data[i] = this.data[i - 1];
+    }
+
+    this.data[index] = item;
+
+    return this.data;
+  }
+
+  remove(index) {
+    if (this.length === 0) {
+      return undefined;
+    }
+
+    if (index > this.length - 1 || index < 0) {
+      return undefined;
+    }
+
+    const itemToBeRemoved = this.data[index];
+
+    for (let i = index; i < this.length - 1; i++) {
+      this.data[i] = this.data[i + 1];
+    }
+
+    delete this.data[this.length - 1];
+    this.length--;
+
+    return itemToBeRemoved;
+  }
+}
+```
+
+The object-backed store uses numeric property names, with delete removing obsolete entries after pop and remove. get returns undefined for an absent property. The right-to-left insertion loop prevents overwriting the suffix before it is copied. This implementation does not expose native array capacity or contiguous storage. Avoid describing its object assignments as the actual resize mechanism used by JavaScript engines.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+interface HashTable {
+  [key: number]: any;
+}
+
+class DynamicArray {
+  length: number;
+  data: HashTable;
+
+  constructor() {
+    this.length = 0;
+    this.data = {};
+  }
+
+  get(index: number): any {
+    return this.data[index];
+  }
+
+  push(item: any) {
+    this.data[this.length] = item;
+    this.length++;
+
+    return this.length;
+  }
+
+  pop(): any {
+    if (this.length === 0) {
+      return undefined;
+    }
+
+    const poppedItem = this.data[this.length - 1];
+    delete this.data[this.length - 1];
+    this.length--;
+
+    return poppedItem;
+  }
+
+  insert(index: number, item: any): HashTable | undefined {
+    if (index > this.length - 1 || index < 0) {
+      return undefined;
+    }
+
+    this.length++;
+
+    for (let i = this.length - 1; i > index; i--) {
+      this.data[i] = this.data[i - 1];
+    }
+
+    this.data[index] = item;
+
+    return this.data;
+  }
+
+  remove(index: number): any {
+    if (this.length === 0) {
+      return undefined;
+    }
+
+    if (index > this.length - 1 || index < 0) {
+      return undefined;
+    }
+
+    const itemToBeRemoved = this.data[index];
+
+    for (let i = index; i < this.length - 1; i++) {
+      this.data[i] = this.data[i + 1];
+    }
+
+    delete this.data[this.length - 1];
+    this.length--;
+
+    return itemToBeRemoved;
+  }
+}
+```
+
+The numeric index signature describes the object-backed positions, while any permits arbitrary payloads in this original teaching API. insert explicitly includes undefined in its return type for an invalid position. Static annotations do not establish contiguous allocation. The length invariant and deletion of obsolete keys supply the implementation's actual logical-array behavior.
 
 </LanguagePanel>
 

@@ -4,49 +4,11 @@
 
 Binary search finds a value in a sorted list by halving the range that could contain it. Look at the middle value. If it is smaller than the target, continue in the right half. Otherwise keep the middle and continue in the left half. When the range is empty, the low position is where the target would be, so check whether the value there matches. This version returns the first match when there are duplicates. It takes O(log n) time.
 
+<NextSteps />
+
 ## Example code
 
 <LanguageTabs>
-
-<LanguagePanel language="javascript">
-
-```javascript
-function binarySearch(values, target) {
-    let low = 0;
-    let high = values.length;
-    while (low < high) {
-        const middle = low + Math.floor((high - low) / 2);
-        if (values[middle] < target)
-            low = middle + 1;
-        else
-            high = middle;
-    }
-    return low < values.length && values[low] === target ? low : -1;
-}
-```
-
-The code uses a half-open interval with high initialized to values.length, so the array may be empty without inventing an invalid last index. Math.floor determines the integer midpoint. The final bounds guard runs before reading values[low]. The numeric comparison assumes a sorted finite-number array; NaN would violate the ordering assumptions used to eliminate portions of the interval.
-
-</LanguagePanel>
-
-<LanguagePanel language="typescript">
-
-```typescript
-function binarySearch(values: readonly number[], target: number): number {
-  let low = 0;
-  let high = values.length;
-  while (low < high) {
-    const middle = low + Math.floor((high - low) / 2);
-    if (values[middle] < target) low = middle + 1;
-    else high = middle;
-  }
-  return low < values.length && values[low] === target ? low : -1;
-}
-```
-
-readonly number[] prevents mutation through the parameter, while low and high remain ordinary JavaScript numbers. The compiler cannot prove that the array is sorted or free of NaN. Those are runtime preconditions. The final expression returns a first matching index or −1, and the half-open bounds keep the potential insertion position equal to length safe to inspect.
-
-</LanguagePanel>
 
 <LanguagePanel language="python">
 
@@ -105,6 +67,46 @@ int binarySearch(const std::vector<int>& values, int target) {
 ```
 
 The const vector reference provides random access without copying the input. Bounds use a signed index compatible with the small supported examples, and the final size guard runs before subscripting. The function assumes the vector fits that index type. For an unrestricted library range, choose iterator or size types deliberately rather than silently narrowing a potentially larger container length.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function binarySearch(values, target) {
+    let low = 0;
+    let high = values.length;
+    while (low < high) {
+        const middle = low + Math.floor((high - low) / 2);
+        if (values[middle] < target)
+            low = middle + 1;
+        else
+            high = middle;
+    }
+    return low < values.length && values[low] === target ? low : -1;
+}
+```
+
+The code uses a half-open interval with high initialized to values.length, so the array may be empty without inventing an invalid last index. Math.floor determines the integer midpoint. The final bounds guard runs before reading values[low]. The numeric comparison assumes a sorted finite-number array; NaN would violate the ordering assumptions used to eliminate portions of the interval.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function binarySearch(values: readonly number[], target: number): number {
+  let low = 0;
+  let high = values.length;
+  while (low < high) {
+    const middle = low + Math.floor((high - low) / 2);
+    if (values[middle] < target) low = middle + 1;
+    else high = middle;
+  }
+  return low < values.length && values[low] === target ? low : -1;
+}
+```
+
+readonly number[] prevents mutation through the parameter, while low and high remain ordinary JavaScript numbers. The compiler cannot prove that the array is sorted or free of NaN. Those are runtime preconditions. The final expression returns a first matching index or −1, and the half-open bounds keep the potential insertion position equal to length safe to inspect.
 
 </LanguagePanel>
 

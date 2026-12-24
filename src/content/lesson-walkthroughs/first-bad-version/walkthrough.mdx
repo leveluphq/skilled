@@ -6,69 +6,11 @@ Versions are numbered from 1 through n. A provided predicate reports whether a v
 
 Binary search for the point where versions turn bad. Check the middle version. If it is bad, the first bad version is there or earlier, so move the high end to the middle. If it is good, the answer comes later, so move the low end to one past the middle. When the two ends meet, that is the first bad version. It takes O(log n) calls and O(1) space.
 
+<NextSteps />
+
 ## Solution code
 
 <LanguageTabs>
-
-<LanguagePanel language="javascript">
-
-```javascript
-/**
- * NOTE: function isBadVersion is defined in the test scope
- * and will be called correctly when used in this solution function.
- */
-
-const firstBadVersion = (totalVersions) => {
-  let lowerBound = 1; // Starts at v1
-  let upperBound = totalVersions;
-
-  while (lowerBound < upperBound) {
-    const midpoint = lowerBound + Math.floor((upperBound - lowerBound) / 2);
-
-    if (isBadVersion(midpoint)) {
-      upperBound = midpoint;
-    } else {
-      lowerBound = midpoint + 1;
-    }
-  }
-
-  return lowerBound;
-}
-```
-
-`Math.floor` turns the midpoint into an integer version. Call the supplied `isBadVersion`; its behavior depends on each test case.
-
-</LanguagePanel>
-
-<LanguagePanel language="typescript">
-
-```typescript
-/**
- * NOTE: function isBadVersion is defined in the test scope
- * and will be called correctly when used in this solution function.
- */
-
-const firstBadVersion = (totalVersions: number): number => {
-  let lowerBound = 1; // Starts at v1
-  let upperBound = totalVersions;
-
-  while (lowerBound < upperBound) {
-    const midpoint = lowerBound + Math.floor((upperBound - lowerBound) / 2);
-
-    if (isBadVersion(midpoint)) {
-      upperBound = midpoint;
-    } else {
-      lowerBound = midpoint + 1;
-    }
-  }
-
-  return lowerBound;
-}
-```
-
-A `number` annotation does not imply integer division. The explicit floor is required before calling the provided version predicate.
-
-</LanguagePanel>
 
 <LanguagePanel language="python">
 
@@ -155,6 +97,66 @@ public:
 ```
 
 The provided version predicate is callable from the solution. Integer division floors the nonnegative interval width, avoiding a floating midpoint.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+/**
+ * NOTE: function isBadVersion is defined in the test scope
+ * and will be called correctly when used in this solution function.
+ */
+
+const firstBadVersion = (totalVersions) => {
+  let lowerBound = 1; // Starts at v1
+  let upperBound = totalVersions;
+
+  while (lowerBound < upperBound) {
+    const midpoint = lowerBound + Math.floor((upperBound - lowerBound) / 2);
+
+    if (isBadVersion(midpoint)) {
+      upperBound = midpoint;
+    } else {
+      lowerBound = midpoint + 1;
+    }
+  }
+
+  return lowerBound;
+}
+```
+
+`Math.floor` turns the midpoint into an integer version. Call the supplied `isBadVersion`; its behavior depends on each test case.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+/**
+ * NOTE: function isBadVersion is defined in the test scope
+ * and will be called correctly when used in this solution function.
+ */
+
+const firstBadVersion = (totalVersions: number): number => {
+  let lowerBound = 1; // Starts at v1
+  let upperBound = totalVersions;
+
+  while (lowerBound < upperBound) {
+    const midpoint = lowerBound + Math.floor((upperBound - lowerBound) / 2);
+
+    if (isBadVersion(midpoint)) {
+      upperBound = midpoint;
+    } else {
+      lowerBound = midpoint + 1;
+    }
+  }
+
+  return lowerBound;
+}
+```
+
+A `number` annotation does not imply integer division. The explicit floor is required before calling the provided version predicate.
 
 </LanguagePanel>
 

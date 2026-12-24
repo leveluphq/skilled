@@ -4,167 +4,11 @@
 
 Start at the root and compare. A smaller value goes left, and an equal or larger one goes right. Keep moving until you reach an empty spot. Insert puts the new node there, while search reports that the value is missing. Both take O(h) time for a tree of height h. This version never rebalances, so inserting values in sorted order makes a chain and O(n) operations.
 
+<NextSteps />
+
 ## Full implementation
 
 <LanguageTabs>
-
-<LanguagePanel language="javascript">
-
-```javascript
-class BinaryNode {
-  constructor(data) {
-    this.data = data;
-    this.left = null;
-    this.right = null;
-  }
-}
-
-class BinarySearchTree {
-  constructor() {
-    this.root = null;
-  }
-
-  insert(data) {
-    const node = new BinaryNode(data);
-
-    // First insert becomes root
-    if (this.root === null) {
-      this.root = node;
-      return this;
-    }
-
-    let currentNode = this.root;
-
-    while(true) {
-      if(data < currentNode.data) {
-        // Insert the node if you reach a leaf and return
-        if(currentNode.left === null) {
-          currentNode.left = node;
-          return this;
-        }
-
-        // Continue by traversing left
-        currentNode = currentNode.left;
-      } else {
-        // Insert the node if you reach a leaf and return
-        if(currentNode.right === null) {
-          currentNode.right = node;
-          return this;
-        }
-
-        // Continue by traversing right
-        currentNode = currentNode.right;
-      }
-    }
-  }
-
-  search(data) {
-    if (!this.root) {
-      return null;
-    }
-
-    let currentNode = this.root;
-
-    while(currentNode) {
-      if(data < currentNode.data) {
-        currentNode = currentNode.left;
-      } else if(data > currentNode.data) {
-        currentNode = currentNode.right;
-      } else if (currentNode.data === data) {
-        return currentNode;
-      }
-    }
-
-    return null;
-  }
-}
-```
-
-The standalone source includes BinaryNode and uses object links for children. Insert sends equal values right, while search stops at a matching value. The returned tree from insert supports the lesson's fluent style without copying nodes. Public root and link fields remain mutable, so the algorithm assumes callers do not independently violate ordering between operations. No balancing is performed.
-
-</LanguagePanel>
-
-<LanguagePanel language="typescript">
-
-```typescript
-class BinaryNode {
-  data: number;
-  left: BinaryNode | null;
-  right: BinaryNode | null;
-
-  constructor(data: number) {
-    this.data = data;
-    this.left = null;
-    this.right = null;
-  }
-}
-
-class BinarySearchTree {
-  root: BinaryNode | null;
-
-  constructor() {
-    this.root = null;
-  }
-
-  insert(data: number): BinarySearchTree {
-    const node = new BinaryNode(data);
-
-    // First insert becomes root
-    if (this.root === null) {
-      this.root = node;
-      return this;
-    }
-
-    let currentNode = this.root;
-
-    while(true) {
-      if(data < currentNode.data) {
-        // Insert the node if you reach a leaf and return
-        if(currentNode.left === null) {
-          currentNode.left = node;
-          return this;
-        }
-
-        // Continue by traversing left
-        currentNode = currentNode.left;
-      } else {
-        // Insert the node if you reach a leaf and return
-        if(currentNode.right === null) {
-          currentNode.right = node;
-          return this;
-        }
-
-        // Continue by traversing right
-        currentNode = currentNode.right;
-      }
-    }
-  }
-
-  search(data: number): BinaryNode | null {
-    if (!this.root) {
-      return null;
-    }
-
-    let currentNode: BinaryNode | null = this.root;
-
-    while(currentNode) {
-      if(data < currentNode.data) {
-        currentNode = currentNode.left;
-      } else if(data > currentNode.data) {
-        currentNode = currentNode.right;
-      } else if (currentNode.data === data) {
-        return currentNode;
-      }
-    }
-
-    return null;
-  }
-}
-```
-
-BinaryNode | null describes optional child links, and number describes the comparison keys. The original teaching method returns the same tree after insertion, while search returns a node or null. TypeScript cannot prove the ordering invariant or exclude NaN through number alone. Use finite integer keys for the shared trace and preserve the documented equal-key-to-right insertion rule.
-
-</LanguagePanel>
 
 <LanguagePanel language="python">
 
@@ -399,6 +243,164 @@ public:
 ```
 
 The tree owns its allocated nodes and deletes them in an iterative destructor, avoiding recursive cleanup on a skewed chain. Copying is disabled to prevent duplicate ownership of the same raw pointers. search returns a borrowed BinaryNode pointer that must not outlive the tree. Insertions preserve existing node allocations, but the class offers neither removal nor automatic balancing in this excerpt.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+class BinaryNode {
+  constructor(data) {
+    this.data = data;
+    this.left = null;
+    this.right = null;
+  }
+}
+
+class BinarySearchTree {
+  constructor() {
+    this.root = null;
+  }
+
+  insert(data) {
+    const node = new BinaryNode(data);
+
+    // First insert becomes root
+    if (this.root === null) {
+      this.root = node;
+      return this;
+    }
+
+    let currentNode = this.root;
+
+    while(true) {
+      if(data < currentNode.data) {
+        // Insert the node if you reach a leaf and return
+        if(currentNode.left === null) {
+          currentNode.left = node;
+          return this;
+        }
+
+        // Continue by traversing left
+        currentNode = currentNode.left;
+      } else {
+        // Insert the node if you reach a leaf and return
+        if(currentNode.right === null) {
+          currentNode.right = node;
+          return this;
+        }
+
+        // Continue by traversing right
+        currentNode = currentNode.right;
+      }
+    }
+  }
+
+  search(data) {
+    if (!this.root) {
+      return null;
+    }
+
+    let currentNode = this.root;
+
+    while(currentNode) {
+      if(data < currentNode.data) {
+        currentNode = currentNode.left;
+      } else if(data > currentNode.data) {
+        currentNode = currentNode.right;
+      } else if (currentNode.data === data) {
+        return currentNode;
+      }
+    }
+
+    return null;
+  }
+}
+```
+
+The standalone source includes BinaryNode and uses object links for children. Insert sends equal values right, while search stops at a matching value. The returned tree from insert supports the lesson's fluent style without copying nodes. Public root and link fields remain mutable, so the algorithm assumes callers do not independently violate ordering between operations. No balancing is performed.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+class BinaryNode {
+  data: number;
+  left: BinaryNode | null;
+  right: BinaryNode | null;
+
+  constructor(data: number) {
+    this.data = data;
+    this.left = null;
+    this.right = null;
+  }
+}
+
+class BinarySearchTree {
+  root: BinaryNode | null;
+
+  constructor() {
+    this.root = null;
+  }
+
+  insert(data: number): BinarySearchTree {
+    const node = new BinaryNode(data);
+
+    // First insert becomes root
+    if (this.root === null) {
+      this.root = node;
+      return this;
+    }
+
+    let currentNode = this.root;
+
+    while(true) {
+      if(data < currentNode.data) {
+        // Insert the node if you reach a leaf and return
+        if(currentNode.left === null) {
+          currentNode.left = node;
+          return this;
+        }
+
+        // Continue by traversing left
+        currentNode = currentNode.left;
+      } else {
+        // Insert the node if you reach a leaf and return
+        if(currentNode.right === null) {
+          currentNode.right = node;
+          return this;
+        }
+
+        // Continue by traversing right
+        currentNode = currentNode.right;
+      }
+    }
+  }
+
+  search(data: number): BinaryNode | null {
+    if (!this.root) {
+      return null;
+    }
+
+    let currentNode: BinaryNode | null = this.root;
+
+    while(currentNode) {
+      if(data < currentNode.data) {
+        currentNode = currentNode.left;
+      } else if(data > currentNode.data) {
+        currentNode = currentNode.right;
+      } else if (currentNode.data === data) {
+        return currentNode;
+      }
+    }
+
+    return null;
+  }
+}
+```
+
+BinaryNode | null describes optional child links, and number describes the comparison keys. The original teaching method returns the same tree after insertion, while search returns a node or null. TypeScript cannot prove the ordering invariant or exclude NaN through number alone. Use finite integer keys for the shared trace and preserve the documented equal-key-to-right insertion rule.
 
 </LanguagePanel>
 

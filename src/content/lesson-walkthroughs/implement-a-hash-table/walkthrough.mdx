@@ -4,166 +4,11 @@
 
 Create a fixed number of empty buckets. To find a key's bucket, turn the key into a number with a hash function and take the remainder after dividing by the number of buckets. Each bucket holds a list of key and value pairs, so keys that collide sit side by side. Insert replaces the value if the key is already there and adds a pair if not. Get and remove search only that one bucket.
 
+<NextSteps />
+
 ## Full implementation
 
 <LanguageTabs>
-
-<LanguagePanel language="javascript">
-
-```javascript
-class HashTable {
-  constructor(size) {
-    this.size = size;
-    this.table = [];
-  }
-
-  get(key) {
-    const index = this.hash(key);
-    const bucket = this.table[index];
-
-    if (bucket) {
-      for (let i = 0; i < bucket.length; i++) {
-        if (bucket[i].key === key) {
-          return bucket[i].value;
-        }
-      }
-    }
-
-    return undefined;
-  }
-
-  insert(key, value) {
-    const index = this.hash(key);
-
-    if (!this.table[index]) {
-      this.table[index] = [];
-    }
-
-    const bucket = this.table[index];
-
-    for (let i = 0; i < bucket.length; i++) {
-      if (bucket[i].key === key) {
-        bucket[i].value = value;
-        return;
-      }
-    }
-
-    bucket.push({ key, value });
-  }
-
-  remove(key) {
-    const index = this.hash(key);
-    const bucket = this.table[index];
-
-    if (bucket) {
-      for (let i = 0; i < bucket.length; i++) {
-        if (bucket[i].key === key) {
-          const value = bucket[i].value;
-          bucket.splice(i, 1);
-
-          return value;
-        }
-      }
-    }
-
-    return undefined;
-  }
-
-  hash(key) {
-    let hash = 0;
-
-    for (let i = 0; i < key.length; i++) {
-      hash = (hash + key.charCodeAt(i)) % this.size;
-    }
-
-    return hash;
-  }
-}
-```
-
-Buckets are arrays of key/value records, so collisions require a key comparison inside the bucket. A missing lookup returns undefined rather than a numeric sentinel. String.charCodeAt supplies UTF-16 units to the small additive hash. Positive bucket count is a precondition. This hash is deliberately simple and predictable, so it should not replace Map for application data with adversarial keys.
-
-</LanguagePanel>
-
-<LanguagePanel language="typescript">
-
-```typescript
-class HashTable {
-  size: number;
-  table: any[][];
-
-  constructor(size: number) {
-    this.size = size;
-    this.table = [];
-  }
-
-  get(key: string): any | undefined {
-    const index = this.hash(key);
-    const bucket = this.table[index];
-
-    if (bucket) {
-      for (let i = 0; i < bucket.length; i++) {
-        if (bucket[i].key === key) {
-          return bucket[i].value;
-        }
-      }
-    }
-
-    return undefined;
-  }
-
-  insert(key: string, value: any): void {
-    const index = this.hash(key);
-
-    if (!this.table[index]) {
-      this.table[index] = [];
-    }
-
-    const bucket = this.table[index];
-
-    for (let i = 0; i < bucket.length; i++) {
-      if (bucket[i].key === key) {
-        bucket[i].value = value;
-        return;
-      }
-    }
-
-    bucket.push({ key, value });
-  }
-
-  remove(key: string): any {
-    const index = this.hash(key);
-    const bucket = this.table[index];
-
-    if (bucket) {
-      for (let i = 0; i < bucket.length; i++) {
-        if (bucket[i].key === key) {
-          const value = bucket[i].value;
-          bucket.splice(i, 1);
-
-          return value;
-        }
-      }
-    }
-
-    return undefined;
-  }
-
-  hash(key: string): number {
-    let hash = 0;
-
-    for (let i = 0; i < key.length; i++) {
-      hash = (hash + key.charCodeAt(i)) % this.size;
-    }
-
-    return hash;
-  }
-}
-```
-
-The any[][] table preserves the original lesson's flexible bucket payloads, but it does not strongly describe each record's key and value fields. A reusable typed version could introduce an `Entry<T>` interface and an explicit optional lookup result. The shown runtime collision scan still determines correctness. A type annotation cannot make an additive fixed-bucket hash well distributed or automatically resized.
-
-</LanguagePanel>
 
 <LanguagePanel language="python">
 
@@ -394,6 +239,163 @@ public:
 ```
 
 The source includes its vector, string, utility, and optional dependencies so the class can compile as a standalone definition. Buckets own key/value pairs by value. get and remove return `optional<int>`, distinguishing zero from absence. Erasing a pair can move later bucket entries, so callers should not retain references into those vectors across mutation. The simple hash remains collision-prone by design.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+class HashTable {
+  constructor(size) {
+    this.size = size;
+    this.table = [];
+  }
+
+  get(key) {
+    const index = this.hash(key);
+    const bucket = this.table[index];
+
+    if (bucket) {
+      for (let i = 0; i < bucket.length; i++) {
+        if (bucket[i].key === key) {
+          return bucket[i].value;
+        }
+      }
+    }
+
+    return undefined;
+  }
+
+  insert(key, value) {
+    const index = this.hash(key);
+
+    if (!this.table[index]) {
+      this.table[index] = [];
+    }
+
+    const bucket = this.table[index];
+
+    for (let i = 0; i < bucket.length; i++) {
+      if (bucket[i].key === key) {
+        bucket[i].value = value;
+        return;
+      }
+    }
+
+    bucket.push({ key, value });
+  }
+
+  remove(key) {
+    const index = this.hash(key);
+    const bucket = this.table[index];
+
+    if (bucket) {
+      for (let i = 0; i < bucket.length; i++) {
+        if (bucket[i].key === key) {
+          const value = bucket[i].value;
+          bucket.splice(i, 1);
+
+          return value;
+        }
+      }
+    }
+
+    return undefined;
+  }
+
+  hash(key) {
+    let hash = 0;
+
+    for (let i = 0; i < key.length; i++) {
+      hash = (hash + key.charCodeAt(i)) % this.size;
+    }
+
+    return hash;
+  }
+}
+```
+
+Buckets are arrays of key/value records, so collisions require a key comparison inside the bucket. A missing lookup returns undefined rather than a numeric sentinel. String.charCodeAt supplies UTF-16 units to the small additive hash. Positive bucket count is a precondition. This hash is deliberately simple and predictable, so it should not replace Map for application data with adversarial keys.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+class HashTable {
+  size: number;
+  table: any[][];
+
+  constructor(size: number) {
+    this.size = size;
+    this.table = [];
+  }
+
+  get(key: string): any | undefined {
+    const index = this.hash(key);
+    const bucket = this.table[index];
+
+    if (bucket) {
+      for (let i = 0; i < bucket.length; i++) {
+        if (bucket[i].key === key) {
+          return bucket[i].value;
+        }
+      }
+    }
+
+    return undefined;
+  }
+
+  insert(key: string, value: any): void {
+    const index = this.hash(key);
+
+    if (!this.table[index]) {
+      this.table[index] = [];
+    }
+
+    const bucket = this.table[index];
+
+    for (let i = 0; i < bucket.length; i++) {
+      if (bucket[i].key === key) {
+        bucket[i].value = value;
+        return;
+      }
+    }
+
+    bucket.push({ key, value });
+  }
+
+  remove(key: string): any {
+    const index = this.hash(key);
+    const bucket = this.table[index];
+
+    if (bucket) {
+      for (let i = 0; i < bucket.length; i++) {
+        if (bucket[i].key === key) {
+          const value = bucket[i].value;
+          bucket.splice(i, 1);
+
+          return value;
+        }
+      }
+    }
+
+    return undefined;
+  }
+
+  hash(key: string): number {
+    let hash = 0;
+
+    for (let i = 0; i < key.length; i++) {
+      hash = (hash + key.charCodeAt(i)) % this.size;
+    }
+
+    return hash;
+  }
+}
+```
+
+The any[][] table preserves the original lesson's flexible bucket payloads, but it does not strongly describe each record's key and value fields. A reusable typed version could introduce an `Entry<T>` interface and an explicit optional lookup result. The shown runtime collision scan still determines correctness. A type annotation cannot make an additive fixed-bucket hash well distributed or automatically resized.
 
 </LanguagePanel>
 

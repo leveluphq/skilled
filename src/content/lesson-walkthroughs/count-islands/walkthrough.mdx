@@ -6,125 +6,11 @@ Count connected islands in a rectangular grid where `#` is land and `~` is water
 
 Scan the grid cell by cell. When you find land you have not seen, add one to the count and flood-fill the whole island by visiting its up, down, left, and right neighbors and marking each one as water. Marked cells are never counted again, so each island adds exactly one. Every cell is processed a constant number of times: O(rows × columns) time, and up to the same amount of call-stack space on one long island.
 
+<NextSteps />
+
 ## Solution code
 
 <LanguageTabs>
-
-<LanguagePanel language="javascript">
-
-```javascript
-const LAND = '#';
-const WATER = '~';
-
-function countIslands(map) {
-  if (!map || !map[0] || !map[0][0]) {
-    return 0;
-  }
-
-  const numRows = map.length;
-  const numCols = map[0].length;
-  let islandCount = 0;
-
-  for (let row = 0; row < numRows; row++) {
-    for (let col = 0; col < numCols; col++) {
-      // We found another uncounted island
-      if (map[row][col] === LAND) {
-        islandCount = islandCount + 1;
-        // Mark all the pieces of land for the island as viewed
-        markLandAsViewedDFS(map, row, col);
-      }
-    }
-  }
-
-  return islandCount;
-};
-
-function markLandAsViewedDFS(map, row, col) {
-  const numRows = map.length;
-  const numCols = map[0].length;
-
-  // Stopping condition:
-  // 1. Outside of the map
-  // 2. Reached an adjacent water node
-  const isOutsideMap = row < 0 || col < 0 || row >= numRows || col >= numCols;
-  if (isOutsideMap || map[row][col] === WATER) {
-    return;
-  }
-
-  // Recursive case:
-  // 1. Mark the node as viewed by flipping it to water
-  // 2. Check the nodes adjacent to the current
-  map[row][col] = WATER;
-  markLandAsViewedDFS(map, row - 1, col);
-  markLandAsViewedDFS(map, row + 1, col);
-  markLandAsViewedDFS(map, row, col - 1);
-  markLandAsViewedDFS(map, row, col + 1);
-
-  return;
-};
-```
-
-The nested arrays are shared references. Flood fill writes `~` into the caller’s rows, so repeated calls on the same grid see the changes.
-
-</LanguagePanel>
-
-<LanguagePanel language="typescript">
-
-```typescript
-const LAND = '#';
-const WATER = '~';
-
-function countIslands(map: string[][]): number {
-  if (!map || !map[0] || !map[0][0]) {
-    return 0;
-  }
-
-  const numRows = map.length;
-  const numCols = map[0].length;
-  let islandCount = 0;
-
-  for (let row = 0; row < numRows; row++) {
-    for (let col = 0; col < numCols; col++) {
-      // We found another uncounted island
-      if (map[row][col] === LAND) {
-        islandCount = islandCount + 1;
-        // Mark all the pieces of land for the island as viewed
-        markLandAsViewedDFS(map, row, col);
-      }
-    }
-  }
-
-  return islandCount;
-};
-
-function markLandAsViewedDFS(map: string[][], row: number, col: number): void {
-  const numRows = map.length;
-  const numCols = map[0].length;
-
-  // Stopping condition:
-  // 1. Outside of the map
-  // 2. Reached an adjacent water node
-  const isOutsideMap = row < 0 || col < 0 || row >= numRows || col >= numCols;
-  if (isOutsideMap || map[row][col] === WATER) {
-    return;
-  }
-
-  // Recursive case:
-  // 1. Mark the node as viewed by flipping it to water
-  // 2. Check the nodes adjacent to the current
-  map[row][col] = WATER;
-  markLandAsViewedDFS(map, row - 1, col);
-  markLandAsViewedDFS(map, row + 1, col);
-  markLandAsViewedDFS(map, row, col - 1);
-  markLandAsViewedDFS(map, row, col + 1);
-
-  return;
-};
-```
-
-The `string[][]` cells are changed in place. Copy each row if a caller needs the original map after counting.
-
-</LanguagePanel>
 
 <LanguagePanel language="python">
 
@@ -293,6 +179,122 @@ private:
 ```
 
 The grid reference lets the helper replace land cells directly. Four recursive calls implement side connectivity; no diagonal calls are present.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+const LAND = '#';
+const WATER = '~';
+
+function countIslands(map) {
+  if (!map || !map[0] || !map[0][0]) {
+    return 0;
+  }
+
+  const numRows = map.length;
+  const numCols = map[0].length;
+  let islandCount = 0;
+
+  for (let row = 0; row < numRows; row++) {
+    for (let col = 0; col < numCols; col++) {
+      // We found another uncounted island
+      if (map[row][col] === LAND) {
+        islandCount = islandCount + 1;
+        // Mark all the pieces of land for the island as viewed
+        markLandAsViewedDFS(map, row, col);
+      }
+    }
+  }
+
+  return islandCount;
+};
+
+function markLandAsViewedDFS(map, row, col) {
+  const numRows = map.length;
+  const numCols = map[0].length;
+
+  // Stopping condition:
+  // 1. Outside of the map
+  // 2. Reached an adjacent water node
+  const isOutsideMap = row < 0 || col < 0 || row >= numRows || col >= numCols;
+  if (isOutsideMap || map[row][col] === WATER) {
+    return;
+  }
+
+  // Recursive case:
+  // 1. Mark the node as viewed by flipping it to water
+  // 2. Check the nodes adjacent to the current
+  map[row][col] = WATER;
+  markLandAsViewedDFS(map, row - 1, col);
+  markLandAsViewedDFS(map, row + 1, col);
+  markLandAsViewedDFS(map, row, col - 1);
+  markLandAsViewedDFS(map, row, col + 1);
+
+  return;
+};
+```
+
+The nested arrays are shared references. Flood fill writes `~` into the caller’s rows, so repeated calls on the same grid see the changes.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+const LAND = '#';
+const WATER = '~';
+
+function countIslands(map: string[][]): number {
+  if (!map || !map[0] || !map[0][0]) {
+    return 0;
+  }
+
+  const numRows = map.length;
+  const numCols = map[0].length;
+  let islandCount = 0;
+
+  for (let row = 0; row < numRows; row++) {
+    for (let col = 0; col < numCols; col++) {
+      // We found another uncounted island
+      if (map[row][col] === LAND) {
+        islandCount = islandCount + 1;
+        // Mark all the pieces of land for the island as viewed
+        markLandAsViewedDFS(map, row, col);
+      }
+    }
+  }
+
+  return islandCount;
+};
+
+function markLandAsViewedDFS(map: string[][], row: number, col: number): void {
+  const numRows = map.length;
+  const numCols = map[0].length;
+
+  // Stopping condition:
+  // 1. Outside of the map
+  // 2. Reached an adjacent water node
+  const isOutsideMap = row < 0 || col < 0 || row >= numRows || col >= numCols;
+  if (isOutsideMap || map[row][col] === WATER) {
+    return;
+  }
+
+  // Recursive case:
+  // 1. Mark the node as viewed by flipping it to water
+  // 2. Check the nodes adjacent to the current
+  map[row][col] = WATER;
+  markLandAsViewedDFS(map, row - 1, col);
+  markLandAsViewedDFS(map, row + 1, col);
+  markLandAsViewedDFS(map, row, col - 1);
+  markLandAsViewedDFS(map, row, col + 1);
+
+  return;
+};
+```
+
+The `string[][]` cells are changed in place. Copy each row if a caller needs the original map after counting.
 
 </LanguagePanel>
 

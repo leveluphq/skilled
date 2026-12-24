@@ -4,6 +4,8 @@
 
 In a regular function, this depends on how the function is called, not on where it was written. Passing presenter.getName as a callback drops the object, so this is lost. Fix it with bind or by wrapping the call in an arrow function. The other common bug is a var loop, where every callback shares one counter. Use let, which gives each pass its own.
 
+<NextSteps />
+
 ## Example code
 
 <LanguageTabs>

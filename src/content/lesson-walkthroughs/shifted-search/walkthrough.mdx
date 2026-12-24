@@ -6,115 +6,11 @@ Find a target in an ascending array of distinct values that has been rotated at 
 
 Use binary search with one extra check. Wherever you split a rotated sorted array, at least one half is still in order. Find that half by comparing its first value with the middle value. If the target falls inside the sorted half's range, search there. Otherwise search the other half. This takes O(log n) time and O(1) space, and it needs the values to be distinct.
 
+<NextSteps />
+
 ## Solution code
 
 <LanguageTabs>
-
-<LanguagePanel language="javascript">
-
-```javascript
-const findTargetIndex = (items, target) => {
-  // Initialize the upper and lower bound to the binary search
-  let startIndex = 0;
-  let endIndex = items.length - 1;
-
-  // Loop until our bounds converge
-  while (startIndex <= endIndex) {
-    // Number of items between the lower and upper bound
-    const itemsBetweenStartEnd = Math.floor((endIndex - startIndex) / 2);
-    const midIndex = startIndex + itemsBetweenStartEnd;
-
-    // Item found, return mid index as solution
-    if (items[midIndex] === target) {
-      return midIndex;
-    }
-
-    const isLeftCorrectlyOrdered = items[midIndex] >= items[startIndex];
-
-    // The left half, start to midpoint, is sorted normally
-    // (rotation in right half or has been eliminated)
-    if (isLeftCorrectlyOrdered) {
-      const targetInLeftHalf = target >= items[startIndex] && target < items[midIndex];
-
-      if (targetInLeftHalf) {
-        endIndex = midIndex - 1;
-      } else {
-        startIndex = midIndex + 1;
-      }
-    // The right half, midpoint to the end, is sorted normally
-    // (rotation in left half)
-    } else {
-      const targetInRightHalf = target <= items[endIndex] && target > items[midIndex];
-
-      if (targetInRightHalf) {
-        startIndex = midIndex + 1;
-      } else {
-        endIndex = midIndex - 1;
-      }
-    }
-  }
-
-  // Target not found in the input
-  return -1;
-}
-```
-
-`Math.floor` keeps midpoint indexes integral. The two ordered-half range tests use inclusive outer bounds and exclude the checked midpoint.
-
-</LanguagePanel>
-
-<LanguagePanel language="typescript">
-
-```typescript
-const findTargetIndex = (items: number[], target: number): number => {
-  // Initialize the upper and lower bound to the binary search
-  let startIndex = 0;
-  let endIndex = items.length - 1;
-
-  // Loop until our bounds converge
-  while (startIndex <= endIndex) {
-    // Number of items between the lower and upper bound
-    const itemsBetweenStartEnd = Math.floor((endIndex - startIndex) / 2);
-    const midIndex = startIndex + itemsBetweenStartEnd;
-
-    // Item found, return mid index as solution
-    if (items[midIndex] === target) {
-      return midIndex;
-    }
-
-    const isLeftCorrectlyOrdered = items[midIndex] >= items[startIndex];
-
-    // The left half, start to midpoint, is sorted normally
-    // (rotation in right half or has been eliminated)
-    if (isLeftCorrectlyOrdered) {
-      const targetInLeftHalf = target >= items[startIndex] && target < items[midIndex];
-
-      if (targetInLeftHalf) {
-        endIndex = midIndex - 1;
-      } else {
-        startIndex = midIndex + 1;
-      }
-    // The right half, midpoint to the end, is sorted normally
-    // (rotation in left half)
-    } else {
-      const targetInRightHalf = target <= items[endIndex] && target > items[midIndex];
-
-      if (targetInRightHalf) {
-        startIndex = midIndex + 1;
-      } else {
-        endIndex = midIndex - 1;
-      }
-    }
-  }
-
-  // Target not found in the input
-  return -1;
-}
-```
-
-The numeric array is read without mutation. TypeScript’s number type still needs an explicit whole-number midpoint.
-
-</LanguagePanel>
 
 <LanguagePanel language="python">
 
@@ -275,6 +171,112 @@ public:
 ```
 
 The index variables are signed so an empty vector can begin with end -1. Avoid unsigned underflow when adapting this pattern.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+const findTargetIndex = (items, target) => {
+  // Initialize the upper and lower bound to the binary search
+  let startIndex = 0;
+  let endIndex = items.length - 1;
+
+  // Loop until our bounds converge
+  while (startIndex <= endIndex) {
+    // Number of items between the lower and upper bound
+    const itemsBetweenStartEnd = Math.floor((endIndex - startIndex) / 2);
+    const midIndex = startIndex + itemsBetweenStartEnd;
+
+    // Item found, return mid index as solution
+    if (items[midIndex] === target) {
+      return midIndex;
+    }
+
+    const isLeftCorrectlyOrdered = items[midIndex] >= items[startIndex];
+
+    // The left half, start to midpoint, is sorted normally
+    // (rotation in right half or has been eliminated)
+    if (isLeftCorrectlyOrdered) {
+      const targetInLeftHalf = target >= items[startIndex] && target < items[midIndex];
+
+      if (targetInLeftHalf) {
+        endIndex = midIndex - 1;
+      } else {
+        startIndex = midIndex + 1;
+      }
+    // The right half, midpoint to the end, is sorted normally
+    // (rotation in left half)
+    } else {
+      const targetInRightHalf = target <= items[endIndex] && target > items[midIndex];
+
+      if (targetInRightHalf) {
+        startIndex = midIndex + 1;
+      } else {
+        endIndex = midIndex - 1;
+      }
+    }
+  }
+
+  // Target not found in the input
+  return -1;
+}
+```
+
+`Math.floor` keeps midpoint indexes integral. The two ordered-half range tests use inclusive outer bounds and exclude the checked midpoint.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+const findTargetIndex = (items: number[], target: number): number => {
+  // Initialize the upper and lower bound to the binary search
+  let startIndex = 0;
+  let endIndex = items.length - 1;
+
+  // Loop until our bounds converge
+  while (startIndex <= endIndex) {
+    // Number of items between the lower and upper bound
+    const itemsBetweenStartEnd = Math.floor((endIndex - startIndex) / 2);
+    const midIndex = startIndex + itemsBetweenStartEnd;
+
+    // Item found, return mid index as solution
+    if (items[midIndex] === target) {
+      return midIndex;
+    }
+
+    const isLeftCorrectlyOrdered = items[midIndex] >= items[startIndex];
+
+    // The left half, start to midpoint, is sorted normally
+    // (rotation in right half or has been eliminated)
+    if (isLeftCorrectlyOrdered) {
+      const targetInLeftHalf = target >= items[startIndex] && target < items[midIndex];
+
+      if (targetInLeftHalf) {
+        endIndex = midIndex - 1;
+      } else {
+        startIndex = midIndex + 1;
+      }
+    // The right half, midpoint to the end, is sorted normally
+    // (rotation in left half)
+    } else {
+      const targetInRightHalf = target <= items[endIndex] && target > items[midIndex];
+
+      if (targetInRightHalf) {
+        startIndex = midIndex + 1;
+      } else {
+        endIndex = midIndex - 1;
+      }
+    }
+  }
+
+  // Target not found in the input
+  return -1;
+}
+```
+
+The numeric array is read without mutation. TypeScript’s number type still needs an explicit whole-number midpoint.
 
 </LanguagePanel>
 

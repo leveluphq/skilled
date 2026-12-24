@@ -31,9 +31,9 @@ class PublicSeoChecks(unittest.TestCase):
             page = seo.Page()
             page.feed('<nav aria-label="Reading sequence">' + ''.join('<a href="' + link + '">Read</a>' for link in links) + '</nav>')
             return seo.inspect_contextual_links(path, page, resource)
-        expected = ['/course/arrays/walkthrough#javascript', '/course/walk-a-matrix/walkthrough#javascript']
+        expected = ['/course/arrays/walkthrough#python', '/course/walk-a-matrix/walkthrough#python']
         self.assertEqual(inspect(expected)['issues'], [])
-        for links in [[], list(reversed(expected)), ['/course/arrays/walkthrough#python', expected[1]], [expected[0], '/course/graphs/walkthrough#javascript']]:
+        for links in [[], list(reversed(expected)), ['/course/arrays/walkthrough#java', expected[1]], [expected[0], '/course/graphs/walkthrough#python']]:
             self.assertIn('Reading sequence does not follow this language and topic in course order', inspect(links)['issues'])
 
     def test_watch_companions_must_be_in_their_contextual_navigation_not_elsewhere(self):

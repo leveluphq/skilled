@@ -4,46 +4,11 @@
 
 In a binary search tree, everything in a node's left subtree is smaller than the node, and everything in its right subtree is larger. To search, compare the target with the current node and go left or right, which rules out the other side. That takes O(h) time, where h is the height of the tree. A balanced tree has a height of about log n. Adding values that are already sorted makes a chain, and search drops to O(n).
 
+<NextSteps />
+
 ## Example code
 
 <LanguageTabs>
-
-<LanguagePanel language="javascript">
-
-```javascript
-function containsBST(values, target) {
-    let index = 0;
-    while (index < values.length && values[index] !== null) {
-        const value = values[index];
-        if (value === target)
-            return true;
-        index = target < value ? 2 * index + 1 : 2 * index + 2;
-    }
-    return false;
-}
-```
-
-The loop follows one heap-indexed path and uses explicit null comparison, so zero remains a valid key. Strict numeric equality identifies a match. The array must represent an already ordered tree; the function does not inspect unvisited subtrees to validate it. Dense explicit null slots and finite numeric keys keep undefined holes and NaN outside the search contract.
-
-</LanguagePanel>
-
-<LanguagePanel language="typescript">
-
-```typescript
-function containsBST(values: readonly (number | null)[], target: number): boolean {
-  let index = 0;
-  while (index < values.length && values[index] !== null) {
-    const value = values[index]!;
-    if (value === target) return true;
-    index = target < value ? 2 * index + 1 : 2 * index + 2;
-  }
-  return false;
-}
-```
-
-The union type records missing nodes, while the non-null assertion after the loop guard expresses the known present slot. That assertion adds no validation. The function returns Boolean presence rather than a node or index, avoiding an additional duplicate-identity policy. A sorted-tree precondition is still required because TypeScript cannot establish ordering across the input array's positions.
-
-</LanguagePanel>
 
 <LanguagePanel language="python">
 
@@ -104,6 +69,43 @@ bool containsBST(const std::vector<std::optional<int>>& values, int target) {
 ```
 
 The loop uses optional presence rather than the numeric payload's truthiness. size_t tracks the current slot, and only one child index is computed after a nonmatching comparison. The input is borrowed as const and no collection is allocated. Practical index bounds and an already valid BST are preconditions. Invalid ordering can cause a present target to be skipped entirely.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function containsBST(values, target) {
+    let index = 0;
+    while (index < values.length && values[index] !== null) {
+        const value = values[index];
+        if (value === target)
+            return true;
+        index = target < value ? 2 * index + 1 : 2 * index + 2;
+    }
+    return false;
+}
+```
+
+The loop follows one heap-indexed path and uses explicit null comparison, so zero remains a valid key. Strict numeric equality identifies a match. The array must represent an already ordered tree; the function does not inspect unvisited subtrees to validate it. Dense explicit null slots and finite numeric keys keep undefined holes and NaN outside the search contract.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function containsBST(values: readonly (number | null)[], target: number): boolean {
+  let index = 0;
+  while (index < values.length && values[index] !== null) {
+    const value = values[index]!;
+    if (value === target) return true;
+    index = target < value ? 2 * index + 1 : 2 * index + 2;
+  }
+  return false;
+}
+```
+
+The union type records missing nodes, while the non-null assertion after the loop guard expresses the known present slot. That assertion adds no validation. The function returns Boolean presence rather than a node or index, avoiding an additional duplicate-identity policy. A sorted-tree precondition is still required because TypeScript cannot establish ordering across the input array's positions.
 
 </LanguagePanel>
 

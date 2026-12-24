@@ -4,37 +4,11 @@
 
 An array keeps values in order behind numeric positions. Reading or changing a value at a known position takes O(1) time. Inserting or removing anywhere but the end shifts every later value by one place, which takes O(n) time. Adding to the end of a growable array takes O(1) time on average, because it only copies everything when it runs out of room.
 
+<NextSteps />
+
 ## Example code
 
 <LanguageTabs>
-
-<LanguagePanel language="javascript">
-
-```javascript
-function arraysInsert(values, index, item) {
-    const copy = [...values];
-    copy.splice(index, 0, item);
-    return copy;
-}
-```
-
-The spread expression creates a new dense array before splice inserts the value. Splice changes that copy in place, and its second argument of zero requests no removals. JavaScript also accepts negative splice positions, but this example's shared contract limits index to zero through length; validate external indices before relying on the same behavior in another language.
-
-</LanguagePanel>
-
-<LanguagePanel language="typescript">
-
-```typescript
-function arraysInsert(values: readonly number[], index: number, item: number): number[] {
-  const copy = [...values];
-  copy.splice(index, 0, item);
-  return copy;
-}
-```
-
-The readonly input annotation prevents this function from calling a mutating array method through that parameter. Spreading it produces a mutable number array, so splice is legal on the copy. Readonly is a compile-time restriction and does not freeze the caller's object at runtime. The documented valid-index range still needs validation when the input comes from untrusted data.
-
-</LanguagePanel>
 
 <LanguagePanel language="python">
 
@@ -80,6 +54,34 @@ std::vector<int> arraysInsert(const std::vector<int>& values, int index, int ite
 ```
 
 The const reference parameter avoids an initial argument copy and prevents mutation through values. The local auto copy owns a separate vector of integers. Inserting at copy.begin() + index may move elements and reallocate that vector, invalidating its earlier iterators. No iterator is retained across insertion here. A valid index is a precondition; invalid iterator arithmetic is unsafe.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function arraysInsert(values, index, item) {
+    const copy = [...values];
+    copy.splice(index, 0, item);
+    return copy;
+}
+```
+
+The spread expression creates a new dense array before splice inserts the value. Splice changes that copy in place, and its second argument of zero requests no removals. JavaScript also accepts negative splice positions, but this example's shared contract limits index to zero through length; validate external indices before relying on the same behavior in another language.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function arraysInsert(values: readonly number[], index: number, item: number): number[] {
+  const copy = [...values];
+  copy.splice(index, 0, item);
+  return copy;
+}
+```
+
+The readonly input annotation prevents this function from calling a mutating array method through that parameter. Spreading it produces a mutable number array, so splice is legal on the copy. Readonly is a compile-time restriction and does not freeze the caller's object at runtime. The documented valid-index range still needs validation when the input comes from untrusted data.
 
 </LanguagePanel>
 

@@ -4,36 +4,11 @@
 
 A recursive function solves a problem by calling itself on a smaller version of it. It needs a base case that answers directly and a step that always moves toward that base case. For factorial, factorial(0) is 1 and factorial(n) is n times factorial(n - 1). Every unfinished call waits on the call stack, so a chain of n calls uses O(n) memory even if you never create an array.
 
+<NextSteps />
+
 ## Example code
 
 <LanguageTabs>
-
-<LanguagePanel language="javascript">
-
-```javascript
-function factorial(n) {
-    if (n === 0)
-        return 1;
-    return n * factorial(n - 1);
-}
-```
-
-The base case returns one only at n === 0, so the recursive chain includes factorial(1) calling factorial(0). JavaScript Number uses floating-point arithmetic, even when the values happen to be exact integers. The shared zero-through-twelve contract keeps these examples comparable with fixed-width versions. Type and range validation would need to happen before accepting arbitrary strings, fractions, or negative values.
-
-</LanguagePanel>
-
-<LanguagePanel language="typescript">
-
-```typescript
-function factorial(n: number): number {
-  if (n === 0) return 1;
-  return n * factorial(n - 1);
-}
-```
-
-The number annotation does not prove that n is an integer, nonnegative, or within a safe arithmetic range. The base case and decrement establish termination only for the stated inputs. TypeScript erases these annotations, leaving the same call-stack behavior as JavaScript. A sufficiently large n can overflow the runtime stack before the function returns any useful result.
-
-</LanguagePanel>
 
 <LanguagePanel language="python">
 
@@ -75,6 +50,33 @@ int factorial(int n) {
 ```
 
 The int return type is used only for inputs whose exact result fits. Signed integer overflow would be undefined behavior, so the bounded contract is part of correctness rather than a cosmetic testing choice. Recursive calls retain pending multiplications on the stack. There is no promised tail-call optimization, and this multiplication-after-return structure is not a simple tail-recursive accumulator.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function factorial(n) {
+    if (n === 0)
+        return 1;
+    return n * factorial(n - 1);
+}
+```
+
+The base case returns one only at n === 0, so the recursive chain includes factorial(1) calling factorial(0). JavaScript Number uses floating-point arithmetic, even when the values happen to be exact integers. The shared zero-through-twelve contract keeps these examples comparable with fixed-width versions. Type and range validation would need to happen before accepting arbitrary strings, fractions, or negative values.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function factorial(n: number): number {
+  if (n === 0) return 1;
+  return n * factorial(n - 1);
+}
+```
+
+The number annotation does not prove that n is an integer, nonnegative, or within a safe arithmetic range. The base case and decrement establish termination only for the stated inputs. TypeScript erases these annotations, leaving the same call-stack behavior as JavaScript. A sufficiently large n can overflow the runtime stack before the function returns any useful result.
 
 </LanguagePanel>
 

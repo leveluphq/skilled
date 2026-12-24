@@ -6,87 +6,11 @@ Search a rectangular matrix whose rows and columns each increase in sorted order
 
 Start in the bottom-left corner. If that value is larger than the target, the whole row to its right is too large, so move up. If it is smaller, the whole column above it is too small, so move right. Every step removes a row or a column, so a matrix with m rows and n columns takes at most O(m + n) steps and O(1) space. This lesson returns the position, or [-1, -1] if the target is missing.
 
+<NextSteps />
+
 ## Solution code
 
 <LanguageTabs>
-
-<LanguagePanel language="javascript">
-
-```javascript
-const searchMatrix = (matrix, target) => {
-  // Start from the bottom-left item
-  let row = matrix.length - 1;
-  let col = 0;
-
-  // Continue to iterate until you reach an edge of the matrix
-  // and run out of moves in that direction
-  while (row >= 0 && col < matrix[0].length) {
-    const currentItem = matrix[row][col]
-
-    // Return the target if we found it
-    if (currentItem === target) {
-      return [row, col];
-    }
-
-    // One of the following cases must be true
-    //
-    // 1. Move up if the current item is larger than target
-    if (currentItem > target) {
-      row = row - 1;
-    }
-    // 2. Move right if the current item is smaller than target
-    else if (currentItem < target) {
-      col = col + 1;
-    }
-  }
-
-  // Value not found
-  return [-1, -1];
-}
-```
-
-The loop checks the row bound before reading the first row’s length. That short-circuit order protects an empty outer matrix.
-
-</LanguagePanel>
-
-<LanguagePanel language="typescript">
-
-```typescript
-const searchMatrix = (matrix: number[][], target: number): [number, number] => {
-  // Start from the bottom-left item
-  let row = matrix.length - 1;
-  let col = 0;
-
-  // Continue to iterate until you reach an edge of the matrix
-  // and run out of moves in that direction
-  while (row >= 0 && col < matrix[0].length) {
-    const currentItem = matrix[row][col]
-
-    // Return the target if we found it
-    if (currentItem === target) {
-      return [row, col];
-    }
-
-    // One of the following cases must be true
-    //
-    // 1. Move up if the current item is larger than target
-    if (currentItem > target) {
-      row = row - 1;
-    }
-    // 2. Move right if the current item is smaller than target
-    else if (currentItem < target) {
-      col = col + 1;
-    }
-  }
-
-  // Value not found
-  return [-1, -1];
-}
-```
-
-The return annotation fixes row-first coordinates as a two-number tuple. The missing result uses the same shape with two negative indexes.
-
-</LanguagePanel>
 
 <LanguagePanel language="python">
 
@@ -203,6 +127,84 @@ public:
 ```
 
 The signed row can become -1 to terminate above the matrix. Guard it before indexing the vector with a converted size type.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+const searchMatrix = (matrix, target) => {
+  // Start from the bottom-left item
+  let row = matrix.length - 1;
+  let col = 0;
+
+  // Continue to iterate until you reach an edge of the matrix
+  // and run out of moves in that direction
+  while (row >= 0 && col < matrix[0].length) {
+    const currentItem = matrix[row][col]
+
+    // Return the target if we found it
+    if (currentItem === target) {
+      return [row, col];
+    }
+
+    // One of the following cases must be true
+    //
+    // 1. Move up if the current item is larger than target
+    if (currentItem > target) {
+      row = row - 1;
+    }
+    // 2. Move right if the current item is smaller than target
+    else if (currentItem < target) {
+      col = col + 1;
+    }
+  }
+
+  // Value not found
+  return [-1, -1];
+}
+```
+
+The loop checks the row bound before reading the first row’s length. That short-circuit order protects an empty outer matrix.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+const searchMatrix = (matrix: number[][], target: number): [number, number] => {
+  // Start from the bottom-left item
+  let row = matrix.length - 1;
+  let col = 0;
+
+  // Continue to iterate until you reach an edge of the matrix
+  // and run out of moves in that direction
+  while (row >= 0 && col < matrix[0].length) {
+    const currentItem = matrix[row][col]
+
+    // Return the target if we found it
+    if (currentItem === target) {
+      return [row, col];
+    }
+
+    // One of the following cases must be true
+    //
+    // 1. Move up if the current item is larger than target
+    if (currentItem > target) {
+      row = row - 1;
+    }
+    // 2. Move right if the current item is smaller than target
+    else if (currentItem < target) {
+      col = col + 1;
+    }
+  }
+
+  // Value not found
+  return [-1, -1];
+}
+```
+
+The return annotation fixes row-first coordinates as a two-number tuple. The missing result uses the same shape with two negative indexes.
 
 </LanguagePanel>
 

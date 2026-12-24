@@ -4,6 +4,8 @@
 
 A promise starts out pending and settles once, as either fulfilled or rejected. Store that state and its value, and ignore any later attempt to change it. Callbacks added before it settles wait in a list. Callbacks added afterward still run later, never straight away. The version here shows those rules with timers. A real Promise also supports chaining with then and runs its callbacks as microtasks, before any timers.
 
+<NextSteps />
+
 ## Example code
 
 <LanguageTabs>

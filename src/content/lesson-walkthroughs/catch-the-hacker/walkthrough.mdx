@@ -6,87 +6,11 @@ Find the email address that occurs most often in the input. The lesson assumes a
 
 Count how often each value appears in a hash map, then return the value with the highest count. Building the counts takes O(n) expected time, and comparing them takes one more pass over the distinct values. The map needs space for each distinct value. The Boyer-Moore majority vote uses less space, but it only works when one value makes up more than half of the list.
 
+<NextSteps />
+
 ## Solution code
 
 <LanguageTabs>
-
-<LanguagePanel language="javascript">
-
-```javascript
-const findHackerEmail = (emails) => {
-  const emailCountTable = {};
-  let maxCount = 0;
-  let hackerEmail = '';
-
-  // Create a hash table that tracks the count of each email
-  // This is an O(n) operation
-  for (const email of emails) {
-    // If we haven't seen the email yet, add it to the table
-    if (!emailCountTable[email]) {
-      emailCountTable[email] = 0;
-    }
-
-    // Increment the count for the email
-    emailCountTable[email]++;
-  }
-
-  // Iterate the object to find the email that appears the most
-  // This is an O(n) operation
-  for (const email in emailCountTable) {
-    const count = emailCountTable[email];
-
-    if (count > maxCount) {
-      maxCount = count;
-      hackerEmail = email;
-    }
-  }
-
-  return hackerEmail;
-};
-```
-
-The table uses email strings as object keys. For a reusable counter over arbitrary strings, prefer `Map` or an object without inherited properties.
-
-</LanguagePanel>
-
-<LanguagePanel language="typescript">
-
-```typescript
-const findHackerEmail = (emails: string[]): string => {
-  const emailCountTable = {};
-  let maxCount = 0;
-  let hackerEmail = '';
-
-  // Create a hash table that tracks the count of each email
-  // This is an O(n) operation
-  for (const email of emails) {
-    // If we haven't seen the email yet, add it to the table
-    if (!emailCountTable[email]) {
-      emailCountTable[email] = 0;
-    }
-
-    // Increment the count for the email
-    emailCountTable[email]++;
-  }
-
-  // Iterate the object to find the email that appears the most
-  // This is an O(n) operation
-  for (const email in emailCountTable) {
-    const count = emailCountTable[email];
-
-    if (count > maxCount) {
-      maxCount = count;
-      hackerEmail = email;
-    }
-  }
-
-  return hackerEmail;
-};
-```
-
-The frequency table receives dynamically computed keys. A stricter standalone TypeScript project can annotate it as `Record<string, number>`.
-
-</LanguagePanel>
 
 <LanguagePanel language="python">
 
@@ -191,6 +115,84 @@ public:
 ```
 
 The hash table counts string keys, then the winner scan compares their frequencies. The unique maximum makes iteration order irrelevant.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+const findHackerEmail = (emails) => {
+  const emailCountTable = {};
+  let maxCount = 0;
+  let hackerEmail = '';
+
+  // Create a hash table that tracks the count of each email
+  // This is an O(n) operation
+  for (const email of emails) {
+    // If we haven't seen the email yet, add it to the table
+    if (!emailCountTable[email]) {
+      emailCountTable[email] = 0;
+    }
+
+    // Increment the count for the email
+    emailCountTable[email]++;
+  }
+
+  // Iterate the object to find the email that appears the most
+  // This is an O(n) operation
+  for (const email in emailCountTable) {
+    const count = emailCountTable[email];
+
+    if (count > maxCount) {
+      maxCount = count;
+      hackerEmail = email;
+    }
+  }
+
+  return hackerEmail;
+};
+```
+
+The table uses email strings as object keys. For a reusable counter over arbitrary strings, prefer `Map` or an object without inherited properties.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+const findHackerEmail = (emails: string[]): string => {
+  const emailCountTable = {};
+  let maxCount = 0;
+  let hackerEmail = '';
+
+  // Create a hash table that tracks the count of each email
+  // This is an O(n) operation
+  for (const email of emails) {
+    // If we haven't seen the email yet, add it to the table
+    if (!emailCountTable[email]) {
+      emailCountTable[email] = 0;
+    }
+
+    // Increment the count for the email
+    emailCountTable[email]++;
+  }
+
+  // Iterate the object to find the email that appears the most
+  // This is an O(n) operation
+  for (const email in emailCountTable) {
+    const count = emailCountTable[email];
+
+    if (count > maxCount) {
+      maxCount = count;
+      hackerEmail = email;
+    }
+  }
+
+  return hackerEmail;
+};
+```
+
+The frequency table receives dynamically computed keys. A stricter standalone TypeScript project can annotate it as `Record<string, number>`.
 
 </LanguagePanel>
 

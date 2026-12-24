@@ -4,6 +4,8 @@
 
 Throttle limits a function to one run per time window. The first call runs right away and starts a timer. Calls made during the window only save their arguments. When the timer ends, the function runs once with the latest saved arguments and a new window starts. If nothing was saved, it goes idle. Use it for scrolling or dragging, where you want steady updates. If you only want the final result, use debounce.
 
+<NextSteps />
+
 ## Example code
 
 <LanguageTabs>
