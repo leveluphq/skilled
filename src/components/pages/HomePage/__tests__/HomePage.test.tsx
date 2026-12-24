@@ -14,7 +14,10 @@ jest.mock('components/pages/PageLayout/Default', () => ({
 }));
 // The three live demos are the lesson's own components, tested where they live.
 jest.mock('../SampleVideo', () => ({ __esModule: true, default: () => <div>sample video</div> }));
-jest.mock('../SampleArticle', () => ({ __esModule: true, default: () => <div>sample article</div> }));
+jest.mock('../SampleArticle', () => ({
+  __esModule: true,
+  default: () => <div>sample article</div>,
+}));
 jest.mock('next/dynamic', () => () => () => <div>sample editor</div>);
 jest.mock('components/blocks/Modal/AuthModal', () => ({
   __esModule: true,
@@ -87,14 +90,16 @@ it('gives every image alternative text and uses logos that exist', () => {
   );
 });
 
-it('says the editor runs on Isobox, and that Isobox is open source', () => {
+it('says what is open source, and links to it', () => {
   const { container } = renderHome();
-  const section = container.querySelector<HTMLElement>('#code-section')!;
-  expect(section).toHaveTextContent('Your code runs on Isobox, our open-source code runner.');
+  const section = container.querySelector<HTMLElement>('#open-source')!;
+  expect(within(section).getAllByRole('listitem')).toHaveLength(3);
 
   for (const [name, href] of [
+    ['Skilled.dev on GitHub', 'https://github.com/leveluphq/skilled'],
     ['Isobox', 'https://www.isobox.ai'],
-    ['open-source', 'https://github.com/treyhuffine/isobox'],
+    ['Isobox on GitHub', 'https://github.com/treyhuffine/isobox'],
+    ['Next.js', 'https://nextjs.org'],
   ]) {
     const link = within(section).getByRole('link', { name });
     expect(link).toHaveAttribute('href', href);
