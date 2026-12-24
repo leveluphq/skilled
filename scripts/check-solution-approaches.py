@@ -280,6 +280,7 @@ CPP_HEAD = '''
 #include <iostream>
 #include <list>
 #include <map>
+#include <memory>
 #include <numeric>
 #include <queue>
 #include <set>
@@ -428,11 +429,12 @@ def run(language, source):
     with tempfile.TemporaryDirectory(prefix='skilled-approach-') as folder:
         home = os.environ.get('WALKTHROUGH_JAVA_HOME')
         java = (lambda tool: str(Path(home) / 'bin' / tool) if home else tool)
+        # GCC 13 reports a false array-bounds error inside std::vector's own copy, so that warning is off.
         name, build, command = {
             'python': ('main.py', None, [sys.executable, 'main.py']),
             'javascript': ('main.js', None, [os.environ.get('RUNNER_NODE') or 'node', 'main.js']),
             'java': ('Main.java', [java('javac'), '-encoding', 'UTF-8', '-Xlint:none', 'Main.java'], [java('java'), '-Xss16m', '-cp', '.', 'Main']),
-            'cpp': ('main.cpp', ['g++', '-std=c++17', '-O1', '-Wall', '-Wextra', '-Werror', '-Wno-unused-function', '-o', 'main', 'main.cpp'], ['./main']),
+            'cpp': ('main.cpp', ['g++', '-std=c++17', '-O1', '-Wall', '-Wextra', '-Werror', '-Wno-unused-function', '-Wno-array-bounds', '-o', 'main', 'main.cpp'], ['./main']),
         }[language]
         (Path(folder) / name).write_text(source, encoding='utf8')
         for step in filter(None, [build, command]):
