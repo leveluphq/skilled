@@ -1,0 +1,3 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+To implement a hash table, you need an array of buckets and a hash function that turns a key into an index in that array. `insert` goes to the key's bucket, replaces the value if the key is already there, and adds a new pair if it isn't. `get` and `remove` go to the same bucket and compare keys until they find a match. Each one takes O(1) time on average as long as the buckets stay short, so a full hash table adds more buckets as it fills up.

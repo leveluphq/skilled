@@ -16,9 +16,9 @@ import Hanoi from './code/Hanoi';
 
 <Section>
 
-Recursion is when a function calls itself.
-
 > "In order to understand recursion, you must first understand recursion" - Anonymous
+
+Here is the smallest recursive function you can write. All it does is call itself:
 
 <RecursionSimple />
 
@@ -27,9 +27,9 @@ As you work through this module, you will learn:
 - How the iterative and recursive approach relate to each other.
 - How recursion works.
 - How to determine a stopping condition.
-- Recognize when to use recursion.
+- How to recognize when to use recursion.
 - How to simplify complex problems using recursion.
-- The tradeoffs and downside for using recursion.
+- The tradeoffs and downsides of using recursion.
 
 You have probably heard of recursion, but it may not be obvious why it is important, how to think through a recursive function, or when to use it for a solution.
 
@@ -196,11 +196,11 @@ they must wait until the stopping condition is reached because each step needs t
 This concept is known as the call stack, where each function call is added and creates a linear pile on top of each other.
 Since each consecutive function must wait on the result of another function before it can calculate the result for its own step, we're storing it in memory.
 
-This means recursive solutions require <BigO.n /> space, where `n` is the size of the call stack — the number of recursive function calls for an arbitrarily large input.
+This means recursive solutions require <BigO.n /> space, where `n` is the largest number of calls waiting on the call stack at the same time.
 
 We often don't know the number of recursive calls required before we start executing a recursive function,
 and since computers have limited memory, it's possible that the number of function calls added to the call stack grows larger than what the computer's memory can hold.
-Exceeding the size of memory available to the stack for function calls is known as a stack overflow and causes your program crash.
+Exceeding the size of memory available to the stack for function calls is known as a stack overflow and causes your program to crash.
 
 <Image src="/images/stack-overflow-visual.png" alt="Recursive calls consume call-stack memory until the available stack space is exhausted." width={2580} height={1298} />
 
@@ -218,10 +218,13 @@ you can (and may be expected to) use the recursive solution.
 
 ### Tail-Call Optimization
 
-Some languages implement <a href="https://en.wikipedia.org/wiki/Tail_call" target="_blank" rel="noopener noreferrer">tail-call optimization</a> where a recursive call that is the very last operation in the function (a call in tail position) doesn't build the stack in memory, which reduces the space to <BigO.constant /> for functions written that way.
-This removes a downside of recursion of incurring space complexity and potentially causing a stack overflow.
+Some languages have <a href="https://en.wikipedia.org/wiki/Tail_call" target="_blank" rel="noopener noreferrer">tail-call optimization</a>.
+If the recursive call is the very last thing a function does, there is nothing left to come back to, so the language can reuse the same spot on the stack instead of adding a new one.
+A function written that way only needs <BigO.constant /> space and can't overflow the stack.
 
-The decision to include tail-call optimization is up to the language itself and often even the implementation of the language (ie. Safari's JavaScript engine includes it while Chrome and Node.js do not, and Python does not include it at all).
+Whether you get this depends on the language, and often on the engine that runs it.
+Safari's JavaScript engine does it, but Chrome and Node.js don't, and neither does Python.
+Our factorial function wouldn't benefit either way, because it still has to multiply after the recursive call returns.
 
 </Section>
 
@@ -242,15 +245,15 @@ We have a <a href={`/${PageRoot.Course}/dynamic-programming`}>dynamic programmin
 Traversing through data structures like linked lists, graphs, trees, and heaps is often done recursively.
 We often don't know the length, depth of nesting, or amount of branching, and recursion allows us to handle it simply by treating each node as its own step.
 
-There is also an advanced technique known as backtracking that considers a tree of all possible results, recursively searches through them, and  produces an optimal solution by considering all the possible outcomes.
+There is also an advanced technique known as <a href="/patterns/backtracking">backtracking</a> that builds a solution one choice at a time, and when a choice can't work, it goes back and tries the next one.
 
 Many searching and sorting methods break the input into smaller segments which directly aligns with how recursion approaches problems.
 You will see examples of this throughout the course.
 
-Another term used to describe recursion is "divide and conquer".
+You will also hear the term "divide and conquer", which is a strategy that is usually written with recursion.
 We break our problem into smaller subproblems, solve each locally, and combine them into a final answer.
 
-Keep in mind potential tradeoffs and downside to recursion:
+Keep in mind the potential downsides of recursion:
 
 1. Possibility for stack overflow
 2. Repeated operations which can degrade time complexity
@@ -261,7 +264,7 @@ Phrases that could indicate recursion is a candidate to solve a problem:
 
 1. "Compute the `nth` value". Example: Calculate the `nth` Fibonacci number
 2. "Calculate all the values". Example: Calculate all the permutations of a string
-3. "Find a path between two points". Example: Given two points, determine the shortest path between them.
+3. "Find a path between two points". Example: Given a maze, find a way from the start to the exit.
 
 </Section>
 
@@ -294,16 +297,16 @@ To gain a better intuition for recursion, this section lists some popular recurs
 Recursion is a fundamental topic in computer science, but it appears in nature as well.
 Examples of this include trees, snowflakes, and shells.
 They are the same pattern repeating horizontally and vertically to create their form.
-Many of these phenomena follow the Fibonacci sequence as well which is also a common recursive algorithm.
+Some of them even follow the Fibonacci sequence, like the spirals of seeds in a sunflower, and Fibonacci is also a common recursive algorithm.
 
 <Image src="/images/natural-recursion.jpg" alt="Spirals and repeating forms in shells, plants, weather, and other natural patterns illustrate self-similar structures." width={960} height={960} />
 
 Programming has very similar patterns. For example, the folder structure on your computer and the DOM tree on a website are both represented and iterated recursively.
-At any level there can be an infinite number of siblings or children.
+At any level there can be any number of siblings or children.
 
 <Image src="/images/dom-tree.png" alt="An HTML document forms a tree with head and body branches and nested element children." width={2176} height={1124} />
 
-To walk the DOM purely iteratively, it would be incredibly challenging because we would have to track all the sibling and children nodes ourselves.
+To walk the DOM iteratively, we would have to keep track of all the sibling and children nodes ourselves.
 However, using recursion we treat each level as a new subproblem, and if we encounter a child node, we recursively walk that.
 This simplifies iterating the DOM into just a few lines of basic code. Copy the function below in your browser terminal to see.
 

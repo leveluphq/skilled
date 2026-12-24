@@ -1,0 +1,271 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+## Iterative DFS code in 10 languages
+
+<LanguageTabs>
+
+<LanguagePanel language="python">
+
+```python
+def dfs_order(graph: list[list[int]], start: int) -> list[int]:
+    if start < 0 or start >= len(graph):
+        return []
+    stack, visited, output = [start], set(), []
+    while stack:
+        node = stack.pop()
+        if node in visited:
+            continue
+        visited.add(node)
+        output.append(node)
+        for neighbor in reversed(graph[node]):
+            if neighbor not in visited:
+                stack.append(neighbor)
+    return output
+```
+
+A list is all you need for the stack: `append` adds to the end and `pop` takes the last item. `reversed` puts the first neighbor on top, so it's visited first.
+
+</LanguagePanel>
+
+<LanguagePanel language="java">
+
+```java
+import java.util.*;
+
+class DfsOrderExample {
+static List<Integer> dfsOrder(List<List<Integer>> graph, int start) {
+    List<Integer> output = new ArrayList<>();
+    if (start < 0 || start >= graph.size()) return output;
+    Deque<Integer> stack = new ArrayDeque<>();
+    Set<Integer> visited = new HashSet<>();
+    stack.addLast(start);
+    while (!stack.isEmpty()) {
+        int node = stack.removeLast();
+        if (!visited.add(node)) continue;
+        output.add(node);
+        List<Integer> neighbors = graph.get(node);
+        for (int index = neighbors.size() - 1; index >= 0; index--) {
+            int neighbor = neighbors.get(index);
+            if (!visited.contains(neighbor)) stack.addLast(neighbor);
+        }
+    }
+    return output;
+}
+}
+```
+
+Use `ArrayDeque` for a stack, not the old `Stack` class. `visited.add(node)` returns false if the node was already there, so one call checks and marks it.
+
+</LanguagePanel>
+
+<LanguagePanel language="cpp">
+
+```cpp
+#include <vector>
+
+std::vector<int> dfsOrder(const std::vector<std::vector<int>>& graph, int start) {
+    if (start < 0 || start >= static_cast<int>(graph.size())) return {};
+    std::vector<int> stack{start}, output;
+    std::vector<bool> visited(graph.size(), false);
+    while (!stack.empty()) {
+        const int node = stack.back(); stack.pop_back();
+        if (visited[node]) continue;
+        visited[node] = true;
+        output.push_back(node);
+        for (auto it = graph[node].rbegin(); it != graph[node].rend(); ++it) {
+            if (!visited[*it]) stack.push_back(*it);
+        }
+    }
+    return output;
+}
+```
+
+`pop_back` doesn't return the item, so read `back()` first. `rbegin` and `rend` go through the neighbors backward, which puts the first one on top.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function dfsOrder(graph, start) {
+    if (start < 0 || start >= graph.length)
+        return [];
+    const stack = [start];
+    const visited = new Set();
+    const output = [];
+    while (stack.length > 0) {
+        const node = stack.pop();
+        if (visited.has(node))
+            continue;
+        visited.add(node);
+        output.push(node);
+        for (let index = graph[node].length - 1; index >= 0; index--) {
+            const neighbor = graph[node][index];
+            if (!visited.has(neighbor))
+                stack.push(neighbor);
+        }
+    }
+    return output;
+}
+```
+
+`push` and `pop` both work at the end of the array, so an array makes a fast stack.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function dfsOrder(graph: readonly (readonly number[])[], start: number): number[] {
+  if (start < 0 || start >= graph.length) return [];
+  const stack = [start];
+  const visited = new Set<number>();
+  const output: number[] = [];
+  while (stack.length > 0) {
+    const node = stack.pop()!;
+    if (visited.has(node)) continue;
+    visited.add(node);
+    output.push(node);
+    for (let index = graph[node].length - 1; index >= 0; index--) {
+      const neighbor = graph[node][index];
+      if (!visited.has(neighbor)) stack.push(neighbor);
+    }
+  }
+  return output;
+}
+```
+
+The type of `stack.pop()` includes `undefined`. The `!` is safe because the loop has checked that the stack isn't empty.
+
+</LanguagePanel>
+
+<LanguagePanel language="csharp">
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+public static class DfsOrderExample {
+public static List<int> DfsOrder(List<List<int>> graph, int start) {
+    var output = new List<int>();
+    if (start < 0 || start >= graph.Count) return output;
+    var stack = new Stack<int>();
+    var visited = new HashSet<int>();
+    stack.Push(start);
+    while (stack.Count > 0) {
+        int node = stack.Pop();
+        if (!visited.Add(node)) continue;
+        output.Add(node);
+        for (int index = graph[node].Count - 1; index >= 0; index--) {
+            int neighbor = graph[node][index];
+            if (!visited.Contains(neighbor)) stack.Push(neighbor);
+        }
+    }
+    return output;
+}
+}
+```
+
+`visited.Add` returns false if the node was already there, so one call checks and marks it.
+
+</LanguagePanel>
+
+<LanguagePanel language="go">
+
+```go
+func DfsOrder(graph [][]int, start int) []int {
+    if start < 0 || start >= len(graph) { return []int{} }
+    stack, output := []int{start}, []int{}
+    visited := make([]bool, len(graph))
+    for len(stack) > 0 {
+        last := len(stack)-1
+        node := stack[last]
+        stack = stack[:last]
+        if visited[node] { continue }
+        visited[node] = true
+        output = append(output, node)
+        for index := len(graph[node])-1; index >= 0; index-- {
+            neighbor := graph[node][index]
+            if !visited[neighbor] { stack = append(stack, neighbor) }
+        }
+    }
+    return output
+}
+```
+
+Go has no stack type. Read the last item, then shorten the slice with `stack[:last]`.
+
+</LanguagePanel>
+
+<LanguagePanel language="kotlin">
+
+```kotlin
+fun dfsOrder(graph: List<List<Int>>, start: Int): List<Int> {
+    if (start !in graph.indices) return emptyList()
+    val stack = mutableListOf(start)
+    val visited = mutableSetOf<Int>()
+    val output = mutableListOf<Int>()
+    while (stack.isNotEmpty()) {
+        val node = stack.removeAt(stack.lastIndex)
+        if (!visited.add(node)) continue
+        output.add(node)
+        for (neighbor in graph[node].asReversed()) {
+            if (neighbor !in visited) stack.add(neighbor)
+        }
+    }
+    return output
+}
+```
+
+`asReversed()` is a view of the list, so it doesn't copy the neighbors. `removeAt(stack.lastIndex)` takes the top item.
+
+</LanguagePanel>
+
+<LanguagePanel language="swift">
+
+```swift
+func dfsOrder(_ graph: [[Int]], _ start: Int) -> [Int] {
+    if !graph.indices.contains(start) { return [] }
+    var stack = [start]
+    var visited = Set<Int>()
+    var output: [Int] = []
+    while let node = stack.popLast() {
+        if !visited.insert(node).inserted { continue }
+        output.append(node)
+        for neighbor in graph[node].reversed() {
+            if !visited.contains(neighbor) { stack.append(neighbor) }
+        }
+    }
+    return output
+}
+```
+
+`popLast()` returns `nil` when the array is empty, so `while let` ends the loop. `insert` tells you if the node was new.
+
+</LanguagePanel>
+
+<LanguagePanel language="rust">
+
+```rust
+fn dfs_order(graph: &[Vec<i32>], start: i32) -> Vec<i32> {
+    if start < 0 || start as usize >= graph.len() { return Vec::new(); }
+    let mut stack = vec![start];
+    let mut visited = vec![false; graph.len()];
+    let mut output = Vec::new();
+    while let Some(node) = stack.pop() {
+        if visited[node as usize] { continue; }
+        visited[node as usize] = true;
+        output.push(node);
+        for &neighbor in graph[node as usize].iter().rev() {
+            if !visited[neighbor as usize] { stack.push(neighbor); }
+        }
+    }
+    output
+}
+```
+
+The nodes are `i32`, so each one becomes a `usize` before it's used as an index. In your own code, `Vec<Vec<usize>>` saves you the casts.
+
+</LanguagePanel>
+
+</LanguageTabs>

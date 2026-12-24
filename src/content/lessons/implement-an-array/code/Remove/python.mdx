@@ -17,7 +17,7 @@ def remove(self, index):
     # The item we want to delete is just overwritten to the value of the index that comes after it.
 
     # Since all items were shifted inward one spot, we need to remove the last index/item since our array size shrinks by 1
-    self.data[self.length - 1] = None
+    del self.data[self.length - 1]
     self.length -= 1
 
     return item_to_be_removed

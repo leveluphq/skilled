@@ -3,7 +3,7 @@ import ActionBar from 'components/blocks/ActionBar';
 import PageLayoutDefault from 'components/pages/PageLayout/Default';
 // import PageWithSidebar from 'components/pages/PageLayout/PageWithSidebar';
 import NavigateCourseButtons from 'components/blocks/NavigateCourseButtons';
-import StyledMarkdown from 'components/blocks/StyledMarkdown';
+import { LessonAnswer, LessonArticle } from 'components/blocks/LessonReading/LessonReading';
 import RelatedResources from 'components/blocks/RelatedResources/RelatedResources';
 import TitleSection from 'content/blocks/TitleSection';
 import { ContentProps } from 'content/props';
@@ -13,10 +13,10 @@ import { ButtonWrapper } from './styles';
 import { Wrapper } from '../styles';
 
 interface Props extends ContentProps {
-  Content: React.FC;
+  Content: React.FC<{ slug: string }>;
 }
 
-const LearningArticle: React.FC<Props> = ({ lesson, Content }) => {
+const LearningArticle: React.FC<Props> = ({ lesson, Content, reading }) => {
   return (
     <PageLayoutDefault hideNav disableHeadroom hideContinue>
       <ActionBar slug={lesson.slug} />
@@ -31,9 +31,8 @@ const LearningArticle: React.FC<Props> = ({ lesson, Content }) => {
           categorySlug={lesson.category.slug}
           description={lesson.description}
         />
-        <StyledMarkdown>
-          <Content />
-        </StyledMarkdown>
+        <LessonAnswer reading={reading} />
+        <LessonArticle slug={lesson.slug} Content={Content} reading={reading} />
         <RelatedResources slug={lesson.slug} />
         <ButtonWrapper>
           <NavigateCourseButtons slug={lesson.slug} displayText />

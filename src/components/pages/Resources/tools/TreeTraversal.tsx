@@ -1,196 +1,293 @@
 import * as React from 'react';
-import { TreeNode, TreeOrder, parseTree, traverseTree } from 'utils/shared/learningTools';
-import { Diagram, ToolPanel, Controls, Buttons, ErrorText } from '../styles';
+import styled from 'styled-components';
+import {
+  BinaryNode,
+  parseTree,
+  TraversalMethod,
+  TraversalStep,
+  traversalSteps,
+  treeFacts,
+  TreeOrder,
+  treeOrders,
+  treeToArray,
+} from 'utils/shared/binaryTree';
+import { Buttons, ErrorText, ToolPanel } from '../styles';
+import ChoiceAnchors from './ChoiceAnchors';
+import { CopyLink, useSharedInput } from './SharedLink';
+import { DrawnNode, Stage, TreeDrawing, useDrawingInView } from './TreeDrawing';
+import { treeTraversalCode } from './treeTraversalCode';
+import {
+  CodePanel,
+  Legend,
+  Lists,
+  PlayerControls,
+  Split,
+  StepText,
+  useLinkedChoice,
+  usePlayer,
+} from './Visualizer';
 
-const examples: Record<string, string> = {
-  'Balanced tree': '[4,2,6,1,3,5,7]',
-  'Missing children': '[1,2,3,null,4,5,null]',
-  'Repeated values': '["a","b","a",null,"c"]',
-  'Empty tree': '[]',
-};
 const names: Record<TreeOrder, string> = {
-  preorder: 'Preorder',
   inorder: 'Inorder',
+  preorder: 'Preorder',
   postorder: 'Postorder',
-  levelorder: 'Level order',
+  'level-order': 'Level order',
 };
 const rules: Record<TreeOrder, string> = {
-  preorder: 'Visit the node, then its left subtree, then its right subtree.',
-  inorder: 'Visit the left subtree, then the node, then its right subtree.',
-  postorder: 'Visit the left subtree, then the right subtree, then the node.',
-  levelorder: 'Visit each level from left to right using a queue.',
+  inorder: 'left side, node, right side',
+  preorder: 'node, left side, right side',
+  postorder: 'left side, right side, node',
+  'level-order': 'one list for each level',
 };
 
-export default function TreeTraversal() {
-  const [draft, setDraft] = React.useState(examples['Balanced tree']);
-  const [root, setRoot] = React.useState<TreeNode | null>(() =>
-    parseTree(examples['Balanced tree']),
-  );
-  const [order, setOrder] = React.useState<TreeOrder>('inorder');
-  const [index, setIndex] = React.useState(-1);
-  const [error, setError] = React.useState('');
-  const steps = traverseTree(root, order);
-  const visited = steps.slice(0, index + 1);
-  const all = traverseTree(root, 'inorder');
-  const positions = new Map<number, { x: number; y: number }>();
-  let maxDepth = 0;
-  const place = (node: TreeNode | null, depth: number) => {
-    if (!node) return;
-    maxDepth = Math.max(maxDepth, depth);
-    const position = all.findIndex((n) => n.id === node.id);
-    positions.set(node.id, { x: ((position + 1) * 720) / (all.length + 1), y: 45 + depth * 75 });
-    place(node.left, depth + 1);
-    place(node.right, depth + 1);
+const example = '[8,3,10,1,6,null,14]';
+const presets: Record<string, string> = {
+  'LeetCode example': '[3,9,20,null,null,15,7]',
+  'Perfect tree': '[1,2,3,4,5,6,7]',
+  'Search tree': '[8,3,10,1,6,null,14,null,null,4,7,13]',
+  'One long side': '[1,null,2,null,3,null,4,null,5]',
+};
+
+/** Hangs each new node on a random free spot, so every shape can come up. */
+const randomTree = () => {
+  const make = (id: number): BinaryNode => ({
+    id,
+    value: String(1 + Math.floor(Math.random() * 99)),
+    left: null,
+    right: null,
+  });
+  const nodes = [make(0)];
+  while (nodes.length < 10) {
+    const parent = nodes[Math.floor(Math.random() * nodes.length)];
+    const side = Math.random() < 0.5 ? 'left' : 'right';
+    if (parent[side]) continue;
+    const child = make(nodes.length);
+    parent[side] = child;
+    nodes.push(child);
+  }
+  return treeToArray(nodes[0]);
+};
+
+const draw = (node: BinaryNode | null, step: TraversalStep): DrawnNode | null => {
+  if (!node) return null;
+  const place = step.output.indexOf(node);
+  return {
+    id: node.id,
+    label: node.value,
+    left: draw(node.left, step),
+    right: draw(node.right, step),
+    tone:
+      step.current === node
+        ? 'active'
+        : place >= 0
+          ? 'done'
+          : step.waiting.includes(node)
+            ? 'special'
+            : undefined,
+    note: place >= 0 ? String(place + 1) : undefined,
   };
-  place(root, 0);
-  const height = Math.max(230, (maxDepth + 1) * 75 + 20);
-  const apply = (source: string) => {
+};
+
+const InputRow = styled.div`
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: 640px;
+  label {
+    flex: 1;
+    min-width: 0;
+  }
+`;
+
+const Choices = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 4px;
+  /* The orders wrap one by one, so that the second group fits beside the last of them. */
+  [data-orders] {
+    display: contents;
+  }
+  [data-methods] {
+    display: flex;
+    margin-left: 8px;
+  }
+  && button {
+    padding: 8px 11px;
+  }
+  && [data-methods] button {
+    border-radius: 6px 0 0 6px;
+  }
+  && [data-methods] button + button {
+    margin-left: -1px;
+    border-radius: 0 6px 6px 0;
+  }
+  && [data-methods] button[aria-pressed='true'] {
+    position: relative;
+  }
+`;
+
+const Facts = styled.dl`
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 18px;
+  margin: 18px 0;
+  font-size: 14px;
+  line-height: 1.6;
+  dt {
+    color: ${({ theme }) => theme.color.textSecondary};
+  }
+  dd {
+    margin: 0;
+  }
+`;
+
+const plural = (amount: number, thing: string) => `${amount} ${thing}${amount === 1 ? '' : 's'}`;
+
+export default function TreeTraversal() {
+  const [order, setOrder] = useLinkedChoice(treeOrders, 'inorder');
+  const [method, setMethod] = React.useState<TraversalMethod>('recursive');
+  const [source, setSource] = React.useState(example);
+  const [root, setRoot] = React.useState(() => parseTree(example));
+  const [error, setError] = React.useState('');
+
+  const steps = React.useMemo(() => traversalSteps(root, order, method), [root, order, method]);
+  const trees = React.useMemo(() => steps.map((step) => draw(root, step)), [steps]);
+  const facts = React.useMemo(() => treeFacts(root), [root]);
+  const player = usePlayer(steps);
+  const step = steps[player.index];
+  const code = React.useMemo(() => treeTraversalCode(order, method), [order, method]);
+
+  const open = (next: string) => {
+    setSource(next);
     try {
-      setRoot(parseTree(source));
-      setDraft(source);
-      setIndex(-1);
+      setRoot(parseTree(next));
       setError('');
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not read the tree.');
+    } catch (failure) {
+      setError((failure as Error).message);
     }
   };
+  useSharedInput('tree', open);
+  const [drawing, bringIntoView] = useDrawingInView();
+  const show = (next: string) => {
+    open(next);
+    bringIntoView();
+  };
+
+  const valuesOf = (nodes: BinaryNode[]) => nodes.map(({ value }) => value);
+  const waiting =
+    order === 'level-order'
+      ? 'Queue (front first)'
+      : method === 'recursive'
+        ? 'Call stack (newest last)'
+        : 'Stack (top last)';
+
   return (
-    <ToolPanel aria-labelledby="tree-tool-title">
-      <h2 id="tree-tool-title">Choose a tree and a traversal order</h2>
-      <Buttons>
-        {Object.entries(examples).map(([name, value]) => (
-          <button key={name} onClick={() => apply(value)}>
-            {name}
-          </button>
-        ))}
-      </Buttons>
-      <Controls>
-        <label htmlFor="tree-input">
-          Level-order input (JSON)
-          <input id="tree-input" value={draft} onChange={(e) => setDraft(e.target.value)} />
-        </label>
-        <label htmlFor="tree-order">
-          Traversal order
-          <select
-            id="tree-order"
-            value={order}
-            onChange={(e) => {
-              setOrder(e.target.value as TreeOrder);
-              setIndex(-1);
-            }}
-          >
-            {Object.entries(names).map(([value, name]) => (
-              <option value={value} key={value}>
-                {name}
-              </option>
+    <ToolPanel aria-labelledby="tree-title">
+      <ChoiceAnchors ids={treeOrders} />
+      <h2 id="tree-title">
+        Watch {order === 'inorder' ? 'an' : 'a'} {names[order].toLowerCase()} traversal
+      </h2>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          open(source);
+        }}
+      >
+        <InputRow>
+          <label>
+            Your tree (null for no child)
+            <input
+              value={source}
+              autoCapitalize="off"
+              autoComplete="off"
+              spellCheck={false}
+              onChange={(event) => setSource(event.target.value)}
+            />
+          </label>
+          <button type="submit">Draw</button>
+        </InputRow>
+        {error && <ErrorText role="alert">{error}</ErrorText>}
+      </form>
+      <Choices>
+        <div role="group" aria-label="Traversal order" data-orders>
+          {treeOrders.map((item) => (
+            <button key={item} aria-pressed={item === order} onClick={() => setOrder(item)}>
+              {names[item]}
+            </button>
+          ))}
+        </div>
+        {order !== 'level-order' && (
+          <div role="group" aria-label="How to write it" data-methods>
+            {(['recursive', 'iterative'] as const).map((item) => (
+              <button key={item} aria-pressed={item === method} onClick={() => setMethod(item)}>
+                {item === 'recursive' ? 'Recursive' : 'Iterative'}
+              </button>
             ))}
-          </select>
-        </label>
-      </Controls>
-      <Buttons>
-        <button onClick={() => apply(draft)}>Apply tree</button>
-        <button onClick={() => setIndex((n) => n - 1)} disabled={index < 0}>
-          Previous
-        </button>
-        <button onClick={() => setIndex((n) => n + 1)} disabled={index >= steps.length - 1}>
-          Next node
-        </button>
-        <button
-          onClick={() => setIndex(steps.length - 1)}
-          disabled={!steps.length || index === steps.length - 1}
-        >
-          Complete traversal
-        </button>
-        <button onClick={() => setIndex(-1)} disabled={index < 0}>
-          Reset steps
-        </button>
-      </Buttons>
-      {error && <ErrorText role="alert">{error}</ErrorText>}
-      <p>
-        {rules[order]} Values are labels: this tool draws an ordinary binary tree and does not
-        assume it is a binary search tree.
-      </p>
-      <p className="diagram-help">
-        Scroll the drawing horizontally on a narrow screen. The text output below gives the same
-        results.
-      </p>
-      {root ? (
-        <Diagram tabIndex={0} role="region" aria-label="Scrollable tree diagram">
-          <svg
-            viewBox={`0 0 720 ${height}`}
-            role="img"
-            aria-labelledby="tree-drawing-title tree-drawing-description"
-          >
-            <title id="tree-drawing-title">{names[order]} traversal of a binary tree</title>
-            <desc id="tree-drawing-description">
-              {all.length} nodes. Visited values:{' '}
-              {visited.map((node) => node.value).join(', ') || 'none'}. The current node is blue and
-              previously visited nodes are yellow.
-            </desc>
-            {all.flatMap((node) =>
-              [node.left, node.right]
-                .filter((child): child is TreeNode => !!child)
-                .map((child) => {
-                  const from = positions.get(node.id)!;
-                  const to = positions.get(child.id)!;
-                  return (
-                    <line
-                      key={`${node.id}-${child.id}`}
-                      x1={from.x}
-                      y1={from.y}
-                      x2={to.x}
-                      y2={to.y}
-                      stroke="#7d8595"
-                      strokeWidth="2"
-                    />
-                  );
-                }),
-            )}
-            {all.map((node) => {
-              const point = positions.get(node.id)!;
-              const seen = visited.some((v) => v.id === node.id);
-              const current = steps[index]?.id === node.id;
-              return (
-                <g key={node.id}>
-                  <title>{String(node.value)}</title>
-                  <circle
-                    cx={point.x}
-                    cy={point.y}
-                    r="22"
-                    fill={current ? '#89c2ff' : seen ? '#ffda70' : '#30353f'}
-                    stroke="#929aa8"
-                  />
-                  <text
-                    x={point.x}
-                    y={point.y + 5}
-                    textAnchor="middle"
-                    fill={seen ? '#15171c' : '#f0f2f6'}
-                    fontSize={String(node.value).length > 5 ? '9' : '14'}
-                  >
-                    {String(node.value).length > 8
-                      ? `${String(node.value).slice(0, 7)}…`
-                      : node.value}
-                  </text>
-                </g>
-              );
-            })}
-          </svg>
-        </Diagram>
-      ) : (
-        <p role="status">An empty tree has no nodes to visit. Apply an example to start.</p>
-      )}
-      <p aria-live="polite">
-        Visited {index + 1} of {steps.length} nodes.
-      </p>
-      <p>
-        Traversal output:{' '}
-        <output>{visited.map((node) => node.value).join(' → ') || 'None yet'}</output>
-      </p>
-      <p>
-        Input uses a compact level-order queue. Each existing node takes the next two entries as its
-        children. Use null for a missing child; missing children do not consume their own child
-        entries. Node identities are separate from values, so repeated labels remain separate nodes.
-      </p>
+          </div>
+        )}
+      </Choices>
+      <Split>
+        <div>
+          <Stage ref={drawing}>
+            <TreeDrawing
+              trees={trees}
+              index={player.index}
+              label={`${names[order]} traversal, with the place of each node in the output`}
+            />
+            <PlayerControls player={player} />
+          </Stage>
+          <StepText player={player}>{step.text}</StepText>
+          <Lists
+            items={[
+              { label: waiting, values: valuesOf(step.waiting), tone: 'special' },
+              {
+                label: `Output (${rules[order]})`,
+                values:
+                  order === 'level-order'
+                    ? step.levels.map((level) => `[${valuesOf(level).join(', ')}]`)
+                    : valuesOf(step.output),
+                tone: 'done',
+              },
+            ]}
+          />
+          <Legend
+            items={{
+              active: 'Current node',
+              special: order === 'level-order' ? 'Waiting in the queue' : 'Waiting on the stack',
+              done: 'In the output, with its place',
+            }}
+          />
+          <h3>About this tree</h3>
+          <Facts>
+            <dt>Size</dt>
+            <dd>
+              {plural(facts.nodes, 'node')}, {facts.leaves} of them{' '}
+              {facts.leaves === 1 ? 'a leaf' : 'leaves'}
+            </dd>
+            <dt>Height</dt>
+            <dd>{plural(facts.height, 'level')}</dd>
+            <dt>Balanced</dt>
+            <dd>{facts.balanced}</dd>
+            <dt>Complete</dt>
+            <dd>{facts.complete}</dd>
+            <dt>Search tree</dt>
+            <dd>{facts.search}</dd>
+          </Facts>
+          <Buttons>
+            {Object.entries(presets).map(([label, value]) => (
+              <button key={label} type="button" onClick={() => show(value)}>
+                {label}
+              </button>
+            ))}
+            <button type="button" onClick={() => show(randomTree())}>
+              Random tree
+            </button>
+            <CopyLink name="tree" value={treeToArray(root)} />
+          </Buttons>
+        </div>
+        <CodePanel code={code} line={step.line} />
+      </Split>
     </ToolPanel>
   );
 }

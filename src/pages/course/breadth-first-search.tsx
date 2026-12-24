@@ -8,9 +8,15 @@ import { GetStaticProps, InferGetStaticPropsType, NextPage } from 'next';
 import getLessonBySlug from 'services/server/graphql/queries/getLessonBySlug';
 import LessonPageContainer from 'components/pages/LessonPage';
 import withApollo from 'utils/client/withApollo';
-import Component from 'content/lessons/breadth-first-search';
+import { ContentProps } from 'content/props';
+import Lesson from 'content/lessons/breadth-first-search';
+import Answer from 'content/lesson-walkthroughs/breadth-first-search/answer.mdx';
+import Code from 'content/lesson-walkthroughs/breadth-first-search/code.mdx';
+import Chapter from 'content/lesson-walkthroughs/breadth-first-search/chapter.mdx';
 
 const SLUG = 'breadth-first-search'
+const reading = { kind: 'concept', languages: ["python","java","cpp","javascript","typescript","csharp","go","kotlin","swift","rust"], Answer, Code, Chapter };
+const Component: React.FC<ContentProps> = (props) => <Lesson {...props} reading={reading} />;
 
 export const getStaticProps: GetStaticProps = async function () {
   const lesson = await getLessonBySlug(SLUG);

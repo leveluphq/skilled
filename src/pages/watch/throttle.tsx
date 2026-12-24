@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="throttle" answer={"Throttle limits a function to one run per time window. The first call runs right away and starts a timer. Calls made during the window only save their arguments. When the timer ends, the function runs once with the latest saved arguments and a new window starts. If nothing was saved, it goes idle. Use it for scrolling or dragging, where you want steady updates. If you only want the final result, use debounce."} />;
+  return <WatchPage slug="throttle" answer={"A throttle lets your function run at most once in each time window, no matter how often it's called. The first call runs right away and starts a timer. Calls that come in while the timer is running replace each other, and when it ends, the latest one runs and a new timer starts. Use it for steady updates while something is happening, such as scrolling or dragging."} />;
 }

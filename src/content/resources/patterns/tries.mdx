@@ -1,113 +1,1080 @@
-A trie stores strings along shared paths. If a dictionary contains `car`, `cart`, and `cat`, those words share the nodes for `c` and `a`; `cart` continues beyond the terminal node for `car`. This structure helps when the query concerns a prefix rather than just equality with a complete key. A hash set is usually a simpler starting point when the only operation is exact membership.
+A trie is a tree that stores words one letter at a time, so words that start the same way share the same path. Finding a word or a prefix takes one step per letter, no matter how many words you've stored. Use a trie when the question is about how words begin: autocomplete, matching prefixes, or searching for many words at once. It's usually pronounced "try", and it's also called a prefix tree.
 
-## Choose a string and duplicate contract
+<Steps title="Storing car, cart and cat in a trie" frames={[
+  { text: 'Insert \'car\'. Start at the root, which stands for the empty string, and add one node per letter. Mark the last one as the end of a word (shown in green).', graph: { nodes: { root: [50,3], c: [50,17], ca: [50,31], car: [30,45] }, edges: [['root','c'],['c','ca'],['ca','car']], done: ['car'] }, values: { words: 1, 'nodes added': 3 } },
+  { text: 'Insert \'cart\'. The path for \'car\' is already there, so follow it and add a single node for the t. Now \'car\' is a word and also the start of a longer one.', graph: { nodes: { root: [50,3], c: [50,17], ca: [50,31], car: [30,45], cart: [30,59] }, edges: [['root','c'],['c','ca'],['ca','car'],['car','cart']], done: ['car','cart'] }, values: { words: 2, 'nodes added': 1 } },
+  { text: 'Insert \'cat\'. The c and the a are shared, so only the t is new. The three words have 10 letters between them, and the trie needs 5 nodes below the root.', graph: { nodes: { root: [50,3], c: [50,17], ca: [50,31], car: [30,45], cat: [70,45], cart: [30,59] }, edges: [['root','c'],['c','ca'],['ca','car'],['ca','cat'],['car','cart']], done: ['car','cart','cat'] }, values: { words: 3, 'nodes added': 1 } },
+  { text: 'Search for \'cat\'. Follow c, a and t. The last node is marked as the end of a word, so the answer is yes.', graph: { nodes: { root: [50,3], c: [50,17], ca: [50,31], car: [30,45], cat: [70,45], cart: [30,59] }, edges: [['root','c'],['c','ca'],['ca','car'],['ca','cat'],['car','cart']], on: ['c','ca','cat'], done: ['car','cart'] } },
+  { text: 'Search for \'ca\'. The path exists, but its last node isn\'t marked. So \'ca\' isn\'t a stored word, but it is a prefix of one.', graph: { nodes: { root: [50,3], c: [50,17], ca: [50,31], car: [30,45], cat: [70,45], cart: [30,59] }, edges: [['root','c'],['c','ca'],['ca','car'],['ca','cat'],['car','cart']], on: ['c','ca'], done: ['car','cart','cat'] } },
+  { text: 'Search for \'cab\'. After \'ca\' there\'s no b, so stop. No stored word starts with \'cab\'.', graph: { nodes: { root: [50,3], c: [50,17], ca: [50,31], car: [30,45], cat: [70,45], cart: [30,59] }, edges: [['root','c'],['c','ca'],['ca','car'],['ca','cat'],['car','cart']], on: ['c','ca'], off: ['car','cart','cat'] } }
+]} />
 
-This implementation stores a set of JavaScript strings. Inserting the same string twice changes nothing, deleting a missing string returns false, and the empty string is a valid word. `has` checks whole-word membership. `countPrefix` reports the number of stored words beginning with the supplied prefix, including an exact word equal to that prefix. Consequently, the empty prefix counts the entire set.
+The drawing labels each node with the letters on the path down to it. In code a node doesn't store that. It holds two things: links to its children, one per next letter, and a flag that says whether a word ends here.
 
-Traversal uses JavaScript's string iterator, so a supplementary character such as an emoji occupies one edge instead of two UTF-16 code-unit edges. This does not combine a base letter with its combining marks into one grapheme cluster. It also does not normalize text, fold case, or interpret accents. Decide those rules before inserting or searching. Normalizing only the queries leaves the stored dictionary inconsistent.
+## Trie implementation (LeetCode 208)
 
-Prefixes follow those iterator-symbol boundaries. A lone high-surrogate query does not match the first half of an emoji edge, even though a code-unit-based string prefix check can match that half. Use the same text model in an independent test oracle.
+Implement Trie (Prefix Tree) asks for three methods. `search` and `startsWith` walk the same path. The only difference is that `search` also checks the flag at the end.
 
-## Store terminal flags and subtree counts
+<CodeTabs name="trie">
 
-Every node contains a map of outgoing characters, a terminal flag, and a count of words below it. The count includes the node's own word when terminal is true. A path can exist without representing a complete word: inserting `cart` makes the path for `car` available, but `has('car')` remains false until that shorter word is inserted.
+```python
+class TrieNode:
+    def __init__(self):
+        self.children = {}
+        self.is_word = False
 
-Sparse maps avoid allocating a full alphabet-sized child array for every node. That matters when the alphabet is large or most nodes have few children. A fixed small alphabet can justify an indexed array instead. Princeton's [trie implementation](https://github.com/kevin-wayne/algs4/blob/master/src/main/java/edu/princeton/cs/algs4/TrieST.java) illustrates that alternative with an explicitly bounded character domain; its storage assumptions differ from this map-based version.
+
+class Trie:
+    def __init__(self):
+        self.root = TrieNode()
+
+    def insert(self, word: str) -> None:
+        node = self.root
+        for letter in word:
+            if letter not in node.children:
+                node.children[letter] = TrieNode()
+            node = node.children[letter]
+        node.is_word = True
+
+    def search(self, word: str) -> bool:
+        node = self._walk(word)
+        return node is not None and node.is_word
+
+    def startsWith(self, prefix: str) -> bool:
+        return self._walk(prefix) is not None
+
+    def _walk(self, text: str) -> Optional[TrieNode]:
+        node = self.root
+        for letter in text:
+            node = node.children.get(letter)
+            if node is None:
+                return None
+        return node
+```
+
+```java
+class Trie {
+    private static class Node {
+        Node[] children = new Node[26];
+        boolean isWord;
+    }
+
+    private final Node root = new Node();
+
+    public void insert(String word) {
+        Node node = root;
+        for (char letter : word.toCharArray()) {
+            int i = letter - 'a';
+            if (node.children[i] == null) {
+                node.children[i] = new Node();
+            }
+            node = node.children[i];
+        }
+        node.isWord = true;
+    }
+
+    public boolean search(String word) {
+        Node node = walk(word);
+        return node != null && node.isWord;
+    }
+
+    public boolean startsWith(String prefix) {
+        return walk(prefix) != null;
+    }
+
+    private Node walk(String text) {
+        Node node = root;
+        for (char letter : text.toCharArray()) {
+            node = node.children[letter - 'a'];
+            if (node == null) {
+                return null;
+            }
+        }
+        return node;
+    }
+}
+```
+
+```cpp
+class Trie {
+public:
+    void insert(string word) {
+        Node* node = &root;
+        for (char letter : word) {
+            auto& child = node->children[letter - 'a'];
+            if (!child) {
+                child = make_unique<Node>();
+            }
+            node = child.get();
+        }
+        node->isWord = true;
+    }
+
+    bool search(string word) {
+        Node* node = walk(word);
+        return node && node->isWord;
+    }
+
+    bool startsWith(string prefix) {
+        return walk(prefix) != nullptr;
+    }
+
+private:
+    struct Node {
+        array<unique_ptr<Node>, 26> children;
+        bool isWord = false;
+    };
+
+    Node root;
+
+    Node* walk(const string& text) {
+        Node* node = &root;
+        for (char letter : text) {
+            node = node->children[letter - 'a'].get();
+            if (!node) {
+                return nullptr;
+            }
+        }
+        return node;
+    }
+};
+```
 
 ```javascript
-function trieNode() {
-  return { children: new Map(), terminal: false, words: 0 };
+class TrieNode {
+  constructor() {
+    this.children = new Map();
+    this.isWord = false;
+  }
 }
 
 class Trie {
   constructor() {
-    this.root = trieNode();
+    this.root = new TrieNode();
   }
 
-  nodeFor(text) {
-    if (typeof text !== 'string') throw new TypeError('Expected a string.');
+  insert(word) {
     let node = this.root;
-    for (const character of text) {
-      node = node.children.get(character);
+    for (const letter of word) {
+      if (!node.children.has(letter)) node.children.set(letter, new TrieNode());
+      node = node.children.get(letter);
+    }
+    node.isWord = true;
+  }
+
+  search(word) {
+    return this.walk(word)?.isWord ?? false;
+  }
+
+  startsWith(prefix) {
+    return this.walk(prefix) !== null;
+  }
+
+  walk(text) {
+    let node = this.root;
+    for (const letter of text) {
+      node = node.children.get(letter);
       if (!node) return null;
     }
     return node;
   }
+}
+```
 
-  has(word) {
-    return this.nodeFor(word)?.terminal ?? false;
+</CodeTabs>
+
+The Java and C++ versions keep an array of 26 children, one for each letter from a to z. The Python and JavaScript versions use a hash map, which works for any characters.
+
+<table>
+  <thead><tr><th>Children stored in</th><th>Good for</th><th>Cost</th></tr></thead>
+  <tbody>
+    <tr><td>An array of 26</td><td>Lowercase letters only, as most problems promise. Fast, and already in alphabetical order.</td><td>Space for all 26 links, even when a node has one child. With 8-byte links that's 208 bytes per node.</td></tr>
+    <tr><td>A hash map</td><td>Any characters, and nodes with few children</td><td>A little slower per step, and you sort the keys if you need alphabetical order</td></tr>
+  </tbody>
+</table>
+
+## Trie time and space complexity
+
+L is the length of the word or prefix.
+
+<table>
+  <thead><tr><th>Operation</th><th>Time</th><th>Extra space</th></tr></thead>
+  <tbody>
+    <tr><td>Insert a word</td><td>O(L)</td><td>Up to L new nodes</td></tr>
+    <tr><td>Search for a word</td><td>O(L)</td><td>O(1)</td></tr>
+    <tr><td>Check a prefix</td><td>O(L)</td><td>O(1)</td></tr>
+    <tr><td>Delete a word</td><td>O(L)</td><td>O(1) with the counters shown below</td></tr>
+    <tr><td>List every word with a prefix</td><td>O(L + the nodes below the prefix)</td><td>The words you return</td></tr>
+  </tbody>
+</table>
+
+The whole trie has at most one node per letter stored, plus the root. Shared prefixes bring that down. With an array of children, multiply by the size of the alphabet.
+
+## Trie vs. hash table
+
+It's tempting to say that a trie is faster at looking up words. It isn't, as a rule. A hash table also reads all L letters to compute the hash, so both take O(L), and the hash table usually needs less memory. A trie earns its place when you ask about prefixes. You could put every prefix of every word in a hash set instead, but storing them takes O(L²) letters for each word.
+
+<table>
+  <thead><tr><th>You need to</th><th>Trie</th><th>Hash set</th><th>Sorted list</th></tr></thead>
+  <tbody>
+    <tr><td>Check a whole word</td><td>O(L)</td><td>O(L) on average</td><td>O(L log n)</td></tr>
+    <tr><td>Check whether any word starts with a prefix</td><td>O(L)</td><td>Compare with every word</td><td>O(L log n)</td></tr>
+    <tr><td>Add a word</td><td>O(L)</td><td>O(L) on average</td><td>O(n) to shift the rest</td></tr>
+    <tr><td>List words in alphabetical order</td><td>Walk the tree</td><td>Sort them first</td><td>Already in order</td></tr>
+    <tr><td>Follow many words at once, letter by letter</td><td>Yes</td><td>No</td><td>No</td></tr>
+  </tbody>
+</table>
+
+If the words never change, don't forget the sorted list. All the words with one prefix sit next to each other, so a [binary search](/patterns/binary-search) finds where they start. It's less code than a trie.
+
+## How to tell that a problem needs a trie
+
+- It says prefix, "starts with", autocomplete or dictionary.
+- You check many words against the same text or grid, and most of them can be ruled out after a letter or two.
+- A search has wildcards, so several letters are possible at some positions.
+- You need to stop early, as soon as no word can match what you have so far.
+
+If a question only ever asks whether a whole word exists, use a hash set.
+
+## Autocomplete with a trie
+
+Walk down to the node for the prefix. Everything below it is a match, so collect words from there until you have enough. Visiting children in alphabetical order gives you the suggestions in order too.
+
+<CodeTabs name="autocomplete">
+
+```python
+class Autocomplete:
+    def __init__(self, words: List[str]):
+        self.root = {}
+        for word in words:
+            node = self.root
+            for letter in word:
+                node = node.setdefault(letter, {})
+            node["end"] = word
+
+    def suggest(self, prefix: str, limit: int) -> List[str]:
+        node = self.root
+        for letter in prefix:
+            if letter not in node:
+                return []
+            node = node[letter]
+
+        found = []
+
+        def collect(node):
+            if len(found) == limit:
+                return
+            if "end" in node:
+                found.append(node["end"])
+            for letter in sorted(node.keys() - {"end"}):
+                collect(node[letter])
+
+        collect(node)
+        return found
+```
+
+```java
+class Autocomplete {
+    private static class Node {
+        Node[] children = new Node[26];
+        String word;
+    }
+
+    private final Node root = new Node();
+
+    public Autocomplete(String[] words) {
+        for (String word : words) {
+            Node node = root;
+            for (char letter : word.toCharArray()) {
+                int i = letter - 'a';
+                if (node.children[i] == null) {
+                    node.children[i] = new Node();
+                }
+                node = node.children[i];
+            }
+            node.word = word;
+        }
+    }
+
+    public List<String> suggest(String prefix, int limit) {
+        List<String> found = new ArrayList<>();
+        Node node = root;
+        for (char letter : prefix.toCharArray()) {
+            node = node.children[letter - 'a'];
+            if (node == null) {
+                return found;
+            }
+        }
+        collect(node, limit, found);
+        return found;
+    }
+
+    private void collect(Node node, int limit, List<String> found) {
+        if (node == null || found.size() == limit) {
+            return;
+        }
+        if (node.word != null) {
+            found.add(node.word);
+        }
+        for (Node child : node.children) {
+            collect(child, limit, found);
+        }
+    }
+}
+```
+
+```cpp
+class Autocomplete {
+public:
+    Autocomplete(vector<string> words) {
+        for (const string& word : words) {
+            Node* node = &root;
+            for (char letter : word) {
+                auto& child = node->children[letter - 'a'];
+                if (!child) {
+                    child = make_unique<Node>();
+                }
+                node = child.get();
+            }
+            node->isWord = true;
+        }
+    }
+
+    vector<string> suggest(string prefix, int limit) {
+        vector<string> found;
+        Node* node = &root;
+        for (char letter : prefix) {
+            node = node->children[letter - 'a'].get();
+            if (!node) {
+                return found;
+            }
+        }
+        collect(node, prefix, limit, found);
+        return found;
+    }
+
+private:
+    struct Node {
+        array<unique_ptr<Node>, 26> children;
+        bool isWord = false;
+    };
+
+    Node root;
+
+    // `word` holds the letters on the path to this node.
+    void collect(Node* node, string& word, int limit, vector<string>& found) {
+        if (!node || (int)found.size() == limit) {
+            return;
+        }
+        if (node->isWord) {
+            found.push_back(word);
+        }
+        for (int i = 0; i < 26; i++) {
+            word.push_back('a' + i);
+            collect(node->children[i].get(), word, limit, found);
+            word.pop_back();
+        }
+    }
+};
+```
+
+```javascript
+class Autocomplete {
+  constructor(words) {
+    this.root = { children: new Map(), word: null };
+    for (const word of words) {
+      let node = this.root;
+      for (const letter of word) {
+        if (!node.children.has(letter)) {
+          node.children.set(letter, { children: new Map(), word: null });
+        }
+        node = node.children.get(letter);
+      }
+      node.word = word;
+    }
   }
 
-  countPrefix(prefix) {
-    return this.nodeFor(prefix)?.words ?? 0;
-  }
-
-  insert(word) {
-    if (typeof word !== 'string') throw new TypeError('Expected a string.');
+  suggest(prefix, limit) {
     let node = this.root;
-    const path = [node];
-    for (const character of word) {
-      if (!node.children.has(character)) node.children.set(character, trieNode());
-      node = node.children.get(character);
-      path.push(node);
+    for (const letter of prefix) {
+      node = node.children.get(letter);
+      if (!node) return [];
     }
-    if (node.terminal) return false;
-    node.terminal = true;
-    for (const ancestor of path) ancestor.words += 1;
-    return true;
-  }
 
-  delete(word) {
-    if (typeof word !== 'string') throw new TypeError('Expected a string.');
-    let node = this.root;
-    const path = [node];
-    const edges = [];
-    for (const character of word) {
-      const child = node.children.get(character);
-      if (!child) return false;
-      edges.push([node, character, child]);
-      node = child;
-      path.push(node);
+    const found = [];
+    function collect(node) {
+      if (found.length === limit) return;
+      if (node.word !== null) found.push(node.word);
+      for (const letter of [...node.children.keys()].sort()) {
+        collect(node.children.get(letter));
+      }
     }
-    if (!node.terminal) return false;
-    node.terminal = false;
-    for (const ancestor of path) ancestor.words -= 1;
-    for (let i = edges.length - 1; i >= 0; i -= 1) {
-      const [parent, character, child] = edges[i];
-      if (child.words !== 0) break;
-      parent.children.delete(character);
-    }
-    return true;
+
+    collect(node);
+    return found;
   }
 }
 ```
 
-The arrays in insertion and deletion record ancestors temporarily. They keep traversal iterative, including for a very long word. Node fields are shown openly for teaching; callers must treat them as implementation state. Exposing arbitrary writes to counts or child maps would invalidate the operations' guarantees.
+</CodeTabs>
 
-## Trace a shared prefix through deletion
+Real autocomplete ranks by popularity. The usual fix is to store the few best suggestions on every node when you build the trie, so a lookup only walks the prefix. [Frontend autocomplete design](/guides/autocomplete-system-design) covers the other half, from typing to showing the list.
 
-Insert `car`, `cart`, and `cat`. The root count becomes three, the `ca` node count becomes three, and the `car` node count becomes two. Its terminal flag records `car`; its child `t` records the longer word. Querying prefix `car` returns two, while querying exact word `ca` returns false.
+## Search with wildcards (LeetCode 211)
 
-Delete `car`. Its terminal flag becomes false, but its count stays one after the decrement. The `t` child still leads to `cart`, so pruning must stop before removing that path. Deleting `cart` afterward removes the unused `r` branch. The `ca` path survives because it still reaches `cat`. Clearing an entire prefix branch when deleting a shorter word would lose valid longer words.
+In Design Add and Search Words, a `.` in the search matches any letter. A normal letter gives you one child to follow. A dot means trying all of them, and one success is enough.
 
-The empty word uses the root's terminal flag. Inserting it increases only the root count. Deleting it must leave all child paths intact. Duplicate insertion returns before incrementing any count, and a missing deletion returns before decrementing any count. Those two early exits keep the metadata consistent with set semantics.
+<CodeTabs name="wildcard-search">
 
-## State costs using the actual representation
+```python
+class WordDictionary:
+    def __init__(self):
+        self.root = {}
 
-Let L be the number of iterator symbols in the supplied string. Lookup follows at most L edges. Insertion and deletion also visit the ancestor path. Under the usual expected constant-time map-operation model, each operation takes expected O(L) time. The temporary ancestor and edge arrays use O(L) auxiliary space; a lookup uses constant extra state beyond its input and iterator.
+    def addWord(self, word: str) -> None:
+        node = self.root
+        for letter in word:
+            node = node.setdefault(letter, {})
+        node["end"] = True
 
-If S is the sum of lengths of distinct stored words, there are at most S plus one live nodes. Shared prefixes can reduce that number substantially. Each map entry corresponds to an edge, but object and map overhead can make a trie larger in practice than a set of complete strings. Asymptotic node counts do not predict an engine's allocation sizes.
+    def search(self, word: str) -> bool:
+        def matches(node, i):
+            if i == len(word):
+                return "end" in node
+            if word[i] != ".":
+                return word[i] in node and matches(node[word[i]], i + 1)
+            return any(matches(node[key], i + 1) for key in node if key != "end")
 
-Counts answer a prefix query without enumerating descendants. Returning matching words is a separate operation with output costs. A completion limit bounds the number of returned strings; it does not automatically bound traversal work, sorting, or the length of copied output. Ranked autocomplete also needs a ranking policy and additional maintained data.
+        return matches(self.root, 0)
+```
 
-## Match the structure to the query
+```java
+class WordDictionary {
+    private static class Node {
+        Node[] children = new Node[26];
+        boolean isWord;
+    }
 
-A trie is useful for dictionary prefixes, incremental text entry, and some multiword searches through a grid. For a grid search, the current trie node can reject a partial path early, while a visited-cell rule separately prevents reuse of a board position. Those are different constraints. The trie does not replace the backtracking state described in the [backtracking guide](/patterns/backtracking).
+    private final Node root = new Node();
 
-Prefix storage also differs from a substring index. Finding `art` anywhere inside `cart` does not follow from a root lookup for `art`. Suffix structures, rolling hashes, or direct scans serve different contracts. For a small static dictionary, sorting words and locating a prefix range may be easier to maintain than a mutable node structure.
+    public void addWord(String word) {
+        Node node = root;
+        for (char letter : word.toCharArray()) {
+            int i = letter - 'a';
+            if (node.children[i] == null) {
+                node.children[i] = new Node();
+            }
+            node = node.children[i];
+        }
+        node.isWord = true;
+    }
 
-## Test the public behavior and the counts
+    public boolean search(String word) {
+        return matches(root, word, 0);
+    }
 
-Use a plain Set as a reference during mixed insert/delete histories. After each operation, compare exact membership and count the reference words with the requested prefix. Include an empty dictionary, the empty word, one word that prefixes another, repeated insertions, missing deletions, and deleting a branch that still has siblings.
+    private boolean matches(Node node, String word, int i) {
+        if (node == null) {
+            return false;
+        }
+        if (i == word.length()) {
+            return node.isWord;
+        }
+        if (word.charAt(i) != '.') {
+            return matches(node.children[word.charAt(i) - 'a'], word, i + 1);
+        }
+        for (Node child : node.children) {
+            if (matches(child, word, i + 1)) {
+                return true;
+            }
+        }
+        return false;
+    }
+}
+```
 
-Add emoji and combining-character cases under the declared text contract. The strings `é` and `e` followed by a combining accent remain different here. Then insert a long narrow word and delete it to check that traversal does not consume recursive call-stack depth. Practice the underlying text and tree ideas through the [strings path](/topics/strings) and [tree material](/topics/trees), then explain which parts of the implementation would change for a fixed lowercase alphabet.
+```cpp
+class WordDictionary {
+public:
+    void addWord(string word) {
+        Node* node = &root;
+        for (char letter : word) {
+            auto& child = node->children[letter - 'a'];
+            if (!child) {
+                child = make_unique<Node>();
+            }
+            node = child.get();
+        }
+        node->isWord = true;
+    }
+
+    bool search(string word) {
+        return matches(&root, word, 0);
+    }
+
+private:
+    struct Node {
+        array<unique_ptr<Node>, 26> children;
+        bool isWord = false;
+    };
+
+    Node root;
+
+    bool matches(Node* node, const string& word, size_t i) {
+        if (!node) {
+            return false;
+        }
+        if (i == word.size()) {
+            return node->isWord;
+        }
+        if (word[i] != '.') {
+            return matches(node->children[word[i] - 'a'].get(), word, i + 1);
+        }
+        for (auto& child : node->children) {
+            if (matches(child.get(), word, i + 1)) {
+                return true;
+            }
+        }
+        return false;
+    }
+};
+```
+
+```javascript
+class WordDictionary {
+  constructor() {
+    this.root = { children: new Map(), isWord: false };
+  }
+
+  addWord(word) {
+    let node = this.root;
+    for (const letter of word) {
+      if (!node.children.has(letter)) {
+        node.children.set(letter, { children: new Map(), isWord: false });
+      }
+      node = node.children.get(letter);
+    }
+    node.isWord = true;
+  }
+
+  search(word) {
+    function matches(node, i) {
+      if (!node) return false;
+      if (i === word.length) return node.isWord;
+      if (word[i] !== '.') return matches(node.children.get(word[i]), i + 1);
+      for (const child of node.children.values()) {
+        if (matches(child, i + 1)) return true;
+      }
+      return false;
+    }
+
+    return matches(this.root, 0);
+  }
+}
+```
+
+</CodeTabs>
+
+A search with no dots takes O(L). A search made only of dots can visit every node down to that depth.
+
+## Find many words in a grid (LeetCode 212)
+
+Word Search II gives you a grid of letters and a long list of words. Searching the grid once per word repeats the same paths over and over. Put the words in a trie instead, then walk the grid and the trie together. The moment the trie has no child for the next letter, no word can start that way, so turn back.
+
+<CodeTabs name="word-search-ii">
+
+```python
+class Solution:
+    def findWords(self, board: List[List[str]], words: List[str]) -> List[str]:
+        root = {}
+        for word in words:
+            node = root
+            for letter in word:
+                node = node.setdefault(letter, {})
+            node["end"] = word
+
+        rows, cols = len(board), len(board[0])
+        found = []
+
+        def search(row, col, parent):
+            if row < 0 or col < 0 or row == rows or col == cols:
+                return
+            letter = board[row][col]
+            node = parent.get(letter)
+            if node is None:
+                return
+            if "end" in node:
+                found.append(node.pop("end"))  # Report each word once.
+            board[row][col] = "#"
+            search(row - 1, col, node)
+            search(row + 1, col, node)
+            search(row, col - 1, node)
+            search(row, col + 1, node)
+            board[row][col] = letter
+            if not node:
+                del parent[letter]  # Nothing left to find down here.
+
+        for row in range(rows):
+            for col in range(cols):
+                search(row, col, root)
+        return found
+```
+
+```java
+class Solution {
+    private static class Node {
+        Node[] children = new Node[26];
+        String word;
+    }
+
+    private final List<String> found = new ArrayList<>();
+
+    public List<String> findWords(char[][] board, String[] words) {
+        Node root = new Node();
+        for (String word : words) {
+            Node node = root;
+            for (char letter : word.toCharArray()) {
+                int i = letter - 'a';
+                if (node.children[i] == null) {
+                    node.children[i] = new Node();
+                }
+                node = node.children[i];
+            }
+            node.word = word;
+        }
+        for (int row = 0; row < board.length; row++) {
+            for (int col = 0; col < board[0].length; col++) {
+                search(board, row, col, root);
+            }
+        }
+        return found;
+    }
+
+    private void search(char[][] board, int row, int col, Node parent) {
+        if (row < 0 || col < 0 || row == board.length || col == board[0].length) {
+            return;
+        }
+        char letter = board[row][col];
+        if (letter == '#' || parent.children[letter - 'a'] == null) {
+            return;
+        }
+        Node node = parent.children[letter - 'a'];
+        if (node.word != null) {
+            found.add(node.word);
+            node.word = null; // Report each word once.
+        }
+        board[row][col] = '#';
+        search(board, row - 1, col, node);
+        search(board, row + 1, col, node);
+        search(board, row, col - 1, node);
+        search(board, row, col + 1, node);
+        board[row][col] = letter;
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    vector<string> findWords(vector<vector<char>>& board, vector<string>& words) {
+        Node root;
+        for (const string& word : words) {
+            Node* node = &root;
+            for (char letter : word) {
+                auto& child = node->children[letter - 'a'];
+                if (!child) {
+                    child = make_unique<Node>();
+                }
+                node = child.get();
+            }
+            node->word = word;
+        }
+        for (int row = 0; row < (int)board.size(); row++) {
+            for (int col = 0; col < (int)board[0].size(); col++) {
+                search(board, row, col, &root);
+            }
+        }
+        return found;
+    }
+
+private:
+    struct Node {
+        array<unique_ptr<Node>, 26> children;
+        string word;
+    };
+
+    vector<string> found;
+
+    void search(vector<vector<char>>& board, int row, int col, Node* parent) {
+        if (row < 0 || col < 0 || row == (int)board.size() || col == (int)board[0].size()) {
+            return;
+        }
+        char letter = board[row][col];
+        if (letter == '#' || !parent->children[letter - 'a']) {
+            return;
+        }
+        Node* node = parent->children[letter - 'a'].get();
+        if (!node->word.empty()) {
+            found.push_back(node->word);
+            node->word.clear(); // Report each word once.
+        }
+        board[row][col] = '#';
+        search(board, row - 1, col, node);
+        search(board, row + 1, col, node);
+        search(board, row, col - 1, node);
+        search(board, row, col + 1, node);
+        board[row][col] = letter;
+    }
+};
+```
+
+```javascript
+function findWords(board, words) {
+  const root = { children: new Map(), word: null };
+  for (const word of words) {
+    let node = root;
+    for (const letter of word) {
+      if (!node.children.has(letter)) {
+        node.children.set(letter, { children: new Map(), word: null });
+      }
+      node = node.children.get(letter);
+    }
+    node.word = word;
+  }
+
+  const found = [];
+  function search(row, col, parent) {
+    const letter = board[row]?.[col];
+    const node = parent.children.get(letter);
+    if (!node) return;
+    if (node.word !== null) {
+      found.push(node.word);
+      node.word = null; // Report each word once.
+    }
+    board[row][col] = '#';
+    search(row - 1, col, node);
+    search(row + 1, col, node);
+    search(row, col - 1, node);
+    search(row, col + 1, node);
+    board[row][col] = letter;
+    // Nothing left to find down here.
+    if (node.children.size === 0) parent.children.delete(letter);
+  }
+
+  for (let row = 0; row < board.length; row++) {
+    for (let col = 0; col < board[0].length; col++) {
+      search(row, col, root);
+    }
+  }
+  return found;
+}
+```
+
+</CodeTabs>
+
+In the worst case this takes O(m × n × 3ᴸ) time on an m by n grid, where L is the longest word. The number of words no longer multiplies the search.
+
+Marking a cell with `#` and putting the letter back is [backtracking](/patterns/backtracking). The trie decides which paths are worth following, and the mark stops a word from using the same cell twice. The Python and JavaScript versions also remove a branch once all its words are found, which saves time when many words share a prefix.
+
+## Count and delete words (LeetCode 1804)
+
+To delete a word you can't simply remove its path, because other words may use it. Give each node two counters: how many words pass through it, and how many end there. When the first counter drops to 0, nobody needs that node or anything below it, so cut the branch.
+
+<CodeTabs name="count-and-delete">
+
+```python
+class TrieNode:
+    def __init__(self):
+        self.children = {}
+        self.passing = 0
+        self.ending = 0
+
+
+class Trie:
+    def __init__(self):
+        self.root = TrieNode()
+
+    def insert(self, word: str) -> None:
+        node = self.root
+        for letter in word:
+            node = node.children.setdefault(letter, TrieNode())
+            node.passing += 1
+        node.ending += 1
+
+    def countWordsEqualTo(self, word: str) -> int:
+        node = self._walk(word)
+        return node.ending if node else 0
+
+    def countWordsStartingWith(self, prefix: str) -> int:
+        node = self._walk(prefix)
+        return node.passing if node else 0
+
+    def erase(self, word: str) -> None:
+        if self.countWordsEqualTo(word) == 0:
+            return
+        node = self.root
+        for letter in word:
+            child = node.children[letter]
+            child.passing -= 1
+            if child.passing == 0:
+                del node.children[letter]
+                return
+            node = child
+        node.ending -= 1
+
+    def _walk(self, text: str) -> Optional[TrieNode]:
+        node = self.root
+        for letter in text:
+            node = node.children.get(letter)
+            if node is None:
+                return None
+        return node
+```
+
+```java
+class Trie {
+    private static class Node {
+        Node[] children = new Node[26];
+        int passing;
+        int ending;
+    }
+
+    private final Node root = new Node();
+
+    public void insert(String word) {
+        Node node = root;
+        for (char letter : word.toCharArray()) {
+            int i = letter - 'a';
+            if (node.children[i] == null) {
+                node.children[i] = new Node();
+            }
+            node = node.children[i];
+            node.passing++;
+        }
+        node.ending++;
+    }
+
+    public int countWordsEqualTo(String word) {
+        Node node = walk(word);
+        return node == null ? 0 : node.ending;
+    }
+
+    public int countWordsStartingWith(String prefix) {
+        Node node = walk(prefix);
+        return node == null ? 0 : node.passing;
+    }
+
+    public void erase(String word) {
+        if (countWordsEqualTo(word) == 0) {
+            return;
+        }
+        Node node = root;
+        for (char letter : word.toCharArray()) {
+            int i = letter - 'a';
+            Node child = node.children[i];
+            child.passing--;
+            if (child.passing == 0) {
+                node.children[i] = null;
+                return;
+            }
+            node = child;
+        }
+        node.ending--;
+    }
+
+    private Node walk(String text) {
+        Node node = root;
+        for (char letter : text.toCharArray()) {
+            node = node.children[letter - 'a'];
+            if (node == null) {
+                return null;
+            }
+        }
+        return node;
+    }
+}
+```
+
+```cpp
+class Trie {
+public:
+    void insert(string word) {
+        Node* node = &root;
+        for (char letter : word) {
+            auto& child = node->children[letter - 'a'];
+            if (!child) {
+                child = make_unique<Node>();
+            }
+            node = child.get();
+            node->passing++;
+        }
+        node->ending++;
+    }
+
+    int countWordsEqualTo(string word) {
+        Node* node = walk(word);
+        return node ? node->ending : 0;
+    }
+
+    int countWordsStartingWith(string prefix) {
+        Node* node = walk(prefix);
+        return node ? node->passing : 0;
+    }
+
+    void erase(string word) {
+        if (countWordsEqualTo(word) == 0) {
+            return;
+        }
+        Node* node = &root;
+        for (char letter : word) {
+            auto& child = node->children[letter - 'a'];
+            child->passing--;
+            if (child->passing == 0) {
+                child.reset();
+                return;
+            }
+            node = child.get();
+        }
+        node->ending--;
+    }
+
+private:
+    struct Node {
+        array<unique_ptr<Node>, 26> children;
+        int passing = 0;
+        int ending = 0;
+    };
+
+    Node root;
+
+    Node* walk(const string& text) {
+        Node* node = &root;
+        for (char letter : text) {
+            node = node->children[letter - 'a'].get();
+            if (!node) {
+                return nullptr;
+            }
+        }
+        return node;
+    }
+};
+```
+
+```javascript
+class TrieNode {
+  constructor() {
+    this.children = new Map();
+    this.passing = 0;
+    this.ending = 0;
+  }
+}
+
+class Trie {
+  constructor() {
+    this.root = new TrieNode();
+  }
+
+  insert(word) {
+    let node = this.root;
+    for (const letter of word) {
+      if (!node.children.has(letter)) node.children.set(letter, new TrieNode());
+      node = node.children.get(letter);
+      node.passing++;
+    }
+    node.ending++;
+  }
+
+  countWordsEqualTo(word) {
+    return this.walk(word)?.ending ?? 0;
+  }
+
+  countWordsStartingWith(prefix) {
+    return this.walk(prefix)?.passing ?? 0;
+  }
+
+  erase(word) {
+    if (this.countWordsEqualTo(word) === 0) return;
+    let node = this.root;
+    for (const letter of word) {
+      const child = node.children.get(letter);
+      child.passing--;
+      if (child.passing === 0) {
+        node.children.delete(letter);
+        return;
+      }
+      node = child;
+    }
+    node.ending--;
+  }
+
+  walk(text) {
+    let node = this.root;
+    for (const letter of text) {
+      node = node.children.get(letter);
+      if (!node) return null;
+    }
+    return node;
+  }
+}
+```
+
+</CodeTabs>
+
+Say the trie holds `car` and `cart`, and you erase `car`. The r node still has one word passing through it, so it stays, and only its ending count drops to 0. Erase `cart` as well and the whole branch goes. Without counters, clear the end flag, then walk back up and remove nodes that have no children and end no word.
+
+## Common mistakes
+
+- **Forgetting the end-of-word flag.** Without it you can't tell the word `car` from the first three letters of `cart`.
+- **Returning true from `search` as soon as the path exists.** That's `startsWith`. Check the flag too.
+- **Using `letter - 'a'` on other characters.** A capital letter, a digit or a space gives an index outside the array. Check what the problem allows, or use a hash map.
+- **Copying the word at every step.** Passing `word[1:]` to the next call makes a new string each time and turns O(L) into O(L²). Pass an index.
+- **Reaching for a trie too early.** If a hash set or a sorted list answers the question, it's shorter to write and easier to get right.
+
+## Trie problems on LeetCode
+
+<table>
+  <thead><tr><th>Problem</th><th>Difficulty</th><th>What it teaches</th></tr></thead>
+  <tbody>
+    <tr><td>208. Implement Trie (Prefix Tree)</td><td>Medium</td><td>The structure itself</td></tr>
+    <tr><td>720. Longest Word in Dictionary</td><td>Medium</td><td>Only follow nodes that end a word</td></tr>
+    <tr><td>648. Replace Words</td><td>Medium</td><td>Stop at the first, shortest match</td></tr>
+    <tr><td>677. Map Sum Pairs</td><td>Medium</td><td>Keeping a total on each node</td></tr>
+    <tr><td>211. Design Add and Search Words Data Structure</td><td>Medium</td><td>Wildcards</td></tr>
+    <tr><td>1268. Search Suggestions System</td><td>Medium</td><td>Autocomplete after every letter typed</td></tr>
+    <tr><td>212. Word Search II</td><td>Hard</td><td>A trie with backtracking</td></tr>
+    <tr><td>472. Concatenated Words</td><td>Hard</td><td>A trie with saved answers</td></tr>
+    <tr><td>421. Maximum XOR of Two Numbers in an Array</td><td>Medium</td><td>A trie of bits instead of letters</td></tr>
+    <tr><td>1804. Implement Trie II (Prefix Tree)</td><td>Medium</td><td>Counting and deleting (needs a paid account)</td></tr>
+  </tbody>
+</table>
+
+Longest Common Prefix (LeetCode 14) often appears on trie lists. You can solve it with a trie, but comparing the words letter by letter is simpler.
+
+## Questions people ask
+
+### How do you pronounce trie?
+
+Most people say "try". The word comes from the middle of "retrieval", and Edward Fredkin, who coined it in 1960, said "tree". Saying "try" makes it clear you don't mean an ordinary tree.
+
+### Is a trie a binary tree?
+
+No. A node can have as many children as there are letters. A trie of bits, where each node has a child for 0 and one for 1, is the exception.
+
+### What is the difference between a trie and a radix tree?
+
+A radix tree, or compressed trie, joins a chain of single children into one node. If `cartridge` is the only word that goes on from `cart`, the letters `ridge` take one node instead of five. It uses fewer nodes, but inserting is harder because a node may have to be split.
+
+### Where are tries used in practice?
+
+Autocomplete and spell checkers are the well-known ones. Network routers also use them to find the longest matching prefix of an address.
+
+### Can a trie find text in the middle of a word?
+
+Not directly. A trie only answers questions that start at the first letter, so looking up `art` won't find `cart`. You could insert every ending of every word, which is the idea behind a suffix tree, but it takes much more space.
+
+## What to practice next
+
+- [Group Anagrams](/course/group-permutations-of-palindromes/walkthrough) groups words with a hash table, which is the better tool when you don't need prefixes.
+- [Implement a binary search tree](/course/implement-a-binary-search-tree) is good practice at writing insert, search and delete on a tree.
+- [Strings](/topics/strings) and [trees](/topics/trees) list the rest of our problems on both subjects.
+- [Backtracking](/patterns/backtracking) explains the grid search used in Word Search II.

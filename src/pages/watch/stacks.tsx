@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="stacks" answer={"A stack returns the most recent item first: last in, first out. Push adds to the top and pop removes from the top, both in O(1) time on average with a growable array. Use a stack when the newest unfinished thing has to be finished first, such as matching brackets, undoing actions, or exploring a tree or graph depth-first. Function calls use one too, called the call stack."} />;
+  return <WatchPage slug="stacks" answer={"A stack is a data structure where the last item you add is the first one you take out: **last in, first out (LIFO)**. You push an item onto the top and pop it off the top, both in O(1) time. To reach an item further down, you have to remove everything above it. Programs use stacks for undo, for matching brackets, for depth-first search, and for keeping track of function calls."} />;
 }

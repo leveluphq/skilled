@@ -1,19 +1,36 @@
-import * as React from 'react';
 import Link from 'next/link';
 import { PageRoot } from 'utils/constants/routes';
 import { Section } from 'style/elements/lesson';
-import BigO from 'content/blocks/BigO';
-import SubsectionHeader from 'content/blocks/SubsectionHeader';
-import Image from 'content/blocks/Image';
 import { Container } from 'style/elements';
-import OrderedQuestions from './OrderedQuestions';
+import TypesAndEquality from './groups/TypesAndEquality.mdx';
+import ScopeAndClosures from './groups/ScopeAndClosures.mdx';
+import ThisAndFunctions from './groups/ThisAndFunctions.mdx';
+import ObjectsAndArrays from './groups/ObjectsAndArrays.mdx';
+import AsyncJavaScript from './groups/AsyncJavaScript.mdx';
+import DomAndBrowser from './groups/DomAndBrowser.mdx';
+import WebApps from './groups/WebApps.mdx';
 
 <Section>
 
-This article contains some of the most commonly asked JavaScript interview questions, and they are all rooted in the fundamentals.
+There are 63 questions here in seven groups. Try to answer each one out loud before you open it.
+
+- [Types and equality](#types-and-equality)
+- [Scope and closures](#scope-and-closures)
+- [`this` and functions](#this-and-functions)
+- [Objects, arrays, and prototypes](#objects-arrays-and-prototypes)
+- [Async JavaScript](#async-javascript)
+- [The DOM and the browser](#the-dom-and-the-browser)
+- [Building web apps](#building-web-apps)
+
+These have two goals:
+
+1. Test essential JavaScript knowledge and core fundamentals that are likely to come up in interviews
+2. Give examples of common questions. Some of these are "good" and some are not, but they are still asked frequently, so you need to know them.
+
+They are all rooted in the fundamentals.
 If you understand these, you will have the intuition and JavaScript foundation to perform well in interviews.
 
-This module also contains advanced JavaScript interview questions, including:
+This module also has longer questions where you write the code yourself:
 
 - <Link href={`/${PageRoot.Course}/fix-this`} passHref><a>Fix <code>this</code></a></Link>
 - <Link href={`/${PageRoot.Course}/array-methods`} passHref><a>Array Methods</a></Link>
@@ -22,18 +39,74 @@ This module also contains advanced JavaScript interview questions, including:
 - <Link href={`/${PageRoot.Course}/debounce`} passHref><a>Debounce</a></Link>
 - <Link href={`/${PageRoot.Course}/throttle`} passHref><a>Throttle</a></Link>
 
-<React.Fragment>
-  {/* <Link href={`/${PageRoot.Course}/duplicate-function`} passHref><a>Duplicate</a></Link> */}
-</React.Fragment>
+</Section>
 
-This article has two goals:
+<Section>
 
+<h2 id="types-and-equality">Types and equality</h2>
 
-1. Test essential JavaScript knowledge and core fundamentals that are likely to come up in interviews
-2. Give examples of common questions. Some of these are "good" and some are not, but they are still asked frequently, so you need to know them.
+<Container>
+  <TypesAndEquality />
+</Container>
 
-### Questions
+</Section>
 
-<OrderedQuestions />
+<Section>
+
+<h2 id="scope-and-closures">Scope and closures</h2>
+
+<Container>
+  <ScopeAndClosures />
+</Container>
+
+</Section>
+
+<Section>
+
+<h2 id="this-and-functions"><code>this</code> and functions</h2>
+
+<Container>
+  <ThisAndFunctions />
+</Container>
+
+</Section>
+
+<Section>
+
+<h2 id="objects-arrays-and-prototypes">Objects, arrays, and prototypes</h2>
+
+<Container>
+  <ObjectsAndArrays />
+</Container>
+
+</Section>
+
+<Section>
+
+<h2 id="async-javascript">Async JavaScript</h2>
+
+<Container>
+  <AsyncJavaScript />
+</Container>
+
+</Section>
+
+<Section>
+
+<h2 id="the-dom-and-the-browser">The DOM and the browser</h2>
+
+<Container>
+  <DomAndBrowser />
+</Container>
+
+</Section>
+
+<Section>
+
+<h2 id="building-web-apps">Building web apps</h2>
+
+<Container>
+  <WebApps />
+</Container>
 
 </Section>

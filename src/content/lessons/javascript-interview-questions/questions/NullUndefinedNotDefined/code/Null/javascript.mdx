@@ -8,7 +8,7 @@ JSON.stringify({ explicitlyEmpty }); // '{"explicitlyEmpty":null}'
 const sayHello = (name = 'world!') => {
   console.log(`Hello, ${name}`);
 }
-sayHello(explicitlyEmpty);
+sayHello(explicitlyEmpty); // Hello, null
 
 // Checking for null
 explicitlyEmpty === null; // true

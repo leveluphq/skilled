@@ -9,7 +9,7 @@ def recursive_validate(root, lower_bound, upper_bound):
         return False
 
     # When we traverse left, the current node's value must be the newest upper bound
-    # This ensures it's always strictly decreaseing from the current node
+    # This ensures it's always strictly decreasing from the current node
     is_valid_left = recursive_validate(root.left, lower_bound, root.data)
 
     # When we traverse right, the current node's value must be the newest lower bound

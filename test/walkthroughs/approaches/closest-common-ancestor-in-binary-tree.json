@@ -1,0 +1,24 @@
+{
+  "method": "lowestCommonAncestor",
+  "params": ["TreeNode", "node", "node"],
+  "returns": "TreeNode",
+  "cases": [
+    { "args": [[3, 5, 1, 6, 2, 0, 8, null, null, 7, 4], 5, 1], "expected": 3 },
+    { "args": [[3, 5, 1, 6, 2, 0, 8, null, null, 7, 4], 5, 4], "expected": 5 },
+    { "args": [[3, 5, 1, 6, 2, 0, 8, null, null, 7, 4], 4, 5], "expected": 5 },
+    { "args": [[3, 5, 1, 6, 2, 0, 8, null, null, 7, 4], 6, 4], "expected": 5 },
+    { "args": [[3, 5, 1, 6, 2, 0, 8, null, null, 7, 4], 7, 8], "expected": 3 },
+    { "args": [[3, 5, 1, 6, 2, 0, 8, null, null, 7, 4], 3, 4], "expected": 3 },
+    { "args": [[1, 2], 1, 2], "expected": 1 },
+    { "args": [[9, 5, 4, 1, 7, null, 3, 42, 10, null, null, null, 2], 10, 7], "expected": 5 },
+    { "args": [[9, 5, 4, 1, 7, null, 3, 42, 10, null, null, null, 2], 42, 10], "expected": 1 },
+    { "args": [[9, 5, 4, 1, 7, null, 3, 42, 10, null, null, null, 2], 2, 10], "expected": 9 },
+    { "args": [[17, 5, 8, 1, 2, null, 15, 20, null, null, null, 33, 12], 20, 2], "expected": 5 },
+    { "args": [[17, 5, 8, 1, 2, null, 15, 20, null, null, null, 33, 12], 2, 33], "expected": 17 },
+    { "args": [[17, 5, 8, 1, 2, null, 15, 20, null, null, null, 33, 12], 8, 12], "expected": 8 },
+    { "args": [[42, null, 50, null, 55, null, 65, null, 75, null, 85], 85, 55], "expected": 55 },
+    { "args": [[1, 2, 3], 2, 99], "expected": null, "only": ["missing-nodes"] },
+    { "args": [[1, 2, 3], 99, 1], "expected": null, "only": ["missing-nodes"] },
+    { "args": [[1, 2, 3], 98, 99], "expected": null, "only": ["missing-nodes"] }
+  ]
+}

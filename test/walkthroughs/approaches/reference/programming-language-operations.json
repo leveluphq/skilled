@@ -1,0 +1,15 @@
+{
+  "method": "topKFrequent",
+  "params": ["int[]", "int"],
+  "returns": "int[]",
+  "compare": "unordered",
+  "cases": [
+    { "args": [[1, 1, 1, 2, 2, 3], 2], "expected": [1, 2] },
+    { "args": [[1], 1], "expected": [1] },
+    { "args": [[3, 3, 3, 2, 2, 1], 1], "expected": [3] },
+    { "args": [[1, 2, 2, 3, 3, 3], 2], "expected": [2, 3] },
+    { "args": [[-1, -1, 5, 5, 5, 0], 2], "expected": [-1, 5] },
+    { "args": [[4, 4, 9, 9], 2], "expected": [4, 9] },
+    { "args": [[10, 9, 10, 9, 10, 1, 1, 1, 1], 2], "expected": [1, 10] }
+  ]
+}

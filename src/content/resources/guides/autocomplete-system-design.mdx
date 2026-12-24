@@ -1,0 +1,307 @@
+A frontend autocomplete is a text field, a list of suggestions, and a small piece of code between them. When someone types, wait until they pause, check your cache, and ask the server if you need to. Before you show an answer, make sure it still matches the text in the field, because replies can arrive in the wrong order. Then make the list work with the keyboard and a screen reader.
+
+In an interview, save time for wrong-order replies and keyboard support. They're the two parts that are easiest to forget.
+
+## Requirements
+
+Ask a few questions first. Each answer changes what you build:
+
+- **What are we suggesting?** Plain text, or people with photos? This decides how a row looks and how much data you load.
+- **Can people enter something that isn't in the list?** A search box says yes. An airport picker says no.
+- **Where do suggestions come from?** A server, or a short list that's already on the page? With 200 countries, skip the network and filter in the browser.
+- **Will other teams use it?** If so, let them pass in how to fetch and how to draw a row.
+- **Which devices?** Phones have slower networks and less room under the keyboard.
+
+For the rest of this guide, we're building a city search that gets its suggestions from a server.
+
+## The parts
+
+<table>
+  <thead><tr><th>Part</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td>Text field</td><td>Shows every letter right away and reports changes</td></tr>
+    <tr><td>Controller</td><td>Decides when to search, and whether a reply is still wanted</td></tr>
+    <tr><td>Cache</td><td>Remembers replies, so going back a letter is instant</td></tr>
+    <tr><td>Server API</td><td>Returns the best few matches for a piece of text</td></tr>
+    <tr><td>Suggestion list</td><td>Draws the rows, and shows loading, empty and error messages</td></tr>
+  </tbody>
+</table>
+
+One letter takes this path: field, controller, cache, then the server if the cache has nothing, then back through the controller to the list. The controller is the interesting part, so most of the answer is about it.
+
+### What to keep in state
+
+- `text`: what's in the field.
+- `status`: idle, loading, done or error.
+- `results`: the suggestions, and the text they belong to.
+- `activeIndex`: the row the arrow keys are on, or -1 for none.
+- `isOpen`: whether the list is showing.
+- `selected`: the city that was chosen, if any.
+
+Keep `text` and `selected` apart. If someone picks Paris and then edits the text to "Pari", Paris is no longer chosen. Clear `selected` on every edit, or your form will submit a city the person can't see.
+
+## Replies can arrive in the wrong order
+
+Bring this one up before you're asked. Watch what happens when the first request is slow.
+
+<Steps title="Typing ca, then cat" frames={[
+  { text: 'You type ca and pause. Request 1 goes out for ca.', rows: [{ label: 'field', cells: ['c', 'a'], done: [0, 1] }, { label: 'waiting', cells: ['1: ca'], on: [0] }, { label: 'list', cells: ['(loading)'] }] },
+  { text: 'You type t. Request 2 goes out for cat. Request 1 still has not come back.', rows: [{ label: 'field', cells: ['c', 'a', 't'], done: [0, 1, 2] }, { label: 'waiting', cells: ['1: ca', '2: cat'], on: [1] }, { label: 'list', cells: ['(loading)'] }] },
+  { text: 'Reply 2 arrives first. The field says cat and the reply is for cat, so show it.', rows: [{ label: 'field', cells: ['c', 'a', 't'], done: [0, 1, 2] }, { label: 'waiting', cells: ['1: ca'], off: [0] }, { label: 'list', cells: ['Catania', 'Catanzaro'], done: [0, 1] }] },
+  { text: 'Now the slow reply 1 arrives. If you show whatever comes in, the list changes to cities for ca while the field still says cat. That is the bug.', rows: [{ label: 'field', cells: ['c', 'a', 't'], done: [0, 1, 2] }, { label: 'arrived', cells: ['1: ca'], on: [0] }, { label: 'list', cells: ['Cairo', 'Calgary'], on: [0, 1] }] },
+  { text: 'The fix is one check. This reply is for ca, and the field says cat, so throw it away. The list stays right.', rows: [{ label: 'field', cells: ['c', 'a', 't'], done: [0, 1, 2] }, { label: 'arrived', cells: ['1: ca'], off: [0] }, { label: 'list', cells: ['Catania', 'Catanzaro'], done: [0, 1] }] }
+]} />
+
+Waiting for a pause in typing doesn't fix this. It only makes it rarer, because two requests can still be out at the same time.
+
+You should also cancel request 1 when the text changes, with an [AbortController](https://developer.mozilla.org/en-US/docs/Web/API/AbortController). That saves the browser some work. Keep the check as well, because a reply may already have arrived by the time you cancel.
+
+## The controller in code
+
+This version waits for a pause, uses a cache, cancels old requests and ignores late replies.
+
+```javascript
+function createSearch({ fetchResults, show, wait = 300, minLength = 2 }) {
+  const cache = new Map();
+  let timer;
+  let controller;
+
+  async function search(query) {
+    const current = new AbortController();
+    controller = current;
+    show({ query, status: 'loading', results: [] });
+    try {
+      const results = await fetchResults(query, current.signal);
+      if (current.signal.aborted) return; // the text has changed since
+      cache.set(query, results);
+      show({ query, status: 'done', results });
+    } catch {
+      if (current.signal.aborted) return; // we canceled it, so it isn't an error
+      show({ query, status: 'error', results: [] });
+    }
+  }
+
+  return function onInput(text) {
+    const query = text.trim();
+    clearTimeout(timer);
+    controller?.abort();
+    if (query.length < minLength) {
+      show({ query, status: 'idle', results: [] });
+    } else if (cache.has(query)) {
+      show({ query, status: 'done', results: cache.get(query) });
+    } else {
+      timer = setTimeout(search, wait, query);
+    }
+  };
+}
+```
+
+Every edit cancels the search before it, so at most one search can still reach the screen. The `aborted` check after `await` is the line that drops a late reply.
+
+Here it is with a pretend server that's slow for `ca`:
+
+```javascript
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// A pretend server that answers 'ca' slowly and everything else quickly.
+async function fetchResults(query) {
+  await sleep(query === 'ca' ? 400 : 50);
+  return [`${query} result`];
+}
+
+async function demo() {
+  const onInput = createSearch({
+    fetchResults,
+    wait: 100,
+    show: ({ query, status, results }) => console.log(query, status, results),
+  });
+  onInput('ca');
+  await sleep(150);
+  onInput('cat'); // 'ca' is still on its way
+  await sleep(500);
+  onInput('cats');
+  onInput('cat'); // back to 'cat', which is in the cache
+}
+
+demo();
+```
+
+```text
+ca loading []
+cat loading []
+cat done [ 'cat result' ]
+cat done [ 'cat result' ]
+```
+
+There's no "ca done" line. That reply came back and was dropped. The last line came from the cache, with no request, and the search for `cats` never left the browser.
+
+On a real page, `fetchResults` calls `fetch` and passes the signal along:
+
+```javascript
+async function fetchResults(query, signal) {
+  const response = await fetch(`/api/cities?q=${encodeURIComponent(query)}&limit=8`, { signal });
+  if (!response.ok) throw new Error(`Search failed: ${response.status}`);
+  return response.json();
+}
+```
+
+## How long to wait before searching
+
+This is called debouncing: start a timer on every letter, and restart it if another letter comes. Show the letter in the field right away. Only the search should wait.
+
+The right wait depends on how fast people type. At 60 words a minute, with 5 letters in a word, that's 300 letters a minute, or one every 200 milliseconds. Here's what happens when someone types `keyboard`, which has 8 letters:
+
+<table>
+  <thead><tr><th>Time between letters</th><th>Wait</th><th>Requests</th></tr></thead>
+  <tbody>
+    <tr><td>200 ms</td><td>None</td><td>8</td></tr>
+    <tr><td>200 ms</td><td>150 ms</td><td>8, because every gap is longer than the wait</td></tr>
+    <tr><td>200 ms</td><td>300 ms</td><td>1</td></tr>
+    <tr><td>125 ms (a faster typist)</td><td>150 ms</td><td>1</td></tr>
+  </tbody>
+</table>
+
+A wait shorter than the typing gap does nothing at all except add a delay. A long one makes the page feel slow. Somewhere from 200 to 300 milliseconds is a sensible start, and you can adjust it once you see how people type.
+
+Don't search for one letter unless you need to. One letter matches too much to be useful.
+
+[Debounce vs. throttle](/guides/debounce-vs-throttle) shows why debounce is the right one of the two here, and you can [write debounce yourself](/course/debounce).
+
+## Caching
+
+People type, delete and retype, so the same text comes up again and again. A `Map` from text to results makes those repeats instant. Three things to get right:
+
+- **Use everything that changes the answer as the key.** If there's a country filter, the key is the text and the country.
+- **Don't let it grow forever.** Keep the last 50 or so searches, and drop anything older than a few minutes if the data changes.
+- **Don't filter old results to answer a new search.** The reply for `ca` holds only the top 8 matches. Catanzaro may not be one of them, so filtering that list for `catan` would wrongly show nothing. It's only safe when the reply held every match.
+
+## The API
+
+**From the server:** `GET /api/cities?q=cat&limit=8` returns a short list, best match first.
+
+```json
+[
+  { "id": "it-ct", "name": "Catania", "detail": "Sicily, Italy" },
+  { "id": "it-cz", "name": "Catanzaro", "detail": "Calabria, Italy" }
+]
+```
+
+Send an `id`, because two cities can share a name. Send `detail`, so people can tell them apart. Eight to ten rows is plenty. If the right one isn't there, typing another letter is quicker than scrolling.
+
+**For other developers:** if this is a shared component, these options cover most needs.
+
+<table>
+  <thead><tr><th>Option</th><th>What it's for</th></tr></thead>
+  <tbody>
+    <tr><td><code>fetchResults(query, signal)</code></td><td>Where suggestions come from</td></tr>
+    <tr><td><code>renderItem(item)</code></td><td>What a row looks like</td></tr>
+    <tr><td><code>onSelect(item)</code></td><td>What happens when someone picks one</td></tr>
+    <tr><td><code>wait</code>, <code>minLength</code></td><td>When to search</td></tr>
+    <tr><td><code>label</code></td><td>The name of the field, which screen readers need</td></tr>
+  </tbody>
+</table>
+
+## Keyboard and screen readers
+
+There's a standard for this kind of field, called a [combobox](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/). Follow it, because people who use a keyboard already know how it works.
+
+<table>
+  <thead><tr><th>Key</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td>Down arrow</td><td>Moves to the first suggestion, then the next</td></tr>
+    <tr><td>Up arrow</td><td>Moves to the last suggestion, then the one before</td></tr>
+    <tr><td>Enter</td><td>Picks the highlighted suggestion</td></tr>
+    <tr><td>Escape</td><td>Closes the list and keeps the text</td></tr>
+    <tr><td>Tab</td><td>Leaves the field. The suggestions aren't stops along the way</td></tr>
+    <tr><td>Letters, left and right arrows</td><td>Edit the text, as in any field</td></tr>
+  </tbody>
+</table>
+
+The cursor never leaves the text field, so people can keep typing. You tell the screen reader which row is highlighted by putting that row's id on the field:
+
+```html
+<label for="city">City</label>
+<input id="city" type="text" role="combobox" autocomplete="off"
+       aria-autocomplete="list" aria-expanded="true"
+       aria-controls="city-list" aria-activedescendant="city-2" />
+
+<ul id="city-list" role="listbox" aria-label="Cities">
+  <li id="city-1" role="option" aria-selected="false">Catania</li>
+  <li id="city-2" role="option" aria-selected="true">Catanzaro</li>
+</ul>
+```
+
+When the list closes, set `aria-expanded` to `false` and remove `aria-activedescendant`. When new results arrive, clear the highlighted row, or it will point to a city that's gone. `autocomplete="off"` asks the browser not to open its own list on top of yours.
+
+Two more traps:
+
+- **Clicking a row can do nothing.** Pressing the mouse moves focus out of the field. If you close the list when the field loses focus, the row is gone before the click finishes. Call `preventDefault()` on the row's `mousedown` so the field keeps focus.
+- **Enter can pick a row too early.** People typing Japanese or Chinese press Enter to confirm a word. Ignore the key while `event.isComposing` is true.
+
+## Loading, empty and error messages
+
+An empty white box could mean three different things. Say which one it is.
+
+- **Loading:** "Searching...". The code above empties the list for each search, which can flicker. You can keep the old rows on the screen, faded, until the new ones arrive. If you do, don't let anyone pick one.
+- **No matches:** "No cities match 'catq'."
+- **Error:** "Couldn't load cities. Try again." The text field must keep working.
+
+Put the number of results in an element with `role="status"`, such as "2 cities found", so a screen reader says it after the person pauses.
+
+If you make the matching letters bold, build the row from pieces of text. Don't paste the server's text in with `innerHTML`, because a city name with a script in it would then run on your page.
+
+## How to test it
+
+- Make the first reply slower than the second. Only the second may show.
+- Type, then clear the field while a request is out. The list must stay closed.
+- Make the server fail, then type again. It should recover.
+- Pick a city using only the keyboard, then only the mouse.
+- Pick a city, then edit the text. The choice should be cleared.
+- Leave the page while a request is out. Nothing should run afterward.
+
+## Follow-up questions
+
+### How would the server find matches so fast?
+
+It prepares them ahead of time. For each short prefix, such as `ca`, it stores the best few answers, so a search is one lookup. A [trie](/patterns/tries) is the classic structure for this, and a sorted index in a database or a search engine works too. Popular prefixes can be cached close to the user.
+
+### What if the list has thousands of rows?
+
+Ask why first. If it's a long list by design, draw only the rows on the screen and swap them as the person scrolls. Keep the highlighted row on the page, because `aria-activedescendant` must point to something that exists.
+
+### What changes on a phone?
+
+The keyboard covers a big part of the screen, so show fewer rows and make each one at least 44 pixels tall. Networks are slower, so the cache and the wrong-order check matter more. Keep the field's text at 16 pixels or larger, or iPhones zoom in when you tap it.
+
+## Common mistakes
+
+- **Trusting the wait to prevent wrong-order replies.** You need the check too.
+- **Delaying the text itself.** Only the search waits.
+- **Showing an error for a request you canceled.**
+- **Building for the mouse and adding the keyboard later.** It changes how you handle focus, so plan for both.
+- **Spending the whole time on the server.** This is a frontend question. Describe the server in a few sentences unless you're asked for more.
+
+## Questions people ask
+
+### Should autocomplete use debounce or throttle?
+
+Debounce. You want results for the text someone stopped on. Throttle would also search for the half-typed words along the way.
+
+### Can I use the built-in datalist element?
+
+For a short, fixed list, `<datalist>` may be enough, and it's very little code. You have little control over how it looks, and it looks different in each browser.
+
+### Do I need React for this?
+
+No. The hard parts are the same in any framework. In React, put the controller in a hook or a ref, and cancel the timer and the request when the component goes away.
+
+### Should I use a library in a real project?
+
+Usually, yes. A well-tested combobox saves you from the keyboard and screen reader bugs. You still have to handle fetching, caching and wrong-order replies, unless your data library does it.
+
+## What to build next
+
+- Build the controller above in a real page, then add the keyboard table one row at a time.
+- [The accessible components lab](/tools/react-coding-interview-questions) lets you try keyboard behavior in working parts.
+- [Event delegation](/guides/javascript-event-delegation) shows how one listener can handle clicks on every row.
+- [The JavaScript event loop](/guides/javascript-event-loop) explains why replies arrive when they do.

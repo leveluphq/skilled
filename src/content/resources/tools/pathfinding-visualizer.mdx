@@ -1,0 +1,104 @@
+Press **Play** to watch the search spread from A until it reaches B. Then choose another algorithm to see how it handles the same grid. **Compare all** runs the five of them side by side.
+
+- **Draw.** Drag on the grid to add walls, or choose **Mud** for squares that cost more to cross. On a phone, choose a tool first, and tap it again when you want to scroll.
+- **Move the ends.** Drag A and B anywhere. If a search has finished, the new path appears while you drag.
+- **Fill the grid.** **Maze** makes a new maze with more than one way through. **Rocks** scatters walls, and **Swamp** adds patches of mud.
+
+Yellow squares are waiting to be checked, green ones have been checked, and blue shows the path.
+
+## How the pathfinding algorithms work
+
+All five do the same thing in a loop. Take a waiting square, check whether it is B, and add its open neighbors to the squares that wait. The only big difference is which waiting square goes next.
+
+### Breadth-first search (BFS)
+
+BFS takes the square that has waited the longest. It spreads evenly in every direction, so it reaches B in the fewest steps. It has no idea that mud is slow. In the opening grid it goes straight through the mud, and its path costs about twice as much as the cheapest one.
+
+### Depth-first search (DFS)
+
+DFS takes the square that was added last. It runs in one direction until it hits something, then turns. It finds a path if there is one, but often a long and winding one. Press **Clear** and run it on an empty grid to see how far it wanders.
+
+### Dijkstra's algorithm
+
+Dijkstra takes the square that is cheapest to reach from A. It goes around mud when that costs less, and its path is always a cheapest one. With no mud on the grid, every step costs 1, and Dijkstra checks the same squares as BFS in the same order.
+
+### A* search
+
+A* adds a guess to Dijkstra. For each waiting square it adds two numbers: what it cost to get here from A, and the steps left to B if nothing were in the way. The square with the lowest total goes next.
+
+That guess is the number of rows plus the number of columns between the square and B, called the Manhattan distance. It can't be too high here, because no square costs less than 1. That is why A* still finds a cheapest path while it leaves out squares that lead away from B.
+
+### Greedy best-first search
+
+Greedy search uses only the guess. It takes the square that looks closest to B and ignores what it cost to get there. In the open it goes almost straight to B. In the opening grid it walks into the pocket between the walls first, and ends up with a longer path than A*.
+
+## Which pathfinding algorithm is best?
+
+We ran all five on 1,000 random grids of each kind, all with a way through and all 19 by 45 squares, the size this page uses on a computer. The first number is the average count of squares checked. The second is how often the path was a cheapest one.
+
+<table>
+  <thead><tr><th>Algorithm</th><th>Maze</th><th>Rocks</th><th>Swamp</th><th>Always finds a cheapest path?</th></tr></thead>
+  <tbody>
+    <tr><td>BFS</td><td>335, 100%</td><td>495, 100%</td><td>636, 2%</td><td>Only when every square costs the same</td></tr>
+    <tr><td>DFS</td><td>257, 3%</td><td>399, 0%</td><td>540, 0%</td><td>No</td></tr>
+    <tr><td>Dijkstra</td><td>335, 100%</td><td>495, 100%</td><td>646, 100%</td><td>Yes, if no cost is negative</td></tr>
+    <tr><td>A*</td><td>258, 100%</td><td>184, 100%</td><td>246, 100%</td><td>Yes, if the guess is never too high</td></tr>
+    <tr><td>Greedy</td><td>141, 30%</td><td>70, 24%</td><td>36, 3%</td><td>No</td></tr>
+  </tbody>
+</table>
+
+For one path between two places you know, use A*. It found a cheapest path every time and checked fewer squares than Dijkstra. Use Dijkstra when you have no good guess, or when you want the distance to every square. Use BFS when every step costs the same and you want the shortest code. Greedy is quick when any reasonable path will do.
+
+A* helps least in the maze. When you're surrounded by walls, being close to B says little about the way there.
+
+## Three things to try
+
+1. **Trap the greedy search.** Press **Clear** and draw a big U between A and B, with its open end facing A. Greedy walks into the U and checks most of the squares inside before it goes around.
+2. **Make the shortcut expensive.** Draw a wall from top to bottom with two gaps, and cover the nearer gap in mud. Compare BFS with Dijkstra, then add more mud until Dijkstra changes its mind.
+3. **Wall in B.** Close every way to B and run A*. With no path to find, it checks every square it can reach, just like the others.
+
+## Time and space complexity
+
+For a grid with N squares, every square has at most four neighbors.
+
+<table>
+  <thead><tr><th>Algorithm</th><th>Worst time</th><th>Extra space</th><th>Squares wait in</th></tr></thead>
+  <tbody>
+    <tr><td>BFS</td><td>O(N)</td><td>O(N)</td><td>A queue</td></tr>
+    <tr><td>DFS</td><td>O(N)</td><td>O(N)</td><td>A stack</td></tr>
+    <tr><td>Dijkstra, A*, greedy</td><td>O(N log N)</td><td>O(N)</td><td>A priority queue (heap)</td></tr>
+  </tbody>
+</table>
+
+A* and Dijkstra have the same worst case here. The guess changes how many squares you check in practice. Those times need a heap, as in the Python code. The JavaScript code sorts an array to stay short.
+
+## Questions people ask
+
+### Is A* faster than Dijkstra?
+
+Usually, because it checks fewer squares. On these grids it never checks more, and the table shows how much it saves. In a tight maze the difference can be small. If there is no way through, they check exactly the same squares.
+
+### Is A* a greedy algorithm?
+
+It's partly greedy. Like greedy best-first search, it prefers squares that look close to B. It also counts what the path has cost so far, so it turns back when a promising direction gets expensive. That second part is why A* can promise a cheapest path and greedy search can't.
+
+### Does A* always find the shortest path?
+
+It does when its guess is never higher than the real cost that's left, as on this page. If the guess is too high, A* may run faster but settle for a worse path. If the guess is always 0, A* turns into Dijkstra.
+
+### Why doesn't the path go diagonally?
+
+Each square here connects to the ones above, below, left and right. If you allow diagonal steps in your own code, change the guess too. The Manhattan distance would be too high, because one diagonal step covers a row and a column at once.
+
+### Why are BFS and Dijkstra the same in a maze?
+
+Every open square in the maze costs 1. The cheapest waiting square is then also the one that has waited longest, so both take the same one every time. Draw some mud in a corridor and they separate.
+
+## Where to go next
+
+- [The graph visualizer](/tools/graph-visualizer) runs BFS, DFS and Dijkstra on nodes and edges you type in, with the queue and the distance table on screen.
+- [BFS vs. DFS](/guides/bfs-vs-dfs) helps you choose between the two in an interview.
+- [Shortest path in an unweighted graph](/course/pilot-a-rocket/walkthrough) has tested BFS code, including shortest path in a grid.
+- [Robot in a Grid](/course/robot-maze/walkthrough) finds a path past blocked squares with recursion and memoization.
+- [Number of Islands](/course/count-islands/walkthrough) uses BFS and DFS on a grid to count its separate regions.
+- [Heaps and priority queues](/patterns/heaps-and-priority-queues) covers the structure behind Dijkstra and A*.

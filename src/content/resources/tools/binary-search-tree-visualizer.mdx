@@ -1,0 +1,138 @@
+Type a value and press Insert, Delete or Search to see every comparison on the way down. Switch to AVL or red-black to see the same values rebalance, with each rotation and color change explained. Not sure where to start? Press Compare and then Play. It puts 1 to 10 into all three trees, and one of them turns into a list.
+
+## How a binary search tree works
+
+In a binary search tree, everything on the left of a node is smaller than it and everything on the right is bigger. So one comparison tells you which side to look at, and you can forget the other side.
+
+### Search and insert
+
+Start at the root. Go left if your value is smaller and right if it's bigger. Search stops when it finds the value or runs into an empty spot. Insert does the same walk, and puts the new value in the empty spot where the walk ended. A new value always starts as a leaf.
+
+### Delete a node
+
+Deleting depends on how many children the node has.
+
+- **No children.** Take it out.
+- **One child.** The child moves up into its place.
+- **Two children.** Find the next bigger value, which is the smallest one on the node's right side. Copy it into the node, then delete it from where it was. That's always one of the two easy cases, because the smallest value on that side has no left child.
+
+Delete the 50 in the example tree to see the third case. The 60 takes its place.
+
+### Minimum, maximum and successor
+
+The minimum is as far left as you can go, and the maximum is as far right. The successor is the next bigger value. To find it, walk down from the root: each time you meet a bigger value, remember it and go left to look for a closer one. Otherwise go right. The last value you remembered is the answer.
+
+## How an AVL tree balances itself
+
+A plain search tree is only fast while it's short. An AVL tree checks itself after every insert and delete, and repairs any node whose two sides differ in height by more than 1.
+
+The small number above each node is its **balance factor**: the height of its left side minus the height of its right side. It has to stay at +1, 0 or −1. Some books subtract the other way around, which flips the signs and changes nothing else.
+
+After an insert or delete, the code walks back up to the root and checks each node on the way. At +2 or −2 it rotates. There are four cases, named after where the tall part is. Each link opens the smallest example, ready to play.
+
+<table>
+  <thead><tr><th>Case</th><th>Where the tall part is</th><th>The fix</th><th>See it</th></tr></thead>
+  <tbody>
+    <tr><td>LL</td><td>Left side of the left child</td><td>Rotate right</td><td><a href="/tools/binary-search-tree-visualizer?values=30,20,10#avl">30, 20, 10</a></td></tr>
+    <tr><td>RR</td><td>Right side of the right child</td><td>Rotate left</td><td><a href="/tools/binary-search-tree-visualizer?values=10,20,30#avl">10, 20, 30</a></td></tr>
+    <tr><td>LR</td><td>Right side of the left child</td><td>Rotate left at the child, then right</td><td><a href="/tools/binary-search-tree-visualizer?values=30,10,20#avl">30, 10, 20</a></td></tr>
+    <tr><td>RL</td><td>Left side of the right child</td><td>Rotate right at the child, then left</td><td><a href="/tools/binary-search-tree-visualizer?values=10,30,20#avl">10, 30, 20</a></td></tr>
+  </tbody>
+</table>
+
+A rotation lifts a child above its parent. The order of the values stays the same: whatever hangs between the two gets a new parent, and still ends up between them.
+
+## Red-black tree rules, insertion and deletion
+
+A red-black tree stays short in a looser way. Every node is red or black, and these rules have to hold:
+
+1. The root is black.
+2. A red node never has a red child.
+3. Every way down from a node to an empty spot passes the same number of black nodes.
+
+Put the last two together. The shortest possible path is all black, and the longest one alternates between black and red. So no path can be more than twice as long as another.
+
+The tool checks the rules at every step and marks a rule while it's broken.
+
+### Red-black tree insertion
+
+A new node starts red, which can't break the third rule. If its parent is red too, the second rule is broken, and the parent's sibling (the uncle) decides what to do.
+
+- **The uncle is red.** Turn the parent and the uncle black and the grandparent red. Then check the grandparent the same way, because it may now have a red parent.
+- **The uncle is black or missing, and the new node is on the inside.** Rotate it above its parent. Now it's the next case.
+- **The uncle is black or missing, and the node is on the outside.** Turn the parent black and the grandparent red, then rotate the parent up. That's the last step.
+
+### Red-black tree deletion
+
+Taking out a red node breaks nothing. Taking out a black one leaves its path one black node short. If a red child takes its place, color that child black and you're done. If not, the sibling of the short side decides, and the dashed circle shows the spot that's short.
+
+- **The sibling is red.** Swap its color with the parent and rotate it up. The short side now has a black sibling, so one of the next cases applies.
+- **The sibling is black with no red child.** Turn it red. If the parent is red, turn it black and stop. If it's black, the whole part below it is short, so move up and do it again.
+- **The sibling is black with a red child.** One or two rotations move a black node over to the short side.
+
+[This red-black tree](/tools/binary-search-tree-visualizer?values=18,10,16,13,3,15#red-black) goes through three rotations when you delete the 18. Press Play first, so that the 15 is in the tree.
+
+## AVL tree vs red-black tree
+
+<table>
+  <thead><tr><th></th><th>AVL tree</th><th>Red-black tree</th></tr></thead>
+  <tbody>
+    <tr><td>Greatest height for n values</td><td>About 1.44 log₂ n</td><td>About 2 log₂ n</td></tr>
+    <tr><td>Rotations for one insert</td><td>2 at most</td><td>2 at most</td></tr>
+    <tr><td>Rotations for one delete</td><td>Up to O(log n)</td><td>3 at most</td></tr>
+    <tr><td>Kept in each node</td><td>A height or balance factor</td><td>One color</td></tr>
+    <tr><td>A good fit when</td><td>You mostly search</td><td>You insert and delete a lot</td></tr>
+  </tbody>
+</table>
+
+Java's `TreeMap` is a red-black tree, and C++'s `std::map` usually is one too.
+
+## What to try
+
+1. **Turn a tree into a list.** In Compare, 1 to 10 gives the plain tree 10 levels. The AVL tree has 4 after 6 rotations, and the red-black tree has 5 after 5 rotations. Then press Random: the plain tree usually does much better, because it only suffers when the values arrive nearly in order.
+2. **Make an AVL delete rotate twice.** Open [this AVL tree](/tools/binary-search-tree-visualizer?values=8,5,11,3,7,10,12,2,4,6,9,1#avl), press Play, then delete the 12. The first rotation makes the right side shorter, and that puts the root out of balance.
+3. **Follow the red upward.** Build 1 to 10 in the red-black tree and watch the uncle in each step. Two red nodes under a black one turn black together, and the red moves up a level.
+
+## Time and space complexity
+
+<table>
+  <thead><tr><th>Operation</th><th>Plain tree, on average</th><th>Plain tree, worst case</th><th>AVL and red-black, worst case</th></tr></thead>
+  <tbody>
+    <tr><td>Search</td><td>O(log n)</td><td>O(n)</td><td>O(log n)</td></tr>
+    <tr><td>Insert</td><td>O(log n)</td><td>O(n)</td><td>O(log n)</td></tr>
+    <tr><td>Delete</td><td>O(log n)</td><td>O(n)</td><td>O(log n)</td></tr>
+    <tr><td>Minimum, maximum, successor</td><td>O(log n)</td><td>O(n)</td><td>O(log n)</td></tr>
+  </tbody>
+</table>
+
+The average is for values that were inserted in random order. All three trees take O(n) space.
+
+## Questions people ask
+
+### Why does inserting sorted numbers make a bad binary search tree?
+
+Each value is bigger than all the ones before it, so it always goes to the far right. Every node gets one child, and searching the tree is as slow as going through a list.
+
+### Is the successor or the predecessor used when deleting?
+
+Either one works. This tool uses the successor, the smallest value on the right side. Some courses use the predecessor, the biggest value on the left side. Both give a correct tree, but often a different one, so check which one your course uses before you compare answers.
+
+### Can a binary search tree have duplicates?
+
+It depends on the version. This one keeps each value once, as a set does. If you need repeats, the simplest way is to keep a count in each node.
+
+### Is a red-black tree a binary search tree?
+
+Yes, and so is an AVL tree. Searching is exactly the same in all three. Only inserting and deleting do extra work, to keep the tree short.
+
+### Do I have to write a red-black tree in an interview?
+
+It's unlikely, because the code is long and full of cases. It's more useful to know why balance matters, what a rotation does, and that library maps such as `TreeMap` give you O(log n) operations in sorted order. Be ready to write search, insert and delete for a plain tree.
+
+## Where to go next
+
+- [Binary search trees](/course/binary-search-trees) explains the idea from the start, and [Implement a binary search tree](/course/implement-a-binary-search-tree) lets you write one.
+- [Validate a binary search tree](/course/binary-search-tree-validate/walkthrough) is the classic problem about the ordering rule.
+- [Draw your own binary tree](/tools/binary-tree-visualizer) and watch it being traversed. Inorder on a search tree comes out sorted.
+- [The heap visualizer](/tools/heap-visualizer) shows a tree that only cares about its smallest or largest value.
+- [Tree interview questions](/topics/trees) puts the lessons and problems in order.

@@ -1,83 +1,370 @@
-Go interview code depends on a few distinctions that compact syntax can hide: a slice and its backing array, an absent map key and a stored zero, a byte offset and a rune, a copied slice header and copied elements. Prepare those distinctions while practicing the collection operations your algorithm needs.
+For a Go coding interview, know slices, maps, `strings.Builder`, the `slices` and `cmp` packages, and how to set up `container/heap`, which is the one that takes practice. Go has no set type and no queue type, so you'll use a map and a slice for those. This cheat sheet has a working snippet for each, then the Go behavior that catches people out (shared slices above all), then [questions to practice](#go-coding-interview-questions-to-practice).
 
-The examples use standard Go without a dependency or a generic helper library. The integer-pair function deliberately uses an explicit int64 value model. The lesson editor may provide a different signature, so adapt the types and return shape to the published exercise contract.
+The code needs Go 1.22 or later. LeetCode ran Go 1.27 [when we checked](https://support.leetcode.com/hc/en-us/articles/360011833974-What-are-the-environments-for-the-programming-languages) in December 2026. An unused variable or import stops a Go program from compiling, so leave time to clean those up.
 
-## Separate slice length, capacity, and ownership
+## Golang cheat sheet at a glance
 
-A slice describes a window into a backing array. Assigning a slice to another variable copies that description, so both slices can still refer to the same elements. Mutating an overlapping element through one view can be visible through the other.
+<table>
+  <thead>
+    <tr><th>You need</th><th>In Go</th><th>Cost</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>A list or stack</td><td>`[]int`, with `append` and `s[:len(s)-1]`</td><td>O(1) amortized</td></tr>
+    <tr><td>A queue</td><td>`[]int`, with `append` and an index to the front</td><td>O(1) amortized</td></tr>
+    <tr><td>A hash map</td><td>`map[string]int`</td><td>O(1) on average</td></tr>
+    <tr><td>A set</td><td>`map[int]bool`, or `map[int]struct{}`</td><td>O(1) on average</td></tr>
+    <tr><td>A heap</td><td>`container/heap` with five methods you write</td><td>O(log n) for push and pop</td></tr>
+    <tr><td>Sorting</td><td>`slices.Sort` and `slices.SortFunc`</td><td>O(n log n)</td></tr>
+    <tr><td>Binary search</td><td>`slices.BinarySearch` or `sort.Search`</td><td>O(log n)</td></tr>
+    <tr><td>Building a string</td><td>`strings.Builder`</td><td>O(1) amortized per byte</td></tr>
+  </tbody>
+</table>
 
-Appending may reuse available capacity or allocate new storage. A program that appears independent after one append can behave differently when spare capacity changes. Choose whether shared backing storage is allowed instead of using allocation behavior as an accidental ownership rule. The [Go slices article](https://go.dev/blog/slices-intro) explains the representation and copying behavior.
+## Reading input
 
-When saving a backtracking result, allocate a new slice and copy the path into it. For an empty result, decide whether a nil slice and an allocated empty slice are equivalent in your output contract. Their lengths match, but an external serializer can represent them differently. A copied slice of pointers still refers to the same pointed-to objects.
+`fmt.Fscan` with a buffered reader skips spaces and line breaks and stays fast. Say the input is `4 9` (a size, then a target) with `2 7 11 15` on the next line:
 
-## Use the map presence result
+```go stdin
+in := bufio.NewReader(os.Stdin)
+var size, target int
+fmt.Fscan(in, &size, &target)
+nums := make([]int, size)
+for i := range nums {
+	fmt.Fscan(in, &nums[i])
+}
+fmt.Println(target, nums) // 9 [2 7 11 15]
+```
 
-A lookup in `map[int64]int` returns an integer's zero value when the key is missing. Index zero is also a valid stored index, so checking that value alone loses information. Go's two-result lookup supplies the missing presence bit.
+To read whole lines, use a `bufio.Scanner`. It gives up on lines longer than 64 KB unless you call `scanner.Buffer` with a bigger limit, so check `scanner.Err()` if input seems to vanish.
+
+## Slices
+
+```go snippet
+nums := []int{5, 3, 8}
+nums = append(nums, 1)
+last := nums[len(nums)-1]               // 1
+nums = nums[:len(nums)-1]
+tail := nums[1:]                        // [3 8]
+largest := slices.Max(nums)             // 8
+position := slices.Index(nums, 3)       // 1
+independent := slices.Clone(nums)       // [5 3 8]
+smaller := min(4, 9)                    // 4
+
+grid := make([][]int, 2)
+for row := range grid {
+	grid[row] = make([]int, 3)
+}
+fmt.Println(grid) // [[0 0 0] [0 0 0]]
+```
+
+`append` returns the new slice, so always assign the result. `make([]int, 3)` gives you three zeros. `make([]int, 0, 3)` gives you an empty slice with room for three. Mixing them up leaves extra zeros at the front of your answer.
+
+## Strings, bytes and runes
+
+A Go string is a sequence of bytes. When the problem promises plain English letters, index it directly.
+
+```go snippet
+s := "interview"
+first := s[0] - 'a'                     // 8
+part := s[:5]                           // "inter"
+words := strings.Fields(" two  words ") // [two words]
+joined := strings.Join(words, "-")      // "two-words"
+
+letters := []byte("tea")
+slices.Sort(letters)
+key := string(letters)                  // "aet"
+
+var out strings.Builder
+for i := len(s) - 1; i >= 0; i-- {
+	out.WriteByte(s[i])
+}
+reversed := out.String()                // "weivretni"
+
+value, err := strconv.Atoi("42")
+fmt.Println(value, err) // 42 <nil>
+```
+
+For any other text, convert to `[]rune` first. `len` counts bytes, and `range` over a string steps through whole characters (code points) but gives you byte positions:
+
+```go snippet
+text := "a🙂b"
+bytes := len(text)                      // 6
+runes := len([]rune(text))              // 3
+starts := []int{}
+for i := range text {
+	starts = append(starts, i)
+}
+fmt.Println(starts) // [0 1 5]
+```
+
+## Maps
+
+```go snippet
+counts := map[rune]int{}
+for _, letter := range "banana" {
+	counts[letter]++
+}
+a := counts['a']                        // 3
+z, found := counts['z']                 // 0 false
+
+groups := map[int][]string{}
+for _, word := range []string{"fig", "kiwi", "pea"} {
+	groups[len(word)] = append(groups[len(word)], word)
+}
+threes := groups[3]                     // [fig pea]
+delete(groups, 4)
+size := len(groups)                     // 1
+```
+
+A missing key gives you the zero value, which is why `counts[letter]++` and appending to `groups` work without any setup. It's also why you need the second result, `found`, when 0 could be a real answer. Go goes through a map in a different order each time. If order matters, collect the keys and sort them.
+
+## Sets
+
+```go snippet
+type cell struct{ row, col int }
+
+seen := map[cell]bool{}
+seen[cell{0, 1}] = true
+visited := seen[cell{0, 1}]             // true
+unvisited := seen[cell{4, 4}]           // false
+```
+
+Structs and arrays of comparable values work as keys, so `[2]int{row, col}` is fine too. A slice can't be a key. For anagram questions, `[26]int` letter counts make a good key that needs no sorting.
+
+## Stacks and queues
+
+```go snippet
+stack := []int{1, 2}
+stack = append(stack, 3)
+top := stack[len(stack)-1]              // 3
+stack = stack[:len(stack)-1]
+
+queue := []int{1, 2}
+queue = append(queue, 3)
+front := queue[0]                       // 1
+queue = queue[1:]
+fmt.Println(stack, queue) // [1 2] [2 3]
+```
+
+`queue = queue[1:]` is fine in an interview. It doesn't copy anything, though the removed items stay in memory while the slice is in use. Check `len` before you read either end, because indexing an empty slice panics.
+
+## Heaps with container/heap
+
+This is the longest piece of setup in Go. Write the type with its five methods once, then only change `Less`.
+
+```go snippet
+type Item struct {
+	name string
+	cost int
+}
+type MinHeap []Item
+
+func (h MinHeap) Len() int           { return len(h) }
+func (h MinHeap) Less(i, j int) bool { return h[i].cost < h[j].cost }
+func (h MinHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *MinHeap) Push(x any)        { *h = append(*h, x.(Item)) }
+func (h *MinHeap) Pop() any {
+	old := *h
+	last := old[len(old)-1]
+	*h = old[:len(old)-1]
+	return last
+}
+
+jobs := &MinHeap{{"test", 30}, {"deploy", 50}}
+heap.Init(jobs)
+heap.Push(jobs, Item{"build", 10})
+smallest := (*jobs)[0].name             // "build"
+first := heap.Pop(jobs).(Item)
+fmt.Println(first.name, jobs.Len()) // build 2
+```
+
+Two details trip people up. Call `heap.Push(jobs, x)` and `heap.Pop(jobs)`, never `jobs.Push(x)`, because only the package's functions keep the order right. And your own `Pop` removes the last item, since `heap.Pop` has already moved the smallest one there. Flip the sign in `Less` to `>` for a max heap.
+
+LeetCode also has the `gods` package, which comes with a ready-made priority queue. An interviewer's editor probably won't, so learn the version above.
+
+## Sorting with a custom order
+
+```go snippet
+nums := []int{5, 3, 8}
+slices.Sort(nums)
+fmt.Println(nums) // [3 5 8]
+
+intervals := [][]int{{8, 10}, {1, 3}, {2, 6}}
+slices.SortFunc(intervals, func(a, b []int) int {
+	return cmp.Compare(a[0], b[0])
+})
+earliest := intervals[0]                // [1 3]
+
+words := []string{"pear", "fig", "apple", "kiwi"}
+slices.SortFunc(words, func(a, b string) int {
+	return cmp.Or(cmp.Compare(len(b), len(a)), cmp.Compare(a, b))
+})
+fmt.Println(words) // [apple kiwi pear fig]
+```
+
+`cmp.Or` returns the first result that isn't zero, which reads as "longest first, then alphabetical". You'll see `sort.Slice` in older code. It takes indexes, `func(i, j int) bool { return nums[i] < nums[j] }`, and it still works. Neither keeps equal items in their original order. `slices.SortStableFunc` does.
+
+## Integer limits
+
+```go snippet
+biggest := math.MaxInt64                // 9223372036854775807
+quotient := -7 / 2                      // -3
+remainder := -7 % 3                     // -1
+positive := ((-7 % 3) + 3) % 3          // 2
+
+var small int32 = math.MaxInt32
+small++
+wrapped := small                        // -2147483648
+```
+
+`int` is 64 bits on the machines you'll interview on, so sums rarely overflow, but when they do they wrap around silently. Start a running minimum at `math.MaxInt`. Go won't mix types for you: write `float64(total) / float64(n)` for an average, and convert an `int32` before adding it to an `int`.
+
+## Binary search
+
+```go snippet
+nums := []int{1, 3, 3, 5}
+index, found := slices.BinarySearch(nums, 3) // 1 true
+gap, exists := slices.BinarySearch(nums, 4)  // 3 false
+
+root := sort.Search(100, func(n int) bool {
+	return n*n >= 50
+})
+fmt.Println(root) // 8
+```
+
+`slices.BinarySearch` returns the first match, or the place where the value would go. `sort.Search(n, f)` finds the smallest number from 0 to n-1 where `f` is true, and returns `n` if there isn't one. That makes it a complete answer to "find the smallest speed that works" questions, once you've explained the [binary search](/patterns/binary-search) behind it.
+
+## Two Sum and BFS in Go
+
+Two Sum returns its answer and a `bool`, the Go way to say "not found". BFS uses an index as the front of the queue.
 
 ```go
 package main
 
-func twoSum(values []int64, target int64) ([2]int, bool) {
-    previous := make(map[int64]int)
-    for index, value := range values {
-        if earlier, exists := previous[target-value]; exists {
-            return [2]int{earlier, index}, true
-        }
-        previous[value] = index
-    }
-    return [2]int{}, false
+func twoSum(nums []int64, target int64) ([2]int, bool) {
+	seen := map[int64]int{}
+	for i, n := range nums {
+		if earlier, ok := seen[target-n]; ok {
+			return [2]int{earlier, i}, true
+		}
+		seen[n] = i
+	}
+	return [2]int{}, false
 }
 
 func bfsOrder(graph map[string][]string, start string) []string {
-    queue := []string{start}
-    seen := map[string]bool{start: true}
-    order := make([]string, 0)
-    for head := 0; head < len(queue); head++ {
-        node := queue[head]
-        order = append(order, node)
-        for _, neighbor := range graph[node] {
-            if !seen[neighbor] {
-                seen[neighbor] = true
-                queue = append(queue, neighbor)
-            }
-        }
-    }
-    return order
+	queue := []string{start}
+	seen := map[string]bool{start: true}
+	for front := 0; front < len(queue); front++ {
+		for _, neighbor := range graph[queue[front]] {
+			if !seen[neighbor] {
+				seen[neighbor] = true
+				queue = append(queue, neighbor)
+			}
+		}
+	}
+	return queue
 }
 ```
 
-For this Two Sum implementation, values and target are guaranteed to lie between negative one billion and positive one billion. Their differences fit int64. The function does not validate that precondition, and it should not be advertised as overflow-safe for unrestricted int64 inputs. A successful result contains distinct indexes because lookup precedes insertion. When the bool is false, the zero-filled pair is not an answer.
+LeetCode's signature is `func twoSum(nums []int, target int) []int`, so return `[]int{earlier, i}` there and `nil` at the end. In `bfsOrder` nothing is ever removed from the slice, so once the loop ends it holds every node in the order it was found.
 
-A nil map supports reads but cannot receive an assignment. `make` creates a writable map for earlier indexes. Map iteration order is unspecified; this function traverses the input slice instead, so result discovery follows input order. Expected linear hash-map work is the standard algorithmic model, not a language promise that every map operation has a strict worst-case constant bound.
+## Common Go mistakes in interviews
 
-## Explain the queue's retained storage
+### Two slices that share the same memory
 
-The BFS uses a slice with a moving head index. Appending adds new work, and advancing head consumes the next queued value. Marking a neighbor before appending prevents repeated queue entries in cyclic or converging graphs. A missing adjacency key behaves as an empty neighbor slice.
+A slice is a view of an array. `append` writes into the spare room of that array when there is some, and another slice may be looking at it.
 
-This short-lived queue retains all appended labels until the function returns, including consumed entries. That is O(V) queue storage over the reachable vertices, alongside the visited map and returned order. It is appropriate for this bounded traversal, but a long-lived queue may need to clear consumed reference values, compact, or use a circular buffer to avoid retaining old objects indefinitely.
+<Steps title="Appending to one slice changes another" frames={[
+  { text: 'path has 2 items and room for a third: path := make([]int, 2, 3), filled with 1 and 2.', rows: [{ label: 'array', cells: [1, 2, 0], off: [2] }, { label: 'path', cells: [1, 2] }] },
+  { text: 'a := append(path, 3) fits in the spare slot. No new array is made, so a and path look at the same memory.', rows: [{ label: 'array', cells: [1, 2, 3], on: [2] }, { label: 'a', cells: [1, 2, 3], on: [2] }] },
+  { text: 'b := append(path, 4) starts from path again. It writes to the same slot, over the 3.', rows: [{ label: 'array', cells: [1, 2, 4], on: [2] }, { label: 'b', cells: [1, 2, 4], on: [2] }] },
+  { text: 'Now a holds 4 as well, although nobody touched it. In backtracking, this is how one answer overwrites another.', rows: [{ label: 'a', cells: [1, 2, 4], on: [2] }, { label: 'b', cells: [1, 2, 4], on: [2] }] }
+]} />
 
-For a graph with integer labels, the same invariant can use an integer slice and a membership set represented by `map[int]struct{}`. The set representation communicates that only key presence matters. A bool map can also model membership when your convention never stores false as a meaningful visited entry.
+```go snippet
+path := make([]int, 2, 3)
+path[0], path[1] = 1, 2
+a := append(path, 3)
+b := append(path, 4)
+fmt.Println(a, b) // [1 2 4] [1 2 4]
 
-## Distinguish bytes, runes, and displayed characters
+saved := slices.Clone(path)
+fmt.Println(saved) // [1 2]
+```
 
-A Go string contains bytes. Its length is a byte length, and indexing returns a byte. Ranging over a valid UTF-8 string decodes runes, with the loop index identifying a byte offset rather than a consecutive rune position.
+Whenever you store a slice you'll keep changing, store a clone: `result = append(result, slices.Clone(path))`.
 
-For `"a🙂b"`, the rune-start byte offsets are zero, one, and five. Converting to `[]rune` gives three indexed code points and allocates storage for them. If a substring must be returned using original byte boundaries, track the offsets instead of treating a rune count as a byte index.
+### Changing a copy inside range
 
-Runes are still code points, which can combine into a single user-perceived grapheme cluster. An exercise restricted to ASCII avoids those extra segmentation questions. General text needs an explicit character model, as well as a policy for invalid UTF-8 if the input may contain arbitrary bytes. The [Go language specification](https://go.dev/ref/spec#For_statements) defines string range behavior, including its indexes.
+`for _, item := range items { item.done = true }` changes a copy of each item. Write `items[i].done = true`.
 
-## Use heap interfaces and numeric types deliberately
+### Writing to a nil map
 
-The standard `container/heap` package operates on a collection implementing its interface, including length, ordering, swapping, and pointer-receiver push/pop methods. The collection's Pop method removes the final backing-slice element; the package's heap operation performs the priority rearrangement first. Confusing those two layers can return the wrong item.
+`var counts map[string]int` can be read but not written to, and the first assignment panics. Create it with `counts := map[string]int{}`. A nil slice has no such problem, and you can append to it straight away.
 
-Read the [heap package contract](https://pkg.go.dev/container/heap) before implementing a priority queue from memory. Choose whether smaller or larger values compare first and test duplicate priorities. A queue for BFS does not need this ordering machinery because every edge represents the same one-hop step.
+### Shadowing a variable with :=
 
-Use int for ordinary slice indexes. Choose a value type from the problem's numeric bounds, rather than assuming int has the same width in every environment. Integer wraparound does not make a mathematically overflowing answer correct. If the result can exceed the chosen type, widen operands before arithmetic where a wider type exists, check operations, or choose a larger-number representation.
+Inside an `if` or a loop, `best := x` makes a new variable that disappears at the closing brace. The outer `best` never changes. Use `=` when you mean the one outside.
 
-## Test data sharing as well as output values
+### Recursion inside a function
 
-For Two Sum, include an index-zero answer, duplicate values, one value, no match, negative values, and the stated numeric boundaries. Validate the pair's positions and sum instead of requiring a particular valid pair. For BFS, include a cycle, a shared neighbor, a neighbor-only node, and an absent start key.
+A function can't call itself by the name you're still declaring. Declare it first:
 
-For a copied path, modify the original after saving and verify the saved result remains unchanged. Repeat with slices that have spare capacity so your test does not depend on append allocating. For text, test ASCII and a supplementary code point and state whether your output counts bytes or runes.
+```go snippet
+children := [][]int{{1, 2}, {3}, {}, {}}
+visited := 0
+var walk func(int)
+walk = func(node int) {
+	visited++
+	for _, child := range children[node] {
+		walk(child)
+	}
+}
+walk(0)
+fmt.Println(visited) // 4
+```
 
-Work through [Two Sum](/course/target-two-sum), [BFS](/course/breadth-first-search), and [linked-list reversal](/course/reverse-a-linked-list). Use the [backtracking guide](/patterns/backtracking) to practice restoration and result copying, then explain the memory retained by the Go values you actually used.
+## Go coding interview questions to practice
+
+Each link opens our solution with the Go code selected.
+
+<table>
+  <thead>
+    <tr><th>Question</th><th>LeetCode</th><th>What it practices in Go</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>[Two Sum](/course/target-two-sum/walkthrough#go)</td><td>1</td><td>The two-value map lookup</td></tr>
+    <tr><td>[Valid Parentheses](/course/valid-brackets/walkthrough#go)</td><td>20</td><td>A `[]byte` or `[]rune` stack, and a length check before you pop</td></tr>
+    <tr><td>[Product of Array Except Self](/course/product-array/walkthrough#go)</td><td>238</td><td>`make` with a length, and looping backwards</td></tr>
+    <tr><td>[Reverse Linked List](/course/reverse-a-linked-list/walkthrough#go)</td><td>206</td><td>Struct pointers, and swapping three at once</td></tr>
+    <tr><td>[Group Anagrams](/course/group-permutations-of-palindromes/walkthrough#go)</td><td>49 (ours adds a palindrome rule)</td><td>A `[26]int` array or sorted bytes as the key</td></tr>
+    <tr><td>[Merge Intervals](/course/interview-scheduler/walkthrough#go)</td><td>56</td><td>`slices.SortFunc`, and updating the last item in place</td></tr>
+    <tr><td>[Number of Islands](/course/count-islands/walkthrough#go)</td><td>200</td><td>A `[][]byte` grid that the function changes</td></tr>
+    <tr><td>[Permutations](/course/generate-all-permutations/walkthrough#go)</td><td>46 (ours uses the letters of a string)</td><td>Backtracking without shared slices</td></tr>
+    <tr><td>[Coin Change](/course/vending-machine/walkthrough#go)</td><td>322</td><td>A table of `int` with `min`</td></tr>
+    <tr><td>[Longest Substring Without Repeating Characters](/guides/longest-substring-without-repeating-characters)</td><td>3</td><td>Bytes against runes</td></tr>
+  </tbody>
+</table>
+
+## Questions people ask
+
+### Is Go good for coding interviews?
+
+Yes. The language is small and easy to read out loud, and it's a natural pick for backend jobs that use it. You'll type more than in Python, mostly for the heap. If heaps make you slow, rehearse that block until it takes two minutes.
+
+### Does Go have a priority queue?
+
+Go has the parts for one. `container/heap` keeps the order, and you supply the storage and the comparison. As of Go 1.27 there's no ready-made type in the standard library.
+
+### Should I use sort or slices in Go?
+
+`slices`, which arrived in Go 1.21. It's shorter, and the comparison gets the two items instead of their indexes. Use `sort.Slice` if the editor has an older version.
+
+### What do experienced Go developers get asked?
+
+Usually the same algorithm problems, plus something about concurrency. Be ready to write a worker pool with a channel and a `sync.WaitGroup`, stop it with a `context`, and say how you'd find a data race (`go test -race`). For algorithm questions, leave goroutines out. They add risk and rarely improve the time complexity.
+
+## What to do next
+
+Write `MinHeap` from memory and run it, since that's the part most likely to cost you time. Then do Two Sum, Merge Intervals and Number of Islands from the table in one sitting. [BFS vs. DFS](/guides/bfs-vs-dfs) is a good read before you start on graphs.

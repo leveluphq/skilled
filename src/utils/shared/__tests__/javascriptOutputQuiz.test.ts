@@ -1,38 +1,78 @@
+import { execFile } from 'child_process';
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
 import vm from 'vm';
-import { outputQuestions } from '../javascriptOutputQuiz';
-import { resources, resourcePath } from 'content/resources';
+import { consoleSource } from 'utils/client/runSnippet';
+import { publicPaths } from 'utils/server/discovery';
+import {
+  outputChoices,
+  outputLevels,
+  outputQuestions,
+  outputTopics,
+} from '../javascriptOutputQuiz';
 
-it('executes every published quiz snippet under its strict-function contract, including all promise jobs', async () => {
-  for (const question of outputQuestions) {
-    const lines: string[] = [];
-    const completion = vm.runInNewContext(
-      `(async function() { 'use strict';\n${question.code}\n})()`,
-      {
-        console: { log: (...args: unknown[]) => lines.push(args.map(String).join(' ')) },
-      },
-      { timeout: 1000 },
-    );
-    await completion;
-    await new Promise<void>((resolve) => setImmediate(resolve));
-    const correct = question.choices.find((choice) => choice.id === question.answer)!;
-    expect({ id: question.id, output: lines.join('\n') }).toEqual({
-      id: question.id,
-      output: correct.output,
+/** What Node prints. A snippet that throws ends with the name of its error. */
+const runInNode = (args: string[]) =>
+  new Promise<string>((resolve) => {
+    execFile(process.execPath, args, (failure, stdout, stderr) => {
+      const error = failure && /^(\w*Error)\b/m.exec(stderr)![1];
+      resolve([stdout.trimEnd(), error].filter(Boolean).join('\n'));
     });
+  });
+
+it('has the output that Node prints, as a module file and as a plain script', async () => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'output-quiz-'));
+  try {
+    const results = await Promise.all(
+      outputQuestions.map(async ({ id, code }) => {
+        const file = path.join(folder, `${id}.cjs`);
+        fs.writeFileSync(file, code);
+        return { id, file: await runInNode([file]), script: await runInNode(['-e', code]) };
+      }),
+    );
+    expect(results).toEqual(
+      outputQuestions.map(({ id, output }) => ({ id, file: output, script: output })),
+    );
+  } finally {
+    fs.rmSync(folder, { recursive: true });
+  }
+}, 60000);
+
+it('prints the same in the "Change it and run it" box', async () => {
+  for (const { id, code, output } of outputQuestions) {
+    const lines: string[] = [];
+    const context = vm.createContext({
+      console: {},
+      setTimeout,
+      postMessage: (line: string) => lines.push(line),
+    });
+    vm.runInContext(consoleSource, context);
+    try {
+      vm.runInContext(code, context);
+    } catch (error) {
+      lines.push((error as Error).name);
+    }
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect({ id, output: lines.join('\n') }).toEqual({ id, output });
   }
 });
 
-it('keeps quiz choices unambiguous and sends readers to published study resources', () => {
-  const routes = resources.map(resourcePath);
-  expect(new Set(outputQuestions.map((question) => question.id)).size).toBe(outputQuestions.length);
+it('asks clear questions with four different choices and links to real pages', () => {
+  const paths = publicPaths().map((item: { path: string }) => item.path);
+  expect(new Set(outputQuestions.map(({ id }) => id)).size).toBe(outputQuestions.length);
   for (const question of outputQuestions) {
-    expect(question.choices.filter((choice) => choice.id === question.answer)).toHaveLength(1);
-    expect(new Set(question.choices.map((choice) => choice.id)).size).toBe(question.choices.length);
-    expect(new Set(question.choices.map((choice) => choice.output)).size).toBe(
-      question.choices.length,
-    );
-    expect(question.choices.every((choice) => choice.reason.length > 0)).toBe(true);
-    expect(routes).toContain(question.guide);
-    expect(new URL(question.reference.url).protocol).toBe('https:');
+    expect(new Set(outputChoices(question)).size).toBe(4);
+    expect(question.why.split('`').length % 2).toBe(1);
   }
+  for (const topic of outputTopics) {
+    expect(paths).toContain(topic.read.path);
+    // Easy ones first, so a reader warms up.
+    const levels = topic.questions.map(({ level }) => outputLevels.indexOf(level));
+    expect(levels).toEqual([...levels].sort());
+  }
+  // The right answer isn't usually in the same place.
+  const places = outputQuestions.map((item) => outputChoices(item).indexOf(item.output));
+  for (const place of [0, 1, 2, 3])
+    expect(places.filter((at) => at === place).length).toBeGreaterThan(outputQuestions.length / 10);
 });

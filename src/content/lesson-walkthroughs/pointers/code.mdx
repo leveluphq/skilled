@@ -1,0 +1,230 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+## Pointers and references in 10 languages
+
+<LanguageTabs>
+
+<LanguagePanel language="python">
+
+```python
+def alias_trace() -> list[int]:
+    original = {'value': 1}
+    alias = original
+    trace = [original['value']]
+    alias['value'] = 2
+    trace.append(original['value'])
+    alias = {'value': 9}
+    trace.extend([original['value'], alias['value']])
+    return trace
+```
+
+A dictionary stands in for an object here. `alias = original` never copies it. If you want a copy, write `original.copy()`.
+
+</LanguagePanel>
+
+<LanguagePanel language="java">
+
+```java
+import java.util.*;
+
+class AliasTraceExample {
+static List<Integer> aliasTrace() {
+    class Box { int value; Box(int value) { this.value = value; } }
+    Box original = new Box(1);
+    Box alias = original;
+    List<Integer> trace = new ArrayList<>();
+    trace.add(original.value);
+    alias.value = 2;
+    trace.add(original.value);
+    alias = new Box(9);
+    trace.add(original.value);
+    trace.add(alias.value);
+    return trace;
+}
+}
+```
+
+`alias = original` copies the reference and not the object. An `int` is different: `int b = a` copies the number, so changing `b` leaves `a` alone.
+
+</LanguagePanel>
+
+<LanguagePanel language="cpp">
+
+```cpp
+#include <vector>
+#include <memory>
+#include <algorithm>
+
+std::vector<int> aliasTrace() {
+    struct Box { int value; };
+    auto original = std::make_shared<Box>(Box{1});
+    auto alias = original;
+    std::vector<int> trace{original->value};
+    alias->value = 2;
+    trace.push_back(original->value);
+    alias = std::make_shared<Box>(Box{9});
+    trace.push_back(original->value);
+    trace.push_back(alias->value);
+    return trace;
+}
+```
+
+A `shared_ptr` counts its owners and frees the object when the last one is gone. If these were plain `Box` values, `alias = original` would copy the whole object.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function aliasTrace() {
+    const original = { value: 1 };
+    let alias = original;
+    const trace = [original.value];
+    alias.value = 2;
+    trace.push(original.value);
+    alias = { value: 9 };
+    trace.push(original.value, alias.value);
+    return trace;
+}
+```
+
+`const` stops you from pointing `original` at something else. It doesn't stop you from changing the object, so `alias.value = 2` is allowed.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function aliasTrace(): number[] {
+  const original = { value: 1 };
+  let alias = original;
+  const trace = [original.value];
+  alias.value = 2;
+  trace.push(original.value);
+  alias = { value: 9 };
+  trace.push(original.value, alias.value);
+  return trace;
+}
+```
+
+`const` stops you from pointing `original` at something else, but the object can still change. To have the compiler block that too, type the property as `readonly`.
+
+</LanguagePanel>
+
+<LanguagePanel language="csharp">
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+public static class AliasTraceExample {
+private sealed class Box {
+    public int Value;
+    public Box(int value) { Value = value; }
+}
+public static List<int> AliasTrace() {
+    var original = new Box(1);
+    var alias = original;
+    var trace = new List<int> { original.Value };
+    alias.Value = 2;
+    trace.Add(original.Value);
+    alias = new Box(9);
+    trace.Add(original.Value);
+    trace.Add(alias.Value);
+    return trace;
+}
+}
+```
+
+`Box` is a class, so `alias` shares the object. If it were a `struct`, `var alias = original` would make a copy, and the first change wouldn't show up in `original`.
+
+</LanguagePanel>
+
+<LanguagePanel language="go">
+
+```go
+func AliasTrace() []int {
+    type box struct { value int }
+    original := &box{1}
+    alias := original
+    trace := []int{original.value}
+    alias.value = 2
+    trace = append(trace, original.value)
+    alias = &box{9}
+    return append(trace, original.value, alias.value)
+}
+```
+
+`&box{1}` creates a box and gives you a pointer to it. Without the `&`, `alias := original` would copy the whole struct.
+
+</LanguagePanel>
+
+<LanguagePanel language="kotlin">
+
+```kotlin
+fun aliasTrace(): List<Int> {
+    class Box(var value: Int)
+    val original = Box(1)
+    var alias = original
+    val trace = mutableListOf(original.value)
+    alias.value = 2
+    trace.add(original.value)
+    alias = Box(9)
+    trace.add(original.value)
+    trace.add(alias.value)
+    return trace
+}
+```
+
+`val` means `original` can't point at another object. The object itself can still change, because its `value` is a `var`.
+
+</LanguagePanel>
+
+<LanguagePanel language="swift">
+
+```swift
+func aliasTrace() -> [Int] {
+    class Box {
+        var value: Int
+        init(_ value: Int) { self.value = value }
+    }
+    let original = Box(1)
+    var alias = original
+    var trace = [original.value]
+    alias.value = 2
+    trace.append(original.value)
+    alias = Box(9)
+    trace.append(original.value)
+    trace.append(alias.value)
+    return trace
+}
+```
+
+`Box` has to be a class for this to work. With a `struct`, `alias` would be its own copy, and changing it would leave `original` at 1.
+
+</LanguagePanel>
+
+<LanguagePanel language="rust">
+
+```rust
+use std::cell::RefCell;
+use std::rc::Rc;
+
+fn alias_trace() -> Vec<i32> {
+    let original = Rc::new(RefCell::new(1));
+    let mut alias = Rc::clone(&original);
+    let mut trace = vec![*original.borrow()];
+    *alias.borrow_mut() = 2;
+    trace.push(*original.borrow());
+    alias = Rc::new(RefCell::new(9));
+    trace.push(*original.borrow());
+    trace.push(*alias.borrow());
+    trace
+}
+```
+
+`Rc` lets two variables own one value, and `RefCell` lets you change it through either of them. `Rc::clone` copies the pointer and not the value.
+
+</LanguagePanel>
+
+</LanguageTabs>

@@ -1,0 +1,3 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+To implement a binary search tree, keep a pointer to the root and give each node a value, a left child and a right child. To **insert** or **search**, start at the root and go left if your value is smaller or right if it's larger, until you find the value or an empty spot. To **delete** a node with two children, replace its value with the next larger one in the tree, then delete that one. Each takes O(log n) time if the tree is balanced and O(n) if it isn't.

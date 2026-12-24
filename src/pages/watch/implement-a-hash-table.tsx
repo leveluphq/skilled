@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="implement-a-hash-table" answer={"Create a fixed number of empty buckets. To find a key's bucket, turn the key into a number with a hash function and take the remainder after dividing by the number of buckets. Each bucket holds a list of key and value pairs, so keys that collide sit side by side. Insert replaces the value if the key is already there and adds a pair if not. Get and remove search only that one bucket."} />;
+  return <WatchPage slug="implement-a-hash-table" answer={"To implement a hash table, you need an array of buckets and a hash function that turns a key into an index in that array. `insert` goes to the key's bucket, replaces the value if the key is already there, and adds a new pair if it isn't. `get` and `remove` go to the same bucket and compare keys until they find a match. Each one takes O(1) time on average as long as the buckets stay short, so a full hash table adds more buckets as it fills up."} />;
 }

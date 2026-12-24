@@ -3,8 +3,7 @@ import Link from 'next/link';
 import styled from 'styled-components';
 import { resources, resourcePath, getLanguageGuide } from 'content/resources';
 import useCodingLanguage from 'components/hooks/useCodingLanguage';
-import LessonLanguageLinks from 'components/blocks/LessonLanguageLinks/LessonLanguageLinks';
-import LessonOverview from 'components/blocks/LessonOverview/LessonOverview';
+import LessonSolutionLink from 'components/blocks/LessonSolutionLink/LessonSolutionLink';
 import videos from 'content/videos/catalog.json';
 
 const Wrapper = styled.nav`
@@ -56,8 +55,7 @@ export default function RelatedResources({ slug }: { slug: string }) {
   const selected = [...(topic ? [topic] : []), ...focused.concat(additional, general).slice(0, 3)];
   return (
     <>
-      <LessonOverview slug={slug} />
-      <LessonLanguageLinks slug={slug} />
+      <LessonSolutionLink slug={slug} />
       <Wrapper aria-label="Related guides and tools">
         <h2>Related guides and tools</h2>
         <ul>

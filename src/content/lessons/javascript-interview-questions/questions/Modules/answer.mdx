@@ -1,0 +1,19 @@
+They're two ways to share code between files.
+
+- **CommonJS** uses `require()` and `module.exports`. It came from Node.js. A file is loaded when the `require` line runs, so you can call it anywhere, even inside an `if`.
+- **ES modules** use `import` and `export`. They're part of the language and work in browsers. Imports are worked out before any code runs, which lets a bundler leave out exports that nobody uses (tree shaking).
+
+```javascript
+// CommonJS
+const { add } = require('./math');
+module.exports = { double: (num) => add(num, num) };
+
+// ES modules
+import { add } from './math.js';
+export const double = (num) => add(num, num);
+```
+
+ES modules are always in strict mode, and you can use `await` at the top level.
+If you need to load one later, `import('./math.js')` returns a promise.
+
+Node treats a file as an ES module when it ends in `.mjs` or when `package.json` says `"type": "module"`.

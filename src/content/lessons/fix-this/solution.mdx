@@ -21,7 +21,7 @@ To solve our problem, we will focus on each issue separately.
 
 ### getPresenterName()
 
-We set the `getPresenterName` function in the `contructor` of `Meeting`.
+We set the `getPresenterName` function in the `constructor` of `Meeting`.
 At first glance, it seems pretty straightforward.
 We consider the first user to be the `presenter`, so we assign their `getName` method to `getPresenterName`.
 However, when we call it, we receive `undefined` when we're expecting it to be "Jeni".
@@ -30,7 +30,7 @@ To begin debugging, we `console.log(presenter)` which does match the "Jeni" `Use
 Let's now `console.log(this)` inside `getName`.
 When we do, we realize that `this` is pointing to `Meeting` even though we originally define `this.name` on the `User`.
 
-With JavaScript, the context of `this` is set based on where a function is called and not where it is defined.
+With JavaScript, `this` is set based on how a function is called and not where it is defined.
 When we assign `this.getPresenterName = presenter.getName;`, we are changing the object that calls the method.
 To fix this bug, we need to bind `getName` with the presenter.
 
@@ -41,7 +41,7 @@ To fix this bug, we need to bind `getName` with the presenter.
 When we try to print the seat for any user, it logs 3 every time.
 This is interesting because the index 3 is larger than our input array, and it is duplicated for each user even though we use their index in each loop iteration.
 
-It appears that it is using the value of `i` after the loop ends  - `i < array.length` is `3 < 3` which is false and the terminating condition.
+It appears that it is using the value of `i` after the loop ends. The loop stops when `i < users.length` is false, which is `3 < 3`.
 
 We declared our variable `var i = 0`, and this makes it function scoped.
 Since `printSeatNumber` is a callback, it has formed a closure around `i` and the value is owned by the outer function scope.
@@ -65,7 +65,7 @@ This means if we declare `let i = 0`, its value will only live inside a given it
 ### Solution
 
 This problem contained two very common issues in JavaScript.
-The first is using the correct `this` context since it changed based on where the method was called, which we solved by calling `bind` with the correct object.
+The first is using the correct `this` context since it changed based on how the method was called, which we solved by calling `bind` with the correct object.
 The other issue was a bug with our scope which we fixed by changing `var` to `let` so that the array index was retained within block scope instead of being controlled in the function scope of `setUserSeats`.
 
 The complete changes we make to `Meeting` to fix our code:

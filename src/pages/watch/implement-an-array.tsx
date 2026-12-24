@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="implement-an-array" answer={"Track the length yourself and store each item under its position. Push writes at the current length and adds one. Pop removes the item at length minus one. Insert moves every later item one place right, starting from the end so nothing is overwritten. Remove moves every later item one place left and deletes the last slot. Push and pop take O(1) time. Insert and remove take O(n)."} />;
+  return <WatchPage slug="implement-an-array" answer={"A dynamic array keeps its items in a fixed block of memory and tracks how many slots are in use. `push` writes to the next free slot. When there are none left, it gets a new block twice as big and copies everything over, which is rare enough that `push` is still O(1) on average. `insert` and `remove` take O(n), because they shift every item after the index."} />;
 }

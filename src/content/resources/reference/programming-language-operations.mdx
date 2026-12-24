@@ -1,79 +1,459 @@
-The same algorithm can need different collection and text choices in different programming languages. A map lookup may return an optional value, insert a default, throw for a missing key, or require a separate presence flag. A queue can be a standard deque or a small wrapper that avoids repeated array shifts.
+Here's how to create and use a list, hash map, set, stack, queue and heap in Python, JavaScript, TypeScript, Java, C++, C#, Go, Kotlin, Swift and Rust, side by side, along with sorting, strings and 2D grids. Use it when you know what you want to do and can't remember what your language calls it. We compiled and ran the code in the side-by-side tables, and checked that every language gave the same answer.
 
-Use this reference when moving an interview solution between languages. The tables identify operation families and their caveats; the linked preparation guides contain complete examples and language-specific details. These are programming-language comparisons, while the explanations remain in English.
+In the examples, `nums` is a list of integers, `counts` is a map from text to a number, `x` is a number and `key` is some text.
 
-## Distinguish an absent key from a stored value
-
-<table>
-<thead><tr><th scope="col">Language</th><th scope="col">Presence-aware lookup</th><th scope="col">A mistake to check</th></tr></thead>
-<tbody>
-<tr><td>JavaScript</td><td><code>Map.has(key)</code> and <code>Map.get(key)</code></td><td>A stored zero index is falsy; undefined can also be a stored payload.</td></tr>
-<tr><td>TypeScript</td><td>The same Map operations, with an explicit result model when needed</td><td>A type assertion does not establish runtime presence.</td></tr>
-<tr><td>Python</td><td><code>key in mapping</code> or a unique sentinel for <code>get</code></td><td>None can be valid data; <code>defaultdict</code> access can create an entry.</td></tr>
-<tr><td>Java</td><td><code>containsKey</code> and <code>get</code>, or a nonnull-value contract</td><td>Null can mean absence or a mapped null when the implementation allows it.</td></tr>
-<tr><td>C++</td><td><code>find</code> compared with <code>end</code></td><td><code>operator[]</code> inserts a default value when the key is absent.</td></tr>
-<tr><td>C#</td><td><code>TryGetValue</code> with its boolean result</td><td>The out value alone cannot distinguish absence from a stored default.</td></tr>
-<tr><td>Go</td><td>The value and <code>ok</code> results of map lookup</td><td>The zero value alone does not establish membership.</td></tr>
-<tr><td>Kotlin</td><td><code>containsKey</code> when nullable values are allowed</td><td>A null lookup can mean absent or a stored null.</td></tr>
-<tr><td>Swift</td><td>Dictionary lookup returns an optional</td><td>Optional payloads require care when absence and stored nil-like data differ.</td></tr>
-<tr><td>Rust</td><td><code>HashMap::get</code> returns an Option of a borrowed value</td><td>Borrowed access and later mutation need compatible lifetimes.</td></tr>
-</tbody>
-</table>
-
-Begin with the value domain. A nonnullable map can use a simpler absence convention than a map intentionally storing null or undefined. Do not add sentinel objects, boxed entries, or extra membership lookups without explaining which ambiguity they resolve.
-
-For [Two Sum](/course/target-two-sum), index zero is an ordinary valid result. A truthiness test silently drops it in some languages. The public walkthroughs show presence-aware lookup and numeric-boundary handling in all ten implementations.
-
-## Choose FIFO operations that preserve the traversal bound
+## Create a list, hash map and set
 
 <table>
-<thead><tr><th scope="col">Language</th><th scope="col">A suitable queue approach</th><th scope="col">What to verify</th></tr></thead>
-<tbody>
-<tr><td>JavaScript</td><td>A head-index queue with deliberate compaction</td><td>Repeated front removal can move remaining entries; consumed storage needs a policy.</td></tr>
-<tr><td>TypeScript</td><td>A typed head-index queue or suitable deque</td><td>Distinguish an empty result from a stored undefined value when supported.</td></tr>
-<tr><td>Python</td><td><code>collections.deque</code> with <code>append</code> and <code>popleft</code></td><td>A bounded deque can discard entries, so do not impose a capacity accidentally.</td></tr>
-<tr><td>Java</td><td><code>ArrayDeque</code> with tail insertion and head removal</td><td>Null elements are not supported by ArrayDeque.</td></tr>
-<tr><td>C++</td><td><code>std::queue</code> or appropriate deque operations</td><td>Check emptiness before accessing or removing the front.</td></tr>
-<tr><td>C#</td><td><code>Queue&lt;T&gt;</code> with enqueue and dequeue operations</td><td>An empty dequeue needs the chosen guard or try-style API.</td></tr>
-<tr><td>Go</td><td>A slice plus head index and retained-storage policy</td><td>A short view can retain a backing array; references may need clearing.</td></tr>
-<tr><td>Kotlin</td><td>A deque appropriate to the selected target and version</td><td>Distinguish Kotlin collection APIs from JVM-specific Java APIs.</td></tr>
-<tr><td>Swift</td><td>An array with a head index for a focused traversal</td><td>Repeated removal at the front can move elements; retained entries still occupy storage.</td></tr>
-<tr><td>Rust</td><td><code>VecDeque</code> with <code>push_back</code> and <code>pop_front</code></td><td>Removal returns an Option; borrowing rules still apply to stored labels.</td></tr>
-</tbody>
+  <thead><tr><th scope="col">Language</th><th scope="col">List</th><th scope="col">Hash map</th><th scope="col">Set</th></tr></thead>
+  <tbody>
+    <tr><td>Python</td><td><code>{"nums = []"}</code></td><td><code>{"counts = {}"}</code></td><td><code>seen = set()</code></td></tr>
+    <tr><td>JavaScript</td><td><code>{"const nums = [];"}</code></td><td><code>const counts = new Map();</code></td><td><code>const seen = new Set();</code></td></tr>
+    <tr><td>TypeScript</td><td><code>{"const nums: number[] = [];"}</code></td><td><code>{"const counts = new Map<string, number>();"}</code></td><td><code>{"const seen = new Set<string>();"}</code></td></tr>
+    <tr><td>Java</td><td><code>{"List<Integer> nums = new ArrayList<>();"}</code></td><td><code>{"Map<String, Integer> counts = new HashMap<>();"}</code></td><td><code>{"Set<String> seen = new HashSet<>();"}</code></td></tr>
+    <tr><td>C++</td><td><code>{"vector<int> nums;"}</code></td><td><code>{"unordered_map<string, int> counts;"}</code></td><td><code>{"unordered_set<string> seen;"}</code></td></tr>
+    <tr><td>C#</td><td><code>{"var nums = new List<int>();"}</code></td><td><code>{"var counts = new Dictionary<string, int>();"}</code></td><td><code>{"var seen = new HashSet<string>();"}</code></td></tr>
+    <tr><td>Go</td><td><code>{"nums := []int{}"}</code></td><td><code>{"counts := map[string]int{}"}</code></td><td><code>{"seen := map[string]bool{}"}</code></td></tr>
+    <tr><td>Kotlin</td><td><code>{"val nums = mutableListOf<Int>()"}</code></td><td><code>{"val counts = mutableMapOf<String, Int>()"}</code></td><td><code>{"val seen = mutableSetOf<String>()"}</code></td></tr>
+    <tr><td>Swift</td><td><code>{"var nums: [Int] = []"}</code></td><td><code>{"var counts: [String: Int] = [:]"}</code></td><td><code>{"var seen: Set<String> = []"}</code></td></tr>
+    <tr><td>Rust</td><td><code>{"let mut nums: Vec<i32> = vec![];"}</code></td><td><code>{"let mut counts: HashMap<&str, i32> = HashMap::new();"}</code></td><td><code>{"let mut seen: HashSet<&str> = HashSet::new();"}</code></td></tr>
+  </tbody>
 </table>
 
-The queue's order is part of BFS correctness. Its operation cost is part of the O(V + E) argument. A container with the right order but a linear front-removal implementation can add repeated movement on a wide frontier. Conversely, a fast stack changes the exploration order and does not supply the same shortest-path guarantee.
+Go has no set type, so people use a map to `bool`. From here on, JavaScript and TypeScript share a row, because the operations are the same. TypeScript only adds the types you see above.
 
-Use the [graph visualizer](/tools/graph-traversal) to inspect FIFO discovery and parents, then read the relevant language's guide before translating its storage representation.
+## Lists
 
-## Decide whether a copy owns independent storage
+<table>
+  <thead><tr><th scope="col">Language</th><th scope="col">Add to the end</th><th scope="col">Last item</th><th scope="col">Length</th></tr></thead>
+  <tbody>
+    <tr><td>Python</td><td><code>nums.append(x)</code></td><td><code>{"nums[-1]"}</code></td><td><code>len(nums)</code></td></tr>
+    <tr><td>JavaScript, TypeScript</td><td><code>nums.push(x);</code></td><td><code>nums.at(-1)</code></td><td><code>nums.length</code></td></tr>
+    <tr><td>Java</td><td><code>nums.add(x);</code></td><td><code>nums.get(nums.size() - 1)</code></td><td><code>nums.size()</code></td></tr>
+    <tr><td>C++</td><td><code>{"nums.push_back(x);"}</code></td><td><code>nums.back()</code></td><td><code>nums.size()</code></td></tr>
+    <tr><td>C#</td><td><code>nums.Add(x);</code></td><td><code>{"nums[^1]"}</code></td><td><code>nums.Count</code></td></tr>
+    <tr><td>Go</td><td><code>nums = append(nums, x)</code></td><td><code>{"nums[len(nums)-1]"}</code></td><td><code>len(nums)</code></td></tr>
+    <tr><td>Kotlin</td><td><code>nums.add(x)</code></td><td><code>nums.last()</code></td><td><code>nums.size</code></td></tr>
+    <tr><td>Swift</td><td><code>nums.append(x)</code></td><td><code>{"nums[nums.count - 1]"}</code></td><td><code>nums.count</code></td></tr>
+    <tr><td>Rust</td><td><code>nums.push(x);</code></td><td><code>{"nums[nums.len() - 1]"}</code></td><td><code>nums.len()</code></td></tr>
+  </tbody>
+</table>
 
-JavaScript and TypeScript array spreads copy the outer array while retaining references to nested objects. Python list copies have the same shallow-copy concern. Java and C# collection copies retain references to reference-type elements unless the code copies those elements too.
+<table>
+  <thead><tr><th scope="col">Language</th><th scope="col">Copy positions 1 and 2</th><th scope="col">Contains x?</th><th scope="col">Reverse in place</th></tr></thead>
+  <tbody>
+    <tr><td>Python</td><td><code>{"nums[1:3]"}</code></td><td><code>x in nums</code></td><td><code>nums.reverse()</code></td></tr>
+    <tr><td>JavaScript, TypeScript</td><td><code>nums.slice(1, 3)</code></td><td><code>nums.includes(x)</code></td><td><code>nums.reverse();</code></td></tr>
+    <tr><td>Java</td><td><code>{"new ArrayList<>(nums.subList(1, 3))"}</code></td><td><code>nums.contains(x)</code></td><td><code>Collections.reverse(nums);</code></td></tr>
+    <tr><td>C++</td><td><code>{"vector<int>(nums.begin() + 1, nums.begin() + 3)"}</code></td><td><code>{"find(nums.begin(), nums.end(), x) != nums.end()"}</code></td><td><code>reverse(nums.begin(), nums.end());</code></td></tr>
+    <tr><td>C#</td><td><code>{"nums[1..3]"}</code></td><td><code>nums.Contains(x)</code></td><td><code>nums.Reverse();</code></td></tr>
+    <tr><td>Go</td><td><code>{"slices.Clone(nums[1:3])"}</code></td><td><code>slices.Contains(nums, x)</code></td><td><code>slices.Reverse(nums)</code></td></tr>
+    <tr><td>Kotlin</td><td><code>nums.slice(1..2)</code></td><td><code>x in nums</code></td><td><code>nums.reverse()</code></td></tr>
+    <tr><td>Swift</td><td><code>{"Array(nums[1..<3])"}</code></td><td><code>nums.contains(x)</code></td><td><code>nums.reverse()</code></td></tr>
+    <tr><td>Rust</td><td><code>{"nums[1..3].to_vec()"}</code></td><td><code>{"nums.contains(&x)"}</code></td><td><code>nums.reverse();</code></td></tr>
+  </tbody>
+</table>
 
-A Go slice assignment shares its backing array. A fresh allocation and copy can separate the outer element storage, but nested slices or pointers still need their own ownership decision. C++ value copies and Rust clones follow the copied types' semantics rather than one universal deep-copy rule.
+Adding to the end and reading by position are O(1). Contains is O(n) in every language, so use a set if you ask often.
 
-Swift collection value semantics preserve logical value independence, with implementation details such as copy-on-write affecting when storage is physically duplicated. Kotlin read-only collection interfaces limit the operations exposed through that reference; they do not prove that no other alias can mutate the underlying collection.
+## Hash maps
 
-Test the actual promise. If a grid algorithm preserves input, mutate or traverse a nested row and compare the caller's grid afterward. A copied-looking expression is not evidence of deep independence. If mutation is intentional, state that boundary in the function contract and avoid presenting the routine as a preserving alternative.
+<table>
+  <thead><tr><th scope="col">Language</th><th scope="col">Set a value</th><th scope="col">Read, or 0 if missing</th><th scope="col">Has the key?</th></tr></thead>
+  <tbody>
+    <tr><td>Python</td><td><code>{"counts[key] = 5"}</code></td><td><code>counts.get(key, 0)</code></td><td><code>key in counts</code></td></tr>
+    <tr><td>JavaScript, TypeScript</td><td><code>counts.set(key, 5);</code></td><td><code>counts.get(key) ?? 0</code></td><td><code>counts.has(key)</code></td></tr>
+    <tr><td>Java</td><td><code>counts.put(key, 5);</code></td><td><code>counts.getOrDefault(key, 0)</code></td><td><code>counts.containsKey(key)</code></td></tr>
+    <tr><td>C++</td><td><code>{"counts[key] = 5;"}</code></td><td><code>{"counts.count(key) ? counts[key] : 0"}</code></td><td><code>{"counts.count(key) > 0"}</code></td></tr>
+    <tr><td>C#</td><td><code>{"counts[key] = 5;"}</code></td><td><code>counts.GetValueOrDefault(key, 0)</code></td><td><code>counts.ContainsKey(key)</code></td></tr>
+    <tr><td>Go</td><td><code>{"counts[key] = 5"}</code></td><td><code>{"counts[key]"}</code></td><td><code>{"_, ok := counts[key]"}</code></td></tr>
+    <tr><td>Kotlin</td><td><code>{"counts[key] = 5"}</code></td><td><code>{"counts[key] ?: 0"}</code></td><td><code>key in counts</code></td></tr>
+    <tr><td>Swift</td><td><code>{"counts[key] = 5"}</code></td><td><code>{"counts[key, default: 0]"}</code></td><td><code>{"counts[key] != nil"}</code></td></tr>
+    <tr><td>Rust</td><td><code>counts.insert(key, 5);</code></td><td><code>{"*counts.get(key).unwrap_or(&0)"}</code></td><td><code>{"counts.contains_key(key)"}</code></td></tr>
+  </tbody>
+</table>
 
-## Treat numeric representation as an algorithm assumption
+<table>
+  <thead><tr><th scope="col">Language</th><th scope="col">Remove a key</th><th scope="col">Add 1 to a count</th><th scope="col">Add x to the list for a key</th></tr></thead>
+  <tbody>
+    <tr><td>Python</td><td><code>counts.pop(key, None)</code></td><td><code>{"counts[key] = counts.get(key, 0) + 1"}</code></td><td><code>{"groups.setdefault(key, []).append(x)"}</code></td></tr>
+    <tr><td>JavaScript, TypeScript</td><td><code>counts.delete(key);</code></td><td><code>counts.set(key, (counts.get(key) ?? 0) + 1);</code></td><td><code>{"if (!groups.has(key)) groups.set(key, []);"}</code><br /><code>groups.get(key).push(x);</code></td></tr>
+    <tr><td>Java</td><td><code>counts.remove(key);</code></td><td><code>counts.merge(key, 1, Integer::sum);</code></td><td><code>{"groups.computeIfAbsent(key, k -> new ArrayList<>()).add(x);"}</code></td></tr>
+    <tr><td>C++</td><td><code>counts.erase(key);</code></td><td><code>{"counts[key]++;"}</code></td><td><code>{"groups[key].push_back(x);"}</code></td></tr>
+    <tr><td>C#</td><td><code>counts.Remove(key);</code></td><td><code>{"counts[key] = counts.GetValueOrDefault(key, 0) + 1;"}</code></td><td><code>{"if (!groups.ContainsKey(key)) groups[key] = new List<int>();"}</code><br /><code>{"groups[key].Add(x);"}</code></td></tr>
+    <tr><td>Go</td><td><code>delete(counts, key)</code></td><td><code>{"counts[key]++"}</code></td><td><code>{"groups[key] = append(groups[key], x)"}</code></td></tr>
+    <tr><td>Kotlin</td><td><code>counts.remove(key)</code></td><td><code>{"counts[key] = (counts[key] ?: 0) + 1"}</code></td><td><code>{"groups.getOrPut(key) { mutableListOf() }.add(x)"}</code></td></tr>
+    <tr><td>Swift</td><td><code>{"counts[key] = nil"}</code></td><td><code>{"counts[key, default: 0] += 1"}</code></td><td><code>{"groups[key, default: []].append(x)"}</code></td></tr>
+    <tr><td>Rust</td><td><code>counts.remove(key);</code></td><td><code>{"*counts.entry(key).or_insert(0) += 1;"}</code></td><td><code>{"groups.entry(key).or_default().push(x);"}</code></td></tr>
+  </tbody>
+</table>
 
-JavaScript and TypeScript commonly use Number, whose exact integer range is bounded. Python integers grow as needed, but arithmetic cost grows with operand size. Java, C#, Kotlin, Go, C++, Swift, and Rust commonly use fixed-width integer types with language- and mode-specific overflow behavior.
+In the last column, `groups` maps a key to a list. In TypeScript, write `groups.get(key)!.push(x)`, because the compiler can't tell that the key is there. All of these are O(1) on average.
 
-A complement can be outside the supported integer range even when both operands are individually valid. A comparator that subtracts priorities can overflow. A product can exceed a narrow type after only a few multiplications. Choose widened arithmetic, checked operations, a restricted domain, or a different representation deliberately.
+## Sets
 
-Do not translate an overflow-dependent trick between languages by matching type names. State the mathematical operation and the supported domain first. The [complexity reference](/reference/data-structure-time-complexity) and language guides qualify fixed-cost assumptions where they affect an implementation.
+<table>
+  <thead><tr><th scope="col">Language</th><th scope="col">Add</th><th scope="col">Contains?</th><th scope="col">Remove</th></tr></thead>
+  <tbody>
+    <tr><td>Python</td><td><code>seen.add(key)</code></td><td><code>key in seen</code></td><td><code>seen.discard(key)</code></td></tr>
+    <tr><td>JavaScript, TypeScript</td><td><code>seen.add(key);</code></td><td><code>seen.has(key)</code></td><td><code>seen.delete(key);</code></td></tr>
+    <tr><td>Java</td><td><code>seen.add(key);</code></td><td><code>seen.contains(key)</code></td><td><code>seen.remove(key);</code></td></tr>
+    <tr><td>C++</td><td><code>seen.insert(key);</code></td><td><code>{"seen.count(key) > 0"}</code></td><td><code>seen.erase(key);</code></td></tr>
+    <tr><td>C#</td><td><code>seen.Add(key);</code></td><td><code>seen.Contains(key)</code></td><td><code>seen.Remove(key);</code></td></tr>
+    <tr><td>Go</td><td><code>{"seen[key] = true"}</code></td><td><code>{"seen[key]"}</code></td><td><code>delete(seen, key)</code></td></tr>
+    <tr><td>Kotlin</td><td><code>seen.add(key)</code></td><td><code>key in seen</code></td><td><code>seen.remove(key)</code></td></tr>
+    <tr><td>Swift</td><td><code>seen.insert(key)</code></td><td><code>seen.contains(key)</code></td><td><code>seen.remove(key)</code></td></tr>
+    <tr><td>Rust</td><td><code>seen.insert(key);</code></td><td><code>seen.contains(key)</code></td><td><code>seen.remove(key);</code></td></tr>
+  </tbody>
+</table>
 
-## Name the text unit before indexing
+## Loops
 
-JavaScript, TypeScript, Java, C#, and Kotlin/JVM commonly expose UTF-16 code units through basic string indexing or length operations. Go strings hold bytes and range iteration decodes runes. Rust strings are UTF-8 and do not provide arbitrary integer character indexing. C++ string bytes do not automatically decode Unicode.
+<table>
+  <thead><tr><th scope="col">Language</th><th scope="col">Position and item</th><th scope="col">Key and value</th></tr></thead>
+  <tbody>
+    <tr><td>Python</td><td><code>for i, x in enumerate(nums):</code></td><td><code>for key, value in counts.items():</code></td></tr>
+    <tr><td>JavaScript, TypeScript</td><td><code>{"for (const [i, x] of nums.entries())"}</code></td><td><code>{"for (const [key, value] of counts)"}</code></td></tr>
+    <tr><td>Java</td><td><code>{"for (int i = 0; i < nums.size(); i++)"}</code></td><td><code>{"for (Map.Entry<String, Integer> e : counts.entrySet())"}</code></td></tr>
+    <tr><td>C++</td><td><code>{"for (int i = 0; i < (int)nums.size(); i++)"}</code></td><td><code>{"for (auto& [key, value] : counts)"}</code></td></tr>
+    <tr><td>C#</td><td><code>{"for (int i = 0; i < nums.Count; i++)"}</code></td><td><code>foreach (var (key, value) in counts)</code></td></tr>
+    <tr><td>Go</td><td><code>for i, x := range nums</code></td><td><code>for key, value := range counts</code></td></tr>
+    <tr><td>Kotlin</td><td><code>for ((i, x) in nums.withIndex())</code></td><td><code>for ((key, value) in counts)</code></td></tr>
+    <tr><td>Swift</td><td><code>for (i, x) in nums.enumerated()</code></td><td><code>for (key, value) in counts</code></td></tr>
+    <tr><td>Rust</td><td><code>for (i, x) in nums.iter().enumerate()</code></td><td><code>{"for (key, value) in &counts"}</code></td></tr>
+  </tbody>
+</table>
 
-Python string iteration works with Unicode code points. Swift's Character iteration groups extended grapheme clusters. None of these units can be substituted blindly for every problem's meaning of character. A supplementary emoji and a combining sequence expose different boundaries.
+In Java, read the pair with `e.getKey()` and `e.getValue()`.
 
-A bracket matcher with a fixed ASCII alphabet can recognize those delimiters through an appropriate byte, code-unit, or scalar view while ignoring ordinary text. A user-visible cursor position or displayed-character count needs a different contract. Include the unit in the output definition before selecting an API.
+## Create a stack, queue and heap
 
-## Follow a complete language path
+<table>
+  <thead><tr><th scope="col">Language</th><th scope="col">Stack</th><th scope="col">Queue</th><th scope="col">Heap, smallest first</th></tr></thead>
+  <tbody>
+    <tr><td>Python</td><td><code>{"stack = []"}</code></td><td><code>queue = deque()</code></td><td><code>{"heap = []"}</code></td></tr>
+    <tr><td>JavaScript</td><td><code>{"const stack = [];"}</code></td><td><code>{"const queue = [];"}</code><br /><code>let head = 0;</code></td><td>Not built in</td></tr>
+    <tr><td>TypeScript</td><td><code>{"const stack: number[] = [];"}</code></td><td><code>{"const queue: number[] = [];"}</code><br /><code>let head = 0;</code></td><td>Not built in</td></tr>
+    <tr><td>Java</td><td><code>{"Deque<Integer> stack = new ArrayDeque<>();"}</code></td><td><code>{"Queue<Integer> queue = new ArrayDeque<>();"}</code></td><td><code>{"PriorityQueue<Integer> heap = new PriorityQueue<>();"}</code></td></tr>
+    <tr><td>C++</td><td><code>{"stack<int> st;"}</code></td><td><code>{"queue<int> q;"}</code></td><td><code>{"priority_queue<int, vector<int>, greater<int>> heap;"}</code></td></tr>
+    <tr><td>C#</td><td><code>{"var stack = new Stack<int>();"}</code></td><td><code>{"var queue = new Queue<int>();"}</code></td><td><code>{"var heap = new PriorityQueue<int, int>();"}</code></td></tr>
+    <tr><td>Go</td><td><code>{"stack := []int{}"}</code></td><td><code>{"queue := []int{}"}</code></td><td><code>{"h := &IntHeap{}"}</code></td></tr>
+    <tr><td>Kotlin</td><td><code>{"val stack = ArrayDeque<Int>()"}</code></td><td><code>{"val queue = ArrayDeque<Int>()"}</code></td><td><code>{"val heap = PriorityQueue<Int>()"}</code></td></tr>
+    <tr><td>Swift</td><td><code>{"var stack: [Int] = []"}</code></td><td><code>{"var queue: [Int] = []"}</code><br /><code>var head = 0</code></td><td>Not built in</td></tr>
+    <tr><td>Rust</td><td><code>{"let mut stack: Vec<i32> = vec![];"}</code></td><td><code>{"let mut queue: VecDeque<i32> = VecDeque::new();"}</code></td><td><code>let mut heap = BinaryHeap::new();</code></td></tr>
+  </tbody>
+</table>
 
-Start with the preparation guide for [JavaScript](/interview-prep/javascript), [TypeScript](/interview-prep/typescript), [Python](/interview-prep/python), [Java](/interview-prep/java), [C++](/interview-prep/cpp), [C#](/interview-prep/csharp), [Go](/interview-prep/go), [Kotlin](/interview-prep/kotlin), [Swift](/interview-prep/swift), or [Rust](/interview-prep/rust). Each connects these API choices to worked code and practice.
+Python, JavaScript, TypeScript, Go, Swift and Rust use an ordinary list as a stack. JavaScript, TypeScript and Swift have no built-in queue or heap. For a queue, keep the position of the front in `head` and move it forward, so nothing has to shift. For a heap, see [heaps and priority queues](/patterns/heaps-and-priority-queues).
 
-Then translate one solution by writing its invariant, presence rule, ownership policy, numeric domain, and text unit before changing syntax. Use the [edge-case practice](/tools/edge-case-practice) to choose a test that challenges each relevant assumption. The editor's available execution languages depend on the deployment; the reference material remains public independently of that configuration.
+## Stacks
+
+<table>
+  <thead><tr><th scope="col">Language</th><th scope="col">Push</th><th scope="col">Pop</th><th scope="col">Look at the top</th></tr></thead>
+  <tbody>
+    <tr><td>Python</td><td><code>stack.append(x)</code></td><td><code>top = stack.pop()</code></td><td><code>{"stack[-1]"}</code></td></tr>
+    <tr><td>JavaScript, TypeScript</td><td><code>stack.push(x);</code></td><td><code>const top = stack.pop();</code></td><td><code>stack.at(-1)</code></td></tr>
+    <tr><td>Java</td><td><code>stack.push(x);</code></td><td><code>int top = stack.pop();</code></td><td><code>stack.peek()</code></td></tr>
+    <tr><td>C++</td><td><code>st.push(x);</code></td><td><code>int top = st.top();</code><br /><code>st.pop();</code></td><td><code>st.top()</code></td></tr>
+    <tr><td>C#</td><td><code>stack.Push(x);</code></td><td><code>int top = stack.Pop();</code></td><td><code>stack.Peek()</code></td></tr>
+    <tr><td>Go</td><td><code>stack = append(stack, x)</code></td><td><code>{"top := stack[len(stack)-1]"}</code><br /><code>{"stack = stack[:len(stack)-1]"}</code></td><td><code>{"stack[len(stack)-1]"}</code></td></tr>
+    <tr><td>Kotlin</td><td><code>stack.addLast(x)</code></td><td><code>val top = stack.removeLast()</code></td><td><code>stack.last()</code></td></tr>
+    <tr><td>Swift</td><td><code>stack.append(x)</code></td><td><code>let top = stack.removeLast()</code></td><td><code>{"stack[stack.count - 1]"}</code></td></tr>
+    <tr><td>Rust</td><td><code>stack.push(x);</code></td><td><code>let top = stack.pop().unwrap();</code></td><td><code>{"stack[stack.len() - 1]"}</code></td></tr>
+  </tbody>
+</table>
+
+## Queues
+
+<table>
+  <thead><tr><th scope="col">Language</th><th scope="col">Add to the back</th><th scope="col">Take from the front</th><th scope="col">If it isn't empty</th></tr></thead>
+  <tbody>
+    <tr><td>Python</td><td><code>queue.append(x)</code></td><td><code>first = queue.popleft()</code></td><td><code>if queue:</code></td></tr>
+    <tr><td>JavaScript, TypeScript</td><td><code>queue.push(x);</code></td><td><code>{"const first = queue[head++];"}</code></td><td><code>{"if (head < queue.length)"}</code></td></tr>
+    <tr><td>Java</td><td><code>queue.add(x);</code></td><td><code>int first = queue.remove();</code></td><td><code>{"if (!queue.isEmpty())"}</code></td></tr>
+    <tr><td>C++</td><td><code>q.push(x);</code></td><td><code>int first = q.front();</code><br /><code>q.pop();</code></td><td><code>{"if (!q.empty())"}</code></td></tr>
+    <tr><td>C#</td><td><code>queue.Enqueue(x);</code></td><td><code>int first = queue.Dequeue();</code></td><td><code>{"if (queue.Count > 0)"}</code></td></tr>
+    <tr><td>Go</td><td><code>queue = append(queue, x)</code></td><td><code>{"first := queue[0]"}</code><br /><code>{"queue = queue[1:]"}</code></td><td><code>{"if len(queue) > 0"}</code></td></tr>
+    <tr><td>Kotlin</td><td><code>queue.addLast(x)</code></td><td><code>val first = queue.removeFirst()</code></td><td><code>if (queue.isNotEmpty())</code></td></tr>
+    <tr><td>Swift</td><td><code>queue.append(x)</code></td><td><code>{"let first = queue[head]"}</code><br /><code>head += 1</code></td><td><code>{"if head < queue.count"}</code></td></tr>
+    <tr><td>Rust</td><td><code>{"queue.push_back(x);"}</code></td><td><code>{"let first = queue.pop_front().unwrap();"}</code></td><td><code>{"if !queue.is_empty()"}</code></td></tr>
+  </tbody>
+</table>
+
+Every one of these is O(1). Don't use `shift()` in JavaScript, `pop(0)` in Python, `remove(0)` on a Java `ArrayList` or `removeFirst()` on a Swift array. They slide the rest of the items over, which is O(n).
+
+## Heaps and priority queues
+
+<table>
+  <thead><tr><th scope="col">Language</th><th scope="col">Push</th><th scope="col">Pop the smallest</th><th scope="col">Look at the smallest</th></tr></thead>
+  <tbody>
+    <tr><td>Python</td><td><code>heappush(heap, x)</code></td><td><code>smallest = heappop(heap)</code></td><td><code>{"heap[0]"}</code></td></tr>
+    <tr><td>JavaScript, TypeScript</td><td>Not built in</td><td>Not built in</td><td>Not built in</td></tr>
+    <tr><td>Java</td><td><code>heap.add(x);</code></td><td><code>int smallest = heap.poll();</code></td><td><code>heap.peek()</code></td></tr>
+    <tr><td>C++</td><td><code>heap.push(x);</code></td><td><code>int smallest = heap.top();</code><br /><code>heap.pop();</code></td><td><code>heap.top()</code></td></tr>
+    <tr><td>C#</td><td><code>heap.Enqueue(x, x);</code></td><td><code>int smallest = heap.Dequeue();</code></td><td><code>heap.Peek()</code></td></tr>
+    <tr><td>Go</td><td><code>heap.Push(h, x)</code></td><td><code>smallest := heap.Pop(h).(int)</code></td><td><code>{"(*h)[0]"}</code></td></tr>
+    <tr><td>Kotlin</td><td><code>heap.add(x)</code></td><td><code>val smallest = heap.poll()</code></td><td><code>heap.peek()</code></td></tr>
+    <tr><td>Swift</td><td>Not built in</td><td>Not built in</td><td>Not built in</td></tr>
+    <tr><td>Rust</td><td><code>heap.push(Reverse(x));</code></td><td><code>let Reverse(smallest) = heap.pop().unwrap();</code></td><td><code>heap.peek().unwrap().0</code></td></tr>
+  </tbody>
+</table>
+
+<table>
+  <thead><tr><th scope="col">Language</th><th scope="col">Largest first</th><th scope="col">Order by a cost</th></tr></thead>
+  <tbody>
+    <tr><td>Python</td><td><code>heappush(heap, -x)</code></td><td><code>heappush(heap, (cost, node))</code></td></tr>
+    <tr><td>JavaScript, TypeScript</td><td>Not built in</td><td>Not built in</td></tr>
+    <tr><td>Java</td><td><code>{"new PriorityQueue<>(Collections.reverseOrder())"}</code></td><td><code>{"new PriorityQueue<>((a, b) -> Integer.compare(a.cost, b.cost))"}</code></td></tr>
+    <tr><td>C++</td><td><code>{"priority_queue<int> heap;"}</code></td><td><code>{"priority_queue<pair<int, int>, vector<pair<int, int>>, greater<>> heap;"}</code></td></tr>
+    <tr><td>C#</td><td><code>heap.Enqueue(x, -x);</code></td><td><code>heap.Enqueue(node, cost);</code></td></tr>
+    <tr><td>Go</td><td>Change <code>{"<"}</code> to <code>{">"}</code> in <code>Less</code></td><td>Compare that field in <code>Less</code></td></tr>
+    <tr><td>Kotlin</td><td><code>{"PriorityQueue<Int>(reverseOrder())"}</code></td><td><code>{"PriorityQueue<Item>(compareBy { it.cost })"}</code></td></tr>
+    <tr><td>Swift</td><td>Not built in</td><td>Not built in</td></tr>
+    <tr><td>Rust</td><td><code>heap.push(x);</code></td><td><code>heap.push(Reverse((cost, node)));</code></td></tr>
+  </tbody>
+</table>
+
+Python has no max-heap before version 3.14, so push `-x` and flip the sign when you pop. In C#, the second argument to `Enqueue` is the priority, so `-x` works there too. In the last column, Java and Kotlin compare a `cost` field on your own class, and Python, C++ and Rust compare pairs that start with the cost.
+
+Go makes you write the heap's five methods. Learn this block, and change `Less` when you need another order:
+
+```go
+type IntHeap []int
+
+func (h IntHeap) Len() int           { return len(h) }
+func (h IntHeap) Less(i, j int) bool { return h[i] < h[j] }
+func (h IntHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *IntHeap) Push(x any)        { *h = append(*h, x.(int)) }
+func (h *IntHeap) Pop() any {
+	old := *h
+	last := old[len(old)-1]
+	*h = old[:len(old)-1]
+	return last
+}
+```
+
+## Sorting
+
+<table>
+  <thead><tr><th scope="col">Language</th><th scope="col">Smallest first</th><th scope="col">Largest first</th><th scope="col">By a field</th></tr></thead>
+  <tbody>
+    <tr><td>Python</td><td><code>nums.sort()</code></td><td><code>nums.sort(reverse=True)</code></td><td><code>people.sort(key=lambda p: p.age)</code></td></tr>
+    <tr><td>JavaScript, TypeScript</td><td><code>{"nums.sort((a, b) => a - b);"}</code></td><td><code>{"nums.sort((a, b) => b - a);"}</code></td><td><code>{"people.sort((a, b) => a.age - b.age);"}</code></td></tr>
+    <tr><td>Java</td><td><code>Collections.sort(nums);</code></td><td><code>nums.sort(Collections.reverseOrder());</code></td><td><code>{"people.sort(Comparator.comparingInt(p -> p.age));"}</code></td></tr>
+    <tr><td>C++</td><td><code>sort(nums.begin(), nums.end());</code></td><td><code>sort(nums.rbegin(), nums.rend());</code></td><td><code>sort(people.begin(), people.end(),</code><br /><code>{"[](auto& a, auto& b) { return a.age < b.age; });"}</code></td></tr>
+    <tr><td>C#</td><td><code>nums.Sort();</code></td><td><code>{"nums.Sort((a, b) => b.CompareTo(a));"}</code></td><td><code>{"people.Sort((a, b) => a.Age.CompareTo(b.Age));"}</code></td></tr>
+    <tr><td>Go</td><td><code>slices.Sort(nums)</code></td><td><code>{"slices.SortFunc(nums, func(a, b int) int { return cmp.Compare(b, a) })"}</code></td><td><code>{"slices.SortFunc(people, func(a, b Person) int { return cmp.Compare(a.Age, b.Age) })"}</code></td></tr>
+    <tr><td>Kotlin</td><td><code>nums.sort()</code></td><td><code>nums.sortDescending()</code></td><td><code>{"people.sortBy { it.age }"}</code></td></tr>
+    <tr><td>Swift</td><td><code>nums.sort()</code></td><td><code>{"nums.sort(by: >)"}</code></td><td><code>{"people.sort { $0.age < $1.age }"}</code></td></tr>
+    <tr><td>Rust</td><td><code>nums.sort();</code></td><td><code>{"nums.sort_by(|a, b| b.cmp(a));"}</code></td><td><code>{"people.sort_by_key(|p| p.age);"}</code></td></tr>
+  </tbody>
+</table>
+
+All of these sort in place in O(n log n). If equal items have to keep their order, use `stable_sort` in C++, `slices.SortStableFunc` in Go and `OrderBy` in C#. The other languages here already keep it.
+
+## Strings
+
+<table>
+  <thead><tr><th scope="col">Language</th><th scope="col">Letters 1 and 2</th><th scope="col">Split on commas</th><th scope="col">Join with commas</th></tr></thead>
+  <tbody>
+    <tr><td>Python</td><td><code>{"s[1:3]"}</code></td><td><code>{"parts = s.split(\",\")"}</code></td><td><code>{"\",\".join(parts)"}</code></td></tr>
+    <tr><td>JavaScript, TypeScript</td><td><code>s.slice(1, 3)</code></td><td><code>const parts = s.split(',');</code></td><td><code>parts.join(',')</code></td></tr>
+    <tr><td>Java</td><td><code>s.substring(1, 3)</code></td><td><code>{"String[] parts = s.split(\",\");"}</code></td><td><code>{"String.join(\",\", parts)"}</code></td></tr>
+    <tr><td>C++</td><td><code>s.substr(1, 2)</code></td><td><code>stringstream in(s);</code><br /><code>{"while (getline(in, part, ',')) parts.push_back(part);"}</code></td><td>Not built in. Loop and add with <code>+=</code></td></tr>
+    <tr><td>C#</td><td><code>{"s[1..3]"}</code></td><td><code>{"string[] parts = s.Split(',');"}</code></td><td><code>{"string.Join(\",\", parts)"}</code></td></tr>
+    <tr><td>Go</td><td><code>{"s[1:3]"}</code></td><td><code>{"parts := strings.Split(s, \",\")"}</code></td><td><code>{"strings.Join(parts, \",\")"}</code></td></tr>
+    <tr><td>Kotlin</td><td><code>s.substring(1, 3)</code></td><td><code>{"val parts = s.split(\",\")"}</code></td><td><code>{"parts.joinToString(\",\")"}</code></td></tr>
+    <tr><td>Swift</td><td><code>{"String(Array(s)[1..<3])"}</code></td><td><code>{"let parts = s.split(separator: \",\")"}</code></td><td><code>{"parts.joined(separator: \",\")"}</code></td></tr>
+    <tr><td>Rust</td><td><code>{"&s[1..3]"}</code></td><td><code>{"let parts: Vec<&str> = s.split(',').collect();"}</code></td><td><code>{"parts.join(\",\")"}</code></td></tr>
+  </tbody>
+</table>
+
+<table>
+  <thead><tr><th scope="col">Language</th><th scope="col">Reverse</th><th scope="col">Letter to 0-25</th><th scope="col">Build in a loop</th></tr></thead>
+  <tbody>
+    <tr><td>Python</td><td><code>{"s[::-1]"}</code></td><td><code>{"ord(c) - ord(\"a\")"}</code></td><td><code>parts.append(c)</code><br /><code>{"\"\".join(parts)"}</code></td></tr>
+    <tr><td>JavaScript, TypeScript</td><td><code>{"[...s].reverse().join('')"}</code></td><td><code>c.charCodeAt(0) - 97</code></td><td><code>text += c;</code></td></tr>
+    <tr><td>Java</td><td><code>new StringBuilder(s).reverse().toString()</code></td><td><code>c - 'a'</code></td><td><code>sb.append(c);</code><br /><code>sb.toString()</code></td></tr>
+    <tr><td>C++</td><td><code>string(s.rbegin(), s.rend())</code></td><td><code>c - 'a'</code></td><td><code>text += c;</code></td></tr>
+    <tr><td>C#</td><td><code>string.Concat(s.Reverse())</code></td><td><code>c - 'a'</code></td><td><code>sb.Append(c);</code><br /><code>sb.ToString()</code></td></tr>
+    <tr><td>Go</td><td><code>{"r := []rune(s)"}</code><br /><code>slices.Reverse(r)</code><br /><code>reversed := string(r)</code></td><td><code>c - 'a'</code></td><td><code>sb.WriteRune(c)</code><br /><code>sb.String()</code></td></tr>
+    <tr><td>Kotlin</td><td><code>s.reversed()</code></td><td><code>c - 'a'</code></td><td><code>sb.append(c)</code><br /><code>sb.toString()</code></td></tr>
+    <tr><td>Swift</td><td><code>String(s.reversed())</code></td><td><code>{"Int(c.asciiValue!) - 97"}</code></td><td><code>text.append(c)</code></td></tr>
+    <tr><td>Rust</td><td><code>{"s.chars().rev().collect::<String>()"}</code></td><td><code>(c as u8 - b'a') as usize</code></td><td><code>text.push(c);</code></td></tr>
+  </tbody>
+</table>
+
+Strings can't be changed in Python, JavaScript, Java, C#, Go and Kotlin. Adding one letter copies the whole string, so a loop that builds a long one can take O(n²). That's why those languages collect the pieces first. JavaScript engines handle `+=` well, so it's fine there.
+
+## Numbers
+
+<table>
+  <thead><tr><th scope="col">Language</th><th scope="col">Start for a minimum</th><th scope="col">Divide and round down, 7 and 2</th><th scope="col">-7 divided by 2</th><th scope="col">-7 % 3</th><th scope="col">If a whole number gets too big</th></tr></thead>
+  <tbody>
+    <tr><td>Python</td><td><code>{"float(\"inf\")"}</code></td><td><code>a // b</code></td><td>-4</td><td>2</td><td>It never does. They grow as needed</td></tr>
+    <tr><td>JavaScript, TypeScript</td><td><code>Infinity</code></td><td><code>Math.floor(a / b)</code></td><td>-4</td><td>-1</td><td>Loses exact digits above 2⁵³ - 1</td></tr>
+    <tr><td>Java</td><td><code>{"Integer.MAX_VALUE"}</code></td><td><code>a / b</code></td><td>-3</td><td>-1</td><td>Wraps around to a negative</td></tr>
+    <tr><td>C++</td><td><code>{"INT_MAX"}</code></td><td><code>a / b</code></td><td>-3</td><td>-1</td><td>Anything can happen (undefined behavior)</td></tr>
+    <tr><td>C#</td><td><code>int.MaxValue</code></td><td><code>a / b</code></td><td>-3</td><td>-1</td><td>Wraps around to a negative</td></tr>
+    <tr><td>Go</td><td><code>math.MaxInt</code></td><td><code>a / b</code></td><td>-3</td><td>-1</td><td>Wraps around to a negative</td></tr>
+    <tr><td>Kotlin</td><td><code>{"Int.MAX_VALUE"}</code></td><td><code>a / b</code></td><td>-3</td><td>-1</td><td>Wraps around to a negative</td></tr>
+    <tr><td>Swift</td><td><code>Int.max</code></td><td><code>a / b</code></td><td>-3</td><td>-1</td><td>The program crashes</td></tr>
+    <tr><td>Rust</td><td><code>i32::MAX</code></td><td><code>a / b</code></td><td>-3</td><td>-1</td><td>Panics in a debug build, wraps in a release build</td></tr>
+  </tbody>
+</table>
+
+The middle columns are where translated solutions go wrong. Python rounds down and the others cut toward zero, so negative numbers give different answers. In JavaScript, `Math.trunc(a / b)` matches Java and C++.
+
+An `int` in Java, C++, C#, Kotlin and Rust's `i32` holds up to 2,147,483,647. When adding or multiplying might pass that, use `long` (`long long` in C++, `i64` in Rust).
+
+## 2D grids
+
+<table>
+  <thead><tr><th scope="col">Language</th><th scope="col">Grid of zeros</th><th scope="col">Copy that you can change safely</th></tr></thead>
+  <tbody>
+    <tr><td>Python</td><td><code>{"[[0] * cols for _ in range(rows)]"}</code></td><td><code>{"[row[:] for row in grid]"}</code></td></tr>
+    <tr><td>JavaScript, TypeScript</td><td><code>{"Array.from({ length: rows }, () => Array(cols).fill(0))"}</code></td><td><code>{"grid.map((row) => [...row])"}</code></td></tr>
+    <tr><td>Java</td><td><code>{"new int[rows][cols]"}</code></td><td><code>{"Arrays.stream(grid).map(int[]::clone).toArray(int[][]::new)"}</code></td></tr>
+    <tr><td>C++</td><td><code>{"vector<vector<int>> grid(rows, vector<int>(cols));"}</code></td><td><code>auto copy = grid;</code></td></tr>
+    <tr><td>C#</td><td><code>{"Enumerable.Range(0, rows).Select(_ => new int[cols]).ToArray()"}</code></td><td><code>{"grid.Select(row => row.ToArray()).ToArray()"}</code></td></tr>
+    <tr><td>Go</td><td><code>{"grid := make([][]int, rows)"}</code><br /><code>{"for i := range grid {"}</code><br /><code>{"grid[i] = make([]int, cols)"}</code><br /><code>{"}"}</code></td><td><code>{"copied := make([][]int, len(grid))"}</code><br /><code>{"for i := range grid {"}</code><br /><code>{"copied[i] = slices.Clone(grid[i])"}</code><br /><code>{"}"}</code></td></tr>
+    <tr><td>Kotlin</td><td><code>{"Array(rows) { IntArray(cols) }"}</code></td><td><code>{"grid.map { it.clone() }.toTypedArray()"}</code></td></tr>
+    <tr><td>Swift</td><td><code>Array(repeating: Array(repeating: 0, count: cols), count: rows)</code></td><td><code>var copy = grid</code></td></tr>
+    <tr><td>Rust</td><td><code>{"vec![vec![0; cols]; rows]"}</code></td><td><code>grid.clone()</code></td></tr>
+  </tbody>
+</table>
+
+Copying only the outer list isn't enough in most languages. The rows are still shared, so changing the copy changes the original. C++ and Swift copy everything when you assign, and Rust does when you call `clone()`.
+
+The same trap is hiding in two shortcuts. `[[0] * cols] * rows` in Python and `Array(rows).fill(Array(cols).fill(0))` in JavaScript both give you one row repeated, so changing one cell changes the whole column.
+
+## One solution in four languages
+
+Top K Frequent Elements (LeetCode 347) asks for the k numbers that appear most often. It uses most of this page in a few lines: count in a map, sort by a custom rule, and take the first k.
+
+<CodeTabs name="top-k-frequent">
+
+```python
+class Solution:
+    def topKFrequent(self, nums: List[int], k: int) -> List[int]:
+        counts = {}
+        for x in nums:
+            counts[x] = counts.get(x, 0) + 1
+        by_count = sorted(counts, key=lambda x: counts[x], reverse=True)
+        return by_count[:k]
+```
+
+```java
+class Solution {
+    public int[] topKFrequent(int[] nums, int k) {
+        Map<Integer, Integer> counts = new HashMap<>();
+        for (int x : nums) {
+            counts.merge(x, 1, Integer::sum);
+        }
+        List<Integer> byCount = new ArrayList<>(counts.keySet());
+        byCount.sort((a, b) -> Integer.compare(counts.get(b), counts.get(a)));
+        int[] top = new int[k];
+        for (int i = 0; i < k; i++) {
+            top[i] = byCount.get(i);
+        }
+        return top;
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    vector<int> topKFrequent(vector<int>& nums, int k) {
+        unordered_map<int, int> counts;
+        for (int x : nums) {
+            counts[x]++;
+        }
+        vector<int> byCount;
+        for (auto& [x, count] : counts) {
+            byCount.push_back(x);
+        }
+        sort(byCount.begin(), byCount.end(), [&](int a, int b) {
+            return counts[a] > counts[b];
+        });
+        return vector<int>(byCount.begin(), byCount.begin() + k);
+    }
+};
+```
+
+```javascript
+function topKFrequent(nums, k) {
+  const counts = new Map();
+  for (const x of nums) {
+    counts.set(x, (counts.get(x) ?? 0) + 1);
+  }
+  const byCount = [...counts.keys()].sort((a, b) => counts.get(b) - counts.get(a));
+  return byCount.slice(0, k);
+}
+```
+
+</CodeTabs>
+
+With n numbers and m different ones, that's O(n + m log m) time and O(m) space.
+
+## Mistakes when you switch languages
+
+<table>
+  <thead><tr><th scope="col">Coming to</th><th scope="col">Watch out for</th></tr></thead>
+  <tbody>
+    <tr><td>JavaScript</td><td><code>{"[10, 9, 1].sort()"}</code> gives <code>{"[1, 10, 9]"}</code>, because it compares items as text. Always pass <code>{"(a, b) => a - b"}</code> for numbers</td></tr>
+    <tr><td>Java</td><td><code>==</code> on two <code>Integer</code> objects compares the objects, so 1000 can be unequal to 1000. Use <code>equals</code></td></tr>
+    <tr><td>Java</td><td><code>nums.remove(1)</code> on a list of integers removes position 1, not the value 1</td></tr>
+    <tr><td>Java</td><td><code>int n = counts.get(key)</code> crashes when the key is missing. Use <code>getOrDefault</code></td></tr>
+    <tr><td>C++</td><td>Reading <code>{"counts[key]"}</code> adds the key with the value 0</td></tr>
+    <tr><td>C++</td><td>The second number in <code>s.substr(1, 2)</code> is a length. In Java, JavaScript and Kotlin it's the end position</td></tr>
+    <tr><td>C++, Rust</td><td><code>{"priority_queue"}</code> and <code>BinaryHeap</code> give the largest first. Python, Java, Kotlin and C# give the smallest</td></tr>
+    <tr><td>C++, Go, Rust</td><td><code>{"s[1]"}</code> or a slice of a string counts bytes, so it goes wrong with accents and emoji</td></tr>
+    <tr><td>Go</td><td>Looping over a map gives a different order each time</td></tr>
+    <tr><td>Swift</td><td>You can't write <code>{"s[1]"}</code>. Turn the string into an array with <code>Array(s)</code> first</td></tr>
+    <tr><td>Rust</td><td><code>s.len()</code> counts bytes, and you can't write <code>{"s[1]"}</code>. Use <code>{"s.as_bytes()"}</code> or <code>s.chars()</code></td></tr>
+  </tbody>
+</table>
+
+## Questions people ask
+
+### Which language is best for coding interviews?
+
+The one you already know best. If you're choosing from scratch, Python takes the least typing and has everything on this page built in. JavaScript and Swift are fine too, but you may have to write a heap yourself.
+
+### Does JavaScript have a priority queue?
+
+No, not built in. LeetCode loads the `@datastructures-js/priority-queue` library for you, so `new MinPriorityQueue()` with `enqueue`, `dequeue` and `front` works there. In a live interview, ask whether you can assume a heap exists. If not, sorting may be good enough, or you can write a small one.
+
+### What is Python's dict called in other languages?
+
+`HashMap` in Java and Rust, `unordered_map` in C++, `Dictionary` in C# and Swift, `Map` in JavaScript, and `map` in Go. In Kotlin you create one with `mutableMapOf`.
+
+### Do hash maps keep their order?
+
+Python's `dict`, JavaScript's `Map` and Kotlin's `mutableMapOf` loop in the order you added the keys. The hash maps in Java, C++, C#, Go, Swift and Rust don't promise any order. If you need keys sorted, use `TreeMap` in Java, `map` in C++, `SortedDictionary` in C# or `BTreeMap` in Rust.
+
+### What do I need to import?
+
+<table>
+  <thead><tr><th scope="col">Language</th><th scope="col">For everything on this page</th></tr></thead>
+  <tbody>
+    <tr><td>Python</td><td><code>from collections import deque</code> and <code>from heapq import heappush, heappop</code></td></tr>
+    <tr><td>JavaScript, TypeScript, Swift</td><td>Nothing</td></tr>
+    <tr><td>Java</td><td><code>{"import java.util.*;"}</code></td></tr>
+    <tr><td>C++</td><td><code>{"#include <bits/stdc++.h>"}</code> with GCC, then <code>using namespace std;</code></td></tr>
+    <tr><td>C#</td><td><code>System.Collections.Generic</code>, <code>System.Linq</code> and <code>System.Text</code></td></tr>
+    <tr><td>Go</td><td><code>cmp</code>, <code>container/heap</code>, <code>math</code>, <code>slices</code> and <code>strings</code></td></tr>
+    <tr><td>Kotlin</td><td><code>import java.util.PriorityQueue</code></td></tr>
+    <tr><td>Rust</td><td><code>{"use std::collections::*;"}</code> and <code>use std::cmp::Reverse;</code></td></tr>
+  </tbody>
+</table>
+
+LeetCode adds most of these for you. Other interview tools may not.
+
+## What to practice next
+
+- See one problem solved in all ten languages: [Two Sum](/course/target-two-sum/walkthrough), [Valid Parentheses](/course/valid-brackets/walkthrough) or [Product of Array Except Self](/course/product-array/walkthrough).
+- Get the full cheat sheet for your language: [Python](/interview-prep/python), [JavaScript](/interview-prep/javascript), [TypeScript](/interview-prep/typescript), [Java](/interview-prep/java), [C++](/interview-prep/cpp), [C#](/interview-prep/csharp), [Go](/interview-prep/go), [Kotlin](/interview-prep/kotlin), [Swift](/interview-prep/swift) or [Rust](/interview-prep/rust).
+- Not sure which structure you need? Start with [which data structure to use](/reference/which-data-structure-to-use).

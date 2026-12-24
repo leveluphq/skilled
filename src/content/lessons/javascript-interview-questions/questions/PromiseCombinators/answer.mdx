@@ -1,0 +1,22 @@
+They all take a list of promises and give you back one promise. The difference is when it settles.
+
+- `Promise.all`: waits for all of them and gives you an array of results in the order you passed them in. It rejects as soon as one rejects.
+- `Promise.allSettled`: waits for all of them, even if some fail. Each result says whether it was `'fulfilled'` with a `value` or `'rejected'` with a `reason`.
+- `Promise.race`: settles the same way as whichever one finishes first, whether that's a success or a failure.
+- `Promise.any`: gives you the first one that succeeds. It only rejects if every one of them fails.
+
+```javascript
+const wait = (ms, value) => new Promise((resolve) => setTimeout(() => resolve(value), ms));
+const fail = () => Promise.reject(new Error('broken'));
+
+await Promise.all([wait(50, 'slow'), wait(10, 'fast')]); // ['slow', 'fast']
+await Promise.any([fail(), wait(50, 'slow'), wait(10, 'fast')]); // 'fast'
+
+const results = await Promise.allSettled([wait(10, 'fast'), fail()]);
+results.map((result) => result.status); // ['fulfilled', 'rejected']
+
+await Promise.race([fail(), wait(10, 'fast')]); // throws Error: broken
+```
+
+None of them cancels the other promises. They keep going, and you just don't get their results.
+Being asked to [write `Promise.all` yourself](/guides/implement-promise-all) is a common follow-up.

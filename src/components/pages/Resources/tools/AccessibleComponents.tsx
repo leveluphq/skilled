@@ -1,286 +1,247 @@
 import * as React from 'react';
 import styled from 'styled-components';
+import { reactQuestions } from 'utils/shared/reactQuestions';
+import { headingId } from 'utils/shared/headings';
+import { Buttons, ToolPanel } from '../styles';
+import { Rich } from './Snippet';
+import { readIds, useSaved } from './useSaved';
+import { useLinkedChoice } from './Visualizer';
+import Accordion from './reactQuestions/Accordion';
+import Autocomplete from './reactQuestions/Autocomplete';
+import FileExplorer from './reactQuestions/FileExplorer';
+import Modal from './reactQuestions/Modal';
+import StarRating from './reactQuestions/StarRating';
+import Stopwatch from './reactQuestions/Stopwatch';
+import Tabs from './reactQuestions/Tabs';
+import TicTacToe from './reactQuestions/TicTacToe';
+import TodoList from './reactQuestions/TodoList';
+import UserTable from './reactQuestions/UserTable';
 
-const Lab = styled.section`
-  margin: 24px 0;
-  padding: 20px;
-  border: 1px solid ${({ theme }) => theme.color.border};
-  border-radius: 6px;
-  min-width: 0;
-  button,
-  input {
-    font: inherit;
+/** The finished components. The article shows the code of each one. */
+const demos: Record<string, React.ComponentType> = {
+  stopwatch: Stopwatch,
+  'todo-list': TodoList,
+  accordion: Accordion,
+  'star-rating': StarRating,
+  tabs: Tabs,
+  modal: Modal,
+  'file-explorer': FileExplorer,
+  'tic-tac-toe': TicTacToe,
+  'sortable-table': UserTable,
+  autocomplete: Autocomplete,
+};
+const ids = reactQuestions.map(({ id }) => id);
+
+const Picker = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
+  && button {
+    padding: 8px 14px;
+    font-size: 14px;
   }
-  button {
-    min-height: 44px;
-    padding: 10px 14px;
-    border: 1px solid ${({ theme }) => theme.color.border};
-    border-radius: 4px;
-    background: ${({ theme }) => theme.color.backgroundPrimary};
-    color: inherit;
-    cursor: pointer;
+  && button[data-solved='true'] {
+    border-color: #45b97c;
+    background: rgba(69, 185, 124, 0.18);
   }
-  button:focus-visible,
-  [role='tabpanel']:focus-visible,
-  input:focus-visible {
-    outline: 2px solid ${({ theme }) => theme.color.brand};
-    outline-offset: 3px;
-  }
-  [role='tablist'] {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-  }
-  [aria-selected='true'] {
+  && button[aria-pressed='true'] {
     border-color: ${({ theme }) => theme.color.brand};
+    background: ${({ theme }) => theme.color.brand};
+    color: #17191b;
     font-weight: 700;
   }
-  [role='tabpanel'] {
-    margin-top: 20px;
-    line-height: 1.8;
-  }
-  [hidden] {
-    display: none;
-  }
-  .lab-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin: 16px 0;
-  }
-  @media (max-width: 480px) {
-    padding: 14px;
-    button {
-      padding: 10px 8px;
-    }
-  }
 `;
-const Dialog = styled.dialog`
-  width: min(480px, calc(100% - 32px));
-  max-height: calc(100% - 48px);
-  overflow: auto;
-  box-sizing: border-box;
-  padding: 24px;
-  border: 1px solid ${({ theme }) => theme.color.border};
-  border-radius: 6px;
-  background: ${({ theme }) => theme.color.backgroundPrimary};
-  color: ${({ theme }) => theme.color.textPrimary};
-  &::backdrop {
-    background: rgba(0, 0, 0, 0.65);
+
+const Question = styled.div`
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 32px;
+  align-items: start;
+  @media (max-width: 900px) {
+    grid-template-columns: minmax(0, 1fr);
   }
-  label {
-    display: block;
-    margin: 16px 0 8px;
+  p,
+  li {
+    font-size: 16px;
+    line-height: 1.75;
   }
-  input {
-    width: 100%;
-    min-height: 44px;
-    box-sizing: border-box;
-    background: transparent;
-    color: inherit;
-    border: 1px solid ${({ theme }) => theme.color.border};
-    border-radius: 4px;
-    padding: 8px;
+  summary {
+    font-size: 16px;
   }
-  h3 {
-    margin-top: 0;
+  details {
+    margin-top: 8px;
+  }
+  a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 `;
 
+/** Plain styles, so the solutions themselves need no CSS. */
+const Demo = styled.div`
+  min-height: 240px;
+  padding: 18px;
+  border: 1px dashed rgba(255, 255, 255, 0.35);
+  border-radius: 8px;
+  background: ${({ theme }) => theme.color.backgroundPrimary};
+  overflow-x: auto;
+  && button {
+    margin: 4px 8px 4px 0;
+    background: ${({ theme }) => theme.color.backgroundSecondary};
+  }
+  && ul {
+    margin: 8px 0;
+    padding-left: 18px;
+    list-style: none;
+  }
+  h3 {
+    margin: 0;
+  }
+  li label {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-right: 12px;
+    font-size: 16px;
+  }
+  table {
+    margin-top: 12px;
+    border-collapse: collapse;
+  }
+  th,
+  td {
+    padding: 6px 14px 6px 0;
+    border-bottom: 1px solid ${({ theme }) => theme.color.border};
+    text-align: left;
+  }
+  [role='timer'] {
+    font-size: 28px;
+    font-variant-numeric: tabular-nums;
+  }
+  [aria-label='Rating'] button {
+    min-width: 44px;
+    margin: 0;
+    padding: 0;
+    border-color: transparent;
+    background: none;
+    color: ${({ theme }) => theme.color.brand};
+    font-size: 30px;
+  }
+  && [role='tab'][aria-selected='true'] {
+    border-color: ${({ theme }) => theme.color.brand};
+    color: ${({ theme }) => theme.color.brand};
+  }
+  [role='tabpanel'] {
+    padding: 14px 0;
+  }
+  && [role='listbox'] {
+    margin: 0;
+    padding: 0;
+  }
+  && [role='option'] {
+    min-height: 44px;
+    padding: 8px 12px;
+    cursor: pointer;
+  }
+  [role='option'][aria-selected='true'],
+  [role='option']:hover {
+    background: rgba(238, 214, 57, 0.2);
+  }
+  dialog {
+    max-width: min(420px, calc(100vw - 32px));
+    padding: 24px;
+    border: 1px solid ${({ theme }) => theme.color.border};
+    border-radius: 8px;
+    background: ${({ theme }) => theme.color.backgroundSecondary};
+    color: ${({ theme }) => theme.color.textPrimary};
+  }
+  dialog::backdrop {
+    background: rgba(0, 0, 0, 0.65);
+  }
+`;
+
+const List = ({ items }: { items: string[] }) => (
+  <ul>
+    {items.map((item) => (
+      <li key={item}>
+        <Rich>{item}</Rich>
+      </li>
+    ))}
+  </ul>
+);
+
 export default function AccessibleComponents() {
-  const [selected, setSelected] = React.useState(0);
-  const [count, setCount] = React.useState(0);
-  const [lastAction, setLastAction] = React.useState('No dialog action yet.');
-  const tabs = React.useRef<(HTMLButtonElement | null)[]>([]);
-  const dialog = React.useRef<HTMLDialogElement>(null);
-  const opener = React.useRef<HTMLButtonElement>(null);
-  const note = React.useRef<HTMLInputElement>(null);
-  React.useEffect(() => {
-    const element = dialog.current;
-    if (!element) return;
-    const closed = () => {
-      setLastAction(element.returnValue === 'confirmed' ? 'Dialog confirmed.' : 'Dialog canceled.');
-      opener.current?.focus();
-    };
-    element.addEventListener('close', closed);
-    return () => element.removeEventListener('close', closed);
-  }, []);
-  const labels = ['Tabs', 'Modal', 'State'];
-  const keyDown = (event: React.KeyboardEvent, index: number) => {
-    const next =
-      event.key === 'ArrowRight'
-        ? (index + 1) % labels.length
-        : event.key === 'ArrowLeft'
-          ? (index + labels.length - 1) % labels.length
-          : event.key === 'Home'
-            ? 0
-            : event.key === 'End'
-              ? labels.length - 1
-              : null;
-    if (next !== null) {
-      event.preventDefault();
-      tabs.current[next]?.focus();
-    }
-  };
+  const [id, setId] = useLinkedChoice(ids, ids[0]);
+  const [solved, setSolved] = useSaved<string[]>('skilled.react-questions.v1', [], readIds(ids));
+  const question = reactQuestions.find((item) => item.id === id)!;
+  const Finished = demos[id];
+  const isSolved = solved.includes(id);
+
   return (
-    <Lab aria-label="Accessible component practice">
-      <h2>Try the components</h2>
-      <p>
-        Use Left and Right Arrow, Home, or End within the tab list. Tab moves into the selected
-        panel.
-      </p>
-      <div role="tablist" aria-label="Frontend component examples" aria-orientation="horizontal">
-        {labels.map((label, index) => (
+    <ToolPanel aria-labelledby="react-title">
+      <h2 id="react-title">
+        {ids.indexOf(id) + 1}. {question.name}
+      </h2>
+      <Picker role="group" aria-label="Questions">
+        {reactQuestions.map(({ id: itemId, name }) => (
           <button
-            key={label}
-            id={`component-tab-${index}`}
+            key={itemId}
             type="button"
-            role="tab"
-            aria-selected={selected === index}
-            aria-controls={`component-panel-${index}`}
-            tabIndex={selected === index ? 0 : -1}
-            ref={(element) => {
-              tabs.current[index] = element;
-            }}
-            onFocus={() => setSelected(index)}
-            onClick={() => setSelected(index)}
-            onKeyDown={(event) => keyDown(event, index)}
+            aria-pressed={itemId === id}
+            data-solved={solved.includes(itemId)}
+            onClick={() => setId(itemId)}
           >
-            {label}
+            {name}
+            {solved.includes(itemId) && ' ✓'}
           </button>
         ))}
-      </div>
-      <div
-        role="tabpanel"
-        id="component-panel-0"
-        aria-labelledby="component-tab-0"
-        tabIndex={0}
-        hidden={selected !== 0}
-      >
-        <h3>Follow focus and selection</h3>
-        <p>
-          Only one tab is in the page’s Tab sequence. Arrow keys move focus and activate a panel
-          immediately because all three panels are already available. Inactive panels stay hidden
-          from ordinary reading and keyboard navigation.
-        </p>
-        <p>
-          Move to State, press Home to return here, then press Tab. Focus should enter this panel
-          rather than visit every inactive tab.
-        </p>
-      </div>
-      <div
-        role="tabpanel"
-        id="component-panel-1"
-        aria-labelledby="component-tab-1"
-        tabIndex={0}
-        hidden={selected !== 1}
-      >
-        <h3>Open, use, and close a modal</h3>
-        <p>
-          The native modal dialog keeps background controls inert. Try Tab, Shift+Tab, Escape, and
-          the explicit close button, then check where focus returns.
-        </p>
-        <button
-          ref={opener}
-          type="button"
-          onClick={() => {
-            if (dialog.current) {
-              dialog.current.returnValue = '';
-              dialog.current.showModal();
-              note.current?.focus();
-            }
-          }}
-        >
-          Open practice dialog
-        </button>
-        <p role="status">{lastAction}</p>
-      </div>
-      <div
-        role="tabpanel"
-        id="component-panel-2"
-        aria-labelledby="component-tab-2"
-        tabIndex={0}
-        hidden={selected !== 2}
-      >
-        <h3>Predict queued state updates</h3>
-        <p>
-          Each button queues three updates in one event handler. Predict the resulting count before
-          trying each version.
-        </p>
-        <p role="status">Count: {count}</p>
-        <div className="lab-actions">
-          <button
-            type="button"
-            onClick={() => {
-              setCount(count + 1);
-              setCount(count + 1);
-              setCount(count + 1);
-            }}
-          >
-            Three snapshot updates
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setCount((value) => value + 1);
-              setCount((value) => value + 1);
-              setCount((value) => value + 1);
-            }}
-          >
-            Three updater functions
-          </button>
-          <button type="button" onClick={() => setCount(0)}>
-            Reset count
-          </button>
+      </Picker>
+      <Question>
+        <div>
+          <p>
+            {question.level}, about {question.minutes} minutes. {question.task}
+          </p>
+          <h3>What it has to do</h3>
+          <List items={question.requirements} />
+          <details key={`${id}-checks`}>
+            <summary>What the interviewer looks for</summary>
+            <List items={question.checks} />
+          </details>
+          <details key={`${id}-follow-ups`}>
+            <summary>Follow-up questions</summary>
+            {question.followUps.map(({ ask, answer }) => (
+              <p key={ask}>
+                <strong>{ask}</strong> <Rich>{answer}</Rich>
+              </p>
+            ))}
+          </details>
         </div>
-        <p>
-          The snapshot version requests the same replacement three times. Updater functions each
-          receive the preceding queued result.
-        </p>
-      </div>
-      <Dialog
-        ref={dialog}
-        aria-labelledby="component-dialog-title"
-        aria-describedby="component-dialog-description"
-        onKeyDown={(event) => {
-          if (event.key !== 'Tab') return;
-          const controls = Array.from(
-            event.currentTarget.querySelectorAll<HTMLElement>(
-              'input:not([disabled]), button:not([disabled])',
-            ),
-          );
-          const first = controls[0];
-          const last = controls[controls.length - 1];
-          if (event.shiftKey && document.activeElement === first) {
-            event.preventDefault();
-            last?.focus();
-          } else if (!event.shiftKey && document.activeElement === last) {
-            event.preventDefault();
-            first?.focus();
-          }
-        }}
-      >
-        <h3 id="component-dialog-title">Practice dialog</h3>
-        <p id="component-dialog-description">
-          Enter any short note to try focus movement. Confirming closes the dialog; this exercise
-          does not save the note.
-        </p>
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            dialog.current?.close('confirmed');
-          }}
-        >
-          <label htmlFor="component-dialog-note">Practice note</label>
-          <input id="component-dialog-note" ref={note} maxLength={120} />
-          <div className="lab-actions">
-            <button type="submit">Confirm</button>
-            <button type="button" onClick={() => dialog.current?.close('canceled')}>
-              Close dialog
+        <div>
+          <h3>The finished component. Try it.</h3>
+          <Demo>
+            <Finished key={id} />
+          </Demo>
+          <p>
+            Build it yourself first. Then{' '}
+            <a href={`#${headingId(`${question.name} in React`)}`}>compare it with our solution</a>.
+          </p>
+          <Buttons>
+            <button
+              type="button"
+              aria-pressed={isSolved}
+              onClick={() =>
+                setSolved(isSolved ? solved.filter((item) => item !== id) : [...solved, id])
+              }
+            >
+              {isSolved ? 'Built it ✓' : 'I built this one'}
             </button>
-          </div>
-        </form>
-      </Dialog>
-    </Lab>
+          </Buttons>
+          <p>
+            {solved.length} of {ids.length} built.
+          </p>
+        </div>
+      </Question>
+    </ToolPanel>
   );
 }

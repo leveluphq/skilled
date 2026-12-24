@@ -1,0 +1,18 @@
+{
+  "method": "encode",
+  "params": ["long"],
+  "returns": "string",
+  "cases": [
+    { "args": [0], "expected": "0" },
+    { "args": [9], "expected": "9" },
+    { "args": [10], "expected": "a" },
+    { "args": [36], "expected": "A" },
+    { "args": [61], "expected": "Z" },
+    { "args": [62], "expected": "10" },
+    { "args": [125], "expected": "21" },
+    { "args": [1000000], "expected": "4c92" },
+    { "args": [6000000000], "expected": "6y3o5y" },
+    { "args": [56800235584], "expected": "1000000" },
+    { "args": [3521614606207], "expected": "ZZZZZZZ" }
+  ]
+}

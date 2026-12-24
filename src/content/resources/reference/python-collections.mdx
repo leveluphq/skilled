@@ -1,17 +1,58 @@
-Choose a Python collection from the operations the algorithm repeats. A frequency counter, a queue, and a priority queue preserve different information, even when all three can be represented with familiar brackets. The type should make the state easy to explain and keep the repeated operation within the intended cost bound.
+For most interview problems in Python you need four things beyond `dict`, `set` and `list`: `Counter` to count, `defaultdict` to group, `deque` for a queue, and `heapq` to keep getting the smallest item. All of them come with Python, so you only need an import.
 
-This reference develops working examples for counts, adjacency lists, distances, and stable priority processing. It assumes hashable keys and ordinary bounded integer priorities. The [Python preparation guide](/interview-prep/python) covers the broader practice sequence, numeric model, and text assumptions.
+## Which one to use
 
-## Distinguish a missing key from a missing count
+<table>
+  <thead><tr><th scope="col">You want to</th><th scope="col">Use</th><th scope="col">Import</th><th scope="col">Cost</th></tr></thead>
+  <tbody>
+    <tr><td>Count things</td><td><code>Counter(items)</code></td><td><code>from collections import Counter</code></td><td>O(n) to count n items</td></tr>
+    <tr><td>Group items, or build a graph</td><td><code>defaultdict(list)</code></td><td><code>from collections import defaultdict</code></td><td>O(1) per item</td></tr>
+    <tr><td>Add and remove at both ends (queue, sliding window)</td><td><code>deque()</code></td><td><code>from collections import deque</code></td><td>O(1) at either end</td></tr>
+    <tr><td>Keep taking the smallest item</td><td><code>heapq</code> on a plain list</td><td><code>import heapq</code></td><td>O(log n) to push or pop, O(1) to look</td></tr>
+    <tr><td>Look something up by key</td><td><code>dict</code></td><td>Built in</td><td>O(1)</td></tr>
+    <tr><td>Check whether you've seen something</td><td><code>set</code></td><td>Built in</td><td>O(1)</td></tr>
+    <tr><td>Search a sorted list</td><td><code>{"bisect_left"}</code>, <code>{"bisect_right"}</code></td><td><code>{"from bisect import bisect_left"}</code></td><td>O(log n)</td></tr>
+    <tr><td>Give the fields of a tuple names</td><td><code>namedtuple</code></td><td><code>from collections import namedtuple</code></td><td>Same as a tuple</td></tr>
+    <tr><td>Drop the oldest key (LRU cache)</td><td><code>OrderedDict</code></td><td><code>from collections import OrderedDict</code></td><td>O(1)</td></tr>
+  </tbody>
+</table>
 
-A dictionary maps keys to arbitrary values. If zero, false, or None is a valid stored result, a truthiness check does not establish absence. Use membership or a separate sentinel when the contract distinguishes those values.
+The O(1) costs for `Counter`, `defaultdict`, `dict` and `set` are averages, because all four are hash tables.
 
-A Counter models frequencies. Its missing-key lookup returns zero, which fits counting but differs from ordinary dictionary indexing. A zero count can still have an explicit entry in the Counter; a positive-count test and a membership test answer different questions. Do not infer the number of distinct positive-frequency values solely from the container's length after arbitrary updates.
+## Counter
+
+`Counter` is a dictionary of counts. Give it a string, a list or anything else you can loop over.
 
 ```python
-from collections import Counter, defaultdict, deque
-from heapq import heappop, heappush
+from collections import Counter
 
+counts = Counter("banana")   # Counter({'a': 3, 'n': 2, 'b': 1})
+counts["a"]                  # 3
+counts["z"]                  # 0, not a KeyError
+counts.most_common(2)        # [('a', 3), ('n', 2)]
+```
+
+<table>
+  <thead><tr><th scope="col">Do this</th><th scope="col">Write this</th><th scope="col">With <code>{"counts = Counter(\"banana\")"}</code></th></tr></thead>
+  <tbody>
+    <tr><td>Most common, first k</td><td><code>{"counts.most_common(2)"}</code></td><td><code>{"[('a', 3), ('n', 2)]"}</code></td></tr>
+    <tr><td>Least common, first k</td><td><code>{"counts.most_common()[::-1][:2]"}</code></td><td><code>{"[('b', 1), ('n', 2)]"}</code></td></tr>
+    <tr><td>Total of all counts</td><td><code>sum(counts.values())</code></td><td><code>6</code></td></tr>
+    <tr><td>Number of different items</td><td><code>len(counts)</code></td><td><code>3</code></td></tr>
+    <tr><td>Count more items</td><td><code>{"counts.update(\"ab\")"}</code></td><td><code>a</code> is now 4 and <code>b</code> is 2</td></tr>
+    <tr><td>Take items away</td><td><code>{"counts.subtract(\"ab\")"}</code></td><td>Back to 3 and 1. Counts can go below zero</td></tr>
+    <tr><td>Are two strings anagrams?</td><td><code>Counter(s) == Counter(t)</code></td><td><code>True</code> for <code>{"\"listen\""}</code> and <code>{"\"silent\""}</code></td></tr>
+    <tr><td>What's left after removing</td><td><code>{"Counter(\"aab\") - Counter(\"ab\")"}</code></td><td><code>{"Counter({'a': 1})"}</code>. Only counts above zero stay</td></tr>
+    <tr><td>What two share</td><td><code>{"Counter(\"aab\") & Counter(\"abb\")"}</code></td><td><code>{"Counter({'a': 1, 'b': 1})"}</code></td></tr>
+  </tbody>
+</table>
+
+Items with the same count come out in the order they were first seen. From Python 3.10 you can also write `counts.total()` for the sum.
+
+Here's `Counter` at work: find the position of the first value that appears only once. Count everything first, then walk the list again in order.
+
+```python
+from collections import Counter
 
 def first_unique_index(values):
     counts = Counter(values)
@@ -20,31 +61,78 @@ def first_unique_index(values):
             return index
     return None
 
+first_unique_index("leetcode")   # 0
+first_unique_index([4, 4, 7])    # 2
+```
+
+That's LeetCode 387, First Unique Character in a String, except that LeetCode wants `-1` when there's no answer.
+
+## defaultdict
+
+A normal dictionary raises `KeyError` when you read a key that isn't there. A `defaultdict` calls the function you gave it, stores the result under that key, and hands it back. `defaultdict(list)` starts every key with an empty list, so you can append straight away.
+
+```python
+from collections import defaultdict
+
+groups = defaultdict(list)
+for word in ["eat", "tea", "tan", "ate", "nat"]:
+    groups["".join(sorted(word))].append(word)
+
+dict(groups)   # {'aet': ['eat', 'tea', 'ate'], 'ant': ['tan', 'nat']}
+```
+
+This is most of the solution to [Group Anagrams](/course/group-permutations-of-palindromes/walkthrough). Other useful starters are `defaultdict(int)` for counts and `defaultdict(set)` for groups without repeats.
+
+It's also the shortest way to turn a list of edges into a graph:
+
+```python
+from collections import defaultdict
 
 def adjacency_list(edges):
     graph = defaultdict(list)
     for source, target in edges:
         graph[source].append(target)
     return dict(graph)
+
+adjacency_list([("A", "B"), ("A", "C"), ("B", "D")])
+# {'A': ['B', 'C'], 'B': ['D']}
 ```
 
-The unique-index function accepts a reusable sequence, because it traverses the input twice. Passing a one-shot generator would exhaust it during counting and leave nothing for the second traversal. Convert such an iterable to a list first if that extra storage is acceptable, or change the function's interface and algorithm.
+For edges that go both ways, add `graph[target].append(source)` too.
 
-The adjacency helper constructs a directed graph. It preserves repeated edges and each source's insertion order. A target with no outgoing edge need not appear as a key, so consumers must use a missing-neighbor convention or explicitly add those vertices. Those choices concern graph representation, not whether defaultdict happened to save a few lines.
+**Reading a missing key adds it.** With a `defaultdict`, even `if groups["xyz"]:` creates an entry for `"xyz"`. Check with `if "xyz" in groups:` or `groups.get("xyz")`, which leave it alone. The function above returns `dict(graph)` so that later code can't add keys by accident.
 
-## Use a factory that creates separate mutable values
+## deque
 
-`defaultdict(list)` calls list when a missing key is indexed, creating a separate empty list for that key. A factory returning one shared list would make several keys refer to the same adjacency list. Updating one source could then change another source's apparent neighbors.
+A `deque` (say "deck") is a double-ended queue. Use it whenever you would take items from the front of a list. `my_list.pop(0)` moves every other item over by one, which is O(n). `popleft()` is O(1).
 
-Indexing a missing defaultdict key can also mutate the dictionary by inserting the default. Its `get` method does not call the default factory. That distinction matters when a read-only traversal must not create new vertices merely by checking for neighbors. Returning an ordinary dict from the helper gives consumers a familiar missing-key contract.
+<table>
+  <thead><tr><th scope="col">Do this</th><th scope="col">Write this</th><th scope="col">Cost</th></tr></thead>
+  <tbody>
+    <tr><td>Create</td><td><code>{"q = deque([1, 2, 3])"}</code></td><td>O(n)</td></tr>
+    <tr><td>Add on the right</td><td><code>q.append(4)</code></td><td>O(1)</td></tr>
+    <tr><td>Add on the left</td><td><code>q.appendleft(0)</code></td><td>O(1)</td></tr>
+    <tr><td>Remove from the left</td><td><code>q.popleft()</code></td><td>O(1)</td></tr>
+    <tr><td>Remove from the right</td><td><code>q.pop()</code></td><td>O(1)</td></tr>
+    <tr><td>Peek at the left</td><td><code>{"q[0]"}</code></td><td>O(1)</td></tr>
+    <tr><td>Peek at the right</td><td><code>{"q[-1]"}</code></td><td>O(1)</td></tr>
+    <tr><td>Size</td><td><code>len(q)</code></td><td>O(1)</td></tr>
+    <tr><td>Is it empty?</td><td><code>if not q:</code></td><td>O(1)</td></tr>
+    <tr><td>Add many on the right</td><td><code>{"q.extend([5, 6])"}</code></td><td>O(1) per item</td></tr>
+    <tr><td>Add many on the left</td><td><code>{"q.extendleft([5, 6])"}</code></td><td>O(1) per item, and they end up reversed: 6, 5</td></tr>
+    <tr><td>Move the last item to the front</td><td><code>q.rotate(1)</code></td><td>O(1). <code>rotate(-1)</code> goes the other way</td></tr>
+    <tr><td>Read an item in the middle</td><td><code>{"q[i]"}</code></td><td>O(n)</td></tr>
+    <tr><td>Keep only the last 3 items</td><td><code>deque(maxlen=3)</code></td><td>O(1). Adding a fourth drops the oldest</td></tr>
+  </tbody>
+</table>
 
-The [collections documentation](https://docs.python.org/3/library/collections.html) specifies Counter's counting behavior, defaultdict's factory operations, and deque's end operations. Keep the key and value assumptions alongside the collection choice rather than treating a specialized container as a correctness guarantee.
+`popleft()` and `pop()` raise `IndexError` on an empty deque, so check `if q:` first. A deque can't be sliced: `q[1:3]` is a `TypeError`.
 
-## Use deque for a FIFO frontier
-
-A BFS queue repeatedly removes the oldest discovered vertex and appends newly discovered neighbors. A deque supports those operations at opposite ends. Removing the first element of a list instead introduces element movement under the usual list cost model.
+The most common use is breadth-first search. This finds the fewest steps from a starting point to everything it can reach:
 
 ```python
+from collections import deque
+
 def shortest_hops(graph, start):
     distance = {start: 0}
     queue = deque([start])
@@ -55,19 +143,49 @@ def shortest_hops(graph, start):
                 distance[neighbor] = distance[node] + 1
                 queue.append(neighbor)
     return distance
+
+shortest_hops({"A": ["B", "C"], "B": ["D"], "C": ["D"]}, "A")
+# {'A': 0, 'B': 1, 'C': 1, 'D': 2}
 ```
 
-The distance dictionary also records discovery. A distance of zero is valid for the start, so `if not distance.get(neighbor)` would incorrectly treat it as unseen. A cycle returning to the start exposes that mistake. Membership ensures each reachable vertex enters the queue once.
+The `distance` dictionary does two jobs: it holds the answers, and it marks what has been seen. Test it with `neighbor not in distance`. A test like `if not distance.get(neighbor)` would treat the start as unseen, because its distance is 0. See [BFS vs. DFS](/guides/bfs-vs-dfs) for when to use this and when not to.
 
-Each examined edge has unit cost in this contract. BFS therefore discovers the minimum hop distance to every reachable vertex. It does not minimize arbitrary edge weights. Missing keys have no outgoing edges, neighbor lists determine discovery order, and unreachable vertices are absent from the result.
+## heapq
 
-Expected traversal work is O(V + E) under the usual hash-operation model. The queue and distance table retain O(V) entries. Accessing the middle of a deque repeatedly is a different operation from its efficient end operations; do not substitute it for a general indexed list without checking the access pattern.
+`heapq` turns an ordinary list into a heap, which always has its smallest item at position 0. There's no heap class. You keep a list and pass it to the functions.
 
-## Break heap ties before comparing payloads
+<table>
+  <thead><tr><th scope="col">Do this</th><th scope="col">Write this</th><th scope="col">Cost</th></tr></thead>
+  <tbody>
+    <tr><td>Start empty</td><td><code>{"heap = []"}</code></td><td>O(1)</td></tr>
+    <tr><td>Turn a list into a heap</td><td><code>heapify(nums)</code></td><td>O(n)</td></tr>
+    <tr><td>Add an item</td><td><code>heappush(heap, x)</code></td><td>O(log n)</td></tr>
+    <tr><td>Remove the smallest</td><td><code>heappop(heap)</code></td><td>O(log n)</td></tr>
+    <tr><td>Peek at the smallest</td><td><code>{"heap[0]"}</code></td><td>O(1)</td></tr>
+    <tr><td>Add, then remove the smallest</td><td><code>heappushpop(heap, x)</code></td><td>O(log n)</td></tr>
+    <tr><td>Remove the smallest, then add</td><td><code>heapreplace(heap, x)</code></td><td>O(log n)</td></tr>
+    <tr><td>The k largest, or smallest</td><td><code>nlargest(k, nums)</code>, <code>nsmallest(k, nums)</code></td><td>O(n log k)</td></tr>
+    <tr><td>Join sorted lists</td><td><code>merge(a, b)</code></td><td>One item at a time, in order</td></tr>
+  </tbody>
+</table>
 
-Python's heapq uses a list as a min-heap. For jobs with equal priorities, a tuple containing only priority and payload may force Python to compare payloads. Dictionary payloads, for example, do not provide the ordering needed by that tuple comparison.
+<Steps title="What heapq does to the list" frames={[
+  { text: 'Start with an empty list and push 5. One item is already a heap.', tree: { nodes: [5], on: [0] }, values: { heap: '[5]' } },
+  { text: 'Push 3. It goes on the end, under 5. It is smaller than its parent, so the two swap.', tree: { nodes: [3, 5], on: [0] }, values: { heap: '[3, 5]' } },
+  { text: 'Push 8. Its parent is 3, which is smaller, so 8 stays where it landed.', tree: { nodes: [3, 5, 8], on: [2] }, values: { heap: '[3, 5, 8]' } },
+  { text: 'Push 1. It lands on the end of the list, under 5.', tree: { nodes: [3, 5, 8, 1], on: [3] }, values: { heap: '[3, 5, 8, 1]' } },
+  { text: '1 is smaller than 5, so they swap. It is smaller than 3 too, so they swap as well. Now 1 is at the front.', tree: { nodes: [1, 3, 8, 5], on: [0] }, values: { heap: '[1, 3, 8, 5]' } },
+  { text: 'Read heap[0] to see the smallest, 1. The rest of the list is not in sorted order: 8 comes before 5.', tree: { nodes: [1, 3, 8, 5], done: [0] }, values: { heap: '[1, 3, 8, 5]' } },
+  { text: 'Pop. The 1 comes out, the last item fills the gap, and it sinks until the smallest is back at the front.', tree: { nodes: [3, 5, 8], on: [0] }, values: { popped: 1, heap: '[3, 5, 8]' } }
+]} />
+
+The [heap visualizer](/tools/heap-visualizer) draws the same list as a tree and shows each swap.
+
+To order items by something else, push a tuple with that thing first. Python compares tuples from left to right.
 
 ```python
+from heapq import heappush, heappop
+
 def stable_priority_order(jobs):
     heap = []
     for sequence, (priority, payload) in enumerate(jobs):
@@ -77,22 +195,77 @@ def stable_priority_order(jobs):
         _, _, payload = heappop(heap)
         ordered.append(payload)
     return ordered
+
+stable_priority_order([(2, {"id": "email"}), (1, {"id": "alarm"}), (2, {"id": "chat"})])
+# [{'id': 'alarm'}, {'id': 'email'}, {'id': 'chat'}]
 ```
 
-A unique sequence number settles equal-priority comparisons before the payload is reached. The function returns lower priorities first and preserves arrival order among equal priorities. It returns references to the original payload objects, which are not deep-copied. That is an explicit output-ownership choice.
+Why the `sequence` number in the middle? When two priorities tie, Python moves on to the next part of the tuple. If that's a dictionary or your own class, you get `TypeError: '<' not supported`. A number that's different every time settles the tie first, and it keeps equal jobs in the order they arrived.
 
-This example performs repeated insertion and removal, taking O(n log n) comparison work for n jobs and O(n) heap storage. For a static collection that simply needs stable sorted order, Python's sort may be a clearer option. The heap becomes more useful when jobs arrive incrementally or priorities drive an evolving search. Read the [heapq contract](https://docs.python.org/3/library/heapq.html) when moving from this example to replacement, bounded top-K, or custom ordering.
+[Heaps and priority queues](/patterns/heaps-and-priority-queues) shows the problems this is good for.
 
-## Count copying and key construction
+## bisect, OrderedDict and namedtuple
 
-A list slice allocates a new list of references, while a shallow dictionary copy creates a new mapping that still shares referenced values. Neither operation recursively copies a graph. Include the number of elements copied when analyzing recursive slicing or repeated snapshots.
+You'll need these three less often, but they save a lot of typing when you do.
 
-A tuple of integer coordinates is a convenient hashable grid key. A tuple containing a mutable list is not hashable merely because its outer object is a tuple. If a key is a long string or a large tuple, computing or comparing it can add work beyond the bounded-key model used in introductory O(1) hash-table explanations.
+```python
+from bisect import bisect_left, bisect_right, insort
+from collections import OrderedDict, namedtuple
 
-For dense integer-indexed state, a list or list-of-independent-lists can avoid dictionary entry overhead. For sparse or irregular coordinates, a set of tuples may express the visited state more directly. The [Python island-counting guide](/guides/count-islands-python) compares a visited-set contract with deliberate in-place marking.
+scores = [10, 20, 20, 30]
+bisect_left(scores, 20)    # 1, the first position where 20 fits
+bisect_right(scores, 20)   # 3, just past the last 20
+insort(scores, 25)         # scores is now [10, 20, 20, 25, 30]
 
-## Test the operation your algorithm relies on
+cache = OrderedDict(a=1, b=2, c=3)
+cache.move_to_end("a")     # "a" was just used, so it goes to the back
+cache.popitem(last=False)  # ('b', 2), the one unused for longest
 
-Check first-unique results on empty input, all-repeated values, a unique value at index zero, and a unique value near the end. Build an adjacency list with several sources, mutate one neighbor list, and verify the other lists remain independent.
+Point = namedtuple("Point", ["row", "col"])
+start = Point(0, 2)
+start.col                  # 2
+```
 
-For distances, test a cycle back to the start, two routes of different lengths, a target-only vertex, and an isolated start. For heap jobs, use equal priorities with dictionary payloads and verify their stable order without attempting to compare the dictionaries. Then change the exercise's output contract and decide whether counts, membership, indexes, distances, or payload identity must be preserved by the collection you choose.
+`insort` finds the spot in O(log n) but still has to move everything after it, so each insert is O(n).
+
+## Common mistakes
+
+- Using a list as a queue. `my_list.pop(0)` inside a loop turns an O(n) search into O(n²).
+- Printing a heap and expecting sorted order. Only `heap[0]` is in a known place. Pop items one at a time to get them sorted.
+- Calling `heappush` on a list that isn't a heap yet. Run `heapify` first, or start from an empty list.
+- Looping over a `defaultdict` while reading missing keys from it. Each read adds a key, and Python stops with `RuntimeError: dictionary changed size during iteration`.
+- Trusting `key in counts` after subtracting. A key whose count dropped to 0 is still in the `Counter`. Test `counts[key] > 0`, or make a copy without zeros and negatives with `+counts`.
+- Writing `[[]] * 3` for three buckets. That's one list three times. Write `[[] for _ in range(3)]`.
+
+## Questions people ask
+
+### How do I peek at a deque in Python?
+
+Use an index: `q[0]` is the left end and `q[-1]` is the right end. There's no `peek()` method. Both are O(1), and both raise `IndexError` if the deque is empty.
+
+### How do I make a max heap in Python?
+
+Push negative numbers and flip the sign when you pop: `heappush(heap, -x)`, then `-heappop(heap)`. Python 3.14 added real max-heap functions, `heappush_max`, `heappop_max` and `heapify_max`. Check which version your interview tool runs before you count on them.
+
+### Should I use defaultdict, get or setdefault?
+
+They all handle a missing key. `counts.get(key, 0)` reads a default and stores nothing. `groups.setdefault(key, []).append(x)` stores the default, and works on a normal dictionary. `defaultdict` is the tidiest when every key needs the same starting value.
+
+### Is a deque faster than a list?
+
+At the front, yes: O(1) instead of O(n). At the back they're both O(1). For reading by position a list is better, because a deque is O(n) in the middle.
+
+### What's the difference between deque and queue.Queue?
+
+`queue.Queue` is for passing work between threads, and it can make a thread wait. In a coding interview you want `deque`.
+
+### Do I still need OrderedDict?
+
+Rarely. Since Python 3.7 a normal `dict` remembers the order keys were added. `OrderedDict` is still handy for an LRU cache, because `move_to_end` and `popitem(last=False)` do exactly what the cache needs.
+
+## What to practice next
+
+- `Counter` and `dict`: [Two Sum](/course/target-two-sum/walkthrough) and [Most Frequent Element](/course/catch-the-hacker/walkthrough).
+- `defaultdict`: [Group Anagrams](/course/group-permutations-of-palindromes/walkthrough).
+- `deque`: [Number of Islands](/course/count-islands/walkthrough) with BFS, and [Shortest Path in an Unweighted Graph](/course/pilot-a-rocket/walkthrough).
+- For strings, sorting and the other traps in the language, read the [Python interview cheat sheet](/interview-prep/python). For costs, keep the [Big O cheat sheet](/reference/big-o-cheat-sheet) open.

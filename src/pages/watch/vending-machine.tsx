@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="vending-machine" answer={"Work out the fewest coins for every amount from 0 up to the target. Amount 0 needs no coins. For any other amount, try each coin as the last one: the count is one more than the best count for the amount that is left. Taking the largest coin first can fail: for coins 1, 3, and 4 and amount 6, the best is 3 + 3, not 4 + 1 + 1. Return -1 if the amount cannot be made. It takes O(amount × coins) time."} />;
+  return <WatchPage slug="vending-machine" answer={"Work out the fewest coins for every amount from 0 up to the target: try each coin as the last one, and add 1 to the best count for what is left. Amount 0 takes 0 coins, and a target you can't make returns -1. Taking the largest coin first can go wrong: for coins 1, 3, and 4 and amount 6, the best is 3 + 3, not 4 + 1 + 1. It takes O(amount × coins) time and O(amount) space."} />;
 }

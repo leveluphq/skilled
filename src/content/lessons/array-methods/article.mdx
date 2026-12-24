@@ -18,7 +18,7 @@ import { Line, BlurredContentWrapper } from './styles';
 
 <Section>
 
-JavaScript's array methods are becoming increasingly utilized in production, with many developers preferring them over the standard `for` loop.
+JavaScript's array methods are used all over production code, with many developers preferring them over the standard `for` loop.
 The most common array methods include: `forEach`, `map`, `filter`, `reduce`, `find`, `some`, `every`, `includes`.
 You can find a full list on <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array#Instance_methods" target="_blank" rel="noopener noreferrer">MDN</a>.
 
@@ -29,16 +29,18 @@ Benefits of array methods include:
 
 - Succinct syntax
 - Declarative behavior
-- Enforce immutability
-- Minimize risk of side-effect behavior
+- Most of them return a new value and leave the original array alone
+- Less risk of side effects
 - Explicit intent (array methods have a specific purpose which provides someone reading your code more context)
 
-Below you will be given different `for` loop code blocks, and it is your job to refactor them to use an array method.
+Each question below is a `for` loop, and it is your job to refactor it to use an array method.
 
 Two methods will not be used:
 
  - `forEach`: it is more of a catch-all method that has many uses
  - `reduce`: this is more complex and also can be used for different intents
+
+Once you know which method to use, try writing `map`, `filter`, and `reduce` yourself. That's the harder version of this question.
 
 </Section>
 
@@ -61,7 +63,7 @@ In this case, we multiply everything by 2.
 
 You can recognize needing a map function if you see a `for` loop that makes a change to every `i` item.
 
-The `map` method returns a new array with the updated items.
+The `map` method returns a new array with the updated items. The loop changed the original array, and `map` doesn't.
 
 </BlurredContent>
 </BlurredContentWrapper>
@@ -101,7 +103,7 @@ A good candidate for `filter` is when you use an `if` inside of a `for` loop to 
 
 <IncludesSolution />
 
-The `includes` method will return `true` or `false` if an item exists in an array.
+The `includes` method returns `true` if an item exists in an array and `false` if it doesn't.
 
 </BlurredContent>
 </BlurredContentWrapper>

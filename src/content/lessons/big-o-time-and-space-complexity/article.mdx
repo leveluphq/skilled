@@ -25,13 +25,11 @@ import { BigOSimpleImage } from './styles';
 <p>
 <u>A note for those who feel lost with Big O</u>: If Big O feels too complex at the moment, you shouldn't let this block you from studying for interviews, <strong>especially if you are looking for your first job</strong>.
 If you focus on writing clean, well-structured code and practice learning the intuition to solve data structure and algorithm interview questions, you'll still set yourself up to succeed in many interviews.
-Not learning Big O may disqualify from a subset of companies, but there are still many job opportunities available at companies that don't ask about this concept.
+Not learning Big O may disqualify you from a subset of companies, but there are still many job opportunities available at companies that don't ask about this concept.
 </p>
 </blockquote>
 
-**Big O measures how long an algorithm takes to run.**
-
-We're going to fully understand Big O, but let's first define it without all the math before we dive in.
+Let's first see how Big O works without all the math.
 
 We measure the speed of an algorithm based on the approximate number of steps that it takes to run.
 I say "approximate" because Big O is actually meant to be simple and provide a high-level explanation.
@@ -277,8 +275,8 @@ We allow ourselves to accept the fact that we only care about the trend of the a
 and only compare runtimes of different order complexity, ie. <BigO.n /> vs. <BigO.n2 />.
 
 This leads to another learning outcome. Since we drop constants, back-to-back iterations through an input are all still <BigO.n />.
-Nested loop iterations always lead to <BigO.n2 /> or worse runtimes, depending on the level of nesting.
-**Always try to find a way to run your loops sequentially instead of nested to improve runtime**.
+Nested loops that each go through the whole input lead to <BigO.n2 /> or worse runtimes, depending on the level of nesting.
+**Always try to find a way to run your loops sequentially instead of nested to improve runtime.**
 
 ### Step 3. Drop less significant terms
 
@@ -320,14 +318,14 @@ These are some of the most common time complexity from fastest to slowest.
 ### <BigO.constant /> - constant time
 
 Constant time or <BigO.constant /> means that we don't iterate through our data structure.
-The operations that occur never increase, regardless of how our large our input gets.
+The operations that occur never increase, regardless of how large our input gets.
 
 Examples of constant time operations include: accessing a hash table by key, popping the last item of an array, or any normal arithmetic.
 
 ### <BigO.logn /> - log time
 
 The most common example of log time is a binary search.
-Log time happens when you repeatedly divide the input.
+Log time happens when each step divides what's left of the input and throws a part of it away.
 You can think of this in contrast to quadratic time which multiplies the input and explodes.
 
 The repeated division shrinks our solution so quickly that <BigO.logn /> is blazing fast, even for very large `n`.
@@ -335,7 +333,7 @@ The repeated division shrinks our solution so quickly that <BigO.logn /> is blaz
 ### <BigO.n /> - linear time
 
 This happens where we iterate through our input data structure once (or sequentially).
-As long as we don't nest loops, we will operate in linear time.
+As long as we don't nest loops (or call something inside the loop that has a loop of its own), we will operate in linear time.
 
 If we have an input array with length 1,000,000, our `for` loop would iterate through one million items.
 If we have an input array with length 1,000,000,000, our `for` loop would iterate through one billion items.
@@ -350,12 +348,12 @@ The operations and input size increase 1-for-1, or _linearly_.
 This is between linear and quadratic time where you perform `n x log n` operations.
 This is most commonly seen in sorting algorithms, and you can assume a native sort function will operate in <BigO.nlogn /> time.
 
-The reason <code><BigO.n /> < <BigO.nlogn /> < <BigO.n2 /></code> is that `log(n)` is greater than 1 and less than `n`.
+The reason <code><BigO.n /> < <BigO.nlogn /> < <BigO.n2 /></code> is that `log(n)` is greater than 1 and less than `n` once `n` is more than 2.
 So for <BigO.nlogn />, we multiply `n` times a number that is `1 < log(n) < n`.
 
 ### <BigO.n2 /> - quadratic time
 
-This happens when we nest loops.
+This happens when we nest loops and each one goes through the whole input.
 Brute force solutions are often quadratic time and are rarely acceptable as a final answer.
 
 The more nesting you have, the more the exponent increases.
@@ -366,7 +364,7 @@ Quadratic time means we have polynomial time where we know the exponent is 2.
 
 Be careful with hidden quadratic time.
 You may think you are doing a single loop but may perform another <BigO.n /> inside it.
-An example of this is when you slice array which is also linear time.
+An example of this is when you slice an array, which is also linear time.
 
 <HiddenQuadratic />
 
@@ -378,7 +376,7 @@ We'll visit these as needed in the course, but both scenarios are very bad and s
 An example of <BigO.n2 letter="2" exponent="n" /> is a brute force recursive algorithm to calculate a Fibonacci number.
 This is explored further in the recursion module and the dynamic programming module.
 
-The worst complexity is <BigO.n letter="n!" />, and this occurs when you calculate all the permutations of an input.
+The worst complexity you're likely to see is <BigO.n letter="n!" />, and this occurs when you calculate all the permutations of an input.
 
 </Section>
 

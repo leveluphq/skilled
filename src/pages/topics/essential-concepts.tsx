@@ -4,5 +4,5 @@ import ResourcePage from 'components/pages/Resources/ResourcePage';
 import Content from 'content/resources/topics/essential-concepts.mdx';
 
 export default function Page() {
-  return <ResourcePage resourceId="topics/essential-concepts" headings={[{"title":"Separate the input quantities","id":"separate-the-input-quantities"},{"title":"Count total work across loops","id":"count-total-work-across-loops"},{"title":"Explain logarithmic progress","id":"explain-logarithmic-progress"},{"title":"Account for memory you cannot see as an array","id":"account-for-memory-you-cannot-see-as-an-array"},{"title":"Apply the analysis to a completed solution","id":"apply-the-analysis-to-a-completed-solution"}]} minutes={3}><Content /></ResourcePage>;
+  return <ResourcePage resourceId="topics/essential-concepts" headings={[{"title":"The answers at a glance","id":"the-answers-at-a-glance"},{"title":"Loops","id":"loops"},{"title":"The ones that catch people out","id":"the-ones-that-catch-people-out"},{"title":"Recursion","id":"recursion"},{"title":"How to answer out loud","id":"how-to-answer-out-loud"},{"title":"Where the first idea is too slow","id":"where-the-first-idea-is-too-slow"},{"title":"Questions people ask","id":"questions-people-ask"},{"title":"What to practice next","id":"what-to-practice-next"}]} minutes={7}><Content /></ResourcePage>;
 }

@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="walk-a-matrix" answer={"Track four edges: top, bottom, left, and right. Read the top row left to right, the right column downward, the bottom row right to left, and the left column upward, moving each edge inward after you read it. Before reading the bottom row or the left column, check that one is still left, or a single leftover row or column is read twice. Every cell is read once, for O(rows × columns) time."} />;
+  return <WatchPage slug="walk-a-matrix" answer={"Keep four boundaries: the top and bottom rows and the left and right columns you haven't visited yet. Walk right along the top, down the right side, left along the bottom, and up the left side, moving each boundary in by one as you finish it. Before the bottom and the left side, check that a row or column is still left, or you'll read the last one twice. Every cell is read once, so it takes O(m × n) time for m rows and n columns, and O(1) space besides the answer."} />;
 }

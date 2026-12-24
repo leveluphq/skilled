@@ -1,0 +1,12 @@
+`innerHTML` reads your string as HTML and builds elements from it. `textContent` puts it on the page as plain text.
+
+```javascript
+const comment = '<img src="x" onerror="alert(1)">';
+
+element.textContent = comment; // shows the characters, nothing runs
+element.innerHTML = comment; // creates the image and runs the alert
+```
+
+That's why you should never pass something a user typed to `innerHTML`. It lets them run code in other people's browsers, which is called cross-site scripting (XSS).
+
+You may also be asked about `innerText`. It's like `textContent`, but it only gives you text that's visible, so the browser has to work out the page's layout first.

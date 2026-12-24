@@ -1,83 +1,396 @@
-Rust interview preparation needs an ownership plan alongside the algorithm. Decide which data the function reads, which state it owns, and which values must be copied into the result. That usually produces a simpler implementation than adding clones whenever the borrow checker reports a conflict.
+Rust's standard library has everything a coding interview normally needs: `Vec`, `String`, `HashMap`, `HashSet`, `VecDeque`, `BinaryHeap`, sorting and binary search. What takes the time is the types around them, such as `usize` indexes that can't go below zero and linked lists made of `Option<Box<ListNode>>`. This page has a short snippet that compiles for each one, the compiler errors you're most likely to hit, and [questions to practice](#rust-coding-interview-questions-to-practice).
 
-The examples use stable standard-library features available with the Rust 2021 edition. They return owned numeric results and borrow the input slices. Exercise harnesses may supply their own node types or signatures; use those published interfaces rather than replacing them with an unrelated tree model.
+LeetCode ran Rust 1.99 with the 2024 edition [when we checked](https://support.leetcode.com/hc/en-us/articles/360011833974-What-are-the-environments-for-the-programming-languages) in December 2026, and it has the `rand`, `regex` and `itertools` crates. Nothing below depends on a crate.
 
-## Borrow input and own the working state
+## Rust cheat sheet at a glance
 
-A parameter such as `values: &[i64]` lets the function read a borrowed slice without taking ownership of the caller's vector. Its local map or heap belongs to the function. A returned pair of indexes contains Copy values, so it needs no lifetime tied to the borrowed input.
+<table>
+  <thead>
+    <tr><th>You need</th><th>Type</th><th>Calls to know</th><th>Cost</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>List or stack</td><td>`Vec<T>`</td><td>`push`, `pop`, `last`, `len`</td><td>O(1), amortized for `push`</td></tr>
+    <tr><td>Queue</td><td>`VecDeque<T>`</td><td>`push_back`, `pop_front`, `front`</td><td>O(1) amortized</td></tr>
+    <tr><td>Hash map</td><td>`HashMap<K, V>`</td><td>`entry`, `get`, `insert`, `contains_key`</td><td>O(1) on average</td></tr>
+    <tr><td>Set</td><td>`HashSet<T>`</td><td>`insert`, `contains`, `remove`</td><td>O(1) on average</td></tr>
+    <tr><td>Keys in order</td><td>`BTreeMap<K, V>`</td><td>`range`, `first_key_value`</td><td>O(log n)</td></tr>
+    <tr><td>Heap, largest first</td><td>`BinaryHeap<T>`</td><td>`push`, `pop`, `peek`</td><td>O(log n), O(1) for `peek`</td></tr>
+    <tr><td>Heap, smallest first</td><td>`BinaryHeap<Reverse<T>>`</td><td>Wrap each item in `Reverse(...)`</td><td>The same</td></tr>
+  </tbody>
+</table>
 
-Iterating with `values.iter().enumerate()` produces an index and a reference to each value. The pattern `&value` copies an i64 out of that reference. This is inexpensive fixed-size value copying, distinct from cloning a string, vector, or reference-counted graph.
+They all live in `std::collections`, apart from `Vec`, which needs no import, and `Reverse`, which is in `std::cmp`.
 
-For a mutable backtracking path, push a choice, recurse, then pop it. Saving the path requires an owned snapshot if later mutations must not change earlier results. Cloning the working vector at a completed answer can be correct and necessary; cloning it at every intermediate call may allocate much more than the output contract requires.
+## Reading input
 
-## Return Option and handle arithmetic range
+Read everything as one string, then pull numbers out of it. Here that's `4 9`, a size and a target, followed by a line with `2 7 11 15`:
 
-Two Sum returns `Option<(usize, usize)>`. A None result is different from an index-zero success, and a successful tuple always has two positions. The map lookup happens before storing the current value, preserving the distinct-position rule.
+```rust stdin
+use std::io;
+
+let input = io::read_to_string(io::stdin()).unwrap();
+let mut numbers = input
+    .split_ascii_whitespace()
+    .map(|word| word.parse::<i64>().unwrap());
+let size = numbers.next().unwrap() as usize;
+let target = numbers.next().unwrap();
+let nums: Vec<i64> = numbers.take(size).collect();
+println!("{target} {nums:?}"); // 9 [2, 7, 11, 15]
+```
+
+`{:?}` prints vectors, options and most other types, so it's the quickest way to look at what you have.
+
+## Vectors
+
+```rust snippet
+let mut nums = vec![5, 3, 8];
+nums.push(1);
+let last = nums.pop();                            // Some(1)
+let tail = &nums[1..];                            // [3, 8]
+let largest = nums.iter().max();                  // Some(8)
+let sum: i32 = nums.iter().sum();                 // 16
+let doubled: Vec<i32> = nums.iter().map(|n| n * 2).collect(); // [10, 6, 16]
+let position = nums.iter().position(|&n| n == 3); // Some(1)
+nums.swap(0, 2);
+
+let mut grid = vec![vec![0; 3]; 2];
+grid[0][1] = 7;
+println!("{grid:?}"); // [[0, 7, 0], [0, 0, 0]]
+```
+
+`vec![vec![0; 3]; 2]` clones the row, so each one is separate. Loop with `for (i, &n) in nums.iter().enumerate()` when you need the index. If you write `for n in nums`, the loop takes the vector and you can't use it afterwards. `for n in &nums` only borrows it.
+
+## Strings
+
+You can't write `s[0]` in Rust, because a `String` is UTF-8 and one character can take several bytes. Turn it into something you can index first.
+
+```rust snippet
+let s = "interview";
+let bytes = s.as_bytes();
+let offset = bytes[0] - b'a';                     // 8
+let letters: Vec<char> = s.chars().collect();
+let first = letters[0];                           // 'i'
+let part = &s[..5];                               // "inter"
+let reversed: String = s.chars().rev().collect(); // "weivretni"
+
+let mut sorted: Vec<char> = "tea".chars().collect();
+sorted.sort_unstable();
+let key: String = sorted.into_iter().collect();   // "aet"
+
+let words: Vec<&str> = " two  words ".split_whitespace().collect(); // ["two", "words"]
+let digit = '7'.to_digit(10);                     // Some(7)
+let letter = (b'a' + 2) as char;                  // 'c'
+```
+
+Use `as_bytes()` when the problem promises plain English letters. It's free and gives O(1) indexing. Use `Vec<char>` for anything else, and count the extra memory. Slicing with `&s[..5]` counts bytes and panics if it lands in the middle of a character.
+
+## HashMap
+
+```rust snippet
+use std::collections::HashMap;
+
+let mut counts: HashMap<char, i32> = HashMap::new();
+for letter in "banana".chars() {
+    *counts.entry(letter).or_insert(0) += 1;
+}
+let a = counts[&'a'];                             // 3
+let z = counts.get(&'z');                         // None
+let zero = counts.get(&'z').copied().unwrap_or(0); // 0
+
+let mut groups: HashMap<usize, Vec<&str>> = HashMap::new();
+for word in ["fig", "kiwi", "pea"] {
+    groups.entry(word.len()).or_default().push(word);
+}
+let threes = &groups[&3];                         // ["fig", "pea"]
+```
+
+`entry` finds the key once and gives you a place to write, which is the shortest way to count or group and also keeps the borrow checker happy. `counts[&key]` panics when the key is missing, so use `get` if you aren't sure.
+
+A `BTreeMap` keeps its keys sorted and can find the nearest one:
+
+```rust snippet
+use std::collections::BTreeMap;
+
+let bookings = BTreeMap::from([(9, "Ann"), (13, "Bob")]);
+let before = bookings.range(..=12).next_back();   // Some((9, "Ann"))
+let after = bookings.range(12..).next();          // Some((13, "Bob"))
+```
+
+## Sets, stacks and queues
+
+```rust snippet
+use std::collections::{HashSet, VecDeque};
+
+let mut seen = HashSet::new();
+let is_new = seen.insert((0, 1));                 // true
+let again = seen.insert((0, 1));                  // false
+
+let mut stack = vec![1, 2];
+let top = stack.last().copied();                  // Some(2)
+stack.pop();
+
+let mut queue = VecDeque::from([1, 2]);
+queue.push_back(3);
+let front = queue.pop_front();                    // Some(1)
+let next = queue.front();                         // Some(2)
+```
+
+`insert` returns `true` when the value is new, so `if seen.insert(node)` checks and marks in one step. Taking from an empty container gives `None` instead of crashing. `while let Some(node) = queue.pop_front()` is the whole loop condition for a breadth-first search.
+
+## BinaryHeap
+
+```rust snippet
+use std::cmp::Reverse;
+use std::collections::BinaryHeap;
+
+let mut largest = BinaryHeap::from([5, 1, 4]);
+let most = largest.pop();                         // Some(5)
+
+let mut jobs = BinaryHeap::new();
+jobs.push(Reverse((30, "test")));
+jobs.push(Reverse((10, "build")));
+if let Some(Reverse((cost, name))) = jobs.pop() {
+    println!("{name} costs {cost}"); // build costs 10
+}
+```
+
+Rust hands you the largest item first. Wrap items in `Reverse` for the smallest. Tuples compare from left to right, so the cost goes first. Heap items need a total order, and `f64` doesn't have one because of `NaN`. Scale prices or distances to integers when you can.
+
+## Sorting with a custom order
+
+```rust snippet
+let mut nums = vec![5, 3, 8];
+nums.sort_unstable_by(|a, b| b.cmp(a));
+println!("{nums:?}"); // [8, 5, 3]
+
+let mut intervals = vec![vec![8, 10], vec![1, 3], vec![2, 6]];
+intervals.sort_by_key(|pair| pair[0]);
+let earliest = &intervals[0];                     // [1, 3]
+
+let mut words = vec!["pear", "fig", "apple", "kiwi"];
+words.sort_by(|a, b| b.len().cmp(&a.len()).then(a.cmp(b)));
+println!("{words:?}"); // ["apple", "kiwi", "pear", "fig"]
+
+let mut scores: Vec<f64> = vec![2.5, 1.5];
+scores.sort_by(|a, b| a.total_cmp(b));
+println!("{scores:?}"); // [1.5, 2.5]
+```
+
+Swap `a` and `b` to go from high to low, and chain `then` to break ties. `sort` keeps equal items in order. `sort_unstable` doesn't, but it needs no extra memory.
+
+## Integer limits
+
+```rust snippet
+let biggest = i32::MAX;                           // 2147483647
+let checked = biggest.checked_add(1);             // None
+let wrapped = biggest.wrapping_add(1);            // -2147483648
+let doubled = biggest as i64 * 2;                 // 4294967294
+let quotient = -7 / 2;                            // -3
+let remainder = -7 % 3;                           // -1
+let positive = (-7_i32).rem_euclid(3);            // 2
+let below_zero = 0_usize.checked_sub(1);          // None
+let gap = 3_usize.abs_diff(5);                    // 2
+```
+
+Overflow panics in a debug build. In a release build it wraps around unless overflow checks are on. Convert to `i64` before you add or multiply large values, and name the behavior you want with `checked_`, `wrapping_` or `saturating_`.
+
+## Moving around a grid
+
+Indexes are `usize`, so `row - 1` on row 0 is an overflow. Do the arithmetic in `i32`, check the edges, then convert back:
+
+```rust snippet
+let grid = vec![vec!['#', '~'], vec!['#', '#']];
+let (row, col) = (0_usize, 0_usize);
+let (rows, cols) = (grid.len() as i32, grid[0].len() as i32);
+let mut land_nearby = 0;
+for (down, right) in [(-1, 0), (1, 0), (0, -1), (0, 1)] {
+    let (r, c) = (row as i32 + down, col as i32 + right);
+    if r < 0 || c < 0 || r >= rows || c >= cols {
+        continue;
+    }
+    if grid[r as usize][c as usize] == '#' {
+        land_nearby += 1;
+    }
+}
+println!("{land_nearby}"); // 1
+```
+
+[BFS and DFS in Rust](/guides/rust-graph-traversal) puts this into a full search.
+
+## Binary search
+
+```rust snippet
+let nums = vec![1, 3, 3, 5];
+let first = nums.partition_point(|&n| n < 3);     // 1
+let past = nums.partition_point(|&n| n <= 3);     // 3
+let found = nums.binary_search(&5);               // Ok(3)
+let missing = nums.binary_search(&4);             // Err(3)
+```
+
+`partition_point` returns the first index where the condition stops being true, which makes it the lower and upper bound in one method. `binary_search` returns `Err` with the place the value would go. When there are duplicates, `Ok` can be the index of any of them.
+
+## Two Sum and Top K in Rust
+
+Two Sum returns an `Option`, so "no answer" can't be confused with index 0. `largest_k` is the standard heap question: keep the best K numbers in a min-heap and throw out the smallest whenever there are too many.
 
 ```rust
 use std::cmp::Reverse;
 use std::collections::{BinaryHeap, HashMap};
 
-fn two_sum(values: &[i64], target: i64) -> Option<(usize, usize)> {
-    let mut previous: HashMap<i64, usize> = HashMap::new();
-    for (index, &value) in values.iter().enumerate() {
-        if let Some(complement) = target.checked_sub(value) {
-            if let Some(&earlier) = previous.get(&complement) {
-                return Some((earlier, index));
+fn two_sum(nums: &[i64], target: i64) -> Option<(usize, usize)> {
+    let mut seen: HashMap<i64, usize> = HashMap::new();
+    for (i, &n) in nums.iter().enumerate() {
+        if let Some(need) = target.checked_sub(n) {
+            if let Some(&earlier) = seen.get(&need) {
+                return Some((earlier, i));
             }
         }
-        previous.insert(value, index);
+        seen.insert(n, i);
     }
     None
 }
 
-fn largest_k(values: &[i64], k: usize) -> Vec<i64> {
-    if k == 0 { return Vec::new(); }
-    let mut retained: BinaryHeap<Reverse<i64>> = BinaryHeap::new();
-    for &value in values {
-        retained.push(Reverse(value));
-        if retained.len() > k { retained.pop(); }
+fn largest_k(nums: &[i64], k: usize) -> Vec<i64> {
+    let mut kept = BinaryHeap::new();
+    for &n in nums {
+        kept.push(Reverse(n));
+        if kept.len() > k {
+            kept.pop();
+        }
     }
-    retained.into_iter().map(|Reverse(value)| value).collect()
+    kept.into_iter().map(|Reverse(n)| n).collect()
 }
 ```
 
-An overflowing complement cannot equal any i64 value in the earlier-input map, so that iteration can safely skip lookup and still insert the current value. `checked_sub` expresses this case without relying on a build profile's overflow behavior. Tests should include i64 extremes as well as small duplicates and missing answers.
+Both take `&[i64]`, a borrowed slice, so the caller keeps its vector. `checked_sub` gives `None` when the subtraction doesn't fit, and then no partner can exist. `largest_k` takes O(n log k) time, and its result isn't sorted.
 
-The map solution uses expected O(n) time under the usual hash-operation model and O(n) additional entries. Hashing and equality can cost more for long or composite keys; the numeric-key model here keeps those operations bounded. The [HashMap reference](https://doc.rust-lang.org/std/collections/struct.HashMap.html) documents its lookup, entry, and key contracts.
+## Linked lists and trees
 
-## Choose heap orientation from the eviction rule
+LeetCode's list is `Option<Box<ListNode>>`. The method to remember is `take()`, which moves the rest of the list out and leaves `None` behind.
 
-Rust's `BinaryHeap` is a max-heap by default. Wrapping values in `Reverse` makes the smallest numeric value the highest-priority element. In the top-K function, that element is the weakest retained candidate and therefore the one to discard when the heap grows past K.
+```rust snippet
+struct ListNode {
+    val: i32,
+    next: Option<Box<ListNode>>,
+}
 
-The code temporarily retains at most K + 1 values, then removes the smallest. Equal values remain separate arrivals. If K exceeds the input length, every value is returned. The final vector has heap iteration order, not sorted order; sort it separately if the requested output requires ordering.
+fn reverse_list(mut head: Option<Box<ListNode>>) -> Option<Box<ListNode>> {
+    let mut reversed = None;
+    while let Some(mut node) = head {
+        head = node.next.take();
+        node.next = reversed;
+        reversed = Some(node);
+    }
+    reversed
+}
 
-Selection takes O(n log(K + 1)) comparison work for positive K, with O(min(n, K)) retained elements after each completed update. Allocation growth has its own cost. The empty-K branch returns immediately without examining the input. Read the [BinaryHeap reference](https://doc.rust-lang.org/std/collections/struct.BinaryHeap.html) for its priority and allocation guarantees, and compare with the [heap pattern guide](/patterns/heaps-and-priority-queues).
+let second = Some(Box::new(ListNode { val: 2, next: None }));
+let list = Some(Box::new(ListNode { val: 1, next: second }));
+let new_first = reverse_list(list).unwrap().val;  // 2
+```
 
-## Keep mutable and shared borrows short
+Its trees are `Option<Rc<RefCell<TreeNode>>>`. Pass the option by reference and call `borrow()` once per node:
 
-A map's `get` returns a shared reference into the map. Mutating that map while still needing the reference can conflict with the borrow. When the mapped value is Copy, extracting an owned index as the example does often ends the lookup's useful borrow before insertion.
+```rust snippet
+use std::cell::RefCell;
+use std::rc::Rc;
 
-For frequencies, the entry API can provide one mutable reference to the mapped count: `*counts.entry(value).or_insert(0) += 1`. That fits a single-key update. It does not automatically solve an operation that needs several simultaneous mutable references to related entries.
+type Tree = Option<Rc<RefCell<TreeNode>>>;
+struct TreeNode {
+    val: i32,
+    left: Tree,
+    right: Tree,
+}
 
-A borrow-checker error can reveal an unclear state transition. Identify which value you need after mutation and whether you can copy that value, split the operation, or change the representation. Replacing every borrowed value with a clone may compile while concealing unnecessary allocation or an ownership model that no longer matches the intended graph.
+fn max_depth(root: &Tree) -> i32 {
+    let Some(node) = root else { return 0 };
+    let node = node.borrow();
+    1 + max_depth(&node.left).max(max_depth(&node.right))
+}
 
-## Use VecDeque for FIFO traversal
+let leaf = TreeNode { val: 2, left: None, right: None };
+let root = TreeNode { val: 1, left: Some(Rc::new(RefCell::new(leaf))), right: None };
+let depth = max_depth(&Some(Rc::new(RefCell::new(root)))); // 2
+```
 
-A `Vec` supports stack operations efficiently at its end. Removing index zero shifts remaining elements and is a poor default for a growing BFS queue. `VecDeque` supplies push-back and pop-front operations for FIFO processing.
+## Common Rust mistakes in interviews
 
-A graph with integer labels can use a visited `HashSet` and a `VecDeque` of copied labels. Mark a neighbor when inserting it, so a cycle or a second parent does not queue it again. For owned String labels, decide whether the traversal owns cloned labels or borrows names from a stable graph representation. Include those string copies in the memory discussion.
+### Holding a reference while you change the collection
 
-A proper tree exercise may supply `Option<Box<Node>>`, borrowed nodes, or shared nodes through `Rc<RefCell<Node>>`. Those representations support different mutation and sharing operations. Start with the exercise's type, define the recursive return value, and avoid introducing interior mutability solely to reproduce a template written for another representation.
+```rust snippet
+use std::collections::HashMap;
 
-## Clarify UTF-8 and indexing
+let mut scores = HashMap::from([("ann", 3)]);
+let ann = scores.get("ann").copied().unwrap_or(0);
+scores.insert("bob", ann + 1);
+let bob = scores["bob"];                          // 4
+```
 
-A Rust String contains valid UTF-8, and its byte length differs from its number of Unicode scalar values. Ordinary integer indexing cannot retrieve a character from a string. Iterating with `chars` visits scalar values, while `char_indices` also supplies byte offsets.
+Without `.copied()`, `ann` would be a reference into the map, and using it after `insert` is error E0502. Copy the number out, finish with the borrow, then change the map. For strings and vectors, take the index you need instead of the reference.
 
-Collecting characters into a vector gives indexed access at the cost of allocation. Slicing text by byte boundaries requires valid character boundaries; an arbitrary byte index can panic. Scalar values still do not define user-perceived grapheme clusters. For ASCII-only interview input, state the constraint and use byte processing deliberately.
+### Cloning until it compiles
 
-## Verify ownership and the result contract
+A `clone` of a small key is fine. Cloning the whole grid or path on every recursive call changes your time complexity. Pass `&mut path`, push, recurse and pop, and call `path.clone()` only when you store a finished answer.
 
-Compare Two Sum with exhaustive pairs using widened reference arithmetic so the test itself does not overflow. Check that None agrees with no valid pair and that any returned indexes are distinct, in bounds, and sum to the target mathematically. Include minimum and maximum i64 values and a valid later pair after an earlier complement overflow.
+### Trying to write a recursive closure
 
-For top-K, sort a copy of the input in descending order and compare its first K values with a sorted result from the heap. Include K zero, K larger than n, negative values, and duplicates. Then practice [permutation generation](/course/generate-all-permutations), [BFS](/course/breadth-first-search), and a full [solution explanation](/guides/explain-your-interview-solution) that names which collections own their data and which inputs remain borrowed.
+A closure can't call itself. Write a small `fn` and pass what it needs: `fn dfs(grid: &mut Vec<Vec<char>>, row: usize, col: usize)`. It's a few more characters and the compiler errors are much easier to read.
+
+### Calling unwrap everywhere
+
+`unwrap()` on input you were promised is fine if you say so. On a value that might be missing, use `if let`, `let ... else` or `unwrap_or`. The interviewer will ask about the panic if you don't.
+
+## Rust coding interview questions to practice
+
+Leave the linked list questions for later. They're easy in other languages and awkward in Rust. The links open our solutions on the Rust tab.
+
+<table>
+  <thead>
+    <tr><th>Question</th><th>LeetCode</th><th>What you'll practice in Rust</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>[Two Sum](/course/target-two-sum/walkthrough#rust)</td><td>1</td><td>`HashMap::get` and copying out of a reference</td></tr>
+    <tr><td>[Valid Parentheses](/course/valid-brackets/walkthrough#rust)</td><td>20</td><td>`match` on characters, and comparing with `Some(...)`</td></tr>
+    <tr><td>[Best Time to Buy and Sell Stock](/course/best-time-to-buy-and-sell-stock/walkthrough#rust)</td><td>121</td><td>Iterators, `min` and `max`</td></tr>
+    <tr><td>[Merge Intervals](/course/interview-scheduler/walkthrough#rust)</td><td>56</td><td>`sort_by_key` and `last_mut`</td></tr>
+    <tr><td>[First Bad Version](/course/first-bad-version/walkthrough#rust)</td><td>278</td><td>A middle that doesn't overflow `i32`</td></tr>
+    <tr><td>[Number of Islands](/course/count-islands/walkthrough#rust)</td><td>200</td><td>Passing a grid as `&mut`, and `usize` edges</td></tr>
+    <tr><td>[Climbing Stairs](/course/three-moves/walkthrough#rust)</td><td>70 (ours allows 3 steps)</td><td>Dynamic programming with a few variables</td></tr>
+    <tr><td>[Permutations](/course/generate-all-permutations/walkthrough#rust)</td><td>46 (ours uses the letters of a string)</td><td>One mutable path, cloned only for answers</td></tr>
+    <tr><td>[Reverse Linked List](/course/reverse-a-linked-list/walkthrough#rust)</td><td>206</td><td>`take()` and ownership of a `Box`</td></tr>
+    <tr><td>[Validate Binary Search Tree](/course/binary-search-tree-validate/walkthrough#rust)</td><td>98</td><td>`Rc<RefCell<...>>`, with `i64` bounds</td></tr>
+  </tbody>
+</table>
+
+## Questions people ask
+
+### Should I use Rust in a coding interview?
+
+Use it if the job uses Rust, or if you already solve problems in it without fighting the compiler. For a general algorithm round, a language you know better is the safer choice. Ownership errors cost minutes, and graph or linked list questions produce the most of them.
+
+### Is it all right to clone in an interview?
+
+Yes, when you say what it costs. "I'm cloning the key, which is at most 100 characters" is a good sentence. Avoid it inside the innermost loop.
+
+### Do I need lifetimes or unsafe?
+
+Almost never. Returning numbers, indexes and owned vectors avoids lifetime annotations. `unsafe` in an algorithm answer raises questions you don't want to spend time on.
+
+### How do I test Rust code quickly?
+
+Call your function from `main` with `assert_eq!`. A failed assertion prints both values:
+
+```rust snippet
+fn count_vowels(s: &str) -> usize {
+    s.chars().filter(|c| "aeiou".contains(*c)).count()
+}
+
+assert_eq!(count_vowels("interview"), 4);
+assert_eq!(count_vowels(""), 0);
+```
+
+In a Cargo project, put the same lines in a function marked `#[test]` and run `cargo test`.
+
+## What to do next
+
+Solve Two Sum, Merge Intervals and Number of Islands with a plain text editor and `rustc`, so that you get used to finding the missing `&` yourself. Then practice saying who owns what as you type, so you can explain your function signatures without stopping. [Heaps and priority queues](/patterns/heaps-and-priority-queues) has more problems shaped like `largest_k`.

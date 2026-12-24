@@ -1,0 +1,85 @@
+Pick an example, guess what it prints, then press **Run this code** and watch each line move through the call stack and the queues. The first example has only four `console.log` calls, and they don't print in the order you read them. You can also change any example or paste code of your own, and **Copy link** gives you a link to exactly what's in the box.
+
+## What each box shows
+
+- **Call stack:** what is running right now. When a function calls another one, the new call goes on top.
+- **Waiting:** callbacks that the browser is holding on to. A timer waits here until its time is up, and a click listener waits for a click.
+- **Task queue:** callbacks that are ready and want a turn, such as a timer whose time is up. People also call it the callback queue or the macrotask queue.
+- **Microtask queue:** promise callbacks that are ready, and the rest of an `async` function after an `await`.
+- **Console:** what has been printed so far.
+
+This is where common code ends up:
+
+<table>
+  <thead><tr><th>In your code</th><th>Where it waits</th><th>When it runs</th></tr></thead>
+  <tbody>
+    <tr><td>`console.log`, a normal function call, the function you give to `new Promise`</td><td>Nowhere</td><td>Right away</td></tr>
+    <tr><td>`.then`, `.catch`, `.finally`, the code after `await`</td><td>The microtask queue, once the promise settles</td><td>As soon as the call stack is empty</td></tr>
+    <tr><td>`queueMicrotask`</td><td>The microtask queue</td><td>As soon as the call stack is empty</td></tr>
+    <tr><td>`setTimeout`, `setInterval`</td><td>Waiting, then the task queue</td><td>One per turn, after all the microtasks</td></tr>
+    <tr><td>`requestAnimationFrame`</td><td>Waiting</td><td>Just before the browser draws the next frame</td></tr>
+  </tbody>
+</table>
+
+## How the event loop works
+
+The strip above the boxes shows the three things the event loop does, over and over:
+
+1. **Run one task.** Your script is the first task. Later tasks come from timers, clicks and other events.
+2. **Run every microtask.** That includes microtasks added by other microtasks.
+3. **Draw if needed.** If something on the page changed and a new frame is due, the browser paints it. Then the loop starts again with one more task.
+
+JavaScript never stops a function halfway to run a callback. A callback that is ready still has to wait until the call stack is empty.
+
+## Why promises run before setTimeout
+
+In the first example, the timer is set before the promise, and its delay is 0. The promise callback still wins. When the script ends, step 2 runs every microtask, so `promise` is printed. The timer is a task, and the next task only comes after that.
+
+Look at [A promise between two timers](#between-timers) as well. It prints `timer 1`, `promise`, `timer 2`. Both timers are ready, but the loop takes one task at a time and empties the microtask queue in between.
+
+## How async and await run
+
+An `async` function runs like any other function until its first `await`. Then it leaves the call stack, and the code that called it carries on. When the promise settles, the rest of the function goes into the microtask queue.
+
+In [async and await order](#async-await), watch `first()` leave the stack at its `await` and come back later as "first() continues". That happens even though `second()` has nothing to wait for. An `await` always gives other code a turn.
+
+## Things to try
+
+- **Add a missing await.** Open [try...catch without await](#missing-await) and run it. It prints `looks fine`, and then the error shows up as uncaught. Put `await` in front of `load()` and run it again. Now it prints `caught no network`.
+- **Keep a timer from running.** Open [Microtasks starve a timer](#starvation) and change the 4 to 20. The timer now waits for 20 microtasks, although its delay is 0. If the microtasks never stopped, the timer would never run and the page would freeze.
+- **Make a timer late.** Open [A slow loop makes a timer late](#slow-loop). The timer is set for 10 ms, but it runs at 30 ms, because the loop keeps the call stack busy. Change the 30 in the loop to 5, and the timer is on time again.
+- **Click in two ways.** Compare [You click a button with two listeners](#click) with [button.click() from code](#click-from-code). The listeners are the same and the output isn't. After a real click, the stack is empty between the two listeners, so microtasks run there. When code calls `button.click()`, the script is still on the stack, so they have to wait.
+
+## Which code can you run?
+
+Functions, loops, arrays, promises, `async` and `await`, timers, `queueMicrotask`, `requestAnimationFrame`, and clicks on one button. It can't run classes, `fetch` or `import`, and it tells you the line when it finds something it doesn't know. To stand in for a request, use a promise with `setTimeout`, like the `wait` function in [await one by one vs. Promise.all](#promise-all).
+
+The clock is simulated, so a run looks the same every time. Normal lines take no time at all. In a real browser, two timers that are due within a few milliseconds of each other can trade places when the page is busy.
+
+We ran every example in Chromium, the browser that Chrome is built on, to check that the console here prints the same thing.
+
+## Questions people ask
+
+### What is the difference between the microtask queue and the task queue?
+
+The event loop empties the whole microtask queue each time, but it takes only one task per turn. Promise callbacks are microtasks. Timers and clicks are tasks. The [event loop guide](/guides/javascript-event-loop) compares them side by side.
+
+### Why doesn't setTimeout with 0 run right away?
+
+A delay of 0 means that the callback may join the task queue at once. It still has to wait for the running code to finish, for every microtask, and for any task that was there first.
+
+### Does the function inside new Promise run later?
+
+No. It runs right away, before the next line of your script. Only the `.then` callbacks wait. [new Promise runs right away](#new-promise) prints 1, 2, 3, 5, 4 for that reason.
+
+### Does Node.js print the same order?
+
+For promises, timers and `async` functions, yes. Node doesn't draw a page, so it has no `requestAnimationFrame` and no clicks. It adds `process.nextTick` and `setImmediate`, which the guide has a [section about](/guides/javascript-event-loop#the-event-loop-in-nodejs).
+
+## What to practice next
+
+- [JavaScript output quiz](/tools/javascript-output-questions): predict what short snippets print, without any help from the boxes.
+- [JavaScript event loop explained](/guides/javascript-event-loop): the full explanation, with interview questions and answers.
+- [Build a JavaScript promise](/course/build-a-javascript-promise): write `then` and `catch` yourself, and see where the queue comes in.
+- [Implement Promise.all](/guides/implement-promise-all): a common interview question about promises.
+- [Debounce and throttle visualizer](/tools/debounce-throttle-visualizer): what two short functions can do with one timer.

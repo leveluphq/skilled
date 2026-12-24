@@ -1,0 +1,18 @@
+`NaN` stands for "not a number".
+You get it when number math has no sensible answer, such as `Number('hello')` or `0 / 0`.
+Its type is still `number`.
+
+`NaN` is the only value in JavaScript that isn't equal to itself, so `value === NaN` is always `false`.
+Use `Number.isNaN(value)` instead.
+
+```javascript
+NaN === NaN; // false
+Number.isNaN(NaN); // true
+
+// The older global isNaN converts to a number first
+isNaN('hello'); // true
+Number.isNaN('hello'); // false
+
+[NaN].indexOf(NaN); // -1
+[NaN].includes(NaN); // true
+```

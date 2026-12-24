@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="linked-lists" answer={"A linked list is a chain of nodes where each node holds a value and a link to the next one. Adding or removing a node you already hold takes O(1) time, but reaching a position means walking there, which takes O(n). To find the middle in one pass, move one pointer by one node and another by two. When the fast one reaches the end, the slow one is in the middle."} />;
+  return <WatchPage slug="linked-lists" answer={"A linked list stores each item in a node, and each node holds a pointer to the next one. The nodes can be anywhere in memory, so adding or removing an item only changes a pointer or two and nothing has to shift. The cost is that there are no indexes: to reach an item, you start at the first node, called the head, and follow the pointers, which takes O(n). Adding to the front takes O(1)."} />;
 }

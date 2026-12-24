@@ -1,11 +1,11 @@
 {
   "arrays": {
-    "title": "Arrays: operations, storage, and interview patterns",
-    "description": "Understand array indexing, insertion, iteration, and resizing, then practice the invariants used in array and matrix interview problems."
+    "title": "Array Data Structure: How It Works, vs. Linked List",
+    "description": "How arrays store items, why reading by index is O(1) and inserting is O(n), how they compare with linked lists, and the mistakes to avoid."
   },
   "implement-an-array": {
-    "title": "Implement an array data structure",
-    "description": "Build an array abstraction and reason about indexed access, insertion, removal, capacity, and the costs of moving existing elements."
+    "title": "Dynamic Array Implementation in Python, Java, C++ and JS",
+    "description": "Build a dynamic array from scratch: get, push, pop, insert and remove, how it doubles when full, and why push is O(1) on average."
   },
   "walk-a-matrix": {
     "title": "Spiral Matrix: Practice Problem and Video",
@@ -24,16 +24,16 @@
     "description": "Find the most profit from buying once and selling later. Write your solution in the browser, run it against tests, and watch a video walkthrough."
   },
   "big-o-time-and-space-complexity": {
-    "title": "Big O notation: time and space complexity",
-    "description": "Analyze how interview solutions grow with input size. Compare loops, recursion, auxiliary memory, and common complexity classes."
+    "title": "Big O Notation Explained Simply, With Examples",
+    "description": "What Big O means in plain words, with examples of O(1), O(log n), O(n), O(n log n) and O(n²), a growth table, and one problem solved three ways."
   },
   "hash-tables": {
-    "title": "Hash tables: lookups, collisions, and frequency counts",
-    "description": "Learn how hashing maps keys to storage, why collisions matter, and how maps and sets support common interview optimizations."
+    "title": "Hash Table Explained: Collisions, Load Factor, vs. Hash Map",
+    "description": "How a hash table finds any key in O(1) on average, what happens when two keys collide, what the load factor is, and hash map vs. hash table."
   },
   "implement-a-hash-table": {
-    "title": "Implement a hash table and handle collisions",
-    "description": "Build a hash-table implementation, store and retrieve key/value pairs, and examine how collisions affect correctness and performance."
+    "title": "Implement a Hash Table in Python, Java, C++ and JavaScript",
+    "description": "Build a hash table from scratch with a hash function, buckets and collisions. Then make it grow, try linear probing, and solve LeetCode 706."
   },
   "catch-the-hacker": {
     "title": "Most Frequent Element: Practice Problem and Video",
@@ -44,20 +44,20 @@
     "description": "Find every pair of positions whose values add up to a target. Write your solution in the browser, run it against tests, and watch a video walkthrough."
   },
   "strings": {
-    "title": "Strings for interviews: representation and operations",
-    "description": "Study string traversal, character representation, immutability, and construction costs before practicing text interview problems."
+    "title": "String Manipulation Interview Questions and Techniques",
+    "description": "The techniques behind string interview questions, with tested code for four of them, plus why strings are immutable and when to use a string builder."
   },
   "palindromes-permutataions-anagrams": {
-    "title": "Palindromes, permutations, and anagrams explained",
-    "description": "Distinguish palindrome order, permutation arrangements, and anagram frequency counts, then choose the state each text problem needs."
+    "title": "Palindrome vs. Anagram vs. Permutation, With Code",
+    "description": "What sets palindromes, anagrams and permutations apart, how to check each one in O(n), and how to solve palindrome permutation."
   },
   "group-permutations-of-palindromes": {
     "title": "Group Anagrams and Palindromes: Practice Problem",
     "description": "Group the anagrams that can be rearranged into a palindrome. Write your solution in the browser, run it against tests, and watch a video walkthrough."
   },
   "recursion": {
-    "title": "Recursion: base cases, call stacks, and return values",
-    "description": "Trace recursive execution, define a smaller subproblem, and connect base cases and return values to a clear correctness argument."
+    "title": "Recursion Explained: Base Case, Call Stack, and Examples",
+    "description": "Learn how recursion works, how to write a recursive function, and when to use a loop instead. Includes a call stack drawing and code in 10 languages."
   },
   "sum-digits": {
     "title": "Sum of Digits With Recursion: Practice Problem",
@@ -68,16 +68,16 @@
     "description": "Return every arrangement of the characters in a string. Write your solution in the browser, run it against tests, and watch a video walkthrough."
   },
   "logarithms-and-time-complexity": {
-    "title": "Logarithms and logarithmic time complexity",
-    "description": "Understand why repeated halving produces logarithmic work and apply that reasoning to search intervals and recursive algorithms."
+    "title": "What Is O(log n)? Logarithmic Time Complexity Explained",
+    "description": "O(log n) means doubling the input adds one step. See why, with a step-by-step drawing, code examples, and O(log n) vs. O(n)."
   },
   "searching-and-binary-search": {
-    "title": "Binary search: sorted input and interval invariants",
-    "description": "Search sorted data by narrowing a candidate interval. Practice boundaries, midpoint updates, and the conditions that guarantee progress."
+    "title": "Binary Search Algorithm: Steps, Code and Time Complexity",
+    "description": "Learn binary search one step at a time, with iterative and recursive code in Python, Java, C++ and more, its O(log n) time, and the bugs to avoid."
   },
   "sorting": {
-    "title": "Sorting algorithms and interview tradeoffs",
-    "description": "Compare sorting approaches, runtime assumptions, and the ways sorted order changes an interview problem’s available solutions."
+    "title": "Sorting Algorithms: Code, Comparison and Time Complexity",
+    "description": "Compare bubble, insertion, selection, merge, quick, heap and counting sort by time, space and stability, with code and the ones to know for interviews."
   },
   "interview-scheduler": {
     "title": "Merge Intervals: Practice Problem and Video",
@@ -100,16 +100,16 @@
     "description": "Find the first broken version with as few checks as you can. Write your solution in the browser, run it against tests, and watch a video walkthrough."
   },
   "linked-lists": {
-    "title": "Linked lists: nodes, links, and traversal",
-    "description": "Understand linked-list structure, traversal costs, and the pointer relationships behind insertion, deletion, and reversal."
+    "title": "Linked List: Singly vs. Doubly, and Linked List vs. Array",
+    "description": "What a linked list is, how singly and doubly linked lists differ, when to use one over an array, and the pointer tricks that solve interview problems."
   },
   "pointers": {
-    "title": "Pointers and references in linked structures",
-    "description": "Reason about references, node identity, and reachability so pointer updates do not lose the remainder of a list or tree."
+    "title": "Pointers vs. References: What They Are and How They Differ",
+    "description": "What a pointer is, how pointers and references differ in C++, and what pass by value means in Python, Java, JavaScript, Go and more, with diagrams."
   },
   "implement-a-linked-list": {
-    "title": "Implement a linked list",
-    "description": "Build linked nodes and list operations, maintain head and tail relationships, and test empty and single-node structures."
+    "title": "Doubly Linked List Implementation in Python, Java and C++",
+    "description": "Build a singly and a doubly linked list from scratch: prepend, append, insert and delete, with diagrams and tested code in Python, Java, C++, C and more."
   },
   "combine-blockchains": {
     "title": "Merge Two Sorted Lists: Practice Problem and Video",
@@ -124,20 +124,20 @@
     "description": "Remove the node k places from the end of a linked list. Write your solution in the browser, run it against tests, and watch a video walkthrough."
   },
   "queues": {
-    "title": "Queues: first-in-first-out processing",
-    "description": "Learn queue operations, implementation choices, and the role of first-in-first-out order in breadth-first traversal and scheduling."
+    "title": "Queue Data Structure: FIFO, Stack vs. Queue, and Code",
+    "description": "How a queue works, the difference between a stack and a queue, deques and priority queues, and how to use a queue in Python, Java, C++ and JavaScript."
   },
   "stacks": {
-    "title": "Stacks: last-in-first-out processing",
-    "description": "Learn stack operations and use last-in-first-out state for nested structures, traversal, and interview problem solving."
+    "title": "Stack Data Structure: LIFO, Uses, Examples and Code",
+    "description": "How a stack works, what it's used for, how the call stack relates to it, and how to push, pop and peek in Python, Java, C++, JavaScript and more."
   },
   "implement-a-queue": {
-    "title": "Implement a queue data structure",
-    "description": "Implement enqueue and dequeue behavior while maintaining first-in-first-out order and handling empty-queue transitions."
+    "title": "Implement Queue Using Linked List, Array and Two Stacks",
+    "description": "Build a queue with a linked list, a circular array and two stacks. Each one has a step-by-step drawing and tested code in Python, Java, C++ and JavaScript."
   },
   "implement-a-stack": {
-    "title": "Implement a stack data structure",
-    "description": "Implement push, pop, and peek, maintain the top of the stack, and reason about operation costs and empty-state behavior."
+    "title": "Implement Stack Using Linked List, Array and Queues",
+    "description": "Build a stack with a linked list, an array and a queue, with step-by-step drawings and tested code for push, pop and peek in Python, Java, C++ and more."
   },
   "max-min-stack": {
     "title": "Min Stack and Max Stack: Practice Problem and Video",
@@ -148,20 +148,20 @@
     "description": "Check that every bracket in a string closes in the right order. Write your solution in the browser, run it against tests, and watch a video walkthrough."
   },
   "trees": {
-    "title": "Trees: structure, height, and recursive reasoning",
-    "description": "Learn tree terminology and recursive structure, then prepare for traversal, depth, ancestor, and binary-search-tree exercises."
+    "title": "Binary Tree Data Structure: Types, Height, and Examples",
+    "description": "What a binary tree is, the terms you need, height vs. depth, and full, complete, perfect and balanced trees, with drawings and code in 10 languages."
   },
   "tree-traversal-in-order-pre-order-post-order": {
-    "title": "Binary tree traversal: inorder, preorder, and postorder",
-    "description": "Compare traversal orders by changing when each node is processed. Trace recursive calls and distinguish traversal from search-tree ordering."
+    "title": "Tree Traversal: Inorder, Preorder, Postorder, Level Order",
+    "description": "Inorder, preorder, postorder and level order traversal on one tree, with when to use each, plus recursive and iterative code in Python, Java, C++ and JS."
   },
   "binary-search-trees": {
-    "title": "Binary search trees: ordering and search",
-    "description": "Understand the ordering rules that guide binary-search-tree operations and how tree height affects search performance."
+    "title": "Binary Search Tree (BST): How It Works and Time Complexity",
+    "description": "How a binary search tree stays in order, how it differs from a binary tree, its time complexity, and why balance matters, with drawings and code."
   },
   "implement-a-binary-search-tree": {
-    "title": "Implement a binary search tree",
-    "description": "Build a binary search tree, preserve its ordering contract during updates, and test search paths and empty-tree behavior."
+    "title": "Implement a Binary Search Tree: Insert, Search, Delete",
+    "description": "Build a binary search tree step by step: insert and search in 10 languages, then delete in Python, Java, C++ and JavaScript, with every case drawn."
   },
   "binary-tree-max-depth": {
     "title": "Maximum Depth of Binary Tree: Practice Problem",
@@ -176,20 +176,20 @@
     "description": "Find the deepest node that sits above two given nodes. Write your solution in the browser, run it against tests, and watch a video walkthrough."
   },
   "graphs": {
-    "title": "Graphs: representations, traversal, and interview problems",
-    "description": "Model relationships with graph nodes and edges, compare representations, and prepare for reachability and traversal exercises."
+    "title": "Graph Data Structure: Types and Adjacency List vs. Matrix",
+    "description": "What a graph is, directed, weighted and cyclic graphs, and how an adjacency list compares with an adjacency matrix, with drawings and code."
   },
   "depth-first-search": {
-    "title": "Depth-first search: visited state and active paths",
-    "description": "Traverse a graph by following branches, track visited nodes to handle cycles, and reason about recursive or explicit stack state."
+    "title": "Depth-First Search (DFS): Recursive and Iterative Code",
+    "description": "How depth-first search works, step by step with the stack drawn, recursive and iterative code, cycle detection, and time and space complexity."
   },
   "breadth-first-search": {
-    "title": "Breadth-first search: queues and shortest unweighted paths",
-    "description": "Traverse by distance with a queue, avoid duplicate discoveries, and reconstruct shortest paths when edges have equal cost."
+    "title": "Breadth-First Search (BFS): Algorithm, Code, Shortest Path",
+    "description": "How breadth-first search works, step by step with the queue drawn, code in 10 languages, level by level and shortest path versions, and complexity."
   },
   "implement-a-graph": {
-    "title": "Implement a graph data structure",
-    "description": "Represent vertices and edges, maintain neighbor relationships, and prepare a graph structure for traversal and reachability queries."
+    "title": "Adjacency List Implementation: Graph Class in 10 Languages",
+    "description": "Build a graph with an adjacency list: add vertices and edges, remove a vertex, and compare it with a matrix. Code in Python, Java, C++ and 7 more."
   },
   "pilot-a-rocket": {
     "title": "Shortest Path With BFS: Practice Problem and Video",
@@ -204,20 +204,20 @@
     "description": "Decide whether a robot moving right and down can reach an exit. Write your solution in the browser, run it against tests, and watch a video walkthrough."
   },
   "subproblems-and-overlapping-subproblems": {
-    "title": "Subproblems and overlapping subproblems",
-    "description": "Identify repeated smaller decisions and define state precisely before using caching or a dynamic-programming table."
+    "title": "Overlapping Subproblems and Optimal Substructure Explained",
+    "description": "What overlapping subproblems and optimal substructure mean, how to spot them, and why they lead to dynamic programming. With drawings and code."
   },
   "memoization": {
-    "title": "Memoization: cache repeated subproblem results",
-    "description": "Turn repeated recursive work into reusable results. Choose complete cache keys and distinguish missing results from valid zero values."
+    "title": "Memoization Explained, With Python, Java, and C++ Examples",
+    "description": "Memoization saves a function's result so the same input is only worked out once. See it step by step, with code, costs, and how it differs from caching."
   },
   "bottom-up-vs-top-down": {
-    "title": "Top-down vs. bottom-up dynamic programming",
-    "description": "Compare memoized recursion with tabulation, choose a valid evaluation order, and reason about stack and table storage."
+    "title": "Top-Down vs. Bottom-Up Dynamic Programming, With Code",
+    "description": "Memoization vs. tabulation on the same problem: how each one works, time and space, which to use in an interview, and how to turn one into the other."
   },
   "dynamic-programming": {
-    "title": "Dynamic programming: states, transitions, and subproblems",
-    "description": "Develop a recurrence, identify repeated states, and connect memoization and tabulation to interview problem-solving strategies."
+    "title": "Dynamic Programming Explained, With Examples and Code",
+    "description": "Learn dynamic programming in plain English: five steps to solve a problem, coin change and knapsack worked through, and code in 10 languages."
   },
   "vending-machine": {
     "title": "Coin Change: Practice Problem and Video",
@@ -232,35 +232,35 @@
     "description": "Get the largest total without taking from two houses in a row. Write your solution in the browser, run it against tests, and watch a video walkthrough."
   },
   "why-does-javascript-get-its-own-topic": {
-    "title": "Why JavaScript interview preparation needs language practice",
-    "description": "Connect general algorithm skills with JavaScript-specific behavior, browser programming, and practical utility implementations."
+    "title": "JavaScript Interview Topics: What to Study, in Order",
+    "description": "What to study for a JavaScript interview, in order: closures, this, promises, the event loop, debounce, and more. With a two-week plan."
   },
   "javascript-interview-questions": {
-    "title": "JavaScript interview questions and language concepts",
-    "description": "Practice explaining JavaScript behavior and implementation choices alongside algorithm exercises and practical coding questions."
+    "title": "JavaScript Interview Questions and Answers (63 With Code)",
+    "description": "63 JavaScript interview questions with short answers and code: closures, this, types, async, the DOM, and objects. Plus output and coding questions."
   },
   "fix-this": {
-    "title": "JavaScript this binding: fix the receiver",
-    "description": "Trace JavaScript receivers and callback invocation so you can explain and repair unexpected this values in interview code."
+    "title": "JavaScript this Keyword Explained: Lost this, bind, call",
+    "description": "How JavaScript decides what this is, why it gets lost in callbacks, and how to fix it. With arrow functions, bind, call, apply, and interview questions."
   },
   "array-methods": {
-    "title": "Implement JavaScript array methods",
-    "description": "Practice array-method behavior, callback arguments, iteration, and edge cases by implementing familiar JavaScript operations."
+    "title": "Implement map, filter, and reduce in JavaScript (Polyfills)",
+    "description": "Write your own map, filter, and reduce in JavaScript, step by step. Plus exercises, an array methods cheat sheet, and the mistakes to avoid."
   },
   "build-a-javascript-promise": {
-    "title": "Build a JavaScript Promise implementation",
-    "description": "Explore asynchronous state, fulfillment, rejection, and chaining by building a teaching implementation of promise behavior."
+    "title": "Implement a Promise in JavaScript From Scratch (Polyfill)",
+    "description": "Build a JavaScript promise step by step, from a simple version to a full polyfill with then, catch, and finally that passes the Promises/A+ tests."
   },
   "pub-sub-and-event-driven-programming": {
-    "title": "Build a JavaScript pub-sub and event emitter",
-    "description": "Implement event subscription and publication, track listeners, and connect the pattern to event-driven JavaScript applications."
+    "title": "Event Emitter and Pub-Sub in JavaScript, From Scratch",
+    "description": "Build a pub-sub and an event emitter in JavaScript with on, off, once, and emit. See the unsubscribe bug drawn step by step, and when to use each."
   },
   "debounce": {
-    "title": "Debounce in JavaScript: implementation and timing",
-    "description": "Implement a debounce that waits for activity to settle. Trace timers, preserve arguments and this, and compare it with throttling."
+    "title": "Debounce in JavaScript: Implementation, Options, and React",
+    "description": "Write a debounce function in JavaScript, see its timer step by step, then add leading, trailing, and cancel. With React hooks and common mistakes."
   },
   "throttle": {
-    "title": "Throttle in JavaScript: implementation and timing",
-    "description": "Limit callback frequency during repeated events. Explain cooldown windows, trailing updates, and how throttling differs from debounce."
+    "title": "Throttle in JavaScript: Leading and Trailing, With Code",
+    "description": "Write a throttle function in JavaScript that never loses the last call. With a step-by-step trace, leading and trailing options, and React."
   }
 }

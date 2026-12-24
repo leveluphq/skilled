@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="group-permutations-of-palindromes" answer={"This is two smaller problems. First keep only strings that can be rearranged into a palindrome, which means at most one character appears an odd number of times. Then group the strings that are anagrams of each other by using their sorted letters as a hash map key. With n strings of up to c characters, sorting each one makes it O(n × c log c)."} />;
+  return <WatchPage slug="group-permutations-of-palindromes" answer={"Sort the letters of each word and use the result as a key in a hash map. Anagrams have the same sorted letters, so they land in the same group. The course also asks you to skip any word that can't be rearranged into a palindrome, which means any word where more than one letter appears an odd number of times. With n words of up to k letters, this takes O(n × k log k) time and O(n × k) space."} />;
 }

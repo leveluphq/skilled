@@ -1,0 +1,122 @@
+Type a word or a number and press Insert. You'll see it turned into a number, the number turned into a bucket, and what happens when that bucket is already taken. Play the example first: `covered` lands on `skilled`. Then switch to linear or quadratic probing to see the same keys handled another way.
+
+## How a hash table works
+
+A hash table keeps its keys in an array. Each place in the array is called a bucket. To choose a bucket, it does two small sums:
+
+1. **Turn the key into a number.** This is the hash function. The one here adds up the character codes of the letters, so `cat` is 99 + 97 + 116 = 312. A whole number is its own hash.
+2. **Divide by the number of buckets and keep the remainder.** With 8 buckets, `312 % 8` is 0, so `cat` belongs in bucket 0.
+
+To find `cat` later, do the same two sums and look in bucket 0. The other buckets don't matter, so the search doesn't get longer just because the table holds more keys.
+
+This tool shows only the keys. A hash map stores a value beside each key, and finds it the same way.
+
+## Hash collisions
+
+A collision is two keys that belong in the same bucket. You can't avoid them, because there are far more possible keys than buckets. `skilled` and `covered` both add up to 744, so with this hash function they collide in a table of any size.
+
+So every hash table needs a plan for collisions. There are two kinds: keep both keys in the bucket, or find the second key another bucket.
+
+## Separate chaining
+
+Each bucket holds a short list. A key that collides goes on the end of the list. To search, walk along the list in one bucket and compare each key with yours.
+
+Deleting is easy, because you take the key out of its list and nothing else changes. The table also keeps working when it has more keys than buckets, only slower. The lists are often [linked lists](/tools/linked-list-visualizer).
+
+## Linear probing: try the next bucket
+
+Here a bucket holds one key at most. If it's taken, look in the next one, then the next, and go back to bucket 0 after the last. This way of finding another bucket is called open addressing.
+
+A search follows the same path. It stops when it finds the key, or when it reaches an empty bucket, because the key would have been put there.
+
+The weak spot is clustering. Taken buckets form a row, any key that lands in the row has to walk to its end, and then it makes the row longer. Press **A cluster** to see it happen to the key 8. Buckets 0, 1 and 2 are taken, so it takes four looks to find a free one.
+
+## Quadratic probing: try bigger jumps
+
+Quadratic probing jumps further each time: 1 bucket away from the first, then 4, then 9, then 16. That gets a key out of a crowded area quickly. With the same cluster, 8 finds a place on its third look.
+
+The jumps can miss buckets, though. Choose **Quadratic probing** and press **All in one bucket**. In a table of 8, the key 32 only ever looks in buckets 0, 1 and 4. All three are taken, so the table has to grow while five buckets are still empty.
+
+## Deleting a key, and why it leaves a tombstone
+
+With probing, you can't just empty a bucket. Press **Delete, then search** under linear probing. The keys 3, 11 and 19 all belong in bucket 3, so they sit in buckets 3, 4 and 5. Delete 11 and search for 19. If bucket 4 looked empty, the search would stop there and say that 19 isn't in the table.
+
+So bucket 4 is marked as deleted. That mark is called a tombstone. A search walks past it, and a new key can reuse it. Tombstones make searches longer, but they're gone after the table resizes, because only the keys move to the new array.
+
+## Load factor and resizing
+
+The load factor is the number of keys divided by the number of buckets. It's the bar under the drawing. The fuller the table, the more collisions there are, so when the load factor passes a limit, the table makes a new array twice the size.
+
+Every key then has to be placed again, because dividing by 16 gives other remainders than dividing by 8. Press **Make it grow** to watch it. `bee` is 300, so it goes from bucket 4 to bucket 12. `ant` is 323, and it stays in bucket 3. This is called rehashing.
+
+A resize takes O(n) time, but it's rare. After doubling, the table is about half as full as it was, and it takes many inserts to fill it again. Averaged over all of them, an insert is still O(1).
+
+### How much does the load factor matter?
+
+We filled tables of 10,007 buckets with random hashes and counted the buckets or keys looked at in each search. These are averages over 400 tables.
+
+<table>
+  <thead><tr><th>Load factor</th><th>Chaining</th><th>Linear</th><th>Quadratic</th></tr></thead>
+  <tbody>
+    <tr><td>0.5, key found</td><td>1.3</td><td>1.5</td><td>1.4</td></tr>
+    <tr><td>0.75, key found</td><td>1.4</td><td>2.5</td><td>2.0</td></tr>
+    <tr><td>0.9, key found</td><td>1.5</td><td>5.4</td><td>2.8</td></tr>
+    <tr><td>0.5, key missing</td><td>0.5</td><td>2.5</td><td>2.1</td></tr>
+    <tr><td>0.75, key missing</td><td>0.8</td><td>8.5</td><td>4.5</td></tr>
+    <tr><td>0.9, key missing</td><td>0.9</td><td>49</td><td>11</td></tr>
+  </tbody>
+</table>
+
+For chaining we counted the keys compared, so an empty bucket counts as 0. For probing we counted every bucket looked at, and the empty one at the end counts too. Chaining gets worse slowly. Linear probing is fine up to about half full, then climbs fast.
+
+## What to try
+
+- **Fix a bad hash function.** Press **Anagrams**. `listen`, `silent`, `enlist` and `tinsel` have the same letters, so adding the codes gives 655 every time. Now change the hash function to **Multiply by 31, then add**. Now the order of the letters counts, and the four words belong in three different buckets.
+- **Change the number of buckets.** Choose 10 buckets, press **Empty table** and insert `5 10 15 20 25 30`. Every key belongs in bucket 0 or 5. Now choose 11 buckets. The tool puts the same keys in the new table, and all six get a bucket of their own. A prime number of buckets breaks up patterns like this one.
+- **Turn off the doubling.** Set **Double the table** to **only when a key has no room**, choose linear probing, and keep inserting. Watch the number of tries go up as the table fills.
+
+## Hash table time complexity
+
+<table>
+  <thead><tr><th>Operation</th><th>Average</th><th>Worst case</th></tr></thead>
+  <tbody>
+    <tr><td>Insert</td><td>O(1)</td><td>O(n)</td></tr>
+    <tr><td>Search</td><td>O(1)</td><td>O(n)</td></tr>
+    <tr><td>Delete</td><td>O(1)</td><td>O(n)</td></tr>
+    <tr><td>Resize</td><td>O(n)</td><td>O(n)</td></tr>
+  </tbody>
+</table>
+
+The average needs a hash function that spreads the keys out and a table that grows in time. The worst case is every key in one bucket, or in one long cluster. The table takes O(n) space.
+
+These count a hash as one step. Hashing a word means reading all of its letters, so with long keys that takes time too.
+
+## Questions people ask
+
+### Is a hashmap the same as a hash table?
+
+Nearly. A hash table is the structure you see here: an array of buckets and a hash function. A hash map is a hash table that stores a value with each key, and a hash set stores only the keys. Java also has a class called `Hashtable`, which is an older version of its `HashMap`.
+
+### Which is better, chaining or probing?
+
+Chaining is simpler, deletes cleanly, and copes well with a full table. Probing keeps everything in one array, so it uses no links and the computer reads neighboring buckets quickly, but it needs more free space. Both are used in practice. Java's `HashMap` chains, and doubles when the load factor passes 0.75. Python's `dict` looks for another place in the same table, and grows when it's about two-thirds full.
+
+### Why multiply by 31?
+
+Multiplying the total before adding each letter makes the order count, so `dog` and `god` get different numbers. Java's `String.hashCode` uses 31 too. It matters that 31 is odd. A hash has a fixed number of bits, and multiplying by an even number over and over pushes the early letters of a long word out of them.
+
+### Why do so many hash tables have a power of two as their size?
+
+It makes the remainder quick to work out, since the computer can keep the last few bits of the number instead of dividing. The cost is that only those bits decide the bucket, so a weak hash function collides more. A prime size is safer when the hash function isn't a good one.
+
+### Can a hash table have duplicate keys?
+
+Normally not. Insert a key that's already there and the tool finds it and stops. In a hash map, the new value takes the place of the old one.
+
+## Where to go next
+
+- [Hash tables lesson](/course/hash-tables): the idea from the start. Then [build one](/course/implement-a-hash-table) in the editor.
+- [Two Sum](/course/target-two-sum/walkthrough): the best-known question that a hash map turns from O(n²) into O(n).
+- [Group Anagrams](/course/group-permutations-of-palindromes/walkthrough): choose a key that puts `listen` and `silent` together on purpose.
+- [Most Frequent Element](/course/catch-the-hacker/walkthrough): count things with a hash map.
+- [Hash table interview questions](/topics/hashtables): what to practice, in order.

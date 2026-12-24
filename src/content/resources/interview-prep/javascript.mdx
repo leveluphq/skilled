@@ -1,88 +1,343 @@
-Prepare for a JavaScript coding interview by practicing two kinds of work: solving a problem and explaining the JavaScript behavior your solution depends on. A correct graph traversal can fail because of a queue implementation mistake. A debounce can look plausible while losing its receiver or firing twice for a single event.
+JavaScript gives you arrays, `Map`, `Set` and `sort` for a coding interview. It doesn't have a heap, a real queue or a binary search, so you need to be able to write those three yourself. This cheat sheet has the syntax to remember, short versions of the missing pieces that you can learn, and the JavaScript behavior that makes a correct idea fail, such as `sort` putting 10 before 9.
 
-Use this guide to build a small set of reliable implementation habits. The course supports several languages, but choosing JavaScript should be a deliberate choice you can explain and use comfortably under time pressure. If you already solve problems in TypeScript, the [TypeScript preparation guide](/interview-prep/typescript) adds the type decisions that matter without changing the underlying algorithms.
+Every snippet runs in Node.js as it is, with the result in a comment. LeetCode ran Node.js 26 [when we checked](https://support.leetcode.com/hc/en-us/articles/360011833974-What-are-the-environments-for-the-programming-languages) in December 2026, with `lodash` and the `datastructures-js` queue and priority queue already loaded.
 
-## Build a practical data structure toolkit
+## JavaScript cheat sheet at a glance
 
-Be comfortable with arrays, `Map`, and `Set` before memorizing more patterns. Use an array for indexed sequences and a stack with `push` and `pop`. Use a map when keys and associated values both matter, such as a value-to-index lookup or a frequency count. Use a set when you need membership without a separate value.
+<table>
+  <thead>
+    <tr><th>You need</th><th>Built in?</th><th>Use</th><th>Cost</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Hash map</td><td>Yes</td><td>`new Map()` with `get`, `set`, `has`</td><td>O(1) on average</td></tr>
+    <tr><td>Set</td><td>Yes</td><td>`new Set()` with `add`, `has`, `delete`</td><td>O(1) on average</td></tr>
+    <tr><td>Stack</td><td>Yes</td><td>An array with `push` and `pop`</td><td>O(1) amortized</td></tr>
+    <tr><td>Queue</td><td>No</td><td>An array and an index that moves forward</td><td>O(1) amortized</td></tr>
+    <tr><td>Heap</td><td>No</td><td>[The class below](#a-heap-you-can-write-from-memory)</td><td>O(log n) for `push` and `pop`</td></tr>
+    <tr><td>Sorting numbers</td><td>Yes</td><td>`nums.sort((a, b) => a - b)`</td><td>O(n log n)</td></tr>
+    <tr><td>Binary search</td><td>No</td><td>[The loop below](#binary-search)</td><td>O(log n)</td></tr>
+  </tbody>
+</table>
 
-A plain object can be useful for a constrained record, but an arbitrary input string used as a property name deserves care. `Map` avoids inherited object properties and makes key membership explicit. It also distinguishes keys by its own equality rules; two separate object values are separate keys even when their fields look identical.
+## Reading input in Node.js
 
-For a queue, a head index is a simple interview implementation. Repeatedly shifting a long array can add element-moving work in common array models. Keep a head pointer, append newly discovered items, and process while the head remains below the array length. The [BFS guide](/guides/bfs-vs-dfs) includes a complete example.
+LeetCode passes the arguments to your function. When a site gives you an empty file, read everything from standard input at once. This one expects a size and a target on line one (`4 9`), then the numbers (`2 7 11 15`):
 
-Do not assume that a priority queue is a built-in general-purpose JavaScript collection. If the interview environment supplies one, learn its API. Otherwise, prepare a heap implementation or discuss an alternative whose complexity you can state accurately.
+```javascript stdin
+const lines = require('fs').readFileSync(0, 'utf8').trim().split('\n');
+const [size, target] = lines[0].split(' ').map(Number);
+const nums = lines[1].split(' ').map(Number);
+console.log(target, nums); // 9 [2, 7, 11, 15]
+```
 
-## Practice numeric sorting and mutation
+The `0` means standard input. Don't forget `.map(Number)`. Without it you have strings, and `'2' + '7'` is `'27'`.
 
-A default array sort compares values after string conversion. Numeric problems normally need an explicit comparator such as `(a, b) => a - b`. Sorting `[2, 10, 3]` without that comparator does not produce numeric order.
-
-Also remember that `sort` changes the array it is called on. If the caller's input must be preserved, make an appropriate copy first and include its memory cost in the analysis. The sorting algorithm and its resource usage depend on the implementation; do not claim a specific engine's behavior as a language-wide time or space guarantee. See the [Array.sort reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort) for the API contract.
-
-Stable ordering, comparator consistency, and equal values can matter when sorting structured records. A comparator should express the requested order and return zero for equivalent entries under that order. Returning only a boolean does not correctly represent all three comparison outcomes.
-
-## Use presence checks that preserve valid values
-
-Index zero, numeric zero, false, and an empty string can all be valid data. A truthiness check does not establish whether a map key is absent.
+## Arrays
 
 ```javascript
-function firstRepeatedIndex(values) {
-  const firstIndex = new Map();
-  for (let i = 0; i < values.length; i += 1) {
-    if (firstIndex.has(values[i])) return firstIndex.get(values[i]);
-    firstIndex.set(values[i], i);
+const nums = [5, 3, 8];
+nums.push(1);
+const popped = nums.pop();                            // 1
+const last = nums.at(-1);                             // 8
+const tail = nums.slice(1);                           // [3, 8]
+const doubled = nums.map((n) => n * 2);               // [10, 6, 16]
+const sum = nums.reduce((total, n) => total + n, 0);  // 16
+const largest = Math.max(...nums);                    // 8
+const position = nums.indexOf(3);                     // 1
+
+const grid = Array.from({ length: 2 }, () => [0, 0, 0]); // [[0,0,0], [0,0,0]]
+```
+
+Use `for (const n of nums)` for values and `for (const [i, n] of nums.entries())` when you need the index too. Spreading an array into `Math.max` passes every item as an argument, and somewhere above 100,000 items Node throws a `RangeError`. Use a loop when the input can be that big.
+
+`slice` copies part of an array and leaves the original alone. `splice` removes items from it.
+
+## Strings
+
+```javascript
+const s = 'interview';
+const part = s.slice(0, 5);                           // 'inter'
+const reversed = [...s].reverse().join('');           // 'weivretni'
+const key = [...'tea'].sort().join('');               // 'aet'
+const words = 'two words'.split(' ');                 // ['two', 'words']
+const offset = 'c'.charCodeAt(0) - 'a'.charCodeAt(0); // 2
+const letter = String.fromCharCode(97 + 2);           // 'c'
+const isDigit = /^\d$/.test('7');                     // true
+```
+
+You can read `s[0]` but you can't assign to it. Split the string into an array, change that, then `join` it.
+
+## Map and Set
+
+```javascript
+const counts = new Map();
+for (const letter of 'banana') {
+  counts.set(letter, (counts.get(letter) ?? 0) + 1);
+}
+const a = counts.get('a');                            // 3
+const z = counts.get('z');                            // undefined
+const pairs = [...counts];                            // [['b', 1], ['a', 3], ['n', 2]]
+const top = pairs.sort((x, y) => y[1] - x[1])[0];     // ['a', 3]
+
+const seen = new Set([1, 2, 2]);
+const size = seen.size;                               // 2
+const has2 = seen.has(2);                             // true
+```
+
+Prefer `Map` to a plain object. Object keys turn into strings, and keys that look like whole numbers are listed first in number order. A `Map` keeps the type you gave it and the order you added things in.
+
+## Stacks and queues
+
+An array is already a stack. For a queue, `shift()` looks right, but it has to move every remaining item, so it's O(n). Keep an index to the front instead:
+
+```javascript
+function bfsOrder(graph, start) {
+  const queue = [start];
+  const seen = new Set(queue);
+  for (let front = 0; front < queue.length; front++) {
+    for (const neighbor of graph.get(queue[front]) ?? []) {
+      if (!seen.has(neighbor)) {
+        seen.add(neighbor);
+        queue.push(neighbor);
+      }
+    }
+  }
+  return queue;
+}
+
+const graph = new Map([['A', ['B', 'C']], ['B', ['D']], ['C', ['D']]]);
+const order = bfsOrder(graph, 'A');                   // ['A', 'B', 'C', 'D']
+```
+
+The loop condition reads `queue.length` again each time, so it picks up nodes added along the way. Nothing is removed, so when the search ends the queue is also the order you visited things in. [JavaScript queue implementation](/guides/javascript-queue) shows a class to use when a queue has to live longer.
+
+## A heap you can write from memory
+
+A heap is an array drawn as a tree. The children of index `i` are at `2i + 1` and `2i + 2`, and no parent comes after its children. To add, put the item at the end and swap it up. To remove the top, move the last item there and swap it down.
+
+<Steps title="Push 1, then pop, on a heap that holds 2, 4, 5 and 9" frames={[
+  { text: 'The smallest number is at the top. As an array, this is [2, 4, 5, 9].', tree: { nodes: [2, 4, 5, 9], on: [0] } },
+  { text: 'push(1) puts the 1 at the end, index 4. Its parent is index 1, which holds 4.', tree: { nodes: [2, 4, 5, 9, 1], on: [4] } },
+  { text: '1 is smaller than 4, so they swap.', tree: { nodes: [2, 1, 5, 9, 4], on: [1] } },
+  { text: '1 is smaller than 2 as well, so they swap. The 1 is at the top and push is finished.', tree: { nodes: [1, 2, 5, 9, 4], on: [0] } },
+  { text: 'pop() takes the 1 out and moves the last item, 4, to the top.', tree: { nodes: [4, 2, 5, 9], on: [0] } },
+  { text: 'The smaller child is 2, so 4 swaps with it. The child below 4 is 9, which is larger, so pop is finished and returns 1.', tree: { nodes: [2, 4, 5, 9], on: [1] } }
+]} />
+
+```javascript
+class Heap {
+  constructor(compare) {
+    this.items = [];
+    this.compare = compare;
+  }
+
+  get size() {
+    return this.items.length;
+  }
+
+  peek() {
+    return this.items[0];
+  }
+
+  swap(i, j) {
+    [this.items[i], this.items[j]] = [this.items[j], this.items[i]];
+  }
+
+  push(item) {
+    let child = this.items.push(item) - 1;
+    while (child > 0) {
+      const parent = (child - 1) >> 1;
+      if (this.compare(this.items[child], this.items[parent]) >= 0) return;
+      this.swap(child, parent);
+      child = parent;
+    }
+  }
+
+  pop() {
+    const top = this.items[0];
+    const last = this.items.pop();
+    if (this.items.length === 0) return top;
+    this.items[0] = last;
+    let parent = 0;
+    while (true) {
+      let first = parent;
+      for (const child of [2 * parent + 1, 2 * parent + 2]) {
+        if (child >= this.items.length) break;
+        if (this.compare(this.items[child], this.items[first]) < 0) first = child;
+      }
+      if (first === parent) return top;
+      this.swap(first, parent);
+      parent = first;
+    }
+  }
+}
+
+const heap = new Heap((a, b) => a - b);
+for (const n of [5, 1, 4]) heap.push(n);
+const least = heap.pop();                             // 1
+const next = heap.peek();                             // 4
+```
+
+The comparator works like the one for `sort`. Pass `(a, b) => b - a` to get the largest first, or `(a, b) => a.cost - b.cost` for objects.
+
+On LeetCode you can write `new PriorityQueue((a, b) => a - b)` instead, with `enqueue`, `dequeue`, `front()` and `size()`. That comes from a package they load for you, so don't expect it in an interviewer's editor.
+
+## Sorting
+
+`sort` compares values as strings unless you tell it otherwise.
+
+```javascript
+const asText = [10, 9, 1].sort();                     // [1, 10, 9]
+const asNumbers = [10, 9, 1].sort((a, b) => a - b);   // [1, 9, 10]
+
+const intervals = [[8, 10], [1, 3], [2, 6]];
+intervals.sort((a, b) => a[0] - b[0]);
+const earliest = intervals[0];                        // [1, 3]
+
+const words = ['pear', 'fig', 'apple', 'kiwi'];
+words.sort((a, b) => b.length - a.length || a.localeCompare(b));
+console.log(words); // ['apple', 'kiwi', 'pear', 'fig']
+```
+
+The `||` breaks ties: when the lengths are equal, the first part is 0 and JavaScript moves on to the second. `sort` also changes the array you call it on. Sort a copy with `[...nums].sort(...)`, or `nums.toSorted(...)` in Node.js 20 and later, if the caller still needs the original order.
+
+## Numbers and their limits
+
+```javascript
+const half = 7 / 2;                                   // 3.5
+const middle = Math.floor(7 / 2);                     // 3
+const towardZero = Math.trunc(-7 / 2);                // -3
+const remainder = -7 % 3;                             // -1
+const positive = ((-7 % 3) + 3) % 3;                  // 2
+const safe = Number.MAX_SAFE_INTEGER;                 // 9007199254740991
+const broken = 2 ** 53 === 2 ** 53 + 1;               // true
+const exact = 2n ** 53n + 1n;                         // 9007199254740993n
+const bits = 1 << 31;                                 // -2147483648
+```
+
+There's one number type, and it holds decimals, so every division needs a `Math.floor` or `Math.trunc` before you use it as an index. Whole numbers are exact up to about 9 quadrillion. Bit operators work on 32-bit signed integers. `Infinity` and `-Infinity` are handy starting values for a minimum and a maximum.
+
+## Binary search
+
+```javascript
+function lowerBound(nums, target) {
+  let low = 0;
+  let high = nums.length;
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    if (nums[middle] >= target) high = middle;
+    else low = middle + 1;
+  }
+  return low;
+}
+
+const first = lowerBound([1, 3, 3, 5], 3);            // 1
+const missing = lowerBound([1, 3, 3, 5], 4);          // 3
+```
+
+It returns the first position whose value is at least the target. Check `nums[i] === target` to find out whether the target is there.
+
+## Two Sum in JavaScript
+
+A short question that shows whether you're comfortable with `Map`:
+
+```javascript
+function twoSum(nums, target) {
+  const seen = new Map();
+  for (let i = 0; i < nums.length; i++) {
+    const earlier = seen.get(target - nums[i]);
+    if (earlier !== undefined) return [earlier, i];
+    seen.set(nums[i], i);
   }
   return null;
 }
+
+const answer = twoSum([3, 3], 6);                     // [0, 1]
 ```
 
-For `[8, 3, 8]`, this returns zero. A version that checked `if (firstIndex.get(values[i]))` would miss that earlier entry. This error appears in caches and dynamic-programming tables too, where a computed answer of zero must remain distinguishable from “not computed.”
+Compare with `undefined`. A plain `if (earlier)` would miss a match at index 0.
 
-Choose a return convention and keep it explicit. If null means no answer, a successful index zero is easy to distinguish. If undefined can itself be a stored value, use `has` for presence rather than relying on `get` alone.
+## Common JavaScript mistakes in interviews
 
-## Know the string and number model
+### Returning true or false from a comparator
 
-JavaScript string indexing exposes UTF-16 code units. Iteration with `for...of` or spread operates on code points. Neither automatically treats every displayed character as one unit. An ASCII interview problem can avoid much of that complexity by stating its alphabet; a general text problem needs a more careful contract.
+```javascript
+const unsorted = [3, 1, 2].sort((a, b) => a > b);     // [3, 1, 2]
+```
 
-String concatenation and slicing may allocate or copy data depending on the operation and implementation. A loop that repeatedly constructs a growing result deserves analysis beyond counting loop iterations. For large output, collecting pieces and joining them can be easier to reason about, but measure or qualify runtime-specific claims.
+A comparator has to return a negative number, zero or a positive number. `true` and `false` become 1 and 0, so `sort` never hears that something should go first.
 
-For numbers, confirm whether the input consists of finite safely representable integers. JavaScript's `Number` does not exactly represent every possible integer magnitude. BigInt provides integer arithmetic with a different type and operation costs, and mixing it casually with Number arithmetic is an error. Do not switch numeric models halfway through a solution without revisiting inputs, comparisons, and output serialization.
+### Filling a grid with one row
 
-## Separate general algorithms from JavaScript utilities
+`new Array(2).fill([])` puts the same array in both places, so a change to one row shows up in the other. `Array.from({ length: 2 }, () => [])` calls the function once per row and gives you separate ones.
 
-Array search, tree traversal, graph traversal, and dynamic programming are general algorithm skills. Debounce, throttle, promise aggregation, array-method behavior, and event emitters also exercise JavaScript-specific contracts.
+### Using an array or object as a key
 
-For utilities, start from observable behavior. A debounce needs a decision about leading/trailing calls and cancellation. A promise aggregator needs input-order preservation, rejection handling, and an empty-input result. An event emitter needs rules for duplicate subscriptions, listener removal, and changes made while publication is in progress.
+```javascript
+const visited = new Set();
+visited.add([0, 1]);
+const byArray = visited.has([0, 1]);                  // false
+visited.add('0,1');
+const byText = visited.has(`${0},${1}`);              // true
+```
 
-Those details produce better tests than a vague claim that the implementation “works like the native version.” Use [debounce versus throttle](/guides/debounce-vs-throttle), [Promise.all](/guides/implement-promise-all), and the [event-loop guide](/guides/javascript-event-loop) to practice behavior you can trace with specific examples.
+`Map` and `Set` compare arrays and objects by identity, and `[0, 1]` creates a new array each time. For grid cells, use a string such as `0,1`, or the number `row * cols + col`.
 
-## Make recursion and mutation visible
+### Looping with for...in
 
-Recursive code uses the call stack. A chain-shaped tree or deep graph can exceed a runtime's recursion limit even when the asymptotic algorithm is correct. Learn an explicit-stack version of traversal and explain when it is appropriate.
+`for (const i in nums)` gives you the indexes as strings, so `i + 1` is `'01'`. Use `for...of` for arrays.
 
-When backtracking, restore every shared-state change before trying the next branch. Push a choice, recurse, then pop it. If you save a result that should remain independent, copy the current path at the right point; saving the same mutable array reference repeatedly does not preserve different paths.
+### Passing parseInt to map
 
-For in-place algorithms, explain which part of the array is finalized and which part is unread. For linked structures, preserve the next reference before redirecting a link. Naming that state is more useful than narrating syntax.
+`['1', '2', '3'].map(parseInt)` gives `[1, NaN, NaN]`, because `map` also passes the index and `parseInt` reads it as the number base. Use `map(Number)`.
 
-## Function calls and this
+### Going too deep
 
-A regular method called as `counter.increment()` receives `counter` as its receiver. Saving that method in a variable and calling `increment()` loses that receiver. A strict-mode regular function then receives undefined as `this`; a non-strict function can substitute the global object. Passing the method to an API delegates the call to that API, so inspect how the callback will be invoked. [MDN's this reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/this) explains the call and binding rules.
+Recursion that goes about ten thousand calls deep can end in `RangeError: Maximum call stack size exceeded`. The exact limit depends on the engine and the function. For a big grid or a long chain, keep your own stack in an array.
 
-Bind a method when the callback must keep a particular receiver: `counter.increment.bind(counter)` creates a bound function. Alternatively, an arrow callback such as `() => counter.increment()` makes the intended method call explicitly. Keep the same callback reference if an unsubscribe operation will need it later.
+## JavaScript coding interview questions to practice
 
-An arrow function captures the enclosing `this` instead of receiving a new one from its call site. Replacing every method with an arrow can therefore change behavior you meant to preserve. For [Fix 'this'](/course/fix-this), identify the caller, receiver, and callback boundary before choosing a repair. Test both a direct method call and the callback path.
+Frontend interviews often mix two kinds of questions: general algorithms, and small utilities that test the language. Practice both.
 
-## Practice with a repeatable sequence
+<table>
+  <thead>
+    <tr><th>Question</th><th>LeetCode</th><th>What it tests in JavaScript</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>[Two Sum](/course/target-two-sum/walkthrough#javascript)</td><td>1</td><td>`Map`, and an index that can be 0</td></tr>
+    <tr><td>[Valid Parentheses](/course/valid-brackets/walkthrough#javascript)</td><td>20</td><td>An array as a stack</td></tr>
+    <tr><td>[Group Anagrams](/course/group-permutations-of-palindromes/walkthrough#javascript)</td><td>49 (ours adds a palindrome rule)</td><td>A string key, and `[...map.values()]`</td></tr>
+    <tr><td>[Merge Intervals](/course/interview-scheduler/walkthrough#javascript)</td><td>56</td><td>A numeric comparator</td></tr>
+    <tr><td>[Reverse Linked List](/course/reverse-a-linked-list/walkthrough#javascript)</td><td>206</td><td>Object references</td></tr>
+    <tr><td>[Number of Islands](/course/count-islands/walkthrough#javascript)</td><td>200</td><td>A queue without `shift()`, and `grid[r]?.[c]`</td></tr>
+    <tr><td>[Climbing Stairs](/course/three-moves/walkthrough#javascript)</td><td>70 (ours allows 3 steps)</td><td>Recursion with a cache, then a loop</td></tr>
+    <tr><td>[Fix this](/course/fix-this)</td><td>JavaScript only</td><td>How a function gets its `this`</td></tr>
+    <tr><td>[Array methods](/course/array-methods)</td><td>JavaScript only</td><td>Writing your own `map`, `filter` and `reduce`</td></tr>
+    <tr><td>[Debounce](/course/debounce) and [throttle](/course/throttle)</td><td>JavaScript only</td><td>Closures and timers</td></tr>
+    <tr><td>[Build a promise](/course/build-a-javascript-promise)</td><td>JavaScript only</td><td>Callbacks that run later, and chaining</td></tr>
+  </tbody>
+</table>
 
-Start with [arrays](/topics/arrays), [hash tables](/topics/hashtables), and [strings](/topics/strings). Solve Two Sum with a map and explain why the lookup happens before insertion. Follow with bracket validation, linked-list reversal, and a binary-tree traversal. Then move into graphs and dynamic programming.
+For quick questions on closures, hoisting and equality, use our list of [JavaScript interview questions](/course/javascript-interview-questions), and test yourself with the [output quiz](/tools/javascript-output-questions).
 
-Alongside that sequence, implement one JavaScript utility at a time. Test it with a small deterministic input trace before adding options. A single carefully tested debounce teaches more than copying several unexamined variations.
+## Questions people ask
 
-If you have a month, use the [30-day plan](/study-plans/30-day-coding-interview-plan). If the fundamentals are already familiar and the interview is close, use the [seven-day review](/study-plans/7-day-coding-interview-review). Reduce the number of new topics when necessary, while preserving time to revisit and explain earlier solutions.
+### Is JavaScript good for coding interviews?
 
-## Check readiness with a timed rehearsal
+Yes, and it's the natural choice for a frontend job. The one real gap is the missing heap. Ask "may I assume a priority queue class exists?" and most interviewers can tell you whether they want to see it written. Learn the one above in case they do.
 
-Choose a problem you have not just read. Clarify the contract, describe a baseline, implement a solution, and test the boundaries while explaining your decisions. Record which mistakes came from the algorithm and which came from language behavior.
+### Does JavaScript have a priority queue?
 
-Review whether you can use a map without losing index zero, sort numbers correctly, preserve or disclose mutation, and analyze the actual structures your code allocates. For an asynchronous utility, check the callback order and error path as carefully as the successful case.
+No, not in the language and not in Node.js. You can write a heap, use a package if the editor has one, or sort when you only need the order once. Sorting again after every insert works too, but each sort costs far more than a heap's O(log n) push.
 
-Turn each failed case into a small regression test. On the next rehearsal, solve the problem again without the old implementation open. That gives you evidence of what you can reproduce when the code is no longer in short-term memory.
+### Should I use JavaScript or TypeScript in an interview?
+
+Use the one you write every day. Plain JavaScript is quicker to type. TypeScript catches a missing `undefined` check before you run anything. The [TypeScript version of this cheat sheet](/interview-prep/typescript) shows the few types you need.
+
+### What do JavaScript interviews ask experienced developers?
+
+Expect the same algorithm questions, plus utilities where the details matter: `Promise.all` that keeps the input order, a debounce you can cancel, a limit on how many requests run at once. Our guides to [Promise.all](/guides/implement-promise-all), the [event loop](/guides/javascript-event-loop) and [limiting concurrency](/guides/javascript-concurrency-limit) walk through each one.
+
+## What to do next
+
+Write the heap from memory tomorrow, and again two days later. It's the longest thing on this page, and having it ready changes which problems you can finish in time. In between, solve two questions from each half of the table and run your own edge cases before you look at our solution.

@@ -1,4 +1,4 @@
-// Read-only browser check of every shared walkthrough page. Supply an existing Playwright installation.
+// Read-only browser check of every written lesson and solution page. Supply an existing Playwright installation.
 const { chromium } = require(process.env.BROWSER_QA_PLAYWRIGHT || 'playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -8,6 +8,8 @@ const base = process.env.BROWSER_QA_ORIGIN || 'http://localhost:3000';
 const out = process.env.BROWSER_QA_OUTPUT || '/tmp/skilled-walkthroughs-browser';
 const languageKey = '@@skilled/preferred-language';
 const pages = catalog.filter((page) => page.languages);
+/** A concept is explained on its lesson page. A problem has a separate solution page. */
+const pathOf = ({ lesson, kind }) => (kind ? `/course/${lesson}` : `/course/${lesson}/walkthrough`);
 
 (async () => {
   fs.mkdirSync(out, { recursive: true });
@@ -38,7 +40,7 @@ const pages = catalog.filter((page) => page.languages);
       if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify('JAVA'));
     }, languageKey);
     for (const entry of pages) {
-      const route = `/course/${entry.lesson}/walkthrough`;
+      const route = pathOf(entry);
       for (const width of [1440, 320]) {
         await page.setViewportSize({ width, height: 900 });
         const response = await page.goto(base + route, { waitUntil: 'networkidle' });
@@ -46,16 +48,18 @@ const pages = catalog.filter((page) => page.languages);
         assert.equal(await page.locator('h1').count(), 1, route);
         assert(await fits(page), `${route} is wider than ${width}`);
       }
-      const tabs = page.getByRole('tab');
+      const tabs = page.locator(entry.languages.map((language) => `#${language}-tab`).join());
       assert.equal(await tabs.count(), entry.languages.length, route);
       const start = entry.languages.includes('java') ? 'java' : 'javascript';
       assert(await page.locator(`#${start}`).isVisible(), `${route} opens the saved language`);
-      assert.equal(await page.getByRole('tabpanel').count(), 1, route);
+      const lists = page.getByRole('tablist', { name: 'Programming language' });
+      const shown = page.locator('[data-language-panel]:not([hidden])');
+      assert.equal(await shown.count(), await lists.count(), `${route} shows one panel per list`);
       for (const tab of await tabs.all()) assert((await tab.boundingBox()).height >= 44, route);
       const last = entry.languages[entry.languages.length - 1];
       await page.locator(`#${last}-tab`).click();
       assert(await page.locator(`#${last}`).isVisible(), route);
-      assert.equal(await page.evaluate(() => location.hash), `#${last}`);
+      if (!entry.kind) assert.equal(await page.evaluate(() => location.hash), `#${last}`);
       assert(await fits(page), `${route} ${last}`);
       const expected = entry.languages.length > 2 ? last.toUpperCase() : 'JAVA';
       assert.equal(await saved(page), JSON.stringify(expected), route);
@@ -73,7 +77,7 @@ const pages = catalog.filter((page) => page.languages);
     }
     // An old language address lands on that language's code.
     await page.goto(`${base}/course/arrays/rust`, { waitUntil: 'networkidle' });
-    assert.equal(page.url(), `${base}/course/arrays/walkthrough#rust`);
+    assert.equal(page.url(), `${base}/course/arrays#rust`);
     assert(await page.locator('#rust').isVisible());
     await page.locator('#rust-tab').focus();
     await page.keyboard.press('ArrowLeft');
@@ -90,7 +94,7 @@ const pages = catalog.filter((page) => page.languages);
       viewport: { width: 320, height: 900 },
     });
     for (const entry of pages) {
-      const route = `/course/${entry.lesson}/walkthrough`;
+      const route = pathOf(entry);
       const response = await plain.page.goto(base + route, { waitUntil: 'domcontentloaded' });
       assert.equal(response.status(), 200);
       for (const language of entry.languages)

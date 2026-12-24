@@ -7,5 +7,6 @@ A polyfill is a piece of code that implements new JavaScript features in older E
 For example, we can use a polyfill for the `Promise` object to use promises in any browser.
 
 Another option to use new features and syntax is to transpile code.
-Webpack or another bundler takes our modern code and transforms it into a version that all browsers can read.
+A tool such as Babel or TypeScript takes our modern code and transforms it into a version that older browsers can read.
 For example, if you tried to use the spread operator `...`, it would throw an error in an old browser.
+A polyfill can't fix that, because the browser can't even read the file. New functions can be polyfilled, but new syntax has to be transpiled.

@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="hash-tables" answer={"A hash table stores values under keys. A hash function turns each key into a storage position, so finding, adding, and removing a key take O(1) time on average. Two keys can land in the same position, called a collision, and many collisions can slow an operation down to O(n). In interviews, use one to count things, check whether you have seen a value, or look up a matching value without a second loop."} />;
+  return <WatchPage slug="hash-tables" answer={"A hash table stores key-value pairs and finds a value by its key in O(1) time on average. A hash function turns the key into a number, and that number picks a slot in an array, called a bucket. When two keys land in the same bucket, which is a collision, the table compares the keys to find the right one. A hash map is the same thing under another name: Python's `dict`, Java's `HashMap`, and C++'s `unordered_map` are all hash tables."} />;
 }

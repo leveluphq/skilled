@@ -1,0 +1,90 @@
+Press play to watch binary search look for 58 in 15 sorted numbers. `low` and `high` mark the part that can still hold it, `mid` is the value being checked, and everything that has been ruled out fades. Then tap any number to search for that one, or press **A number that isn't there** to see how the search finds out.
+
+You can enter your own numbers, up to 63 of them. The tool sorts them for you, because this search only works when the values are in order. On **Rotated array**, you type the rotated order yourself.
+
+## How binary search works
+
+It works the way you'd look up a name in a phone book. Open it in the middle. If the name you want comes later, forget the first half and open the second half in the middle.
+
+1. Look at the middle value between `low` and `high`.
+2. If it's the target, you're done.
+3. If it's too small, everything to its left is too small as well, so move `low` to the position after `mid`. If it's too big, move `high` to the position before `mid`.
+4. Repeat until you find the target, or until `low` passes `high` and nothing is left.
+
+For 58, the middles are 40, 63, 52 and 58. Four looks are enough, and going through the array from left to right would take eleven. The two bars under the array keep that count for you.
+
+## How many looks does binary search need?
+
+Every look rules out at least half of what's left. So doubling the size of the array costs only one more look.
+
+<table>
+  <thead><tr><th>Sorted values</th><th>Binary search, at most</th><th>One by one, at most</th></tr></thead>
+  <tbody>
+    <tr><td>15</td><td>4 looks</td><td>15 looks</td></tr>
+    <tr><td>63</td><td>6 looks</td><td>63 looks</td></tr>
+    <tr><td>1,000</td><td>10 looks</td><td>1,000 looks</td></tr>
+    <tr><td>1 million</td><td>20 looks</td><td>1 million looks</td></tr>
+    <tr><td>1 billion</td><td>30 looks</td><td>1 billion looks</td></tr>
+  </tbody>
+</table>
+
+That growth is called O(log n). The memory is O(1), because the search only keeps two or three positions, however long the array is. All five searches on this page have these costs. [Logarithms and time complexity](/course/logarithms-and-time-complexity) explains where the log comes from.
+
+## Lower bound: find the first position
+
+When a number appears more than once, a plain binary search stops at whichever copy it hits. Open [First position](#first), where 21 appears five times. The very first middle is a 21, at index 7, but the search doesn't stop. It asks a different question: is this value at least 21? If yes, the first one is here or further left, so `high` moves to `mid`.
+
+`low` and `high` meet at index 4, the first 21. That place is called the lower bound: the first value that is at least the target. If the number isn't in the array, it's the place where you'd insert it.
+
+The cell marked **end** is one past the last value. `high` starts there because the answer can be "after everything".
+
+## Upper bound: find the last position
+
+[Last position](#last) asks whether the value is greater than 21. `low` and `high` meet at index 9, the first value after all the 21s, which is called the upper bound. The last 21 is one place to the left, at index 8.
+
+Upper bound minus lower bound tells you how often a number appears: 9 - 4 = 5.
+
+## Search a rotated sorted array
+
+A rotated array was sorted, then cut in two, and the pieces changed places: 40 to 90, followed by 3 to 36. Open [Rotated array](#rotated) and look for 14.
+
+At least one side of any middle is still in order. The search compares the value at `low` with the middle value to find out which side that is, shown in blue. In an ordered half, the two ends tell you whether the target can be inside. If it can, search that half. If it can't, search the other one. This version needs all the values to be different.
+
+## First bad version
+
+In [First bad version](#bad-version), there is no array to look at. There are 16 versions and a function that says whether a version is bad. Once one version is bad, all later ones are too.
+
+A question mark means that nobody has checked that version and it can't be worked out yet. When the middle is bad, keep it, because it may be the first bad one: `high = mid`. When it's good, the answer comes later: `low = mid + 1`. Four checks find version 11.
+
+## Things to try
+
+1. **Tap 40, then 45.** 40 is in the middle, so it takes one look. 45 is right next to it and takes four. Being near the middle of the array doesn't help. What counts is whether the search happens to land on you early.
+2. **Search for the first number, 3.** Going one by one wins here, with one look against four. For a short list, or a value near the front, a plain loop is fine.
+3. **Search for a number that isn't there.** Watch the last step. `high` ends up on the left of `low`, which is why the loop runs while `low <= high`.
+4. **Compare First position with Exact match on the same numbers.** With 21, the exact search stops after one look at index 7. The other one keeps going to index 4.
+
+## Questions people ask
+
+### Why is it `low = mid + 1` and not `low = mid`?
+
+You have already checked `mid`, so leave it out. If you keep it, the search can get stuck: with two values left, `mid` rounds down to `low`, and `low = mid` changes nothing.
+
+### Should the loop use `low < high` or `low <= high`?
+
+It depends on what `high` means. In the exact search, `high` is the last value that can still match, so a single value still needs a look: `low <= high`. In the searches for a position, the loop stops when `low` and `high` meet, so it's `low < high`. The [binary search pattern](/patterns/binary-search) shows one template that covers both kinds of problem.
+
+### Does binary search work on an unsorted array?
+
+No. Ruling out half of the values depends on their order. You could sort first, but that takes O(n log n) time, so for a single search a plain loop is faster.
+
+### Is binary search always faster than linear search?
+
+No. It needs fewer looks in the worst case, but a loop wins when the value is near the front. On a small array the difference is too small to matter.
+
+## What to practice next
+
+- [Searching and binary search](/course/searching-and-binary-search): the lesson, with the code explained line by line.
+- [First Bad Version](/course/first-bad-version/walkthrough) and [Search in Rotated Sorted Array](/course/shifted-search/walkthrough): written solutions for two of the searches above.
+- [Search a sorted matrix](/course/sorted-matrix-search/walkthrough): the same idea in two dimensions.
+- [Binary search pattern](/patterns/binary-search): lower bound, upper bound and "search on the answer", with practice problems.
+- [Sliding window and two pointers visualizer](/tools/sliding-window-visualizer): two positions that move through an array for other reasons.

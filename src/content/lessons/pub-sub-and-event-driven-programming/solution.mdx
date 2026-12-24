@@ -13,7 +13,7 @@ import ReduxImplementation from './code/ReduxImplementation';
 <SubsectionHeader>Pub-Sub Implementation</SubsectionHeader>
 
 Our Pub-Sub implementation will give us the ability to `subscribe` to an event, `publish` data to an event, and a place to store the subscribed callbacks.
-In the constructor, we initialized a `subscriptions` object whose key-value pairs will be the event channel which maps to an array of event callbacks.
+In the constructor, we initialized a `subscribers` object whose key-value pairs will be the event channel which maps to an array of event callbacks.
 
 ### `subscribe` method
 
@@ -45,13 +45,10 @@ Then the callback is filtered out of our `subscribers` for that channel.
 
 > Functions are stored in memory as <ConceptModal content={<PointersConcept />}>pointers</ConceptModal> in JavaScript.
 > You must pass the exact same function you used originally which means you'll need to store it in a variable.
-> See how this is done in the solution REPL.
 
 <UnsubscribeMethod />
 
 ### Full Implementation
-
-Interact with this solution in a <a href="https://repl.it/@TreyHuffine/PubSub-Implement-JavaScript#index.js" target="_blank" rel="noopener noreferrer">REPL</a>.
 
 <PubSubSolution />
 
@@ -61,13 +58,13 @@ Interact with this solution in a <a href="https://repl.it/@TreyHuffine/PubSub-Im
 
 <SubsectionHeader>Wrap Up</SubsectionHeader>
 
-The publish-subscribe pattern is actually simple to implement, but the usage is very powerful.
+The publish-subscribe pattern is actually simple to implement, and you'll find it all over real applications.
 This is a common JavaScript interview question because it shows an understanding of an essential pattern
 and knowledge of fundamental JS concepts.
 
 One challenge developers have with a Pub-Sub is the terminology because it makes it sound much more challenging than it actually is.
-When we say a subscriber is "listening", all this means is that we have a hash table (object) that has an array of events for a given key.
-A subscriber adds its callback to this array, and the publisher just executes all the callback under that key when it "emits" the matching event.
+When we say a subscriber is "listening", all this means is that we have a hash table (object) that has an array of callbacks for a given key.
+A subscriber adds its callback to this array, and the publisher just executes all the callbacks under that key when it "emits" the matching event.
 
 If you have used Redux, what's happening underneath the hood is almost the exact same.
 The only difference is that we are storing state inside our Pub-Sub, and the `eventName` (`action.type` now)
@@ -76,8 +73,8 @@ Below is a simple implementation with phrases changed to Redux terminology:
 
 <ReduxImplementation />
 
-For larger system Pub-Subs, message queues, and observers, it requires more robust storage and communication channels,
-but the fundamentals are still the exact same.
+Larger systems, such as message queues, need storage that survives a crash and a way to talk between machines,
+but the fundamentals are still the same.
 Maintain channel names and a list of functions to execute.
 
 </Section>

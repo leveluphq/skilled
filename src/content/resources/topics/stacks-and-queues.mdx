@@ -1,41 +1,239 @@
-Stacks and queues choose which pending item is processed next. A stack uses last-in-first-out order. A queue uses first-in-first-out order. That small difference changes how an algorithm handles nesting, traversal, and deferred work.
+Stack and queue interview questions test whether you know which waiting item to deal with next. A stack gives back the newest one (last in, first out), so it fits brackets, undo and anything nested. A queue gives back the oldest one (first in, first out), so it fits levels, shortest paths and anything that waits its turn. Here are the questions for each, in the order to do them, with the idea behind every one.
 
-Read [Stacks](/course/stacks) and [Queues](/course/queues), then implement each interface. Before moving to a problem, verify push/pop/peek or enqueue/dequeue on an empty structure, one item, and several alternating operations.
+## Stack interview questions
 
-## Let the processing order describe the problem
+The linked problems have a full solution here, with code in ten languages.
 
-Nested brackets need the most recent unmatched opening to be checked first, which is stack behavior. Breadth-first graph traversal needs the earliest discovered pending node to be processed first, which is queue behavior.
+<table>
+  <thead><tr><th>Problem</th><th>LeetCode</th><th>Level</th><th>What waits on the stack</th><th>The idea</th></tr></thead>
+  <tbody>
+    <tr><td>[Valid Parentheses](/course/valid-brackets/walkthrough)</td><td>20</td><td>Easy</td><td>Open brackets</td><td>A closing bracket must match the top of the stack. At the end the stack must be empty.</td></tr>
+    <tr><td>[Min Stack](/course/max-min-stack/walkthrough)</td><td>155</td><td>Medium</td><td>Each value with the smallest so far</td><td>Save the minimum beside each value, so a pop brings back the old one. The course version keeps the maximum too.</td></tr>
+    <tr><td>Backspace String Compare</td><td>844</td><td>Easy</td><td>The text typed so far</td><td>A `#` pops the last letter.</td></tr>
+    <tr><td>Evaluate Reverse Polish Notation</td><td>150</td><td>Medium</td><td>Numbers</td><td>An operator pops two numbers and pushes the result. Mind the order for `-` and `/`.</td></tr>
+    <tr><td>Simplify Path</td><td>71</td><td>Medium</td><td>Folder names</td><td>`..` pops a folder, and `.` does nothing.</td></tr>
+    <tr><td>Minimum Remove to Make Valid Parentheses</td><td>1249</td><td>Medium</td><td>Positions of open brackets</td><td>Whatever has no partner at the end gets removed.</td></tr>
+    <tr><td>Decode String</td><td>394</td><td>Medium</td><td>Text and repeat counts</td><td>Save both at `[`, and combine them at `]`.</td></tr>
+    <tr><td>Asteroid Collision</td><td>735</td><td>Medium</td><td>Asteroids moving right</td><td>Each one moving left destroys the smaller ones it meets.</td></tr>
+    <tr><td>Daily Temperatures</td><td>739</td><td>Medium</td><td>Days with no warmer day yet</td><td>A warmer day answers every colder day on top of the stack.</td></tr>
+    <tr><td>Car Fleet</td><td>853</td><td>Medium</td><td>Fleets, from the front</td><td>Sort by position. A car that catches the one ahead joins it.</td></tr>
+    <tr><td>Largest Rectangle in Histogram</td><td>84</td><td>Hard</td><td>Bars still able to grow</td><td>When a shorter bar arrives, the taller ones on the stack are finished.</td></tr>
+    <tr><td>Basic Calculator</td><td>224</td><td>Hard</td><td>The total outside each bracket</td><td>Save the total and sign at `(`, and add them back at `)`.</td></tr>
+  </tbody>
+</table>
 
-The abstract name does not establish the implementation's operation cost. An array used as a stack can append and remove at the end. A queue implemented by repeatedly shifting a large array may do element-moving work. A deque, ring buffer, linked representation, or appropriate head-index strategy can provide the intended queue behavior.
+## Queue interview questions
 
-The [data structure reference](/reference/data-structure-time-complexity) explains those qualifications. Include retained processed entries when analyzing a simple head-index queue.
+<table>
+  <thead><tr><th>Problem</th><th>LeetCode</th><th>Level</th><th>What waits in the queue</th><th>The idea</th></tr></thead>
+  <tbody>
+    <tr><td>Implement Queue using Stacks</td><td>232</td><td>Easy</td><td>Items split over two stacks</td><td>One stack takes new items. The other gives them back in the opposite order.</td></tr>
+    <tr><td>Implement Stack using Queues</td><td>225</td><td>Easy</td><td>Items in one queue</td><td>After each push, move everything older behind the new item.</td></tr>
+    <tr><td>Number of Recent Calls</td><td>933</td><td>Easy</td><td>Requests from the last 3,000 ms</td><td>Add the new time, then drop the old ones off the front.</td></tr>
+    <tr><td>Design Circular Queue</td><td>622</td><td>Medium</td><td>A fixed ring of slots</td><td>Move the two ends around with a remainder instead of shifting items.</td></tr>
+    <tr><td>Binary Tree Level Order Traversal</td><td>102</td><td>Medium</td><td>Nodes on this level</td><td>Take out exactly as many nodes as the queue held when the level began.</td></tr>
+    <tr><td>[Shortest Path in an Unweighted Graph](/course/pilot-a-rocket/walkthrough)</td><td>None</td><td>Medium</td><td>Places to visit, nearest first</td><td>The first time you reach a place is the shortest way there.</td></tr>
+    <tr><td>Rotting Oranges</td><td>994</td><td>Medium</td><td>Rotten oranges</td><td>Start with all of them in the queue at once. Each round is one minute.</td></tr>
+    <tr><td>Sliding Window Maximum</td><td>239</td><td>Hard</td><td>Positions that could still be the maximum</td><td>A queue open at both ends. Drop smaller values off the back and old ones off the front.</td></tr>
+  </tbody>
+</table>
 
-## Match brackets with a stack invariant
+## Which one do you need?
 
-In [Valid Brackets](/course/valid-brackets), the stack represents openings in the processed prefix that still need a matching close. A new opening is added. A closing bracket must match the most recent opening's type, then remove it.
+<table>
+  <thead><tr><th>The question is about</th><th>Use</th></tr></thead>
+  <tbody>
+    <tr><td>Brackets, nesting or matching pairs</td><td>Stack</td></tr>
+    <tr><td>Undo, back, or "remove the last one"</td><td>Stack</td></tr>
+    <tr><td>The next larger or smaller item</td><td>A stack kept in order, called a [monotonic stack](/patterns/monotonic-stack)</td></tr>
+    <tr><td>Turning recursion into a loop</td><td>Stack</td></tr>
+    <tr><td>Level by level, or fewest steps</td><td>Queue, which makes it [breadth-first search](/course/breadth-first-search)</td></tr>
+    <tr><td>Things handled in the order they arrive</td><td>Queue</td></tr>
+    <tr><td>The largest item in a moving window</td><td>A deque, which is a queue open at both ends</td></tr>
+    <tr><td>Always the smallest or the most urgent</td><td>A [priority queue](/patterns/heaps-and-priority-queues), which is a different structure</td></tr>
+  </tbody>
+</table>
 
-A closing-first input fails because no opening is available. A mismatched type fails even when the total number of brackets is even. A nonempty stack at the end means openings remain unfinished.
+A useful check is to ask what you'd write on a notepad while solving it by hand. If you keep crossing out the last line, it's a stack. If you keep crossing out the first line, it's a queue.
 
-Use examples such as `([)]` to distinguish counts from correct nesting. Separate counters for each bracket type cannot capture the required order. Check how the exercise treats non-bracket characters before filtering them or treating them as errors.
+## Worked example: Implement Queue using Stacks
 
-## Preserve aggregates across stack updates
+LeetCode 232 is the question that tests both at once. You may only use stacks, and you have to build something that gives items back oldest first.
 
-[Max Min Stack](/course/max-min-stack) asks for information beyond the top value. An auxiliary history can retain the aggregate state that should become visible after a pop.
+Think of a pile of plates. If you move the pile one plate at a time onto a second pile, the order flips, and the plate from the bottom ends up on top. So use two stacks. New items go on `incoming`. When you need the oldest item, take it from `outgoing`. If `outgoing` is empty, move everything over from `incoming` first.
 
-Duplicate minima or maxima expose incomplete implementations. If a minimum value appears twice, removing one copy must not remove the other occurrence's effect. Decide whether aggregate history stores every stack level or uses counted changes, and test the corresponding restoration rule.
+<Steps title="Two stacks acting as a queue (the top is on the right)" frames={[
+  { text: 'Push 1, 2 and 3. They pile up on the first stack, with 3 on top.', rows: [{ label: 'incoming', cells: [1, 2, 3], on: [2] }, { label: 'outgoing', cells: [] }] },
+  { text: 'Now pop. The oldest item is 1, but it is at the bottom. The second stack is empty, so move everything over. The order flips and 1 is on top.', rows: [{ label: 'incoming', cells: [] }, { label: 'outgoing', cells: [3, 2, 1], on: [2] }] },
+  { text: 'Take 1 off the second stack and return it.', rows: [{ label: 'incoming', cells: [] }, { label: 'outgoing', cells: [3, 2] }], values: { returned: '1' } },
+  { text: 'Push 4. It goes on the first stack and waits there.', rows: [{ label: 'incoming', cells: [4], on: [0] }, { label: 'outgoing', cells: [3, 2] }], values: { returned: '1' } },
+  { text: 'Pop again. The second stack still has items, so take 2 from it. Nothing has to move.', rows: [{ label: 'incoming', cells: [4] }, { label: 'outgoing', cells: [3] }], values: { returned: '1, 2' } },
+  { text: 'Pop returns 3. The next pop finds the second stack empty, so it moves 4 over and returns it. The items came out as 1, 2, 3, 4.', rows: [{ label: 'incoming', cells: [] }, { label: 'outgoing', cells: [] }], values: { returned: '1, 2, 3, 4' } }
+]} />
 
-A method that scans the whole stack on every minimum query has a different complexity from one that retains sufficient state during pushes and pops. State the tradeoff between query cost and additional storage.
+The [stack and queue visualizer](/tools/stack-and-queue-visualizer) lets you push, pop, enqueue and dequeue your own values.
 
-## Connect the queue to graph traversal
+<CodeTabs name="queue-with-stacks">
 
-In BFS, the queue contains discovered nodes awaiting processing. Mark them when they are enqueued so several parents cannot add the same node repeatedly. Processing a node appends previously unseen neighbors behind the existing frontier.
+```python
+class MyQueue:
+    def __init__(self):
+        self.incoming = []
+        self.outgoing = []
 
-This ordering gives BFS its distance-layer behavior for equal-cost edges. Changing the queue to a stack changes the exploration order and invalidates that shortest-path argument. Use [BFS versus DFS](/guides/bfs-vs-dfs) and the [graph playground](/tools/graph-traversal) to inspect the difference.
+    def push(self, x: int) -> None:
+        self.incoming.append(x)
 
-A disconnected node does not appear merely because the queue eventually empties. It requires another starting search if the task asks for a complete graph traversal.
+    def pop(self) -> int:
+        self.peek()
+        return self.outgoing.pop()
 
-## Test sequences, not only isolated operations
+    def peek(self) -> int:
+        if not self.outgoing:
+            while self.incoming:
+                self.outgoing.append(self.incoming.pop())
+        return self.outgoing[-1]
 
-An interface can pass one push and one pop while failing after the final item is removed and a new item is added. Test alternating operations, empty-to-nonempty transitions, repeated values, and long sequences against a small reference model.
+    def empty(self) -> bool:
+        return not self.incoming and not self.outgoing
+```
 
-Then explain what the structure holds at a chosen moment in the algorithm. For bracket matching, identify unmatched openings. For BFS, identify the frontier. A specific state definition lets you test correctness independently of the underlying storage choice.
+```java
+class MyQueue {
+    private final Deque<Integer> incoming = new ArrayDeque<>();
+    private final Deque<Integer> outgoing = new ArrayDeque<>();
+
+    public void push(int x) {
+        incoming.push(x);
+    }
+
+    public int pop() {
+        peek();
+        return outgoing.pop();
+    }
+
+    public int peek() {
+        if (outgoing.isEmpty()) {
+            while (!incoming.isEmpty()) {
+                outgoing.push(incoming.pop());
+            }
+        }
+        return outgoing.peek();
+    }
+
+    public boolean empty() {
+        return incoming.isEmpty() && outgoing.isEmpty();
+    }
+}
+```
+
+```cpp
+class MyQueue {
+public:
+    void push(int x) {
+        incoming.push(x);
+    }
+
+    int pop() {
+        int oldest = peek();
+        outgoing.pop();
+        return oldest;
+    }
+
+    int peek() {
+        if (outgoing.empty()) {
+            while (!incoming.empty()) {
+                outgoing.push(incoming.top());
+                incoming.pop();
+            }
+        }
+        return outgoing.top();
+    }
+
+    bool empty() {
+        return incoming.empty() && outgoing.empty();
+    }
+
+private:
+    stack<int> incoming;
+    stack<int> outgoing;
+};
+```
+
+```javascript
+class MyQueue {
+  constructor() {
+    this.incoming = [];
+    this.outgoing = [];
+  }
+
+  push(x) {
+    this.incoming.push(x);
+  }
+
+  pop() {
+    this.peek();
+    return this.outgoing.pop();
+  }
+
+  peek() {
+    if (!this.outgoing.length) {
+      while (this.incoming.length) this.outgoing.push(this.incoming.pop());
+    }
+    return this.outgoing[this.outgoing.length - 1];
+  }
+
+  empty() {
+    return !this.incoming.length && !this.outgoing.length;
+  }
+}
+```
+
+</CodeTabs>
+
+Expect to be asked what it costs. One pop can move `n` items, but each item is moved only once in its life. Spread over all the calls, every operation takes O(1). The word for that is amortized. Only move items when `outgoing` is empty, or you'll mix new items in front of old ones.
+
+## What order to do them in
+
+1. **Build them.** [Implement a Stack](/course/implement-a-stack) and [Implement a Queue](/course/implement-a-queue) are short, and each is a fair interview question on its own.
+2. **Match and undo.** Valid Parentheses, Backspace String Compare and Min Stack.
+3. **Calculate.** Evaluate Reverse Polish Notation and Simplify Path, then Decode String.
+4. **Queues.** Implement Queue using Stacks, Number of Recent Calls, Binary Tree Level Order Traversal, then Rotting Oranges.
+5. **Stacks kept in order.** Daily Temperatures first, then Largest Rectangle in Histogram. Sliding Window Maximum uses the same idea with a deque.
+
+## Common mistakes
+
+- **Popping an empty stack.** `")"` alone has nothing to match. Check before you pop.
+- **Forgetting what's left over.** `"(("` has no wrong closing bracket, but it isn't valid. Look at the stack after the loop.
+- **Using an array as a queue.** Removing from the front of a list moves every other item. Use `deque` in Python and `ArrayDeque` in Java. In JavaScript, [move an index instead of calling `shift()`](/guides/javascript-queue).
+- **Using Java's `Stack` class.** It works, but it's an old class with synchronized methods. Java's own documentation suggests a `Deque` such as `ArrayDeque`.
+- **Marking places too late in a search.** Mark each one when it goes into the queue. If you wait until it comes out, the same place is added many times.
+
+## Questions people ask
+
+### What is the difference between a stack and a queue?
+
+The order things come out. A stack is last in, first out, like a pile of plates. A queue is first in, first out, like a line at a shop. Adding and removing take O(1) in both when they're built well.
+
+### Where are stacks and queues used in real software?
+
+A program keeps its function calls on a stack, which is why too much recursion causes a stack overflow. Undo and the back button work like stacks. Print jobs, message queues and the [JavaScript event loop](/guides/javascript-event-loop) are queues.
+
+### Should I build a stack with an array or a linked list?
+
+Either one gives O(1) push and pop. An array is simpler and usually faster, though it sometimes has to copy itself to grow. A linked list never copies, and uses extra memory for each link.
+
+### What is a deque?
+
+A double-ended queue. You can add and remove at both ends in O(1), so it can act as a stack or as a queue. Python has `collections.deque`, Java has `ArrayDeque` and C++ has `std::deque`.
+
+### What is the difference between a queue and a priority queue?
+
+A queue gives back whatever has waited longest. A priority queue gives back the smallest or most important item, no matter when it arrived. It is usually built with a heap, so adding and removing take O(log n).
+
+## What to practice next
+
+- [Valid Parentheses](/course/valid-brackets/walkthrough) is the first one to do, and [Min Stack](/course/max-min-stack/walkthrough) is the best follow-up.
+- [Shortest Path in an Unweighted Graph](/course/pilot-a-rocket/walkthrough) is a queue question that looks like a graph question.
+- [The stacks lesson](/course/stacks) and [the queues lesson](/course/queues) explain both from the start.
+- [Tree questions](/topics/trees) and [graph questions](/topics/graphs) are the next step, since searching them takes a stack or a queue.

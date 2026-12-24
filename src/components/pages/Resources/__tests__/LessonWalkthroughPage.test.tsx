@@ -1,14 +1,12 @@
 import * as React from 'react';
 import { act, fireEvent, render, screen, cleanup, within } from '@testing-library/react';
 import LessonWalkthroughPage from '../LessonWalkthroughPage';
-import LessonLanguageLinks from 'components/blocks/LessonLanguageLinks/LessonLanguageLinks';
+import LessonSolutionLink from 'components/blocks/LessonSolutionLink/LessonSolutionLink';
 import ThemeProvider from 'components/context/ThemeProvider';
 import {
   LessonWalkthrough,
   getLessonWalkthrough,
   lessonWalkthroughs,
-  walkthroughLanguages,
-  walkthroughPath,
 } from 'content/lesson-walkthroughs';
 import { LANGUAGE_KEY } from 'utils/client/programmingLanguagePreference';
 import { programmingLanguageLabel } from 'utils/shared/programmingLanguages';
@@ -48,25 +46,26 @@ const Content = ({ languages, components: C }: { languages: string[]; components
 const show = (page: LessonWalkthrough) =>
   render(
     <LessonWalkthroughPage walkthrough={page} headings={[]} minutes={4}>
-      {page.language ? <p>Explanation</p> : <Content languages={walkthroughLanguages(page)} />}
+      <Content languages={page.languages} />
     </LessonWalkthroughPage>,
   );
 const entity = (container: HTMLElement) =>
   JSON.parse(container.querySelector('script[type="application/ld+json"]')!.textContent!)[0];
 const savedLanguage = () => window.localStorage.getItem(LANGUAGE_KEY);
 
-it('gives every walkthrough one title, its own languages as subjects, and the original lesson', () => {
-  for (const page of lessonWalkthroughs) {
+const solutions = lessonWalkthroughs.filter((page) => !page.kind);
+
+it('gives every solution one title, its own languages as subjects, and the original lesson', () => {
+  for (const page of solutions) {
     const { container, unmount } = show(page);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(page.title);
     const data = entity(container);
-    const names = walkthroughLanguages(page).map(programmingLanguageLabel);
+    const names = page.languages.map(programmingLanguageLabel);
     expect([data.about].flat().map((item: { name: string }) => item.name)).toEqual(names);
     expect(data.inLanguage).toBe('en');
     expect(data.isAccessibleForFree).toBe(true);
     expect(data.isPartOf['@id']).toContain(`/course/${page.lesson}#lesson`);
-    const name = page.kind ? 'Open the course lesson' : `Practice in ${names[0]}`;
-    expect(screen.getAllByRole('link', { name })[0]).toHaveAttribute(
+    expect(screen.getAllByRole('link', { name: `Practice in ${names[0]}` })[0]).toHaveAttribute(
       'href',
       `/course/${page.lesson}`,
     );
@@ -80,20 +79,6 @@ it('names the LeetCode problem a solution answers, and says when it only resembl
   unmount();
   show(getLessonWalkthrough('three-moves')!);
   expect(screen.getByText('Similar to LeetCode 70, Climbing Stairs')).toBeInTheDocument();
-});
-
-it('links the other languages of a lesson written separately for each one', () => {
-  const page = getLessonWalkthrough('target-two-sum', 'python')!;
-  show(page);
-  const navigation = screen.getByRole('navigation', { name: 'Walkthrough programming language' });
-  expect(navigation.querySelector('a[aria-current="page"]')).toHaveAttribute(
-    'href',
-    walkthroughPath(page),
-  );
-  expect(navigation.querySelectorAll('a')).toHaveLength(10);
-  expect(savedLanguage()).toBeNull();
-  fireEvent.click(screen.getAllByRole('link', { name: 'Practice in Python' })[0]);
-  expect(savedLanguage()).toBe(JSON.stringify('PYTHON'));
 });
 
 it('keeps every language in the page and shows the one the reader picks', () => {
@@ -135,17 +120,6 @@ it('opens the language in the link before the saved one, and follows later links
   expect(screen.getByRole('tabpanel')).toHaveTextContent('Code in swift');
 });
 
-it('does not let a JavaScript-only lesson change the language used elsewhere', () => {
-  window.localStorage.setItem(LANGUAGE_KEY, JSON.stringify('JAVA'));
-  show(getLessonWalkthrough('debounce')!);
-  expect(screen.getAllByRole('tab')).toHaveLength(2);
-  fireEvent.click(screen.getByRole('tab', { name: 'TypeScript' }));
-  expect(screen.getByRole('tabpanel')).toHaveTextContent('Code in typescript');
-  expect(savedLanguage()).toBe(JSON.stringify('JAVA'));
-  fireEvent.click(screen.getAllByRole('link', { name: 'Open the course lesson' })[0]);
-  expect(savedLanguage()).toBe(JSON.stringify('JAVA'));
-});
-
 it('does not force an unavailable Java runtime when opening the normal exercise', () => {
   process.env.CODE_RUNNER = 'system';
   window.history.replaceState(null, '', '#java');
@@ -160,18 +134,13 @@ it('does not force an unavailable Java runtime when opening the normal exercise'
 
 it.each([
   ['count-islands', ['/course/count-islands/walkthrough']],
-  ['arrays', ['/course/arrays/walkthrough']],
-  [
-    'target-two-sum',
-    lessonWalkthroughs
-      .filter((page) => page.lesson === 'target-two-sum')
-      .map((page) => walkthroughPath(page)),
-  ],
+  ['target-two-sum', ['/course/target-two-sum/walkthrough']],
+  ['arrays', []],
   ['unknown', []],
-])('links the published reading pages from the %s lesson', (slug, paths) => {
+])('links the solution page from the %s lesson when it has one', (slug, paths) => {
   const { container } = render(
     <ThemeProvider>
-      <LessonLanguageLinks slug={slug} />
+      <LessonSolutionLink slug={slug} />
     </ThemeProvider>,
   );
   expect(

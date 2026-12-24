@@ -1,0 +1,640 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+<LanguageTabs>
+
+<LanguagePanel language="python">
+
+```python
+class Node:
+    def __init__(self, data):
+        self.data = data
+        self.prev = None
+
+class Queue:
+    def __init__(self):
+        self.first = None
+        self.last = None
+
+    # Get the first item
+    def peek(self):
+        return self.first
+
+    # Add a new last item
+    def enqueue(self, item):
+        new_last_node = Node(item)
+        is_empty_list = not self.first and not self.last
+
+        if is_empty_list:
+            self.first = new_last_node
+            self.last = new_last_node
+        else:
+            self.last.prev = new_last_node
+            self.last = new_last_node
+
+        return new_last_node
+
+    # Remove the first item
+    def dequeue(self):
+        removed_item = self.first
+
+        if not removed_item:
+            return None
+
+        if self.first == self.last:
+            self.last = None
+
+        self.first = removed_item.prev
+
+        return removed_item
+```
+
+`dequeue` returns the node, so the value is in `.data`. In everyday code, use `collections.deque`.
+
+</LanguagePanel>
+
+<LanguagePanel language="java">
+
+```java
+class Node<T> {
+    T data;
+    Node<T> prev;
+
+    Node(T data) {
+        this.data = data;
+        this.prev = null;
+    }
+}
+
+class Queue<T> {
+    private Node<T> first;
+    private Node<T> last;
+
+    public Queue() {
+        this.first = null;
+        this.last = null;
+    }
+
+    // Get the first item
+    public Node<T> peek() {
+        return this.first;
+    }
+
+    // Add a new last item
+    public Node<T> enqueue(T item) {
+        Node<T> newLastNode = new Node<>(item);
+        boolean isEmptyList = this.first == null && this.last == null;
+
+        if (isEmptyList) {
+            this.first = newLastNode;
+            this.last = newLastNode;
+        } else {
+            this.last.prev = newLastNode;
+            this.last = newLastNode;
+        }
+
+        return newLastNode;
+    }
+
+    // Remove the first item
+    public Node<T> dequeue() {
+        Node<T> removedItem = this.first;
+
+        if (removedItem == null) {
+            return null;
+        }
+
+        if (this.first == this.last) {
+            this.last = null;
+        }
+
+        this.first = removedItem.prev;
+
+        return removedItem;
+    }
+}
+```
+
+This class has the same name as `java.util.Queue`, so don't import that one in the same file. In everyday code, use `ArrayDeque`.
+
+</LanguagePanel>
+
+<LanguagePanel language="cpp">
+
+```cpp
+struct Node {
+    int data;
+    Node* prev;
+
+    Node(int data) : data(data), prev(nullptr) {}
+};
+
+class Queue {
+public:
+    Queue(const Queue&) = delete;
+    Queue& operator=(const Queue&) = delete;
+    ~Queue() {
+        while (first) { auto node = first; first = first->prev; delete node; }
+    }
+
+    Node* first;
+    Node* last;
+
+    Queue() {
+        first = nullptr;
+        last = nullptr;
+    }
+
+    // Get the first item
+    Node* peek() {
+        return first;
+    }
+
+    // Add a new last item
+    Node* enqueue(int item) {
+        Node* newLastNode = new Node(item);
+        bool isEmptyList = !first && !last;
+
+        if (isEmptyList) {
+            first = newLastNode;
+            last = newLastNode;
+        } else {
+            last->prev = newLastNode;
+            last = newLastNode;
+        }
+
+        return newLastNode;
+    }
+
+    // Remove the first item
+    Node* dequeue() {
+        Node* removedItem = first;
+
+        if (!removedItem) {
+            return nullptr;
+        }
+
+        if (first == last) {
+            last = nullptr;
+        }
+
+        first = removedItem->prev;
+
+        // The caller now owns removedItem and should delete it when done
+        return removedItem;
+    }
+};
+```
+
+`dequeue` hands you the node, so you have to `delete` it when you're done. The destructor frees whatever is still in the queue.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+class Node {
+  constructor(data) {
+    this.data = data;
+    this.prev = null;
+  }
+}
+
+class Queue {
+  constructor() {
+    this.first = null;
+    this.last = null;
+  }
+
+  // Get the first item
+  peek() {
+    return this.first;
+  }
+
+  // Add a new last item
+  enqueue(item) {
+    const newLastNode = new Node(item);
+    const isEmptyList = !this.first && !this.last;
+
+    if (isEmptyList) {
+      this.first = newLastNode;
+      this.last = newLastNode;
+    } else {
+      this.last.prev = newLastNode;
+      this.last = newLastNode;
+    }
+
+    return newLastNode;
+  }
+
+  // Remove the first item
+  dequeue() {
+    const removedItem = this.first;
+
+    if (!removedItem) {
+      return null;
+    }
+
+    if (this.first === this.last) {
+      this.last = null;
+    }
+
+    this.first = removedItem.prev;
+
+    return removedItem;
+  }
+}
+```
+
+An empty queue returns `null`. The checks look at the nodes and not the data inside, so storing 0 or an empty string is safe.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+class QueueNode {
+  data: any;
+  prev: QueueNode | null;
+
+  constructor(data: any) {
+    this.data = data;
+    this.prev = null;
+  }
+}
+
+class Queue {
+  first: QueueNode | null;
+  last: QueueNode | null;
+
+  constructor() {
+    this.first = null;
+    this.last = null;
+  }
+
+  // Get the first item
+  peek(): QueueNode | null {
+    return this.first;
+  }
+
+  // Add a new last item
+  enqueue(item: any): QueueNode {
+    const newLastNode = new QueueNode(item);
+    const isEmptyList = !this.first && !this.last;
+
+    if (isEmptyList) {
+      this.first = newLastNode;
+      this.last = newLastNode;
+    } else {
+      this.last!.prev = newLastNode;
+      this.last = newLastNode;
+    }
+
+    return newLastNode;
+  }
+
+  // Remove the first item
+  dequeue(): QueueNode | null {
+    const removedItem = this.first;
+
+    if (!removedItem) {
+      return null;
+    }
+
+    if (this.first === this.last) {
+      this.last = null;
+    }
+
+    this.first = removedItem.prev;
+
+    return removedItem;
+  }
+}
+```
+
+The class is called `QueueNode` because browsers already have a global `Node`. `data` is `any` here. A generic `Queue<T>` would let the compiler check your items.
+
+</LanguagePanel>
+
+<LanguagePanel language="csharp">
+
+```csharp
+public class Node {
+    public int data;
+    public Node prev;
+
+    public Node(int data) {
+        this.data = data;
+        this.prev = null;
+    }
+}
+
+public class Queue {
+    public Node first;
+    public Node last;
+
+    public Queue() {
+        this.first = null;
+        this.last = null;
+    }
+
+    // Get the first item
+    public Node Peek() {
+        return this.first;
+    }
+
+    // Add a new last item
+    public Node Enqueue(int item) {
+        var newLastNode = new Node(item);
+        bool isEmptyList = this.first == null && this.last == null;
+
+        if (isEmptyList) {
+            this.first = newLastNode;
+            this.last = newLastNode;
+        } else {
+            this.last.prev = newLastNode;
+            this.last = newLastNode;
+        }
+
+        return newLastNode;
+    }
+
+    // Remove the first item
+    public Node Dequeue() {
+        Node removedItem = this.first;
+
+        if (removedItem == null) {
+            return null;
+        }
+
+        if (this.first == this.last) {
+            this.last = null;
+        }
+
+        this.first = removedItem.prev;
+
+        return removedItem;
+    }
+}
+```
+
+.NET already has `Queue<T>` for everyday code. This class returns the node, so the value is in `.data`, and an empty queue returns `null`.
+
+</LanguagePanel>
+
+<LanguagePanel language="go">
+
+```go
+type Node struct {
+	Data int
+	Prev *Node
+}
+
+type Queue struct {
+	first *Node
+	last  *Node
+}
+
+func NewQueue() *Queue {
+	return &Queue{first: nil, last: nil}
+}
+
+// Get the first item
+func (q *Queue) Peek() *Node {
+	return q.first
+}
+
+// Add a new last item
+func (q *Queue) Enqueue(item int) *Node {
+	newLastNode := &Node{Data: item}
+	isEmptyList := q.first == nil && q.last == nil
+
+	if isEmptyList {
+		q.first = newLastNode
+		q.last = newLastNode
+	} else {
+		q.last.Prev = newLastNode
+		q.last = newLastNode
+	}
+
+	return newLastNode
+}
+
+// Remove the first item
+func (q *Queue) Dequeue() *Node {
+	removedItem := q.first
+
+	if removedItem == nil {
+		return nil
+	}
+
+	if q.first == q.last {
+		q.last = nil
+	}
+
+	q.first = removedItem.Prev
+
+	return removedItem
+}
+```
+
+`Dequeue` returns `nil` when the queue is empty, so check for that before you read `Data`.
+
+</LanguagePanel>
+
+<LanguagePanel language="kotlin">
+
+```kotlin
+class Node(var data: Int) {
+    var prev: Node? = null
+}
+
+class Queue {
+    var first: Node? = null
+    var last: Node? = null
+
+    // Get the first item
+    fun peek(): Node? {
+        return first
+    }
+
+    // Add a new last item
+    fun enqueue(item: Int): Node {
+        val newLastNode = Node(item)
+        val isEmptyList = first == null && last == null
+
+        if (isEmptyList) {
+            first = newLastNode
+            last = newLastNode
+        } else {
+            last?.prev = newLastNode
+            last = newLastNode
+        }
+
+        return newLastNode
+    }
+
+    // Remove the first item
+    fun dequeue(): Node? {
+        val removedItem = first
+
+        if (removedItem == null) {
+            return null
+        }
+
+        if (first === last) {
+            last = null
+        }
+
+        first = removedItem.prev
+
+        return removedItem
+    }
+}
+```
+
+`dequeue()` returns `Node?`, so read the value with `queue.dequeue()?.data`. `===` checks that `first` and `last` are the same node, not just equal ones.
+
+</LanguagePanel>
+
+<LanguagePanel language="swift">
+
+```swift
+class Node {
+    var data: Int
+    var prev: Node?
+
+    init(_ data: Int) {
+        self.data = data
+    }
+}
+
+class Queue {
+    var first: Node?
+    var last: Node?
+
+    init() {
+        first = nil
+        last = nil
+    }
+
+    // Get the first item
+    func peek() -> Node? {
+        return first
+    }
+
+    // Add a new last item
+    func enqueue(_ item: Int) -> Node {
+        let newLastNode = Node(item)
+        let isEmptyList = first == nil && last == nil
+
+        if isEmptyList {
+            first = newLastNode
+            last = newLastNode
+        } else {
+            last?.prev = newLastNode
+            last = newLastNode
+        }
+
+        return newLastNode
+    }
+
+    // Remove the first item
+    func dequeue() -> Node? {
+        guard let removedItem = first else {
+            return nil
+        }
+
+        if first === last {
+            last = nil
+        }
+
+        first = removedItem.prev
+
+        return removedItem
+    }
+}
+```
+
+`===` checks that `first` and `last` are the same node. If you don't need the node that `enqueue` returns, write `_ = queue.enqueue(4)` to avoid a warning.
+
+</LanguagePanel>
+
+<LanguagePanel language="rust">
+
+```rust
+use std::cell::RefCell;
+use std::rc::Rc;
+
+struct Node {
+    data: i32,
+    prev: Option<Rc<RefCell<Node>>>,
+}
+
+impl Node {
+    fn new(data: i32) -> Self {
+        Node { data, prev: None }
+    }
+}
+
+// `first` and `last` point to the same node when there is one item,
+// so the nodes are shared with Rc<RefCell<...>>
+struct Queue {
+    first: Option<Rc<RefCell<Node>>>,
+    last: Option<Rc<RefCell<Node>>>,
+}
+
+impl Queue {
+    fn new() -> Self {
+        Queue {
+            first: None,
+            last: None,
+        }
+    }
+
+    // Get the first item
+    fn peek(&self) -> Option<i32> {
+        self.first.as_ref().map(|first| first.borrow().data)
+    }
+
+    // Add a new last item
+    fn enqueue(&mut self, item: i32) {
+        let new_last_node = Rc::new(RefCell::new(Node::new(item)));
+
+        match &self.last {
+            // The queue is empty, so the new node is both the first and last item
+            None => self.first = Some(Rc::clone(&new_last_node)),
+            // The current last node references the new node behind it
+            Some(last) => last.borrow_mut().prev = Some(Rc::clone(&new_last_node)),
+        }
+
+        self.last = Some(new_last_node);
+    }
+
+    // Remove the first item
+    fn dequeue(&mut self) -> Option<i32> {
+        let Some(removed_item) = self.first.take() else {
+            return None;
+        };
+
+        // `first` and `last` were the same node, so the queue is now empty
+        if self
+            .last
+            .as_ref()
+            .is_some_and(|last| Rc::ptr_eq(last, &removed_item))
+        {
+            self.last = None;
+        }
+
+        self.first = removed_item.borrow_mut().prev.take();
+
+        let value = removed_item.borrow().data;
+        Some(value)
+    }
+}
+```
+
+With one item, `first` and `last` share a node, so nodes are kept in `Rc<RefCell<...>>`. This version returns the value, and `None` when the queue is empty.
+
+</LanguagePanel>
+
+</LanguageTabs>

@@ -1,58 +1,195 @@
-A sliding window represents a contiguous part of an input with two boundaries. Instead of rebuilding the answer for every possible subarray or substring, update the state when an item enters or leaves that interval.
+A sliding window is a run of neighboring items in an array or string that you move from left to right. When an item enters on the right or leaves on the left, you update a running sum or count, so you never have to look at the whole run again. Problems that seem to need every possible subarray, which is O(n²) work, often become one O(n) pass.
 
-The technique works when the state can be maintained cheaply and the condition tells you how the boundaries may move. Fixed-size windows have a simple schedule. Variable-size windows require a stronger argument: expanding or shrinking must change validity in a predictable direction. A problem mentioning a substring is a reason to investigate the technique, not proof that it applies.
+## Sliding window template
 
-## Define the window and its state
+There are two kinds of window. Decide which one you have before you write any code.
 
-Choose a boundary convention and keep it consistent. In the examples here, a window includes both left and right indices. Its length is `right - left + 1`. An empty window occurs when the left boundary has moved past the right boundary.
+**Fixed size.** The problem gives you the length `k`.
 
-The maintained state depends on the question. It might be a sum, a count of character frequencies, the number of distinct values, or a count of constraints currently violated. Write down what the state means before updating it.
+1. Add up the first `k` items.
+2. Move right by one: add the item that enters and subtract the item that leaves.
+3. Compare the window with your best answer.
 
-For a sum, adding the new right-hand value and subtracting the departing left-hand value is enough. For a maximum, removing the previous maximum is harder: one number does not tell you which remaining value is largest. That version may need another data structure, such as a monotonic deque. The same boundary shape can have different state requirements.
+**Variable size.** The problem gives you a rule, and you find the length.
 
-## A fixed-size maximum sum
+1. Add the item at `right` to the window.
+2. While the window breaks the rule, remove the item at `left` and move `left` up by one.
+3. The window is valid again, so compare its length with your best answer.
 
-Find the maximum sum among all subarrays of exactly k entries. Computing each sum independently takes O(k) work per candidate. Neighboring windows share k - 1 entries, so most of that work repeats.
+That second version finds the **longest** valid window. For the **shortest** one, turn step 2 around: while the window still meets the goal, record its length and then remove the item at `left`.
 
-```javascript
-function maxFixedWindowSum(values, k) {
-  if (!Number.isInteger(k) || k <= 0 || k > values.length) return null;
-  let sum = 0;
-  for (let i = 0; i < k; i += 1) sum += values[i];
-  let best = sum;
+## How to tell a problem needs a sliding window
 
-  for (let right = k; right < values.length; right += 1) {
-    sum += values[right] - values[right - k];
-    best = Math.max(best, sum);
-  }
-  return best;
+Look for the words subarray or substring, which mean the items have to be next to each other. Then match the question to a window:
+
+<table>
+  <thead><tr><th>The problem asks for</th><th>Window</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td>The best sum, average or count over exactly k items</td><td>Fixed size</td><td>643. Maximum Average Subarray I</td></tr>
+    <tr><td>The longest run with no repeats, or with at most k of something</td><td>Shrink while the rule is broken</td><td>1004. Max Consecutive Ones III</td></tr>
+    <tr><td>The shortest run that contains or reaches something</td><td>Shrink while the goal is still met</td><td>209. Minimum Size Subarray Sum</td></tr>
+    <tr><td>How many runs have at most k of something</td><td>Count the windows that end at each position</td><td>713. Subarray Product Less Than K</td></tr>
+    <tr><td>How many runs have exactly k of something</td><td>At most k, minus at most k - 1</td><td>992. Subarrays with K Different Integers</td></tr>
+  </tbody>
+</table>
+
+Then check one more thing for a variable window. Growing it should only ever push the rule one way, and shrinking it should only push it back. Adding a letter can create a repeat but never remove one, so "no repeats" works. If adding an item can either help or hurt, as with a sum that includes negative numbers, [a plain window gives wrong answers](#when-a-sliding-window-gives-the-wrong-answer).
+
+## Fixed-size window
+
+Take `[4, -1, 2, 7, -3, 5]` and find the best sum of 3 numbers in a row. By hand, you would add 4, -1 and 2 to get 5. For the next group you could start again with -1, 2 and 7, but two of those numbers are already in your sum. Subtract the 4 that left, add the 7 that arrived, and you have 8.
+
+<Steps title="Best sum of 3 numbers in a row" frames={[
+  { text: 'Add up the first three numbers: 4 - 1 + 2 = 5. That is the best sum so far.', rows: [{ cells: [4, -1, 2, 7, -3, 5], on: [0, 1, 2] }], values: { sum: 5, best: 5 } },
+  { text: 'Slide right by one. The 7 enters and the 4 leaves, so the sum is 5 + 7 - 4 = 8. That is a new best.', rows: [{ cells: [4, -1, 2, 7, -3, 5], on: [1, 2, 3], off: [0] }], values: { sum: 8, best: 8 } },
+  { text: 'The -3 enters and the -1 leaves: 8 - 3 + 1 = 6. The best is still 8.', rows: [{ cells: [4, -1, 2, 7, -3, 5], on: [2, 3, 4], off: [0, 1] }], values: { sum: 6, best: 8 } },
+  { text: 'The 5 enters and the 2 leaves: 6 + 5 - 2 = 9. The window has reached the end, and the best sum is 9.', rows: [{ cells: [4, -1, 2, 7, -3, 5], on: [3, 4, 5], off: [0, 1, 2] }], values: { sum: 9, best: 9 } }
+]} />
+
+The [sliding window visualizer](/tools/sliding-window-visualizer) runs this on an array you type in, with fixed and changing windows.
+
+Negative numbers are fine here, because the window moves by one every time no matter what the sum is. LeetCode 643 asks for the best average, so find the best sum and divide by `k` once at the end.
+
+<CodeTabs name="fixed-size">
+
+```python
+class Solution:
+    def findMaxAverage(self, nums: List[int], k: int) -> float:
+        total = sum(nums[:k])
+        best = total
+        for right in range(k, len(nums)):
+            total += nums[right] - nums[right - k]
+            best = max(best, total)
+        return best / k
+```
+
+```java
+class Solution {
+    public double findMaxAverage(int[] nums, int k) {
+        int total = 0;
+        for (int i = 0; i < k; i++) {
+            total += nums[i];
+        }
+        int best = total;
+        for (int right = k; right < nums.length; right++) {
+            total += nums[right] - nums[right - k];
+            best = Math.max(best, total);
+        }
+        return (double) best / k;
+    }
 }
 ```
 
-For `[4, -1, 2, 7, -3]` and k = 3, the first sum is 5. Moving right removes 4 and adds 7, producing 8. The final move removes -1 and adds -3, producing 6. The maximum is 8.
-
-Initialize `best` from an actual window instead of zero. If every valid sum is negative, zero is not an achievable answer. The function returns null for an invalid window size under the chosen contract; a different API could throw, but it should not silently pretend an invalid request has sum zero.
-
-This algorithm takes O(n) time and O(1) additional state for a fixed-size numeric model. Negative values cause no difficulty because the window's movement schedule does not depend on the sum.
-
-## A variable-size window without repeated characters
-
-Now find the longest substring containing no repeated code points. Expanding the right boundary can introduce a duplicate. Shrinking the left boundary can remove that duplicate. A map of counts records the contents of the current window.
+```cpp
+class Solution {
+public:
+    double findMaxAverage(vector<int>& nums, int k) {
+        int total = accumulate(nums.begin(), nums.begin() + k, 0);
+        int best = total;
+        for (int right = k; right < (int)nums.size(); right++) {
+            total += nums[right] - nums[right - k];
+            best = max(best, total);
+        }
+        return (double)best / k;
+    }
+};
+```
 
 ```javascript
-function longestUniqueLength(text) {
-  const characters = [...text];
-  const counts = new Map();
-  let left = 0;
-  let best = 0;
+function findMaxAverage(nums, k) {
+  let total = 0;
+  for (let i = 0; i < k; i++) total += nums[i];
+  let best = total;
+  for (let right = k; right < nums.length; right++) {
+    total += nums[right] - nums[right - k];
+    best = Math.max(best, total);
+  }
+  return best / k;
+}
+```
 
-  for (let right = 0; right < characters.length; right += 1) {
-    const added = characters[right];
-    counts.set(added, (counts.get(added) || 0) + 1);
-    while (counts.get(added) > 1) {
-      const removed = characters[left++];
-      counts.set(removed, counts.get(removed) - 1);
-      if (counts.get(removed) === 0) counts.delete(removed);
+</CodeTabs>
+
+## Longest window that follows a rule
+
+LeetCode 1004 gives you an array of 0s and 1s and lets you flip up to `k` zeros. How long a run of 1s can you make? You don't have to flip anything. Restate it as "find the longest run with at most `k` zeros" and it's the template, with a count of zeros as the only thing to track.
+
+<CodeTabs name="longest">
+
+```python
+class Solution:
+    def longestOnes(self, nums: List[int], k: int) -> int:
+        left = 0
+        zeros = 0
+        best = 0
+        for right in range(len(nums)):
+            if nums[right] == 0:
+                zeros += 1
+            while zeros > k:
+                if nums[left] == 0:
+                    zeros -= 1
+                left += 1
+            best = max(best, right - left + 1)
+        return best
+```
+
+```java
+class Solution {
+    public int longestOnes(int[] nums, int k) {
+        int left = 0;
+        int zeros = 0;
+        int best = 0;
+        for (int right = 0; right < nums.length; right++) {
+            if (nums[right] == 0) {
+                zeros++;
+            }
+            while (zeros > k) {
+                if (nums[left] == 0) {
+                    zeros--;
+                }
+                left++;
+            }
+            best = Math.max(best, right - left + 1);
+        }
+        return best;
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    int longestOnes(vector<int>& nums, int k) {
+        int left = 0;
+        int zeros = 0;
+        int best = 0;
+        for (int right = 0; right < (int)nums.size(); right++) {
+            if (nums[right] == 0) {
+                zeros++;
+            }
+            while (zeros > k) {
+                if (nums[left] == 0) {
+                    zeros--;
+                }
+                left++;
+            }
+            best = max(best, right - left + 1);
+        }
+        return best;
+    }
+};
+```
+
+```javascript
+function longestOnes(nums, k) {
+  let left = 0;
+  let zeros = 0;
+  let best = 0;
+  for (let right = 0; right < nums.length; right++) {
+    if (nums[right] === 0) zeros++;
+    while (zeros > k) {
+      if (nums[left] === 0) zeros--;
+      left++;
     }
     best = Math.max(best, right - left + 1);
   }
@@ -60,38 +197,394 @@ function longestUniqueLength(text) {
 }
 ```
 
-Before each new right-hand character arrives, the existing window has no duplicates. Adding one character can only make that character's count exceed one. The while loop removes characters until its count returns to one, restoring validity. Only then does the algorithm update the best valid length.
+</CodeTabs>
 
-For `abba`, the best length is two. At the second `b`, removing only the first `a` would leave a duplicate. The loop must continue until the previous `b` leaves. A single `if` would not express that repair correctly.
+For most other "longest" problems, only the thing you track changes. [Longest Substring Without Repeating Characters](/guides/longest-substring-without-repeating-characters) tracks which letters are in the window. Fruit Into Baskets tracks how many different values are in it.
 
-The conversion with spread chooses code points rather than UTF-16 code units. A user-perceived character can still contain several code points, so this is not a general grapheme-aware text editor algorithm. An interview problem restricted to lowercase ASCII can use a simpler character model. State which model the function supports.
+## Shortest window that reaches a goal
 
-## Why the nested loop is still linear
+LeetCode 209 asks for the shortest run of positive numbers whose sum is at least `target`. Now a window that meets the goal is good news, and you squeeze it from the left to see how short it can get.
 
-The right boundary advances at most once per character. The left boundary also advances at most once per character across the entire run. It does not return to zero for each right boundary. There are therefore O(n) boundary advances, even though the source contains a while loop inside a for loop.
+<Steps title="Shortest run with a sum of at least 7" frames={[
+  { text: 'Take in numbers from the left until the sum reaches 7. After 2, 3 and 1 it is only 6, so keep going.', rows: [{ cells: [2, 3, 1, 2, 4, 3], on: [0, 1, 2] }], values: { sum: 6, best: 'none' } },
+  { text: 'The next 2 makes the sum 8. The goal is met with 4 numbers, so the best length is 4.', rows: [{ cells: [2, 3, 1, 2, 4, 3], on: [0, 1, 2, 3] }], values: { sum: 8, best: 4 } },
+  { text: 'Try a shorter window. Removing the first 2 drops the sum to 6, which is too small, so stop shrinking.', rows: [{ cells: [2, 3, 1, 2, 4, 3], on: [1, 2, 3], off: [0] }], values: { sum: 6, best: 4 } },
+  { text: 'Take in the 4. The sum is 10, and this window also has 4 numbers.', rows: [{ cells: [2, 3, 1, 2, 4, 3], on: [1, 2, 3, 4], off: [0] }], values: { sum: 10, best: 4 } },
+  { text: 'Remove the 3. The sum is exactly 7, so the goal is still met with 3 numbers.', rows: [{ cells: [2, 3, 1, 2, 4, 3], on: [2, 3, 4], off: [0, 1] }], values: { sum: 7, best: 3 } },
+  { text: 'Remove the 1. The sum is 6, so stop shrinking.', rows: [{ cells: [2, 3, 1, 2, 4, 3], on: [3, 4], off: [0, 1, 2] }], values: { sum: 6, best: 3 } },
+  { text: 'Take in the last 3. The sum is 9 with 3 numbers, which ties the best.', rows: [{ cells: [2, 3, 1, 2, 4, 3], on: [3, 4, 5], off: [0, 1, 2] }], values: { sum: 9, best: 3 } },
+  { text: 'Remove the 2. The sum is 7 with only 2 numbers, 4 and 3. That is a new best.', rows: [{ cells: [2, 3, 1, 2, 4, 3], on: [4, 5], off: [0, 1, 2, 3] }], values: { sum: 7, best: 2 } },
+  { text: 'Remove the 4. The sum is 3, and there are no numbers left to take in. The answer is 2.', rows: [{ cells: [2, 3, 1, 2, 4, 3], on: [5], off: [0, 1, 2, 3, 4] }], values: { sum: 3, best: 2 } }
+]} />
 
-Under expected constant-time map operations, the counting work is O(n). The character array uses O(n) additional storage. The counts map can use up to O(n) entries for a general alphabet, or a bounded number when the problem fixes the alphabet. Avoid calling the entire implementation constant-space while it creates the character array.
+<CodeTabs name="shortest">
 
-A last-seen-index implementation can jump the left boundary past a duplicate instead of decrementing counts one by one. Its invariant differs slightly. In that version, take the maximum of the current left boundary and the candidate new boundary so an old occurrence cannot move left backward.
+```python
+class Solution:
+    def minSubArrayLen(self, target: int, nums: List[int]) -> int:
+        left = 0
+        total = 0
+        best = len(nums) + 1
+        for right in range(len(nums)):
+            total += nums[right]
+            while total >= target:
+                best = min(best, right - left + 1)
+                total -= nums[left]
+                left += 1
+        return best if best <= len(nums) else 0
+```
 
-## Find the condition that permits shrinking
+```java
+class Solution {
+    public int minSubArrayLen(int target, int[] nums) {
+        int left = 0;
+        int total = 0;
+        int best = nums.length + 1;
+        for (int right = 0; right < nums.length; right++) {
+            total += nums[right];
+            while (total >= target) {
+                best = Math.min(best, right - left + 1);
+                total -= nums[left];
+                left++;
+            }
+        }
+        return best <= nums.length ? best : 0;
+    }
+}
+```
 
-A common variable-window question asks for the shortest subarray whose sum reaches a threshold. With strictly positive values, adding a value never decreases the sum and removing one never increases it. That monotonic relationship lets the algorithm shrink a valid window while searching for a shorter one.
+```cpp
+class Solution {
+public:
+    int minSubArrayLen(int target, vector<int>& nums) {
+        int n = nums.size();
+        int left = 0;
+        int total = 0;
+        int best = n + 1;
+        for (int right = 0; right < n; right++) {
+            total += nums[right];
+            while (total >= target) {
+                best = min(best, right - left + 1);
+                total -= nums[left];
+                left++;
+            }
+        }
+        return best <= n ? best : 0;
+    }
+};
+```
 
-Negative values break that reasoning. Consider `[1, -1, 5]` with threshold 5. A naive “shrink while valid” scan can stop shrinking after removing 1 makes the remaining sum 4. It then misses the shorter valid window `[5]`, which appears after removing the negative value as well.
+```javascript
+function minSubArrayLen(target, nums) {
+  let left = 0;
+  let total = 0;
+  let best = nums.length + 1;
+  for (let right = 0; right < nums.length; right++) {
+    total += nums[right];
+    while (total >= target) {
+      best = Math.min(best, right - left + 1);
+      total -= nums[left];
+      left++;
+    }
+  }
+  return best <= nums.length ? best : 0;
+}
+```
 
-The failure comes from the validity rule, not from an off-by-one error. A different method, such as prefix sums with suitable additional structure, may be needed. Check the input constraints before transferring a template from a positive-number problem.
+</CodeTabs>
 
-## Avoid common window mistakes
+The answer is updated **inside** the `while` loop here. In the longest version it's updated **after** the loop. In both cases, you record the window at a moment when it is valid.
 
-Update the state when a value enters and when it leaves. If the state includes a distinct-value count, decrement it only when the final occurrence of a value leaves. Keeping zero-count keys can make a map's size disagree with the number of distinct values actually present.
+## Counting windows: at most k and exactly k
 
-Record an answer only when the window meets the requested condition. A longest-valid-window problem usually repairs invalidity before updating the answer. A shortest-valid-window problem may update the answer repeatedly while shrinking a still-valid window. The order follows the objective.
+Some problems ask how many subarrays have at most `k` of something. When the window from `left` to `right` is valid, every shorter window that ends at `right` is valid too. There are `right - left + 1` of them, so add that number for each `right`.
 
-Be explicit about “exactly k,” “at most k,” and “at least k.” Those conditions support different counting arguments. A formula for counting windows with at most k distinct values is not automatically a formula for exactly k.
+"Exactly k" is harder, because there can be several places to put `left` and one window can't hold them all. The trick is to count twice. Every subarray with at most `k` different values has either exactly `k` or at most `k - 1`, so:
 
-## Practice the invariant before the template
+`exactly(k) = atMost(k) - atMost(k - 1)`
 
-For each exercise, write the window's boundaries, the retained state, the validity condition, and the justification for moving each boundary. Trace an empty input, a one-item input, duplicate-heavy data, and the point where shrinking happens several times in one iteration.
+LeetCode 992 asks how many subarrays have exactly `k` different integers. For `[1, 2, 1, 2, 3]` and `k = 2`, there are 12 subarrays with at most 2 different values and 5 with at most 1, so the answer is 7.
 
-Start with the fixed-size sum, then the no-repeated-character problem. Compare the technique with [two pointers](/patterns/two-pointers), which can use opposite ends of sorted data without representing every intermediate value as a maintained window. Use the [arrays topic](/topics/arrays) for prerequisite traversal and matrix exercises.
+<CodeTabs name="exactly-k">
+
+```python
+class Solution:
+    def subarraysWithKDistinct(self, nums: List[int], k: int) -> int:
+        def at_most(limit):
+            counts = defaultdict(int)
+            left = 0
+            total = 0
+            for right, num in enumerate(nums):
+                counts[num] += 1
+                while len(counts) > limit:
+                    counts[nums[left]] -= 1
+                    if counts[nums[left]] == 0:
+                        del counts[nums[left]]
+                    left += 1
+                total += right - left + 1
+            return total
+
+        return at_most(k) - at_most(k - 1)
+```
+
+```java
+class Solution {
+    public int subarraysWithKDistinct(int[] nums, int k) {
+        return atMost(nums, k) - atMost(nums, k - 1);
+    }
+
+    private int atMost(int[] nums, int limit) {
+        Map<Integer, Integer> counts = new HashMap<>();
+        int left = 0;
+        int total = 0;
+        for (int right = 0; right < nums.length; right++) {
+            counts.merge(nums[right], 1, Integer::sum);
+            while (counts.size() > limit) {
+                if (counts.merge(nums[left], -1, Integer::sum) == 0) {
+                    counts.remove(nums[left]);
+                }
+                left++;
+            }
+            total += right - left + 1;
+        }
+        return total;
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    int subarraysWithKDistinct(vector<int>& nums, int k) {
+        return atMost(nums, k) - atMost(nums, k - 1);
+    }
+
+private:
+    int atMost(vector<int>& nums, int limit) {
+        unordered_map<int, int> counts;
+        int left = 0;
+        int total = 0;
+        for (int right = 0; right < (int)nums.size(); right++) {
+            counts[nums[right]]++;
+            while ((int)counts.size() > limit) {
+                if (--counts[nums[left]] == 0) {
+                    counts.erase(nums[left]);
+                }
+                left++;
+            }
+            total += right - left + 1;
+        }
+        return total;
+    }
+};
+```
+
+```javascript
+function subarraysWithKDistinct(nums, k) {
+  function atMost(limit) {
+    const counts = new Map();
+    let left = 0;
+    let total = 0;
+    for (let right = 0; right < nums.length; right++) {
+      counts.set(nums[right], (counts.get(nums[right]) || 0) + 1);
+      while (counts.size > limit) {
+        const remaining = counts.get(nums[left]) - 1;
+        if (remaining === 0) counts.delete(nums[left]);
+        else counts.set(nums[left], remaining);
+        left++;
+      }
+      total += right - left + 1;
+    }
+    return total;
+  }
+
+  return atMost(k) - atMost(k - 1);
+}
+```
+
+</CodeTabs>
+
+## Sliding window maximum
+
+A sum is easy to update when an item leaves. A maximum isn't: if the largest number leaves, you don't know which of the others is now the largest. LeetCode 239, Sliding Window Maximum, is this problem.
+
+Keep a list of the numbers that could still become the maximum. When a new number arrives, drop every number before it that is no larger, because those will leave the window first and can never win. The list then runs from largest to smallest, and the front is always the maximum. You remove from both ends, so use a double-ended queue, or deque. Store positions so you can tell when the front has left the window.
+
+<CodeTabs name="window-maximum">
+
+```python
+class Solution:
+    def maxSlidingWindow(self, nums: List[int], k: int) -> List[int]:
+        candidates = deque()
+        answer = []
+        for right, num in enumerate(nums):
+            if candidates and candidates[0] == right - k:
+                candidates.popleft()
+            while candidates and nums[candidates[-1]] <= num:
+                candidates.pop()
+            candidates.append(right)
+            if right >= k - 1:
+                answer.append(nums[candidates[0]])
+        return answer
+```
+
+```java
+class Solution {
+    public int[] maxSlidingWindow(int[] nums, int k) {
+        Deque<Integer> candidates = new ArrayDeque<>();
+        int[] answer = new int[nums.length - k + 1];
+        for (int right = 0; right < nums.length; right++) {
+            if (!candidates.isEmpty() && candidates.peekFirst() == right - k) {
+                candidates.pollFirst();
+            }
+            while (!candidates.isEmpty() && nums[candidates.peekLast()] <= nums[right]) {
+                candidates.pollLast();
+            }
+            candidates.addLast(right);
+            if (right >= k - 1) {
+                answer[right - k + 1] = nums[candidates.peekFirst()];
+            }
+        }
+        return answer;
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    vector<int> maxSlidingWindow(vector<int>& nums, int k) {
+        deque<int> candidates;
+        vector<int> answer;
+        for (int right = 0; right < (int)nums.size(); right++) {
+            if (!candidates.empty() && candidates.front() == right - k) {
+                candidates.pop_front();
+            }
+            while (!candidates.empty() && nums[candidates.back()] <= nums[right]) {
+                candidates.pop_back();
+            }
+            candidates.push_back(right);
+            if (right >= k - 1) {
+                answer.push_back(nums[candidates.front()]);
+            }
+        }
+        return answer;
+    }
+};
+```
+
+```javascript
+function maxSlidingWindow(nums, k) {
+  const candidates = [];
+  let front = 0; // A moving index, because shift() can be slow on a long array.
+  const answer = [];
+  for (let right = 0; right < nums.length; right++) {
+    if (candidates[front] === right - k) front++;
+    while (
+      candidates.length > front &&
+      nums[candidates[candidates.length - 1]] <= nums[right]
+    ) {
+      candidates.pop();
+    }
+    candidates.push(right);
+    if (right >= k - 1) answer.push(nums[candidates[front]]);
+  }
+  return answer;
+}
+```
+
+</CodeTabs>
+
+This is a [monotonic stack](/patterns/monotonic-stack) with one extra move, removing old positions from the front.
+
+## Time and space complexity
+
+A sliding window takes O(n) time, even with a `while` loop inside a `for` loop. `right` moves forward once per item. `left` also only moves forward, so over the whole run it takes at most n steps. That's at most 2n moves in total.
+
+The space depends on what you track. A sum or a count is O(1). A map of letter counts is O(1) for a fixed alphabet and O(k) when the window holds up to `k` different values. The deque for the window maximum holds up to `k` positions.
+
+## When a sliding window gives the wrong answer
+
+Shrinking works in the "sum of at least 7" problem because every number is positive, so removing one always makes the sum smaller. Negative numbers break that.
+
+Try `[1, -1, 5]` with a target of 5. The window grows to all three numbers, with a sum of 5 and a length of 3. Removing the 1 drops the sum to 4, so the loop stops shrinking and returns 3. The right answer is 1, the single number 5. The code stopped one step too early, because removing the -1 would have brought the sum back up.
+
+When the numbers can be negative, use one of these:
+
+- **How many subarrays have a sum of exactly k:** [prefix sums with a hash map](/patterns/prefix-sums#subarray-sum-equals-k).
+- **The largest sum of any subarray:** Kadane's algorithm (LeetCode 53).
+- **The shortest subarray with a sum of at least k:** prefix sums with a deque (LeetCode 862).
+
+A sliding window also can't solve a **subsequence** problem. A subsequence may skip items, and a window can't. Those usually need two pointers or dynamic programming.
+
+## Sliding window vs. two pointers
+
+A sliding window is one kind of [two pointers](/patterns/two-pointers). What sets it apart is that you care about everything between the pointers.
+
+<table>
+  <thead><tr><th></th><th>Sliding window</th><th>Two pointers from both ends</th></tr></thead>
+  <tbody>
+    <tr><td>Movement</td><td>Both move right</td><td>They move toward each other</td></tr>
+    <tr><td>What matters</td><td>All the items between them</td><td>Only the two items they point at</td></tr>
+    <tr><td>What you track</td><td>A sum, a count or a map</td><td>Usually nothing</td></tr>
+    <tr><td>Input</td><td>Any order</td><td>Usually sorted, or a palindrome</td></tr>
+    <tr><td>Typical question</td><td>The longest substring with no repeats</td><td>Two numbers that add up to a target</td></tr>
+  </tbody>
+</table>
+
+## Common mistakes
+
+- **Shrinking with `if` where you need `while`.** One new item can force several removals. In `abba`, the second `b` can only join after the `a` and the first `b` have both left.
+- **Recording a window that breaks the rule.** For the longest window, update the answer after the shrinking loop. For the shortest, update it inside the loop, before you remove anything.
+- **Getting the length wrong.** When both ends are in the window, its length is `right - left + 1`.
+- **Leaving zeros in the map.** If you use the size of a map as the number of different values, delete a key when its count reaches 0.
+- **Starting the best sum at 0.** With all negative numbers, 0 is larger than any real answer. Start from the first window.
+- **Adding up the window again on every step.** Calling `sum(nums[left:right + 1])` or slicing a string inside the loop takes up to O(n) each time, and you're back to O(n²).
+
+## Sliding window problems to practice
+
+Do them in this order. Each group builds on the one before.
+
+<table>
+  <thead><tr><th>LeetCode problem</th><th>Level</th><th>Window</th><th>What it teaches</th></tr></thead>
+  <tbody>
+    <tr><td>643. Maximum Average Subarray I</td><td>Easy</td><td>Fixed</td><td>One number in, one number out</td></tr>
+    <tr><td>1456. Maximum Number of Vowels in a Substring of Given Length</td><td>Medium</td><td>Fixed</td><td>Tracking a count instead of a sum</td></tr>
+    <tr><td>567. Permutation in String</td><td>Medium</td><td>Fixed</td><td>Comparing letter counts</td></tr>
+    <tr><td>438. Find All Anagrams in a String</td><td>Medium</td><td>Fixed</td><td>The same check, but keeping every match</td></tr>
+    <tr><td>[3. Longest Substring Without Repeating Characters](/guides/longest-substring-without-repeating-characters)</td><td>Medium</td><td>Longest</td><td>Shrinking until a repeat is gone</td></tr>
+    <tr><td>1004. Max Consecutive Ones III</td><td>Medium</td><td>Longest</td><td>Turning "flip k zeros" into "at most k zeros"</td></tr>
+    <tr><td>904. Fruit Into Baskets</td><td>Medium</td><td>Longest</td><td>At most 2 different values, hidden in a story</td></tr>
+    <tr><td>424. Longest Repeating Character Replacement</td><td>Medium</td><td>Longest</td><td>A rule that depends on the most common letter</td></tr>
+    <tr><td>209. Minimum Size Subarray Sum</td><td>Medium</td><td>Shortest</td><td>Shrinking while the goal is still met</td></tr>
+    <tr><td>76. Minimum Window Substring</td><td>Hard</td><td>Shortest</td><td>Tracking how many letters are still missing</td></tr>
+    <tr><td>713. Subarray Product Less Than K</td><td>Medium</td><td>Counting</td><td>Adding the window length for each right end</td></tr>
+    <tr><td>992. Subarrays with K Different Integers</td><td>Hard</td><td>Counting</td><td>Exactly k from two "at most" counts</td></tr>
+    <tr><td>239. Sliding Window Maximum</td><td>Hard</td><td>Fixed</td><td>Keeping candidates in a deque</td></tr>
+  </tbody>
+</table>
+
+## Questions people ask
+
+### How do I know when to shrink the window?
+
+Write the rule as one yes or no question about what you're tracking, such as "are there more than `k` zeros?" If you want the longest window, shrink while the window breaks the rule. If you want the shortest, shrink while it still meets the goal.
+
+### What is the difference between a subarray, a substring and a subsequence?
+
+A subarray is a run of neighboring items in an array. A substring is the same thing in a string. A subsequence keeps the order but can skip items. In `abcde`, `bcd` is a substring and `ace` is only a subsequence.
+
+### Is Kadane's algorithm a sliding window?
+
+It's close, but it doesn't shrink one item at a time. Kadane's algorithm finds the largest sum of any subarray. At each number, it either extends the current run or throws the whole run away and starts again. That makes it simple dynamic programming, and it's why it can handle negative numbers.
+
+### Is Best Time to Buy and Sell Stock a sliding window problem?
+
+It's often listed as one. You can picture `left` on the cheapest day so far and `right` on the day you sell. All you really need is the lowest price seen so far, as our [Best Time to Buy and Sell Stock solution](/course/best-time-to-buy-and-sell-stock/walkthrough) shows.
+
+## What to practice next
+
+- [Longest Substring Without Repeating Characters](/guides/longest-substring-without-repeating-characters) is the variable window to know best.
+- [Two pointers](/patterns/two-pointers) covers sorted pairs, 3Sum and changing an array in place.
+- [Prefix sums](/patterns/prefix-sums) handle the sum problems that a window can't.
+- [The pattern quiz](/tools/leetcode-patterns-quiz) gives you a problem and asks which pattern fits.

@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="debounce" answer={"Debounce waits until calls stop, then runs your function once. Each call clears the previous timer and starts a new one, so only the last call in a burst gets through. Save the latest arguments and the value of this, and pass both along when the timer fires. Use it for search boxes and window resizing. If you want regular updates while the calls continue, use throttle."} />;
+  return <WatchPage slug="debounce" answer={"A debounce waits until calls stop for a set time, then runs your function once. Each call cancels the previous timer with `clearTimeout` and starts a new one with `setTimeout`, so only the last call in a burst gets through. Use it when you only care about the final result, such as searching after someone stops typing."} />;
 }

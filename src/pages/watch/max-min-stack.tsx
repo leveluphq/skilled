@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="max-min-stack" answer={"Keep two extra stacks beside the main one: one for minimums and one for maximums. When you push a value that is less than or equal to the current minimum, push it onto the minimum stack too, and do the same for maximums with greater than or equal. When you pop a value that matches the top of either extra stack, pop that stack as well. Every operation takes O(1) time, and the stack uses O(n) space."} />;
+  return <WatchPage slug="max-min-stack" answer={"Keep two extra stacks beside the main one, one for minimums and one for maximums. When you push a value that is less than or equal to the current minimum, push it onto the minimum stack too. Do the same for the maximum with greater than or equal. When you pop a value that equals the top of either extra stack, pop that stack as well. The tops are always the current minimum and maximum. Every operation takes O(1) time, and the extra stacks use O(n) space."} />;
 }

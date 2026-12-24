@@ -3,6 +3,12 @@
 
 Defaults to Python and TypeScript. Other compilers are opt-in; missing requested
 compilers fail the check. No packages are installed and no course services run.
+
+The single-language guides mix two kinds of code blocks. A block that prints at
+the start of a line is a sample: it runs on its own, and what it prints must
+match the comment after each print, such as `println!("{}", x); // 3`. Every
+other block is a declaration, which the samples and the checks in
+test/resource-examples can use.
 """
 import argparse
 import itertools
@@ -24,12 +30,58 @@ def published(resource, language):
     return '\n'.join(blocks)
 
 
+# How a sample prints, and the lines that belong at the top of the file.
+SAMPLE = {'java': r'^System\.out\.print', 'cpp': r'^cout <<', 'rust': r'^println!', 'go': r'^fmt\.Print',
+          'typescript': r'^console\.log'}
+PRINTED = re.compile(r'(?:System\.out\.print|cout <<|println!|fmt\.Print|console\.log).*? // (.+)$', re.M)
+HOISTED = {'java': r'^(?:import .*;|record .* \{\})\n', 'cpp': r'^(?:#include .*|using namespace std;)\n',
+           'rust': r'^use .*;\n'}
+# (before everything, before the samples, around each sample, after them)
+LAYOUT = {
+    'java': ('import java.util.*;\n', 'class Published {\n', 'static void sample%d() {\n%s}\n',
+             'public static void main(String[] args) {\nChecks.run();\n%s}\n}\n'),
+    'cpp': ('', '', 'void sample%d() {\n%s}\n', 'int main() {\nchecks();\n%s}\n'),
+    'rust': ('', '', 'fn sample%d() {\n%s}\n', 'fn main() {\nchecks();\n%s}\n'),
+    'go': ('package main\nimport (\n"fmt"\n"unicode/utf8"\n)\n', '',
+           'func sample%d() {\n%s}\n', 'func main() {\nchecks()\n%s}\n'),
+    'typescript': ('export {};\ndeclare const console: { log(...values: unknown[]): void };\n', '',
+                   'function sample%d() {\n%s}\n', 'checks();\n%s'),
+}
+
+
+def guide(resource, language, checks):
+    """One program from a guide's blocks, and the output its samples promise."""
+    source = (ROOT / 'src/content/resources' / (resource + '.mdx')).read_text()
+    hoisted, declarations, samples = [], [], []
+    for block in re.findall(r'^```' + language + r'\n(.*?)^```', source, re.M | re.S):
+        if language in HOISTED:
+            hoisted += [line for line in re.findall(HOISTED[language], block, re.M) if line not in hoisted]
+            block = re.sub(HOISTED[language], '', block, flags=re.M)
+        (samples if re.search(SAMPLE[language], block, re.M) else declarations).append(block)
+    if not samples:
+        raise AssertionError('No samples with printed output in ' + resource)
+    top, before, around, after = LAYOUT[language]
+    imports = [line for line in hoisted if not line.startswith('record ')]
+    records = [line for line in hoisted if line.startswith('record ')]
+    code = ''.join([top, *imports, before, *records, *declarations,
+                    *(around % item for item in enumerate(samples)), checks,
+                    after % ''.join(f'sample{index}();\n' for index in range(len(samples)))])
+    return code, [line for block in samples for line in PRINTED.findall(block)]
+
+
+def check_output(resource, output, expected):
+    printed = [line for line in output.splitlines() if line.strip()]
+    if printed != expected:
+        raise AssertionError(f'{resource} promises\n{expected}\nbut its samples print\n{printed}')
+
+
 def execute(command, directory, extra_env=None):
     result = subprocess.run([str(part) for part in command], cwd=directory,
                             capture_output=True, text=True, timeout=120,
                             env={**os.environ, **(extra_env or {})})
     if result.returncode:
         raise RuntimeError('Command failed: ' + str(command[0]) + '\n' + result.stdout + result.stderr)
+    return result.stdout
 
 
 def signed_arrays():
@@ -37,10 +89,9 @@ def signed_arrays():
 
 
 def check_python():
-    prep, collections, islands = {}, {}, {}
+    prep, collections = {}, {}
     for resource, namespace in [('interview-prep/python', prep),
-                                ('reference/python-collections', collections),
-                                ('guides/count-islands-python', islands)]:
+                                ('reference/python-collections', collections)]:
         exec(compile(published(resource, 'python'), resource, 'exec'), namespace)
     for values in signed_arrays():
         for target in (-2, -1, 0, 1, 2):
@@ -64,51 +115,7 @@ def check_python():
     first, second, urgent = {'id': 1}, {'id': 2}, {'id': 3}
     output = collections['stable_priority_order']([(4, first), (4, second), (1, urgent)])
     assert all(a is b for a, b in zip(output, (urgent, first, second)))
-
-    # Union-find is independent of either published flood-fill implementation.
-    def components(grid):
-        rows, columns = len(grid), len(grid[0]) if grid else 0
-        parent = {(r, c): (r, c) for r in range(rows) for c in range(columns) if grid[r][c] == '#'}
-        def root(cell):
-            while parent[cell] != cell:
-                cell = parent[cell]
-            return cell
-        for r, c in parent:
-            for neighbor in ((r + 1, c), (r, c + 1)):
-                if neighbor in parent:
-                    parent[root(neighbor)] = root((r, c))
-        return len({root(cell) for cell in parent})
-
-    grids = [[]] + [[[] for _ in range(rows)] for rows in (1, 2)]
-    for rows, columns in ((1, 1), (1, 4), (2, 2), (2, 3), (3, 3)):
-        for mask in range(1 << (rows * columns)):
-            grids.append([['#' if mask & (1 << (r * columns + c)) else '~'
-                           for c in range(columns)] for r in range(rows)])
-    for grid in grids:
-        original = [row[:] for row in grid]
-        expected = components(grid)
-        assert islands['countIslands'](grid) == expected
-        assert grid == original
-        mutable = [row[:] for row in grid]
-        assert islands['countIslandsInPlace'](mutable) == expected
-        assert all(cell == '~' for row in mutable for cell in row)
-    for invalid in ([['#'], []], [['1']], ['#'], None):
-        for name in ('countIslands', 'countIslandsInPlace'):
-            try:
-                islands[name](invalid)
-                raise AssertionError('Accepted invalid grid')
-            except ValueError:
-                pass
-    shared = ['#']
-    alias_grid = [shared, ['~'], shared]
-    assert islands['countIslands'](alias_grid) == 2
-    try:
-        islands['countIslandsInPlace'](alias_grid)
-        raise AssertionError('Accepted aliased mutable rows')
-    except ValueError:
-        pass
-    assert islands['countIslands']([['#'] * 20000]) == 1
-    print('Python: preparation, collections, heap ties, 613 exhaustive/empty grids, mutation, aliasing, invalid grids, and a 20,000-cell island passed.')
+    print('Python: preparation, collections, heap ties, and missing nodes passed.')
 
 
 JAVA_TEST = r'''
@@ -230,17 +237,6 @@ ensure(maxDepth({value:1,left:{value:2,left:null,right:null},right:null}) === 2)
 ensure(describeResult({found:false}) === 'No match');
 ensure(describeResult({found:true,value:'a',index:0}) === 'a at index 0');
 '''
-TS_COLLECTIONS_TEST = r'''
-function ensure(value: unknown): asserts value { if (!value) throw new Error('Published TypeScript collections example failed'); }
-const counts = frequencies([0,0,1]);ensure(counts.get(0) === 2 && counts.get(1) === 1);
-const entries = new Map<string, {readonly value: string | undefined}>([['present',{value:undefined}]]);
-const present = readEntry(entries,'present');ensure(present.found && present.value === undefined);
-ensure(!readEntry(entries,'missing').found);
-const graph = new Map<string | undefined, readonly (string | undefined)[]>([[undefined,['B','C']],['B',[undefined,'D']],['C',['D']]]);
-const order = bfsOrder(graph,undefined);ensure(order.length === 4 && order[0] === undefined && order[3] === 'D');
-const first = {id:1}, second = {id:1};const objects = frequencies([first,first,second]);
-ensure(objects.size === 2 && objects.get(first) === 2 && objects.get(second) === 1);
-'''
 
 
 def compiler(name):
@@ -250,33 +246,39 @@ def compiler(name):
     return executable
 
 
+def case(name):
+    return (ROOT / 'test/resource-examples' / name).read_text()
+
+
 def check_compiled(language, directory, options):
     if language == 'typescript':
         empty_types = directory / 'empty-types'
         empty_types.mkdir()
-        for resource, harness, unchecked in [('interview-prep/typescript', TS_PREP_TEST, False),
-                                              ('guides/typescript-collections', TS_COLLECTIONS_TEST, True)]:
+        collections = 'guides/typescript-map-vs-record'
+        for resource, (text, expected), unchecked in [
+                ('interview-prep/typescript',
+                 ('export {};\n' + published('interview-prep/typescript', 'typescript') + '\n' + TS_PREP_TEST, None), False),
+                (collections, guide(collections, language, case('typescript-collections.ts')), True)]:
             filename = resource.split('/')[-1]
             source = directory / (filename + '.ts')
-            source.write_text('export {};\n' + published(resource, 'typescript') + '\n' + harness)
+            source.write_text(text)
             command = [compiler('node'), ROOT / 'node_modules/typescript/bin/tsc', source,
                        '--strict', '--target', 'ES2020', '--module', 'commonjs', '--lib', 'ES2020',
                        '--skipLibCheck', '--typeRoots', empty_types]
             if unchecked:
                 command.append('--noUncheckedIndexedAccess')
             execute(command, directory)
-            execute([compiler('node'), source.with_suffix('.js')], directory)
+            output = execute([compiler('node'), source.with_suffix('.js')], directory)
+            if expected is not None:
+                check_output(resource, output, expected)
     else:
-        cases = ROOT / 'test/resource-examples'
-        def case(name):
-            return (cases / name).read_text()
         jobs = {
             'java': [('interview-prep/java', JAVA_TEST, 'JavaExamplesTest'),
-                     ('guides/java-priority-queue', case('java-priority-queue.java'), 'JavaPriorityQueueTests')],
+                     ('guides/java-priority-queue', case('java-priority-queue.java'), 'Published')],
             'cpp': [('interview-prep/cpp', CPP_TEST, ''),
-                    ('guides/cpp-search-boundaries', case('cpp-search-boundaries.cpp'), '')],
+                    ('guides/cpp-lower-bound-upper-bound', case('cpp-search-boundaries.cpp'), '')],
             'go': [('interview-prep/go', GO_TEST, ''),
-                   ('guides/go-unicode-sliding-window', case('go-unicode-sliding-window.go'), '')],
+                   ('guides/longest-substring-without-repeating-characters', case('longest-substring.go'), '')],
             'rust': [('interview-prep/rust', RUST_TEST, ''),
                      ('guides/rust-graph-traversal', case('rust-graph-traversal.rs'), '')],
             'csharp': [('interview-prep/csharp', case('csharp.cs'), '')],
@@ -286,7 +288,11 @@ def check_compiled(language, directory, options):
         for resource, harness, entry in jobs[language]:
             work = directory / language / resource.split('/')[-1]
             work.mkdir(parents=True)
-            text = published(resource, language) + '\n' + harness
+            is_guide, expected = resource.startswith('guides/'), []
+            if is_guide:
+                text, expected = guide(resource, language, harness)
+            else:
+                text = published(resource, language) + '\n' + harness
             binary = work / 'examples'
             if language == 'java':
                 source = work / 'Examples.java'
@@ -294,22 +300,23 @@ def check_compiled(language, directory, options):
                 javac = Path(options.java_home) / 'bin/javac' if options.java_home else compiler('javac')
                 java = Path(options.java_home) / 'bin/java' if options.java_home else compiler('java')
                 execute([javac, '--release', '17', '-Xlint:all', '-Werror', source], work)
-                execute([java, '-cp', work, entry], work)
+                output = execute([java, '-cp', work, entry], work)
             elif language == 'cpp':
                 source = work / 'examples.cpp'
                 source.write_text(text)
-                execute([compiler('clang++') if shutil.which('clang++') else compiler('g++'), '-std=c++17',
+                execute([compiler('clang++') if shutil.which('clang++') else compiler('g++'),
+                         '-std=c++20' if is_guide else '-std=c++17',
                          '-Wall', '-Wextra', '-Werror', '-pedantic', source, '-o', binary], work)
-                execute([binary], work)
+                output = execute([binary], work)
             elif language == 'go':
                 source = work / 'examples.go'
                 source.write_text(text)
-                execute([compiler('go'), 'run', source], work)
+                output = execute([compiler('go'), 'run', source], work)
             elif language == 'rust':
                 source = work / 'examples.rs'
                 source.write_text(text)
                 execute([compiler('rustc'), '--edition=2021', '-D', 'warnings', source, '-o', binary], work)
-                execute([binary], work)
+                output = execute([binary], work)
             elif language == 'kotlin':
                 source = work / 'examples.kt'
                 source.write_text(text)
@@ -344,6 +351,8 @@ def check_compiled(language, directory, options):
                 execute([dotnet, 'restore', 'Examples.csproj', '--configfile', 'NuGet.Config', '--nologo'], work, environment)
                 execute([dotnet, 'build', '--no-restore', '-o', 'out', '--nologo', '-v', 'quiet'], work, environment)
                 execute([dotnet, work / 'out/Examples.dll'], work, environment)
+            if is_guide:
+                check_output(resource, output, expected)
     print(language + ': published examples compiled and behavioral checks passed.')
 
 

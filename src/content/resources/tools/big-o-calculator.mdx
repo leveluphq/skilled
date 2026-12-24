@@ -1,0 +1,105 @@
+Paste a JavaScript function, choose what it takes, and press **Find its Big O**. The calculator runs your function on bigger and bigger inputs, counts its steps, and shows which growth rate fits them best. Try **Insertion sort** first, and compare its answers for sorted and reversed numbers. If your code is in Python, Java or C++, look for its pieces in the list of common code above.
+
+## How the Big O calculator works
+
+You could time a function, but time depends on your computer, on what else it's doing, and on how the browser speeds up code that runs often. For small inputs the clock isn't even precise enough. So we count steps.
+
+1. Before your function runs, we add a counter to every pass of a loop and every function call. Built-ins that loop inside, such as `sort`, `includes`, `slice` and `[...nums]`, count what they do too.
+2. We run it with n = 2, 3, 4 and so on, up to 65,536 items. We stop early at 3 million steps, so a slow function or an endless loop can't freeze the page.
+3. We compare the counts with the curve of each growth rate, from O(1) to O(n!), and show the closest one.
+
+The same code gets the same counts every time, because the "random" numbers are the same on every run.
+
+## How to read the result
+
+The quickest check is to double the input and look at what happens to the steps. Open **See the sizes we measured** to do that for every size.
+
+<table>
+  <thead><tr><th>Big O</th><th>Twice the input gives you</th><th>Steps for n = 1,000</th></tr></thead>
+  <tbody>
+    <tr><td>O(1)</td><td>The same number of steps</td><td>1</td></tr>
+    <tr><td>O(log n)</td><td>One more step</td><td>About 10</td></tr>
+    <tr><td>O(n)</td><td>2 times the steps</td><td>1,000</td></tr>
+    <tr><td>O(n log n)</td><td>A little more than 2 times</td><td>About 10,000</td></tr>
+    <tr><td>O(n²)</td><td>4 times</td><td>1 million</td></tr>
+    <tr><td>O(n³)</td><td>8 times</td><td>1 billion</td></tr>
+    <tr><td>O(2ⁿ)</td><td>The square of the steps. One more item is enough to double them.</td><td>A number with 302 digits</td></tr>
+  </tbody>
+</table>
+
+An array is measured in three orders: random, sorted and reversed. The answer you see first is the slowest of the three. When they differ, as with insertion sort, the order of the input matters, and you should say so in an interview.
+
+## What the Big O graph shows
+
+With n = 20, the lines are still close enough to compare. O(n²) takes 400 steps and O(2ⁿ) already takes about a million. Choose 1,000,000 and most of the lines turn into a wall on the left. At 100 million steps a second, O(n log n) is done in 0.2 seconds, and O(n²) needs 2.8 hours. That's why an interviewer asks whether you can do better than a loop inside a loop.
+
+## What the calculator can't tell you
+
+It measures. It doesn't read your code the way a person does, so treat the answer as a strong hint.
+
+- **The worst case can be missed.** Our arrays hold the numbers 1 to n, each of them once. If your function is slow only for some special input, we won't see it. You can build that input yourself under **It needs other arguments**.
+- **Rates that are close look the same.** O(n) and O(n log log n) can't be told apart at these sizes.
+- **It sees one n.** For two lists, enter `input, input` as the arguments. O(n × m) then shows up as O(n²), and O(n + m) as O(n).
+- **It doesn't measure memory.** For space complexity, count the arrays, maps and waiting calls yourself.
+- **A few copies stay hidden.** Adding to a string with `+` and copying an object with `{ ...item }` count as one step.
+
+## Three things to try
+
+**Break the hash map.** Open **Hash map** and change `seen.has(need)` to `nums.includes(need)`. The answer goes from O(n) to O(n²), because `includes` is a loop you don't see.
+
+**Save the answers of Fibonacci.** Open **Fibonacci** and replace the code with this version. It goes from O(2ⁿ) to O(n).
+
+```javascript
+function fib(n, memo = {}) {
+  if (n < 2) return n;
+  if (!memo[n]) memo[n] = fib(n - 1, memo) + fib(n - 2, memo);
+  return memo[n];
+}
+```
+
+**Find the best case.** Open **Nested loops**, then **It needs other arguments**, and enter `input.map(() => 1)`. Now all the numbers are equal, the first two already match, and the answer is O(1). The code is still O(n²), because Big O usually describes the worst case.
+
+## Questions people ask
+
+### Is there a Big O calculator for Python, Java or C++?
+
+This one runs JavaScript only, because that's what a browser can run. For another language you have two options. Find the pieces of your code in the list above, or rewrite the function in JavaScript. The loops and the calls stay the same, so the Big O does too, unless a built-in you use has a different cost in the other language.
+
+In Python you can also time a function while you double the input:
+
+```python
+import time
+
+def measure(function, sizes=(1000, 2000, 4000, 8000)):
+    for n in sizes:
+        nums = list(range(n))
+        start = time.perf_counter()
+        function(nums)
+        print(n, round(time.perf_counter() - start, 4), "seconds")
+```
+
+If the time doubles on each line, your function is close to O(n). If it grows 4 times, it's O(n²).
+
+### Can a program find the Big O of any code?
+
+No. A program can't even tell for all code whether it ever stops, which is known as the halting problem. A calculator can recognize common shapes or measure, as this one does. For the final answer, [work it out from the code](/guides/how-to-calculate-time-complexity).
+
+### Why does it say O(2ⁿ) for Fibonacci when the steps grow 1.6 times?
+
+Both are right. The steps of `fib` grow about 1.618 times for each extra n. That stays below 2ⁿ, so O(2ⁿ) is a correct upper limit, and it's the one most people write.
+
+### Why is my result better than I expected?
+
+Your function probably stopped early. A search that finds its answer at the start takes the same few steps for every size. Pass an input where it has to go all the way to the end.
+
+### Do you see the code I paste?
+
+No. It runs in a [Web Worker](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API) in your browser, away from the rest of the page. Skilled.dev is open source, so you can read [how the steps are counted](https://github.com/leveluphq/skilled/blob/main/src/utils/shared/stepWorker.ts).
+
+## Where to go next
+
+- [Big O practice problems](/tools/big-o-practice-problems): 42 questions in Python, Java, C++ and JavaScript.
+- [How to calculate time complexity](/guides/how-to-calculate-time-complexity): work it out from the code, one step at a time.
+- [Big O cheat sheet](/reference/big-o-cheat-sheet): the costs of data structures and sorting algorithms.
+- [Logarithms and time complexity](/course/logarithms-and-time-complexity): where the log n comes from.
+- [Recursion visualizer](/tools/recursion-visualizer): see why two calls each time add up so fast.

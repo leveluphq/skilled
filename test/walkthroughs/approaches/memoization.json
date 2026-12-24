@@ -1,0 +1,17 @@
+{
+  "method": "uniquePaths",
+  "params": ["int", "int"],
+  "returns": "int",
+  "cases": [
+    { "args": [1, 1], "expected": 1 },
+    { "args": [1, 5], "expected": 1 },
+    { "args": [5, 1], "expected": 1 },
+    { "args": [2, 2], "expected": 2 },
+    { "args": [3, 2], "expected": 3 },
+    { "args": [3, 3], "expected": 6 },
+    { "args": [3, 7], "expected": 28 },
+    { "args": [7, 3], "expected": 28 },
+    { "args": [16, 16], "expected": 155117520 },
+    { "args": [17, 18], "expected": 1166803110 }
+  ]
+}

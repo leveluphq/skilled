@@ -1,0 +1,3 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+To implement a promise, store a state (pending, fulfilled, or rejected), a value, and a list of waiting callbacks. The first call to `resolve` or `reject` sets the state for good and queues the callbacks. `then` saves a callback, or queues it if the promise is already settled, and returns a new promise that takes on whatever the callback returns or throws. Callbacks always run later, never in the middle of the current code.

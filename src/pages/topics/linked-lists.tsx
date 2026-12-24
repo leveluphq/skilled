@@ -4,5 +4,5 @@ import ResourcePage from 'components/pages/Resources/ResourcePage';
 import Content from 'content/resources/topics/linked-lists.mdx';
 
 export default function Page() {
-  return <ResourcePage resourceId="topics/linked-lists" headings={[{"title":"Distinguish a node from its value","id":"distinguish-a-node-from-its-value"},{"title":"Preserve the next node during reversal","id":"preserve-the-next-node-during-reversal"},{"title":"Include the search for the update location","id":"include-the-search-for-the-update-location"},{"title":"Practice combining and deleting chains","id":"practice-combining-and-deleting-chains"},{"title":"Check identity and structure in tests","id":"check-identity-and-structure-in-tests"}]} minutes={3}><Content /></ResourcePage>;
+  return <ResourcePage resourceId="topics/linked-lists" headings={[{"title":"Linked list interview questions list","id":"linked-list-interview-questions-list"},{"title":"The three moves","id":"the-three-moves"},{"title":"Worked example: Palindrome Linked List","id":"worked-example-palindrome-linked-list"},{"title":"What order to do them in","id":"what-order-to-do-them-in"},{"title":"Common mistakes","id":"common-mistakes"},{"title":"Questions people ask","id":"questions-people-ask"},{"title":"What to practice next","id":"what-to-practice-next"}]} minutes={7}><Content /></ResourcePage>;
 }

@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="graphs" answer={"A graph is a set of vertices joined by edges. Edges can point one way (directed) or both ways (undirected). The usual way to store one is an adjacency list: for each vertex, a list of the vertices it connects to. That uses O(V + E) space and makes it quick to visit neighbors. An adjacency matrix uses O(V²) space but checks for a single edge in O(1) time."} />;
+  return <WatchPage slug="graphs" answer={"A graph is a data structure made of **nodes** (also called vertices) connected by **edges**. Edges can go one way or both ways, and they can have a weight, such as a distance or a price. In code you usually store a graph as an **adjacency list**, which gives each node a list of its neighbors. The other common choice is an **adjacency matrix**, a grid that marks which pairs of nodes are connected."} />;
 }

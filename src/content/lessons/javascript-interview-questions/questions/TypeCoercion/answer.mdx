@@ -1,0 +1,21 @@
+`1 + '2'` is `'12'` and `'3' - 1` is `2`.
+
+The `+` operator does two jobs: it adds numbers and it joins strings.
+If either side is a string, JavaScript turns the other side into a string and joins them.
+The `-`, `*`, and `/` operators only do math, so they turn both sides into numbers.
+
+```javascript
+1 + '2'; // '12'
+'3' - 1; // 2
+'5' * '2'; // 10
+
+// Work from left to right
+1 + 2 + '3'; // '33'
+'1' + 2 + 3; // '123'
+
+true + 1; // 2
+null + 1; // 1
+undefined + 1; // NaN
+```
+
+In real code, convert on purpose with `Number(value)` or `String(value)` so nobody has to remember these rules.

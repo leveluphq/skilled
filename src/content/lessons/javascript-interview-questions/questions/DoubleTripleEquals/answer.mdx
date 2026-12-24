@@ -23,3 +23,6 @@ The following are some of the weird cases where JavaScript tries to convert valu
 <DoubleEqualsIssues />
 
 These would all return `false` if the `===` operator was used.
+
+The one common exception is `value == null`, which is `true` for both `null` and `undefined` and nothing else.
+The [equality guide](/guides/javascript-equality) has the full table.

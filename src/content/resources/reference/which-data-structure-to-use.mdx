@@ -1,0 +1,202 @@
+Choose a data structure by the operation your solution repeats most. If you keep looking things up, use a hash map. If you keep asking for the smallest or largest, use a heap. If you need the newest item first, use a stack, and if you need the oldest first, use a queue. When you only walk through items in order, a plain array is enough.
+
+## Data structure cheat sheet
+
+Find the row that says what your code has to do over and over.
+
+<table>
+  <thead><tr><th scope="col">You need to</th><th scope="col">Use</th><th scope="col">Cost each time</th><th scope="col">Example problem</th></tr></thead>
+  <tbody>
+    <tr><td>Read items by position, or loop in order</td><td>Array</td><td>O(1)</td><td>[Product of Array Except Self](/course/product-array/walkthrough)</td></tr>
+    <tr><td>Find the value stored for a key</td><td>Hash map</td><td>O(1) average</td><td>[Two Sum](/course/target-two-sum/walkthrough)</td></tr>
+    <tr><td>Ask "have I seen this before?"</td><td>Hash set</td><td>O(1) average</td><td>[Valid Sudoku](/course/valid-sudoku-board/walkthrough)</td></tr>
+    <tr><td>Count how often each thing appears</td><td>Hash map of counts</td><td>O(1) average</td><td>[Most Frequent Element](/course/catch-the-hacker/walkthrough)</td></tr>
+    <tr><td>Get back the most recent item</td><td>Stack</td><td>O(1)</td><td>[Valid Parentheses](/course/valid-brackets/walkthrough)</td></tr>
+    <tr><td>Handle items in the order they arrived</td><td>Queue</td><td>O(1)</td><td>[Number of Islands](/course/count-islands/walkthrough) with BFS</td></tr>
+    <tr><td>Add and remove at both ends</td><td>Deque</td><td>O(1)</td><td>[Sliding window](/patterns/sliding-window) maximum</td></tr>
+    <tr><td>Keep taking the smallest or largest</td><td>Heap</td><td>O(log n), O(1) to look</td><td>[Top k elements](/patterns/heaps-and-priority-queues)</td></tr>
+    <tr><td>Find a value in data that never changes</td><td>Sorted array and binary search</td><td>O(log n)</td><td>[Search in Rotated Sorted Array](/course/shifted-search/walkthrough)</td></tr>
+    <tr><td>Keep items sorted while adding and removing</td><td>Balanced search tree</td><td>O(log n)</td><td>Closest earlier or later booking</td></tr>
+    <tr><td>Find words by their first letters</td><td>Trie</td><td>O(length of the word)</td><td>[Autocomplete](/patterns/tries)</td></tr>
+    <tr><td>Join groups and ask if two things are connected</td><td>Union-find</td><td>Close to O(1)</td><td>[Number of Islands II](/patterns/union-find)</td></tr>
+    <tr><td>Store things and the links between them</td><td>Graph (adjacency list)</td><td>O(neighbors) to list them</td><td>[Shortest path in a graph](/course/pilot-a-rocket/walkthrough)</td></tr>
+    <tr><td>Insert or remove beside a node you already hold</td><td>Linked list</td><td>O(1)</td><td>[Remove Nth Node From End](/course/mirror-delete/walkthrough)</td></tr>
+  </tbody>
+</table>
+
+Every average and worst case is in the [Big O cheat sheet](/reference/big-o-cheat-sheet), and the syntax in ten languages is in [data structure syntax](/reference/programming-language-operations).
+
+## How to choose, step by step
+
+Write the slow solution first, even if it's only in your head. Then look at the line that runs the most times and ask what it's doing.
+
+1. **Name the repeated work.** "For every number, I search the rest of the list for its partner."
+2. **Turn it into a question.** "Is this value somewhere in what I've already seen?"
+3. **Find the structure that answers that question fast.** A hash set answers it in O(1) on average.
+4. **Check the other things you need.** If you must return positions, a set isn't enough, because it only knows whether a value is there. Use a map from value to position.
+5. **Count what it costs to keep.** The map holds up to n items, so you're paying O(n) memory to save time. Say so out loud.
+
+Here's how much one choice can change. LeetCode 217, Contains Duplicate, asks whether any number appears twice. The loop is the same whichever structure you pick. Only `seen` changes.
+
+<CodeTabs name="contains-duplicate">
+
+```python
+class Solution:
+    def containsDuplicate(self, nums: List[int]) -> bool:
+        seen = set()
+        for num in nums:
+            if num in seen:
+                return True
+            seen.add(num)
+        return False
+```
+
+```java
+class Solution {
+    public boolean containsDuplicate(int[] nums) {
+        Set<Integer> seen = new HashSet<>();
+        for (int num : nums) {
+            if (seen.contains(num)) {
+                return true;
+            }
+            seen.add(num);
+        }
+        return false;
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    bool containsDuplicate(vector<int>& nums) {
+        unordered_set<int> seen;
+        for (int num : nums) {
+            if (seen.count(num)) {
+                return true;
+            }
+            seen.insert(num);
+        }
+        return false;
+    }
+};
+```
+
+```javascript
+function containsDuplicate(nums) {
+  const seen = new Set();
+  for (const num of nums) {
+    if (seen.has(num)) return true;
+    seen.add(num);
+  }
+  return false;
+}
+```
+
+</CodeTabs>
+
+With a set, 50,000 different numbers take 50,000 lookups. If `seen` were a list, each lookup would compare against every number so far, and the same loop would make 1,249,975,000 comparisons.
+
+## Close calls
+
+### Array or linked list?
+
+Use an array unless you have a reason not to. It reads any position in O(1), and its items sit next to each other in memory, which is fast in practice. A linked list wins when you insert or remove in the middle and already hold the node, as an LRU cache does. If you'd have to walk the list to find that node, the walk is O(n) and the advantage is gone.
+
+### Hash map, hash set or array of counts?
+
+A set answers yes or no. A map answers with a value: a count, a position, a list. If the keys are small whole numbers or the 26 lowercase letters, a plain array of counts does the same job with less overhead. Use the letter's place in the alphabet as the index.
+
+### Heap or sorting?
+
+Sort if you have all the data at the start and need all of it in order. That's O(n log n), once. Use a heap if items keep arriving, or if you only need the k best, which costs O(n log k).
+
+### Heap or balanced search tree?
+
+A heap only knows its smallest item. A search tree can also find any value, the next one up or down, and everything in a range. Use the heap when the smallest is all you need, because it's simpler. Java has `TreeMap` and C++ has `map` for the tree. Python and JavaScript have no built-in one.
+
+### Trie or hash set of words?
+
+If you only check whole words, use a set. Use a trie when you ask about prefixes, such as "which words start with `ca`?", or when you want to give up early because nothing starts with the letters so far.
+
+### Adjacency list or matrix?
+
+Use a list for almost every interview graph: O(V + E) space, and quick to walk through. A matrix takes O(V²) space whatever the number of edges. It's worth it when the graph is small and you keep asking whether two particular vertices are joined.
+
+## Which heap for the k largest?
+
+This one feels backwards, so it's worth seeing. To keep the 3 **largest** numbers from a stream, use a heap with the **smallest** at the top. The top is the weakest number you've kept, and that's the one to beat.
+
+<Steps title="Keep the 3 largest numbers of 5, 1, 9, 3, 7" frames={[
+  { text: 'The first three numbers, 5, 1 and 9, go straight in. The smallest one, 1, is on top.', rows: [{ label: 'stream', cells: [5, 1, 9, 3, 7], on: [0, 1, 2] }], tree: { nodes: [1, 5, 9], on: [0] } },
+  { text: 'Next is 3. The heap is full, so compare 3 with the top. 3 beats 1, so 1 can never be among the three largest.', rows: [{ label: 'stream', cells: [5, 1, 9, 3, 7], on: [3], done: [0, 1, 2] }], tree: { nodes: [1, 5, 9], off: [0] } },
+  { text: 'Take 1 out and put 3 in. Now 3 is the one to beat.', rows: [{ label: 'stream', cells: [5, 1, 9, 3, 7], on: [3], done: [0, 1, 2] }], tree: { nodes: [3, 5, 9], on: [0] } },
+  { text: 'Next is 7. It beats 3, so 3 has to go.', rows: [{ label: 'stream', cells: [5, 1, 9, 3, 7], on: [4], done: [0, 1, 2, 3] }], tree: { nodes: [3, 5, 9], off: [0] } },
+  { text: 'With 7 in, the smallest number kept is 5, so it moves to the top.', rows: [{ label: 'stream', cells: [5, 1, 9, 3, 7], on: [4], done: [0, 1, 2, 3] }], tree: { nodes: [5, 7, 9], on: [0] } },
+  { text: 'The stream is finished. The heap holds the 3 largest, and its top, 5, is the 3rd largest.', rows: [{ label: 'stream', cells: [5, 1, 9, 3, 7], done: [0, 1, 2, 3, 4] }], tree: { nodes: [5, 7, 9], done: [0, 1, 2] } }
+]} />
+
+The heap never holds more than k numbers, so each step is O(log k), however long the stream gets.
+
+## When one structure isn't enough
+
+Some problems ask for two fast operations that no single structure has. Then you keep two side by side.
+
+<table>
+  <thead><tr><th scope="col">Problem</th><th scope="col">Combine</th><th scope="col">Why</th></tr></thead>
+  <tbody>
+    <tr><td>LRU Cache (LeetCode 146)</td><td>Hash map and doubly linked list</td><td>The map finds a key. The list keeps the order of use and can unlink a node in O(1)</td></tr>
+    <tr><td>[Min Stack](/course/max-min-stack/walkthrough) (LeetCode 155)</td><td>Two stacks</td><td>The second one remembers the minimum at each height</td></tr>
+    <tr><td>Insert Delete GetRandom O(1) (LeetCode 380)</td><td>Array and hash map</td><td>The array picks a random item. The map says where each value sits</td></tr>
+    <tr><td>Find Median from Data Stream (LeetCode 295)</td><td>Two heaps</td><td>One holds the smaller half and one the larger half, so the middle is always on top</td></tr>
+    <tr><td>Top K Frequent Elements (LeetCode 347)</td><td>Hash map and heap</td><td>Count first, then keep the k best counts</td></tr>
+  </tbody>
+</table>
+
+## Common mistakes
+
+- Reaching for a hash map when the input is already sorted. Two pointers or binary search will do it with O(1) extra memory.
+- Using an array as a queue. Removing the first item slides all the others over, which is O(n). Use a [real queue](/course/queues).
+- Expecting a heap to be sorted. Only the top is in a known place. Searching a heap for some other value is O(n).
+- Losing the original positions by sorting. If the answer needs positions, sort pairs of value and position.
+- Forgetting the cost of building it. Sorting before a single binary search is O(n log n), which is slower than one plain O(n) scan.
+
+## Questions people ask
+
+### Which data structure is used for what?
+
+<table>
+  <thead><tr><th scope="col">Used for</th><th scope="col">Data structure</th></tr></thead>
+  <tbody>
+    <tr><td>Depth-first search (DFS)</td><td>Stack, often the call stack through recursion</td></tr>
+    <tr><td>Breadth-first search (BFS)</td><td>Queue</td></tr>
+    <tr><td>Recursion</td><td>Stack</td></tr>
+    <tr><td>Priority queue</td><td>Usually a binary heap</td></tr>
+    <tr><td>Hash table</td><td>An array of buckets</td></tr>
+    <tr><td>First in, first out (FIFO)</td><td>Queue</td></tr>
+    <tr><td>Last in, first out (LIFO)</td><td>Stack</td></tr>
+    <tr><td>Undo, and the back button</td><td>Stack</td></tr>
+    <tr><td>Dijkstra's shortest path</td><td>Priority queue</td></tr>
+    <tr><td>Kruskal's spanning tree</td><td>Union-find</td></tr>
+    <tr><td>Files and folders</td><td>Tree</td></tr>
+    <tr><td>Social network, road map</td><td>Graph</td></tr>
+  </tbody>
+</table>
+
+### What data structures should I know for a coding interview?
+
+Learn arrays, strings, hash maps, stacks, queues, linked lists, binary trees, graphs and heaps. Know what each is good at and what its operations cost. Tries and union-find come up in fewer problems, so leave them until the others feel easy.
+
+### Which data structure has the fastest search?
+
+For an exact match, a hash table: O(1) on average. It can't answer "what comes next?" or "what starts with this?". For those, a sorted array or balanced tree takes O(log n), and a trie takes O(length of the word).
+
+### How do I explain my choice to an interviewer?
+
+Name the operation, the structure and the cost: "I check whether I've seen a number for every item, so I'll keep a hash set. That's O(1) on average per check and O(n) extra memory." Then mention what you turned down and why.
+
+## What to practice next
+
+- Take the [pattern quiz](/tools/leetcode-patterns-quiz) to practice spotting the right approach from the problem text.
+- Read how [hash tables](/course/hash-tables), [stacks](/course/stacks) and [trees](/course/trees) work inside.
+- Keep the [coding interview cheat sheet](/reference/coding-interview-cheat-sheet) beside you while you solve. It goes from clue to pattern for whole problems.

@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="closest-common-ancestor-in-binary-tree" answer={"Search the tree recursively. A call returns the current node if it is one of the two targets, and otherwise searches both children. If both sides return a node, the targets sit in different subtrees, so the current node is their lowest common ancestor. If only one side returns a node, pass that result up. This assumes both targets are in the tree. It takes O(n) time and O(h) stack space."} />;
+  return <WatchPage slug="closest-common-ancestor-in-binary-tree" answer={"Search the tree recursively. If the current node is one of the two you're looking for, return it. Otherwise search both sides. If both sides return a node, the two are on different sides, so the current node is their lowest common ancestor. If only one side returns a node, pass it up. This works when both nodes are in the tree, and it takes O(n) time and O(h) space for a tree of height h."} />;
 }

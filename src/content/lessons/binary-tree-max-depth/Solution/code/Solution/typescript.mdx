@@ -1,6 +1,6 @@
 ```javascript
-const findMaxDepth = (root: BinaryNode): number => {
-  const stack = [];
+const findMaxDepth = (root: BinaryNode | null): number => {
+  const stack: { node: BinaryNode | null; depth: number }[] = [];
   let maxDepth = -1; // Value to return if no node is given
 
   if (root !== null) {
@@ -12,7 +12,8 @@ const findMaxDepth = (root: BinaryNode): number => {
 
   while(stack.length !== 0) {
     // Remove top item on the stack and extract the node and its depth
-    const { node, depth } = stack.pop();
+    // The `!` is safe: the loop only runs while the stack has items
+    const { node, depth } = stack.pop()!;
 
     // If the node exists, compare it to the current max and add its children to the stack
     if (node !== null) {

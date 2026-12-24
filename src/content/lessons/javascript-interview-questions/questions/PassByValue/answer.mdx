@@ -1,0 +1,17 @@
+It always passes by value.
+The part that confuses people is that when a variable holds an object, its value is a reference to that object, and the reference is what gets copied.
+
+So a function can change the object you gave it, but it can't make your variable point to a different object.
+
+```javascript
+function change(user) {
+  user.name = 'Dan'; // changes the object they share
+  user = { name: 'Carol' }; // only changes the local variable
+}
+
+const person = { name: 'Jeni' };
+change(person);
+console.log(person.name); // Dan
+```
+
+The [pointers lesson](/course/pointers) draws what happens in memory.

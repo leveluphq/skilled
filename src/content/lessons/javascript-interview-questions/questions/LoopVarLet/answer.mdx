@@ -1,0 +1,20 @@
+It prints `3` three times.
+A `var` loop has one `i` for the whole function.
+The callbacks run after the loop is done, and by then `i` is `3`.
+
+With `let`, every pass through the loop gets its own `i`, so each callback remembers a different number.
+
+```javascript
+for (var i = 0; i < 3; i++) {
+  setTimeout(() => console.log(i), 0);
+}
+// 3 3 3
+
+for (let j = 0; j < 3; j++) {
+  setTimeout(() => console.log(j), 0);
+}
+// 0 1 2
+```
+
+The timer isn't the problem. Any function that's saved in the loop and called afterward shows the same bug.
+You can practice fixing it in [Fix `this`](/course/fix-this).

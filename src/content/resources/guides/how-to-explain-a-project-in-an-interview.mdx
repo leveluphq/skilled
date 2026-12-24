@@ -1,0 +1,136 @@
+Explain a project in about two minutes, in this order: what it was and who needed it, which part was yours, one hard decision and what you gave up for it, what happened, and what you'd do differently. Then stop, so the interviewer can choose where to dig in. Leave most of the time for their questions, and pick a project you remember well enough to answer them.
+
+## The five parts of a good answer
+
+<table>
+  <thead><tr><th>Part</th><th>Time</th><th>Answer this</th><th>Leave out</th></tr></thead>
+  <tbody>
+    <tr><td>1. The problem</td><td>20 seconds</td><td>Who used it, and what was going wrong?</td><td>Company history, internal names</td></tr>
+    <tr><td>2. Your part</td><td>15 seconds</td><td>What did you build or decide, and who did the rest?</td><td>Everything the team did</td></tr>
+    <tr><td>3. A decision</td><td>45 seconds</td><td>What were the options, which did you pick, and what did it cost?</td><td>A list of every tool you used</td></tr>
+    <tr><td>4. The result</td><td>20 seconds</td><td>What changed, and how do you know?</td><td>Numbers you can't explain</td></tr>
+    <tr><td>5. Looking back</td><td>20 seconds</td><td>What went wrong, or what would you change?</td><td>"Nothing, it went great"</td></tr>
+  </tbody>
+</table>
+
+That adds up to two minutes. The third part gets the most time because it's the one that shows how you think.
+
+## Example answer
+
+This project and its numbers are invented so you can see the shape. Use your own work in a real interview.
+
+> **The problem.** "I worked on a tool that shops use to manage their orders. They could export their orders to a spreadsheet, but for our biggest customers the export failed. It ran inside the web request, and the request was cut off after 30 seconds. Those customers had to email support to get their own data.
+>
+> **My part.** I owned the fix from the design to the release. Another engineer reviewed the design, and our designer changed the export page.
+>
+> **The decision.** I looked at two options. We could raise the time limit, which was a one-line change, but the exports would keep growing and we'd hit the new limit too. Or we could build the file in the background and email a link when it was ready. I chose the background job. The cost was that a small export, which used to download right away, now took a few seconds and an email. So I kept the old path for anything under 5,000 orders.
+>
+> **The result.** Failed exports went from about 40 a week to one or two. I got that from our error logs, comparing the month before with the month after.
+>
+> **Looking back.** I missed something. When a job crashed halfway, the system ran it again, and a few customers got two emails. I fixed it by saving a record of each export before sending. Next time I'd ask what happens if a job runs twice before I ship it."
+
+Here is why each part works:
+
+- **The problem** is about people, and you don't need to know the product to follow it.
+- **My part** separates this person's work from the team's. The interviewer knows what to ask them about.
+- **The decision** has a real alternative and a real cost. "I kept the old path for small exports" shows someone who thought about the users who were already happy.
+- **The result** says where the number came from.
+- **Looking back** names a real mistake and what it taught them. It also hands the interviewer a good follow-up question.
+
+### The same project, explained badly
+
+> "I worked on a microservices platform with Node, Redis, Postgres, Docker, and Kubernetes. We built an asynchronous export pipeline that improved performance by 95%. It was really challenging, but we delivered it on time."
+
+Every sentence might be true, and you still can't tell what the problem was, what this person did, or what was challenging. "95%" of what?
+
+## Choose the right project
+
+Pick one that passes all four tests:
+
+1. **You made a decision in it.** If someone handed you every choice, there's nothing to discuss.
+2. **Something was hard.** It could be technical, or it could be that nobody agreed on what to build.
+3. **You saw what happened next.** You know if it worked.
+4. **You can go two levels deeper.** You can draw it, name the main tables or components, and explain a bug you hit.
+
+A small project you know completely is a better choice than a big one you touched the edge of.
+
+Some companies tell you what they want. [Ashby publishes its guide to this interview](https://www.ashbyhq.com/resources/engineer-past-projects-deep-dive): it asks for a project you led, with decisions you can explain in detail. It's much less interested in simple create-and-edit apps, or in projects you left before they were released. If your company doesn't publish anything, ask the recruiter how long the conversation is and who it's with.
+
+## Get ready for the follow-up questions
+
+Write a short answer to each of these for your project. If you can't answer one, look it up now or choose another project.
+
+<table>
+  <thead><tr><th>They ask</th><th>They want to know</th><th>A good answer has</th></tr></thead>
+  <tbody>
+    <tr><td>"Why did you do it that way?"</td><td>If you had a reason</td><td>The other option, and why it lost</td></tr>
+    <tr><td>"What was the hardest part?"</td><td>What you find hard, and how you work through it</td><td>One specific problem, and the steps you took</td></tr>
+    <tr><td>"What would happen with 100 times the traffic?"</td><td>If you know your system's limits</td><td>The first thing that would break, and what you'd do about it</td></tr>
+    <tr><td>"How did you test it?"</td><td>If you check your own work</td><td>What you tested, and what you chose not to</td></tr>
+    <tr><td>"Did anyone disagree with you?"</td><td>How you work with people</td><td>Their point of view told fairly, and how you settled it</td></tr>
+    <tr><td>"How do you know it worked?"</td><td>If the result is real</td><td>Where the number came from, or what you saw instead</td></tr>
+    <tr><td>"What would you change?"</td><td>If you've thought about it since</td><td>One real thing, and why you didn't see it then</td></tr>
+  </tbody>
+</table>
+
+For the export project, "100 times the traffic" has a clear answer: jobs would pile up faster than the workers could finish them, so you'd add workers, and make sure one huge customer can't block everyone else's exports.
+
+## What to do when you don't have numbers
+
+Plenty of good work was never measured. Don't make up a number, because the next question is how you measured it. Use what you do know:
+
+- **Something people stopped doing.** "Support stopped getting emails about it."
+- **Something that's now possible.** "A new developer can set the project up with one command."
+- **A test.** "The case that used to crash is now a test, and it passes."
+- **An honest gap.** "We didn't measure it before, so I can't tell you how much faster it is. Next time I'd measure first."
+
+If you do have a number, know three things about it: what was counted, over how long, and compared with what.
+
+## Shorter and longer versions
+
+You'll be asked about the same project in different ways.
+
+- **Recruiter call, 30 seconds.** The problem, your part, and the result. "Our biggest customers couldn't export their orders. I moved exports to a background job, and failures dropped from about 40 a week to one or two."
+- **Most interviews, two minutes.** All five parts, as in the example.
+- **Project deep dive, 30 minutes or more.** The same two minutes first, then let them lead. Practice drawing the system from memory, with each box labeled and an arrow for each request.
+- **Resume, one line.** What you did, to what, and what changed: "Moved order exports to background jobs, cutting failures from about 40 a week to one or two."
+
+## Common mistakes
+
+- **Starting with the tech stack.** Tools don't mean much until people know the problem.
+- **Saying "we" for everything.** Your interviewer can't tell what you did. Say "I" for your work and "we" for the team's.
+- **Saying "I" for everything.** One follow-up question about a part you didn't build will show it.
+- **Talking for ten minutes.** They have questions they need to ask. Two minutes, then stop.
+- **Blaming someone.** Say what each side wanted and how it was settled.
+- **Memorizing a script.** Remember the five parts and your facts. The words can be different each time.
+
+## Questions people ask
+
+### How do I explain a team project?
+
+Say what the team built in one sentence, then spend the rest on your part. "Four of us built the checkout. I did the payment step and its tests." If you're asked about a part you didn't do, say who did it and tell them what you know about it.
+
+### Can I talk about a school or personal project?
+
+Yes. If it's what you have, choose the one with the most real decisions in it. Say who used it, even if that was only you. A project that people used, or that broke and had to be fixed, gives you more to talk about than one you built by following a tutorial.
+
+### What if the project failed or was canceled?
+
+You can still use it, if you can say why and what you learned. "We built it for three months, then found out that customers wanted something simpler. I'd show them a rough version in the first week now." Have a second project ready that did ship.
+
+### What if I can't share the details?
+
+Describe the problem without the names. "A large customer in finance" and "a service that checks payments" are enough to explain your decisions. Say that you're leaving things out on purpose. Never share customer data, private code or unreleased plans, because your interviewer will notice how you treat them.
+
+### What if I don't remember something?
+
+Say so, then reason about it. "I don't remember the exact timeout. We picked it by looking at the slowest requests." To avoid it, reread the code, the design notes, or your old pull requests before the interview, if you still have access.
+
+## Practice your answer
+
+1. Write one sentence for each of the five parts. Don't write a script.
+2. Say it out loud with a timer. If you go past two and a half minutes, cut the background first.
+3. Ask a friend to interrupt you with the questions in the table above.
+4. Mark every claim you couldn't back up. Find the fact, say less, or drop it.
+
+The [interview rehearsal timer](/tools/mock-coding-interview) keeps you to time, and the [mock interview rubric](/reference/mock-interview-rubric) gives your friend something to score. For the coding part of the interview, read [how to explain your thought process](/guides/explain-your-interview-solution). If you'd be asked to design a system from nothing, work through the [URL shortener](/guides/url-shortener-system-design) next.

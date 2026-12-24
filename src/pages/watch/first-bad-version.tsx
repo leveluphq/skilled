@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="first-bad-version" answer={"Binary search for the point where versions turn bad. Check the middle version. If it is bad, the first bad version is there or earlier, so move the high end to the middle. If it is good, the answer comes later, so move the low end to one past the middle. When the two ends meet, that is the first bad version. It takes O(log n) calls and O(1) space."} />;
+  return <WatchPage slug="first-bad-version" answer={"Use binary search to find where the versions turn from good to bad. Check the middle version. If it's good, the first bad one comes later, so move the low end to one past the middle. If it's bad, it might be the first bad one, so move the high end to the middle and keep it. When the two ends meet, that version is the answer. It takes O(log n) calls and O(1) space."} />;
 }

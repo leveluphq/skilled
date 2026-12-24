@@ -1,84 +1,355 @@
-C++ gives interview solutions direct control over value storage, references, and collection operations. That control also makes lifetime and boundary mistakes part of the algorithm review. Prepare a small standard-library toolkit and explain what remains valid when a container grows or an index changes.
+The C++ standard library covers almost everything a coding interview asks for: `vector`, `string`, `unordered_map`, `unordered_set`, `stack`, `queue`, `priority_queue`, `sort` and `lower_bound`. Below is each one as a short snippet that compiles, with its result in a comment. After that come the mistakes C++ won't warn you about, and the [questions to practice](#c-coding-interview-questions-to-practice).
 
-The examples use C++17 features, including `std::optional`, and standard headers rather than a compiler-specific umbrella header. The course editor's starter signature remains the contract for its exercise. Confirm the configured compiler standard before using features introduced later.
+The snippets are C++17 and assume `using namespace std;`. LeetCode compiled C++23 with Clang 19 [when we checked](https://support.leetcode.com/hc/en-us/articles/360011833974-What-are-the-environments-for-the-programming-languages) in December 2026, with most headers already included and AddressSanitizer turned on, so an out-of-bounds read there is usually reported as an error.
 
-## Use vectors without keeping stale references
+## C++ STL cheat sheet
 
-A `std::vector` stores its elements contiguously and supports indexed access. Appending may grow its allocation. A reallocation invalidates references, pointers, and iterators into the previous storage, so code that saves `auto& current = values[i]` and then appends must not assume current remains usable.
+<table>
+  <thead>
+    <tr><th>Container</th><th>Header</th><th>Calls to know</th><th>Cost</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>`vector<int>`</td><td>`<vector>`</td><td>`push_back`, `pop_back`, `back`, `size`</td><td>O(1), amortized for `push_back`</td></tr>
+    <tr><td>`unordered_map<K, V>`</td><td>`<unordered_map>`</td><td>`m[key]`, `find`, `count`, `erase`</td><td>O(1) on average, O(n) at worst</td></tr>
+    <tr><td>`unordered_set<K>`</td><td>`<unordered_set>`</td><td>`insert`, `count`, `erase`</td><td>O(1) on average, O(n) at worst</td></tr>
+    <tr><td>`map<K, V>`, `set<K>`</td><td>`<map>`, `<set>`</td><td>`lower_bound`, `begin`, `rbegin`</td><td>O(log n), kept in sorted order</td></tr>
+    <tr><td>`stack<int>`</td><td>`<stack>`</td><td>`push`, `top`, `pop`</td><td>O(1)</td></tr>
+    <tr><td>`queue<int>`</td><td>`<queue>`</td><td>`push`, `front`, `pop`</td><td>O(1)</td></tr>
+    <tr><td>`priority_queue<int>`</td><td>`<queue>`</td><td>`push`, `top`, `pop`</td><td>O(log n), O(1) for `top`</td></tr>
+  </tbody>
+</table>
 
-`reserve` requests capacity without creating elements. A vector with capacity ten and size zero still has no valid element at index zero. Use `resize` when you need initialized elements to index, or append actual values. The [vector capacity specification](https://eel.is/c++draft/vector.capacity) distinguishes size from capacity and describes reallocation invalidation.
+`sort`, `reverse`, `max_element` and `lower_bound` are in `<algorithm>`, and `accumulate` is in `<numeric>`. With GCC you can write `#include <bits/stdc++.h>` to get all of them, but Apple's Clang and Visual Studio don't have that header.
 
-For backtracking, `results.push_back(path)` copies a vector value and preserves that saved path independently. A result containing pointers into a mutable path has a different lifetime contract. For a function that only reads an input vector, a const reference communicates that it need not copy the entire input.
+## Reading input
 
-## Keep boundary arithmetic in one index model
+If the site gives you an empty `main`, `cin >>` skips spaces and line breaks for you. For the lines `4 9` (a size and a target) and `2 7 11 15`:
 
-A half-open binary search uses an upper boundary equal to the length. It never needs to compute length minus one on an empty vector, and every branch makes progress. Indexes use `std::size_t` consistently.
+```cpp stdin
+int size, target;
+cin >> size >> target;
+vector<int> nums(size);
+for (int& n : nums) cin >> n;
+cout << target << " " << nums.back() << "\n"; // 9 15
+```
 
-The map-based Two Sum example uses a wider arithmetic type for a complement computed from int values. It returns an optional pair of indexes, so no-match is separate from a successful pair containing index zero.
+Put `ios::sync_with_stdio(false);` and `cin.tie(nullptr);` first when the input is large. If you call `getline` after `cin >>`, you get the empty rest of the old line, so read it as `getline(cin >> ws, line)`.
+
+## Vectors
+
+```cpp snippet
+vector<int> nums = {5, 3, 8};
+nums.push_back(1);
+int last = nums.back();                                // 1
+nums.pop_back();
+vector<int> tail(nums.begin() + 1, nums.end());        // [3, 8]
+int largest = *max_element(nums.begin(), nums.end());  // 8
+long long sum = accumulate(nums.begin(), nums.end(), 0LL); // 16
+vector<vector<int>> grid(2, vector<int>(3, 0));        // [[0, 0, 0], [0, 0, 0]]
+```
+
+`accumulate` adds in the type of its last argument. Pass `0LL` and it won't overflow an `int` on the way. `resize(n)` creates elements you can index. `reserve(n)` only sets memory aside, so `nums[0]` is still out of bounds after it.
+
+## Strings
+
+```cpp snippet
+string s = "interview";
+char first = s[0];                                     // 'i'
+string start = s.substr(0, 5);                         // "inter"
+string rest = s.substr(5);                             // "view"
+bool hasView = s.find("view") != string::npos;         // true
+int offset = 'c' - 'a';                                // 2
+char letter = 'a' + 2;                                 // 'c'
+int value = stoi("42");                                // 42
+string text = to_string(42);                           // "42"
+
+string key = "tea";
+sort(key.begin(), key.end());
+string sorted = key;                                   // "aet"
+```
+
+The second argument of `substr` is a length. In Java's `substring` and in Python and JavaScript slices it's an end position, so check this one if you switch between them. C++ strings can be changed in place, and `s += c` is cheap. To split on spaces, put the text in a `stringstream` and read words with `>>`.
+
+## unordered_map and map
+
+```cpp snippet
+unordered_map<string, int> counts;
+for (string word : {"a", "b", "a"}) counts[word]++;
+int a = counts["a"];                                   // 2
+bool hasB = counts.count("b") > 0;                     // true
+
+auto it = counts.find("z");
+bool missing = it == counts.end();                     // true
+int before = counts.size();                            // 2
+int z = counts["z"];                                   // 0
+int after = counts.size();                             // 3
+```
+
+The last two lines are the trap. `counts["z"]` adds the key, so use `find` or `count` when you only want to look. Loop with `for (auto& [word, count] : counts)`.
+
+`map` is a sorted tree. Use it when you need the nearest key or want to go through keys in order:
+
+```cpp snippet
+map<int, string> bookings = {{9, "Ann"}, {13, "Bob"}};
+auto next = bookings.lower_bound(12);
+int after = next->first;                               // 13
+int before = prev(next)->first;                        // 9
+```
+
+Check `next != bookings.end()` before you read it, and `next != bookings.begin()` before you call `prev`.
+
+## Sets
+
+```cpp snippet
+unordered_set<int> seen;
+bool isNew = seen.insert(7).second;                    // true
+bool isNewAgain = seen.insert(7).second;               // false
+
+set<pair<int, int>> visited;
+visited.insert({0, 1});
+bool found = visited.count({0, 1}) > 0;                // true
+```
+
+`unordered_set<pair<int, int>>` doesn't compile, because the library has no hash for a pair. Use `set`, or store one number per cell: `row * cols + col`.
+
+## Stacks and queues
+
+```cpp snippet
+stack<int> st;
+st.push(1);
+st.push(2);
+int top = st.top();                                    // 2
+st.pop();
+
+queue<pair<int, int>> pending;
+pending.push({0, 1});
+auto [row, col] = pending.front();
+pending.pop();
+int column = col;                                      // 1
+```
+
+`pop()` returns nothing, so read `top()` or `front()` first. Calling either one on an empty container is undefined behavior. It may crash, or it may give you garbage and carry on.
+
+## priority_queue (heap)
+
+A C++ heap gives you the largest first. Most other languages give you the smallest.
+
+```cpp snippet
+priority_queue<int> largest;
+priority_queue<int, vector<int>, greater<int>> smallest;
+for (int n : {5, 1, 4}) {
+    largest.push(n);
+    smallest.push(n);
+}
+int most = largest.top();                              // 5
+int least = smallest.top();                            // 1
+
+using Item = pair<int, int>;
+priority_queue<Item, vector<Item>, greater<Item>> byCost;
+byCost.push({30, 7});
+byCost.push({10, 8});
+Item cheapest = byCost.top();                          // [10, 8]
+```
+
+Pairs compare by their first value, then their second, so put the cost first. For any other rule, pass a lambda. It reads backwards: return `true` when `x` should come out after `y`.
+
+```cpp snippet
+auto later = [](const string& x, const string& y) { return x.size() > y.size(); };
+priority_queue<string, vector<string>, decltype(later)> words(later);
+words.push("pear");
+words.push("fig");
+string shortest = words.top();                         // "fig"
+```
+
+## Sorting with a custom comparator
+
+```cpp snippet
+vector<int> nums = {5, 3, 8};
+sort(nums.begin(), nums.end(), greater<int>());
+int first = nums[0];                                   // 8
+
+vector<vector<int>> intervals = {{8, 10}, {1, 3}, {2, 6}};
+sort(intervals.begin(), intervals.end());
+vector<int> earliest = intervals[0];                   // [1, 3]
+
+vector<string> words = {"pear", "fig", "apple", "kiwi"};
+sort(words.begin(), words.end(), [](const string& x, const string& y) {
+    if (x.size() != y.size()) return x.size() > y.size();
+    return x < y;
+});
+vector<string> order = words;             // ["apple", "kiwi", "pear", "fig"]
+```
+
+Vectors and pairs already compare item by item, so intervals sort by start time without a comparator. When you write one, return `true` only if `x` belongs strictly before `y`. A comparator that says `<=` breaks the rules of `sort` and can read past the end of the array. `sort` may reorder equal items. `stable_sort` keeps them as they were.
+
+## Integer limits
+
+```cpp snippet
+int biggest = INT_MAX;                                 // 2147483647
+long long doubled = biggest * 2LL;                     // 4294967294
+long long huge = LLONG_MAX;                            // 9223372036854775807
+int quotient = -7 / 2;                                 // -3
+int remainder = -7 % 3;                                // -1
+int positive = ((-7 % 3) + 3) % 3;                     // 2
+
+vector<int> empty;
+size_t wrapped = empty.size() - 1;                     // 18446744073709551615
+```
+
+Overflowing an `int` is undefined behavior in C++, so the compiler may do anything with it. Make one operand a `long long` before the arithmetic happens. The last line shows the other direction: `size()` is unsigned and can't go below zero.
+
+## Binary search
+
+```cpp snippet
+vector<int> nums = {1, 3, 3, 5};
+int first = lower_bound(nums.begin(), nums.end(), 3) - nums.begin(); // 1
+int past = upper_bound(nums.begin(), nums.end(), 3) - nums.begin();  // 3
+int copies = past - first;                             // 2
+bool has4 = binary_search(nums.begin(), nums.end(), 4); // false
+```
+
+`lower_bound` finds the first value that isn't less than the target, and `upper_bound` the first one greater than it. [lower_bound vs upper_bound](/guides/cpp-lower-bound-upper-bound) covers custom comparators and the version to use on a `set`, where the wrong one is slow.
+
+## Three answers to know by heart
+
+Your own `lowerBound`, for when the interviewer asks you to write it, then Two Sum and breadth-first search.
 
 ```cpp
 #include <cstddef>
 #include <optional>
+#include <queue>
 #include <unordered_map>
 #include <utility>
 #include <vector>
+using namespace std;
 
-std::size_t lowerBound(const std::vector<int>& values, int target) {
-    std::size_t lo = 0;
-    std::size_t hi = values.size();
-    while (lo < hi) {
-        const std::size_t mid = lo + (hi - lo) / 2;
-        if (values[mid] >= target) hi = mid;
-        else lo = mid + 1;
+size_t lowerBound(const vector<int>& nums, int target) {
+    size_t low = 0, high = nums.size();
+    while (low < high) {
+        size_t middle = low + (high - low) / 2;
+        if (nums[middle] >= target) high = middle;
+        else low = middle + 1;
     }
-    return lo;
+    return low;
 }
 
-std::optional<std::pair<std::size_t, std::size_t>> twoSum(
-    const std::vector<int>& values, int target) {
-    std::unordered_map<long long, std::size_t> previous;
-    for (std::size_t index = 0; index < values.size(); ++index) {
-        const long long complement = static_cast<long long>(target) - values[index];
-        const auto found = previous.find(complement);
-        if (found != previous.end()) return std::make_pair(found->second, index);
-        previous[values[index]] = index;
+optional<pair<size_t, size_t>> twoSum(const vector<int>& nums, int target) {
+    unordered_map<long long, size_t> seen;
+    for (size_t i = 0; i < nums.size(); i++) {
+        auto match = seen.find((long long)target - nums[i]);
+        if (match != seen.end()) return make_pair(match->second, i);
+        seen[nums[i]] = i;
     }
-    return std::nullopt;
+    return nullopt;
+}
+
+vector<int> bfsOrder(const vector<vector<int>>& graph, int start) {
+    vector<bool> seen(graph.size(), false);
+    vector<int> order;
+    queue<int> pending;
+    pending.push(start);
+    seen[start] = true;
+    while (!pending.empty()) {
+        int node = pending.front();
+        pending.pop();
+        order.push_back(node);
+        for (int neighbor : graph[node]) {
+            if (!seen[neighbor]) {
+                seen[neighbor] = true;
+                pending.push(neighbor);
+            }
+        }
+    }
+    return order;
 }
 ```
 
-`lowerBound` assumes ascending sorted values and returns the length if every value is smaller than the target. Duplicate matches move the upper boundary left instead of returning any equal midpoint. It takes logarithmic comparisons and constant auxiliary space. For production library code, `std::lower_bound` already provides an insertion-boundary operation; an interview implementation should still explain its invariant.
+The search range ends at `nums.size()`, one past the last item, so an empty vector needs no special case. `twoSum` uses `find` instead of `seen[...]` so that looking for a number doesn't add it.
 
-The Two Sum arithmetic assumes the conventional platform model where int values fit within the wider long long subtraction used here. On the course's ordinary 32-bit-int platforms, every difference of two ints fits. Do not generalize this implementation to arbitrary long long inputs without considering subtraction overflow separately.
+## Common C++ mistakes in interviews
 
-## Distinguish map lookup from insertion
+### Passing a vector by value
 
-`unordered_map::find` checks presence without creating a missing entry. Access through `operator[]` inserts a default-initialized mapped value for a missing key. That can be useful for incrementing a frequency but harmful when a lookup is supposed to leave the map unchanged.
+`void dfs(vector<vector<char>> grid, int row, int col)` copies the whole grid on every call. It's slow, and the cells you mark are lost when the call returns. Write `vector<vector<char>>& grid`. The same goes for loops: `for (auto row : grid)` copies each row, and `for (auto& row : grid)` doesn't.
 
-A default index of zero is also indistinguishable from a legitimate zero index if you treat the returned value alone as a presence flag. The example compares the iterator with `end`, then reads the stored index. The lookup occurs before the current value is inserted, preserving the distinct-position requirement.
+### Subtracting from size()
 
-Unordered containers offer average constant-time lookup under the usual hashing assumptions, with linear worst-case operations. Ordered maps provide a different logarithmic-operation contract and ordered iteration. Name the structure you chose when stating the overall complexity; “a map is O(1)” omits both the implementation and the cost model. The [unordered-container requirements](https://eel.is/c++draft/unord.req) specify the average and worst-case distinction.
+`for (int i = 0; i < nums.size() - 1; i++)` looks harmless. With an empty vector, `nums.size() - 1` is a huge number and the loop reads memory it doesn't own. Write `i + 1 < nums.size()`, or store `int n = nums.size();` at the top.
 
-Rehashing can invalidate iterators even when an insertion's logical result looks small. Do not retain a lookup iterator across later insertions unless the container's guarantees make that safe. Reading a copied index before mutation is often enough for a short algorithm.
+### Keeping a reference while the vector grows
 
-## Watch signed and unsigned boundaries
+```cpp snippet
+vector<string> names = {"Ann"};
+string first = names[0];                               // "Ann"
+names.push_back("Bob");
+```
 
-Container sizes are unsigned. Subtracting one from an empty size wraps in unsigned arithmetic; mixing that result with a signed loop variable can make a reverse loop surprising. A half-open loop or a reverse iterator avoids inventing an invalid last index.
+This is safe because `first` is a copy. If it were a `string&`, `push_back` could move the vector to new memory and leave the reference pointing at nothing. Iterators and pointers into the vector break in the same way.
 
-Signed arithmetic overflow has its own language rules and should not be used as a normal wraparound mechanism. Promote operands before an operation when the result needs a wider type. Casting an already-overflowed result is too late. If every permitted input may already occupy the widest chosen signed type, use an explicit overflow check or another representation.
+### Forgetting to initialize
 
-Bounds-checked access through `at` can help diagnose invalid indexes, while `operator[]` relies on the caller's valid-index invariant. Switching accessors does not repair an algorithm that discards the wrong half or visits a grid neighbor outside its dimensions.
+A local `int best;` holds whatever was in memory. Your code may pass on your machine and fail on theirs. Give every variable a value when you declare it, such as `INT_MAX` for a minimum.
 
-## Learn queue, heap, and string conventions
+### Recursion inside a lambda
 
-A `std::queue` provides FIFO processing through its adaptor interface. A default `std::priority_queue` exposes a maximum; a minimum-priority configuration uses an appropriate comparison such as `std::greater`. Choose heap orientation from which candidate must be inspected or evicted, especially for a bounded top-K set.
+A lambda declared with `auto` can't call itself by name. Declare it as a `function`:
 
-A `std::string` is a sequence of char elements. When those elements contain UTF-8, an index addresses a byte-sized code unit, not necessarily a complete Unicode code point. For ASCII-constrained exercises, byte traversal is sufficient. Arbitrary Unicode segmentation requires a specified representation and additional handling.
+```cpp snippet
+vector<vector<int>> children = {{1, 2}, {3}, {}, {}};
+int visited = 0;
+function<void(int)> walk = [&](int node) {
+    visited++;
+    for (int child : children[node]) walk(child);
+};
+walk(0);
+int total = visited;                                   // 4
+```
 
-A fixed-size frequency array indexed by char also needs care on platforms where char is signed. A negative char value is not a valid direct array index. Make the alphabet constraint or an unsigned conversion explicit instead of relying on whichever inputs happened to be tested.
+## C++ coding interview questions to practice
 
-## Test the assumptions you can name
+Start at the top. Each link opens the solution on its C++ tab.
 
-For boundary search, test empty input, duplicates, a target before the first value, a missing middle target, and a target beyond the last value. Compare with `std::lower_bound`. For Two Sum, compare pair validity with exhaustive pairs on short arrays and include extreme int values, repeated values, no answer, and an index-zero answer.
+<table>
+  <thead>
+    <tr><th>Question</th><th>LeetCode</th><th>The C++ part to get right</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>[Best Time to Buy and Sell Stock](/course/best-time-to-buy-and-sell-stock/walkthrough#cpp)</td><td>121</td><td>A running minimum that starts at `INT_MAX`</td></tr>
+    <tr><td>[Two Sum](/course/target-two-sum/walkthrough#cpp)</td><td>1</td><td>`find` on an `unordered_map`</td></tr>
+    <tr><td>[Reverse Linked List](/course/reverse-a-linked-list/walkthrough#cpp)</td><td>206</td><td>Pointers and `nullptr`</td></tr>
+    <tr><td>[First Bad Version](/course/first-bad-version/walkthrough#cpp)</td><td>278</td><td>A middle that doesn't overflow when `n` is near `INT_MAX`</td></tr>
+    <tr><td>[Remove Nth Node From End of List](/course/mirror-delete/walkthrough#cpp)</td><td>19 (ours counts from 0)</td><td>Two pointers, and removing the head</td></tr>
+    <tr><td>[Validate Binary Search Tree](/course/binary-search-tree-validate/walkthrough#cpp)</td><td>98</td><td>`long long` bounds, because a node can hold `INT_MIN`</td></tr>
+    <tr><td>[Merge Intervals](/course/interview-scheduler/walkthrough#cpp)</td><td>56</td><td>`sort` on a `vector<vector<int>>` and a reference to `back()`</td></tr>
+    <tr><td>[Valid Sudoku](/course/valid-sudoku-board/walkthrough#cpp)</td><td>36</td><td>Fixed-size arrays of `bool` instead of sets</td></tr>
+    <tr><td>[Spiral Matrix](/course/walk-a-matrix/walkthrough#cpp)</td><td>54</td><td>Signed boundaries that are allowed to cross</td></tr>
+    <tr><td>[Number of Islands](/course/count-islands/walkthrough#cpp)</td><td>200</td><td>Passing the grid by reference</td></tr>
+    <tr><td>[Coin Change](/course/vending-machine/walkthrough#cpp)</td><td>322</td><td>A `vector<int>` table that starts at `amount + 1`</td></tr>
+  </tbody>
+</table>
 
-Compile the examples with warnings enabled and practice running an address/undefined-behavior sanitizer when your environment supports it. Warnings do not prove correctness, but they can expose a signed comparison or invalid lifetime before a larger test hides it. Then work through [First Bad Version](/course/first-bad-version), [Count Islands](/course/count-islands), and the [binary-search guide](/patterns/binary-search), preserving their stated input and output contracts.
+## Questions people ask
+
+### Is C++ a good language for coding interviews?
+
+Yes, if you use it often. It's fast, the library is complete, and `map` and `set` keep keys in order, which many languages can't do without a package. If you'd be learning it for the interview, choose something you already know. The mistakes above are easy to make under pressure and hard to spot.
+
+### Can I use the STL in an interview?
+
+Normally yes. Interviewers expect `sort`, `unordered_map` and `priority_queue`. If the task is to build one of them, such as a hash map or a heap, write it yourself.
+
+### Should I write using namespace std?
+
+In a 45-minute interview it saves time, and LeetCode's own C++ starter code leaves out `std::`. Mention that you wouldn't put it in a header file in a real project, because it changes names for everyone who includes that file.
+
+### Do I have to delete nodes in linked list questions?
+
+On LeetCode your answer passes either way. In an interview, say who owns the node you removed. If your function created it with `new`, or the interviewer says the list owns its nodes, `delete` it. In your own designs, reach for `unique_ptr` so that the cleanup happens for you.
+
+### What else do they ask experienced C++ developers?
+
+Expect short questions about the code you just wrote. Know why `unordered_map` can be O(n) at worst (every key lands in the same bucket), what `push_back` does when the vector is full (it moves everything to a larger block), when to pass by `const&`, and why a base class with virtual functions needs a virtual destructor.
+
+## What to do next
+
+Type out the min-heap declaration and the sort lambda until you don't need to look. They're the two hardest things here to remember. Then solve three questions from the table with warnings on (`-Wall -Wextra`), and check your cases against [edge cases by input type](/guides/coding-interview-edge-cases).

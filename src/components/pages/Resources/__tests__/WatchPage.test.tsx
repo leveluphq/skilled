@@ -3,7 +3,7 @@ import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import WatchPage from '../WatchPage';
 import videos from 'content/videos/catalog.json';
 import { absoluteUrl } from 'utils/shared/site';
-import { getLessonWalkthroughs, walkthroughPath } from 'content/lesson-walkthroughs';
+import { getLessonWalkthrough, walkthroughPath } from 'content/lesson-walkthroughs';
 
 jest.mock('components/blocks/Head', () => () => null);
 jest.mock('next/link', () => ({
@@ -63,7 +63,7 @@ it('shows each public player immediately with verified VideoObject metadata and 
     const readings = screen.getByRole('navigation', { name: 'Written walkthrough' });
     expect(
       Array.from(readings.querySelectorAll('a')).map((link) => link.getAttribute('href')),
-    ).toEqual(getLessonWalkthroughs(video.slug).map((page) => walkthroughPath(page)));
+    ).toEqual([walkthroughPath(getLessonWalkthrough(video.slug)!)]);
     unmount();
   }
 });

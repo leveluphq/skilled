@@ -1,0 +1,11 @@
+The difference is whether the browser stops reading the HTML, and when the script runs.
+
+- `<script>`: the browser stops reading the page, downloads the script, runs it, then continues.
+- `<script async>`: downloads while the page is being read, then runs as soon as it's ready. Scripts can run in any order.
+- `<script defer>`: downloads while the page is being read, and waits to run until the whole page has been read. Scripts run in the order they're written.
+
+Use `defer` for your app's own code, since it needs the page and often depends on another script.
+Use `async` for something that stands on its own, such as analytics.
+
+`<script type="module">` behaves like `defer` without you asking.
+For ordinary scripts, `async` and `defer` only work when there's a `src`.

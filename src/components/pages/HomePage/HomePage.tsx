@@ -73,6 +73,18 @@ const CODE_ID = 'code-section';
 const ARTICLE_ID = 'article-section';
 const OPEN_SOURCE_ID = 'open-source';
 
+const VISUALIZERS = [
+  ['Sorting algorithms', '/tools/sorting-visualizer'],
+  ['Pathfinding', '/tools/pathfinding-visualizer'],
+  ['Recursion', '/tools/recursion-visualizer'],
+  ['Dynamic programming', '/tools/dynamic-programming-visualizer'],
+  ['Graphs', '/tools/graph-visualizer'],
+  ['Binary trees', '/tools/binary-tree-visualizer'],
+  ['BST, AVL and red-black trees', '/tools/binary-search-tree-visualizer'],
+  ['Linked lists', '/tools/linked-list-visualizer'],
+  ['JavaScript event loop', '/tools/javascript-event-loop-visualizer'],
+];
+
 const CATEGORIES = [
   { name: 'Big O', link: 'essential-concepts' },
   { name: 'Arrays', link: 'arrays' },
@@ -356,6 +368,40 @@ const HomePage: React.FC<Props> = () => {
                 <Link href="/learn" passHref>
                   <TextLink>
                     Free guides, study plans and tools <ArrowRight16 />
+                  </TextLink>
+                </Link>
+              </ButtonRow>
+            </Container>
+          </Section>
+
+          <Section>
+            <Container>
+              <SectionHeader>
+                <Eyebrow>Visualizers</Eyebrow>
+                <SectionTitle>Watch any algorithm run, one step at a time</SectionTitle>
+                <SectionLead>
+                  Press play, step back, or type in your own numbers. The line of code that's
+                  running is marked as you go. No account needed.
+                </SectionLead>
+              </SectionHeader>
+              <Outline>
+                {VISUALIZERS.map(([name, path]) => (
+                  <li key={path}>
+                    <Link href={path}>
+                      <a>{name}</a>
+                    </Link>
+                  </li>
+                ))}
+              </Outline>
+              <ButtonRow>
+                <Link href="/tools" passHref>
+                  <TextLink>
+                    All algorithm visualizers <ArrowRight16 />
+                  </TextLink>
+                </Link>
+                <Link href="/patterns" passHref>
+                  <TextLink>
+                    17 LeetCode patterns, with templates <ArrowRight16 />
                   </TextLink>
                 </Link>
               </ButtonRow>

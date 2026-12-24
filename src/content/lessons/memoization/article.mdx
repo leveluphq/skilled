@@ -13,14 +13,13 @@ import FibonacciBottomUp from './code/FibonacciBottomUp';
 
 <Section>
 
-**<a href="https://en.wikipedia.org/wiki/Memoization" target="_blank" rel="noopener noreferrer">Memoization</a> (a form of caching) is an optimization that stores the result from a function call or expensive calculation so that the code isn't executed more than once for the same input.**
-Like many of our optimizations, we incur additional space to improve our time complexity.
+Like many of our optimizations, <a href="https://en.wikipedia.org/wiki/Memoization" target="_blank" rel="noopener noreferrer">memoization</a> uses additional space to improve our time complexity.
 
 Memoization can be applied broadly in software engineering, but in interviews, we most often see it with dynamic programming for storing the results of subproblems.
 
 ### Simple Example
 
-For functions, we always expect them to return the same result when called with the same input.
+Memoization works for any function that always returns the same result when called with the same input.
 With memoization, we store the result of a function call for a given input so that we can return immediately instead of recalculating the answer.
 
 The below example is contrived but still valuable to gain the insight.
@@ -78,12 +77,12 @@ This eliminates _many_ additional operations.
 <Image src="/images/memofib-unused.png" isVisuAlgo alt="The Fibonacci recursion tree marks branches that are skipped because their results are already cached." width={1804} height={1182} />
 
 By using memoization, we improve our runtime from <BigO.bin /> to <BigO.n />.
-With an `n` of 7, this is 41 opertions versus 13, and as our input size increases, the difference grows dramatically.
+With an `n` of 7, this is 41 operations versus 13, and as our input size increases, the difference grows dramatically.
 If we increase the input size to `n = 25`, it takes 242,785 operations for the non-memoized version versus only 49 for the memoized version.
 
 <Image src="/images/fibcompare.png" alt="Instrumented Fibonacci implementations compare the repeated work of plain recursion with cached results." width={2742} height={1452} />
 
-We can also memoize using a bottom-up approach.
+We can also store results using a bottom-up approach, which is usually called tabulation because we fill in a table.
 Again we use a hash table to store the intermediate values.
 Then we look backward in the hash table to use previous results to calculate the current Fibonacci number for each iteration of the loop.
 
@@ -97,7 +96,7 @@ However, very often in dynamic programming bottom-up solutions, you will need to
 Not only do we see memoization in interviews, but memoization and caching are very common techniques used in production to keep our applications running fast.
 Anytime we calculate something "expensive" in our application, it is common to store this result instead of needing to recalculate it every time.
 
-- The frontend uses memoization for UI state to prevent it from needing to re-render
+- The frontend memoizes components and calculated values so it doesn't need to re-render or recalculate them
 - The backend stores expensive calculations in memory
 - We cache frequent database queries in something like Redis to make the data immediately accessible
 

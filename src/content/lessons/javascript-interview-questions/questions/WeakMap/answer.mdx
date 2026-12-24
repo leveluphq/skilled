@@ -1,0 +1,21 @@
+They hold on to objects without keeping them alive.
+In a normal `Map`, a key stays in memory for as long as the map does.
+In a `WeakMap`, once nothing else in your program uses the key, the entry can be cleaned up.
+
+That makes a `WeakMap` a good place to store extra data about an object that belongs to someone else, such as a DOM node.
+
+```javascript
+const areas = new WeakMap();
+
+function getArea(shape) {
+  if (!areas.has(shape)) {
+    areas.set(shape, shape.width * shape.height);
+  }
+  return areas.get(shape);
+}
+
+getArea({ width: 3, height: 4 }); // 12
+```
+
+The keys can't be strings or numbers, and you can't loop over a `WeakMap` or ask for its size.
+A `WeakSet` works the same way, but only remembers whether an object is in it.

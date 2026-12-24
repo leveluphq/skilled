@@ -27,9 +27,9 @@ In JavaScript, we don't use classes as a blueprint.
 This means we do not make copies.
 Instead we link to an object through the prototype chain to indicate we want to utilize a parent's functionality.
 
-Every object in JavaScript has a `__proto__` property which points to the object it inherits from.
+Almost every object in JavaScript has a prototype, which is the object it inherits from. You can see it with `Object.getPrototypeOf(obj)` or the older `obj.__proto__`, which is what we'll use here because it's short.
 The object it points to also has its own `__proto__`, which points to its parent.
-This is how we create the prototype chain — each object points to the object it inherits from until we reach the `Object` that sits at the top of the prototype chain.
+This is how we create the prototype chain. Each object points to the object it inherits from until we reach `Object.prototype` at the top, whose own prototype is `null`.
 
 If we try to call a method or property on an object we create, but it doesn't exist on our object directly,
 JavaScript will then walk through the objects in the prototype chain to see if any of them have it.
@@ -68,3 +68,5 @@ In fact, you could run the same code above and just replace the `function Person
 <NewClass />
 
 If we wanted to use inheritance, we could use the `extends` syntax, like `class Friend extends Person {/* ... */}`. This helps us manage the prototype chain underneath the hood.
+
+The [prototype chain guide](/guides/javascript-prototypes) has more examples.

@@ -1,6 +1,6 @@
 const SMALL_BREAK = 414;
 const MOBILE_MAX = 767;
-const TABLET_MAX = 1059;
+export const TABLET_MAX = 1059;
 export const LARGE_BREAK = 1496;
 
 const MEDIA_PREFIX = '@media only screen and';

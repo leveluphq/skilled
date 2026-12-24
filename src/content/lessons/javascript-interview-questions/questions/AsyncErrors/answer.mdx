@@ -1,0 +1,21 @@
+Put the `await` inside `try`/`catch`. When a promise you're awaiting rejects, `await` throws the error, so `catch` gets it.
+
+```javascript
+async function getUser(id) {
+  try {
+    const response = await fetch(`/api/users/${id}`);
+    if (!response.ok) {
+      throw new Error(`Request failed: ${response.status}`);
+    }
+    return await response.json();
+  } catch (error) {
+    console.error(error);
+    return null;
+  }
+}
+```
+
+Two details are easy to miss:
+
+1. `fetch` doesn't reject when the server answers with a 404 or a 500. You have to check `response.ok`.
+2. `return await` matters inside `try`. If you write `return response.json()`, the function has already returned by the time that promise rejects, so your `catch` never sees the error.

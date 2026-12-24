@@ -1,89 +1,390 @@
-A monotonic stack keeps candidates in a consistent value order while scanning an array. When a new value makes earlier candidates resolvable or irrelevant, pop those candidates. Each index enters the stack once and leaves at most once, so a nested popping loop can still do linear total work.
+A monotonic stack is an ordinary stack that you keep in order. Before you push a new item, you pop every item that would break the order. It finds the next greater, next smaller, previous greater or previous smaller value for every item in an array in O(n) time. Checking each item against the rest takes O(n²).
 
-Use this pattern for questions about the next greater or smaller value, waiting distances, spans, and some boundary calculations. Begin with the meaning of an unresolved entry. The words “increasing stack” are incomplete unless you say whether equal values stay, which end is the top, and what event removes an entry.
+## Monotonic stack template
 
-## Find the next strictly greater value
+LeetCode 739, Daily Temperatures, is the problem to learn it on. For each day, how many days do you have to wait for a warmer one?
 
-For each index, return the distance to the first later index with a strictly greater value. Return zero when no such index exists. For temperatures, this is the number of positions until a warmer day. The input here is an array of finite numbers, and the output has the same length.
+Think of the stack as a waiting list. Each day joins the list and waits for a warmer day. When a warmer day comes, it answers everyone at the end of the list who is cooler, and they leave.
 
-```javascript
-function nextGreaterDistances(values) {
-  const distances = Array(values.length).fill(0);
-  const unresolved = [];
+<CodeTabs name="next-warmer-day">
 
-  for (let index = 0; index < values.length; index += 1) {
-    while (unresolved.length > 0 &&
-           values[unresolved[unresolved.length - 1]] < values[index]) {
-      const previous = unresolved.pop();
-      distances[previous] = index - previous;
+```python
+class Solution:
+    def dailyTemperatures(self, temperatures: List[int]) -> List[int]:
+        answer = [0] * len(temperatures)
+        waiting = []  # Indexes of days that haven't seen a warmer day yet.
+        for day, temperature in enumerate(temperatures):
+            while waiting and temperatures[waiting[-1]] < temperature:
+                earlier = waiting.pop()
+                answer[earlier] = day - earlier
+            waiting.append(day)
+        return answer
+```
+
+```java
+class Solution {
+    public int[] dailyTemperatures(int[] temperatures) {
+        int[] answer = new int[temperatures.length];
+        // Indexes of days that haven't seen a warmer day yet.
+        Deque<Integer> waiting = new ArrayDeque<>();
+        for (int day = 0; day < temperatures.length; day++) {
+            while (!waiting.isEmpty() && temperatures[waiting.peek()] < temperatures[day]) {
+                int earlier = waiting.pop();
+                answer[earlier] = day - earlier;
+            }
+            waiting.push(day);
+        }
+        return answer;
     }
-    unresolved.push(index);
-  }
-  return distances;
 }
 ```
 
-The stack stores indexes, which preserve both the values to compare and the positions needed for distances. From bottom to top, associated values are nonincreasing. Each entry is still waiting for its first greater value among the positions not yet scanned.
-
-When a new value exceeds the top value, that top index has found its answer. No earlier scanned position was greater, or it would already have resolved the entry. The current position is therefore the first valid one. Continue popping until the top no longer needs this value, then add the current index as a new unresolved candidate.
-
-## Trace equal values and a late answer
-
-For `[73, 73, 71, 74]`, the two 73s remain unresolved together. Equality does not count as warmer. The 71 also waits. When 74 arrives, it resolves 71 at distance one, the second 73 at distance two, and the first 73 at distance three. The result is `[3, 2, 1, 0]`.
-
-Changing `<` to `<=` changes the problem to the next greater-or-equal value. On `[70, 70, 71]`, strict comparison returns `[2, 1, 0]`; greater-or-equal comparison would return `[1, 1, 0]`. An equality symbol encodes part of the output contract, so choose it before tracing the algorithm.
-
-At the end of the scan, remaining entries have no later greater value. Leaving their initialized distances at zero is the intended result. Zero does not mean the current position answers itself; all real matches have a strictly positive distance.
-
-## Prove the total work
-
-Every input index is pushed exactly once. A popped index never returns to the stack because its first greater position has already been fixed. There are at most n pops across the complete execution, even though one arrival may pop many entries.
-
-The outer loop performs n iterations. Successful while-loop iterations account for at most n pops; failed condition checks contribute only constant extra work per outer iteration. Total time is O(n). The output uses O(n) space, and the unresolved stack uses O(n) auxiliary space in the worst case.
-
-A strictly decreasing array, or an all-equal array under strict comparison, can leave every index unresolved. The stack does not have a logarithmic height guarantee. This is an amortized count of operations across the scan, rather than a claim that each individual arrival performs constant work.
-
-Compare this argument with the forward-moving pointers in a [sliding window](/patterns/sliding-window). Both analyses count how often each input position can be processed. The correctness invariants and conditions for removing a candidate are different.
-
-## Compute spans with the opposite equality rule
-
-A stock span at index i counts consecutive values ending at i that are at most the current value. The nearest earlier value strictly greater than the current one blocks the span. This variant deliberately removes equal values because they belong inside the span.
+```cpp
+class Solution {
+public:
+    vector<int> dailyTemperatures(vector<int>& temperatures) {
+        vector<int> answer(temperatures.size(), 0);
+        stack<int> waiting; // Indexes of days that haven't seen a warmer day yet.
+        for (int day = 0; day < (int)temperatures.size(); day++) {
+            while (!waiting.empty() && temperatures[waiting.top()] < temperatures[day]) {
+                int earlier = waiting.top();
+                waiting.pop();
+                answer[earlier] = day - earlier;
+            }
+            waiting.push(day);
+        }
+        return answer;
+    }
+};
+```
 
 ```javascript
-function stockSpans(values) {
-  const spans = [];
-  const greater = [];
-  for (let index = 0; index < values.length; index += 1) {
-    while (greater.length > 0 &&
-           values[greater[greater.length - 1]] <= values[index]) {
-      greater.pop();
+function dailyTemperatures(temperatures) {
+  const answer = new Array(temperatures.length).fill(0);
+  const waiting = []; // Indexes of days that haven't seen a warmer day yet.
+  for (let day = 0; day < temperatures.length; day++) {
+    while (
+      waiting.length > 0 &&
+      temperatures[waiting[waiting.length - 1]] < temperatures[day]
+    ) {
+      const earlier = waiting.pop();
+      answer[earlier] = day - earlier;
     }
-    const previousGreater = greater.length > 0
-      ? greater[greater.length - 1]
-      : -1;
-    spans.push(index - previousGreater);
-    greater.push(index);
+    waiting.push(day);
   }
-  return spans;
+  return answer;
 }
 ```
 
-For `[100, 80, 60, 70, 60, 75, 85]`, the spans are `[1, 1, 1, 2, 1, 4, 6]`. When 75 arrives, the earlier 60 and 70 no longer block it. The remaining 80 is the nearest greater boundary. Subtract its index from the current index to get a span of four.
+</CodeTabs>
 
-This stack keeps strictly decreasing values from bottom to top after each iteration. Its entries are possible greater boundaries for future positions. Contrast that meaning with the first implementation's unresolved answers. Similar code can maintain different facts; explain the one your result depends on.
+## How it works
 
-## Choose a stack or a deque from the lifetime rule
+Take the temperatures `[70, 68, 69, 75, 72]`. The code stores the index of each day, and the drawing shows temperatures so it's easier to follow.
 
-A monotonic stack removes entries only from its top. A sliding-window maximum also needs to expire old indexes from the front when they fall outside a fixed-width window. That task usually uses a monotonic deque, with removals at both ends. Replacing the deque with an ordinary stack loses the age-based expiration operation.
+<Steps title="Days until a warmer day" frames={[
+  { text: 'Day 0 is 70 degrees. Nobody is waiting, so it joins the list. Every answer starts at 0.', rows: [{ label: 'temps', cells: [70, 68, 69, 75, 72], indexes: true, on: [0] }, { label: 'waiting', cells: [70] }, { label: 'answer', cells: [0, 0, 0, 0, 0] }] },
+  { text: 'Day 1 is 68. That is cooler than 70, so it answers nobody. It joins the list too.', rows: [{ label: 'temps', cells: [70, 68, 69, 75, 72], indexes: true, on: [1] }, { label: 'waiting', cells: [70, 68] }, { label: 'answer', cells: [0, 0, 0, 0, 0] }] },
+  { text: 'Day 2 is 69. It is warmer than the 68 from day 1, so day 1 waited 1 day and leaves. It is not warmer than 70, so stop there and join the list.', rows: [{ label: 'temps', cells: [70, 68, 69, 75, 72], indexes: true, on: [2] }, { label: 'waiting', cells: [70, 69] }, { label: 'answer', cells: [0, 1, 0, 0, 0], done: [1] }] },
+  { text: 'Day 3 is 75. It is warmer than 69, so day 2 waited 1 day. It is warmer than 70 too, so day 0 waited 3 days. The list is empty, and 75 joins it.', rows: [{ label: 'temps', cells: [70, 68, 69, 75, 72], indexes: true, on: [3] }, { label: 'waiting', cells: [75] }, { label: 'answer', cells: [3, 1, 1, 0, 0], done: [0, 1, 2] }] },
+  { text: 'Day 4 is 72. That is cooler than 75, so it joins the list.', rows: [{ label: 'temps', cells: [70, 68, 69, 75, 72], indexes: true, on: [4] }, { label: 'waiting', cells: [75, 72] }, { label: 'answer', cells: [3, 1, 1, 0, 0], done: [0, 1, 2] }] },
+  { text: 'There are no more days. 75 and 72 are still waiting, so their answers stay 0. The result is 3, 1, 1, 0, 0.', rows: [{ label: 'temps', cells: [70, 68, 69, 75, 72], indexes: true }, { label: 'waiting', cells: [75, 72], off: [0, 1] }, { label: 'answer', cells: [3, 1, 1, 0, 0], done: [0, 1, 2, 3, 4] }] }
+]} />
 
-A heap can retain prioritized values, but it answers a different access question and usually adds logarithmic operations. For first-next-greater relationships, scanning order supplies the positional information that makes the stack sufficient. For repeated minimum extraction across changing candidates, study [heaps and priority queues](/patterns/heaps-and-priority-queues).
+Look at the waiting list in each step. It never goes up from left to right, because a warmer day would have cleared out the cooler ones before it. So when a new day arrives, you only check the end of the list. As soon as one day is too warm to be answered, all the days before it are at least as warm, and you can stop.
 
-Histogram area problems need further boundary reasoning. If you extend this pattern to them, define how equal heights are assigned to left and right boundaries so area candidates are neither lost nor inconsistently counted. Knowing a next-greater template does not by itself establish that area formula.
+## How to tell a problem needs a monotonic stack
 
-## Practice the comparison rule
+Look for a question about the **nearest** bigger or smaller item:
 
-Compare each implementation with a direct reference on short inputs. For next-greater distances, scan later positions until finding the first strictly greater value. For spans, scan backward while values are at most the current value. These slower versions provide independent checks of positional and equality rules.
+- "The next warmer day", "the next greater element" or "the first lower price after this one".
+- "How long until" or "how many days in a row before" something bigger shows up.
+- How far each item can stretch before a smaller one stops it, as with bars in a histogram.
+- Removing digits or letters to make the smallest result while keeping the order.
 
-Include empty input, one value, increasing values, decreasing values, repeated equal values, and negative values. Negative numbers are fine because these algorithms depend on ordering, not on a sum growing monotonically. Check that the input is unchanged and that a returned positive distance lands on a genuinely greater value with no earlier valid position between them.
+If you'd solve it by hand by standing on one item and looking left or right for the first one that is bigger or smaller, try a monotonic stack.
 
-Write the invariant before changing `<` to `<=`, reverse the scan direction for a previous-boundary exercise, and predict how the result changes. The [stacks and queues topic](/topics/stacks-and-queues) covers basic operations; the [pattern quiz](/tools/pattern-quiz) tests the reason a next-warmer question fits this stack.
+## The four versions
+
+There are four things you can look for. The loop is always the same: go left to right, pop, then push. Only the comparison changes, and the moment you read the answer.
+
+<table>
+  <thead><tr><th>You want, for each item</th><th>Pop while the top is</th><th>Read the answer</th></tr></thead>
+  <tbody>
+    <tr><td>Next greater</td><td>Less than the new item</td><td>When an item is popped. The new item is its answer</td></tr>
+    <tr><td>Next smaller</td><td>Greater than the new item</td><td>When an item is popped. The new item is its answer</td></tr>
+    <tr><td>Previous greater</td><td>Less than or equal to the new item</td><td>Before you push. What's on top is the new item's answer</td></tr>
+    <tr><td>Previous smaller</td><td>Greater than or equal to the new item</td><td>Before you push. What's on top is the new item's answer</td></tr>
+  </tbody>
+</table>
+
+Here's a short way to remember it: **popping tells you about next, and pushing tells you about previous.**
+
+Anything still on the stack at the end has no next answer. If the stack is empty when you push, the new item has no previous answer.
+
+## Next Greater Element
+
+LeetCode 496, Next Greater Element I, wants the next greater **value** instead of the distance, for a few numbers picked from a longer list. All the values are different, so run the same loop over the long list, save each answer in a map from value to next greater value, and look up the numbers you were asked about.
+
+LeetCode 503, Next Greater Element II, makes the array a circle: after the last item, you carry on from the first. Go around twice and use `i % n` to get back to the start. Only push on the first trip, because the second trip is just there to answer whoever is still waiting.
+
+<CodeTabs name="circular">
+
+```python
+class Solution:
+    def nextGreaterElements(self, nums: List[int]) -> List[int]:
+        n = len(nums)
+        answer = [-1] * n
+        waiting = []
+        for i in range(2 * n):
+            num = nums[i % n]
+            while waiting and nums[waiting[-1]] < num:
+                answer[waiting.pop()] = num
+            if i < n:
+                waiting.append(i)
+        return answer
+```
+
+```java
+class Solution {
+    public int[] nextGreaterElements(int[] nums) {
+        int n = nums.length;
+        int[] answer = new int[n];
+        Arrays.fill(answer, -1);
+        Deque<Integer> waiting = new ArrayDeque<>();
+        for (int i = 0; i < 2 * n; i++) {
+            int num = nums[i % n];
+            while (!waiting.isEmpty() && nums[waiting.peek()] < num) {
+                answer[waiting.pop()] = num;
+            }
+            if (i < n) {
+                waiting.push(i);
+            }
+        }
+        return answer;
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    vector<int> nextGreaterElements(vector<int>& nums) {
+        int n = nums.size();
+        vector<int> answer(n, -1);
+        stack<int> waiting;
+        for (int i = 0; i < 2 * n; i++) {
+            int num = nums[i % n];
+            while (!waiting.empty() && nums[waiting.top()] < num) {
+                answer[waiting.top()] = num;
+                waiting.pop();
+            }
+            if (i < n) {
+                waiting.push(i);
+            }
+        }
+        return answer;
+    }
+};
+```
+
+```javascript
+function nextGreaterElements(nums) {
+  const n = nums.length;
+  const answer = new Array(n).fill(-1);
+  const waiting = [];
+  for (let i = 0; i < 2 * n; i++) {
+    const num = nums[i % n];
+    while (waiting.length > 0 && nums[waiting[waiting.length - 1]] < num) {
+      answer[waiting.pop()] = num;
+    }
+    if (i < n) waiting.push(i);
+  }
+  return answer;
+}
+```
+
+</CodeTabs>
+
+## Largest Rectangle in Histogram
+
+LeetCode 84 is the hard problem this pattern is known for. You get the heights of some bars standing side by side, and you want the largest rectangle that fits inside them.
+
+Start by hand. Pick one bar and make a rectangle as tall as that bar. How wide can it get? It stretches left and right until it hits a shorter bar. So for every bar you need the previous smaller bar and the next smaller bar, and one stack gives you both.
+
+Keep the bars on the stack in rising order. When a shorter bar arrives, pop. For the bar you popped:
+
+- The new bar is the first shorter one on its **right**.
+- The bar now on top of the stack is the first shorter one on its **left**.
+- The width is everything between them: `right - left - 1`.
+
+<Steps title="Largest rectangle for heights 2, 1, 5, 6, 2, 3" frames={[
+  { text: 'The first bar has height 2. Nothing is on the stack, so push it.', grid: { cells: ['   #  ', '  ##  ', '  ##  ', '  ## #', '# ####', '######'], done: [[4,0],[5,0]] }, values: { 'heights on the stack': '2', best: 0 } },
+  { text: 'The next bar has height 1, which is shorter, so pop the 2. It can only be 1 wide, for an area of 2. Push the 1.', grid: { cells: ['   #  ', '  ##  ', '  ##  ', '  ## #', '# ####', '######'], on: [[4,0],[5,0]] }, values: { 'heights on the stack': '1', best: 2 } },
+  { text: 'The next two bars, 5 and 6, go up. Nothing gets popped, so push both.', grid: { cells: ['   #  ', '  ##  ', '  ##  ', '  ## #', '# ####', '######'], done: [[5,1],[1,2],[2,2],[3,2],[4,2],[5,2],[0,3],[1,3],[2,3],[3,3],[4,3],[5,3]] }, values: { 'heights on the stack': '1, 5, 6', best: 2 } },
+  { text: 'A bar of height 2 arrives. Pop the 6. It sits between the 5 and the 2, so it is 1 wide, for an area of 6.', grid: { cells: ['   #  ', '  ##  ', '  ##  ', '  ## #', '# ####', '######'], on: [[0,3],[1,3],[2,3],[3,3],[4,3],[5,3]] }, values: { 'heights on the stack': '1, 5', best: 6 } },
+  { text: 'The 5 is also taller than 2, so pop it. The first shorter bar on its left is the 1, and on its right the 2. Between them it is 2 wide, for an area of 10. Then push the 2.', grid: { cells: ['   #  ', '  ##  ', '  ##  ', '  ## #', '# ####', '######'], on: [[1,2],[2,2],[3,2],[4,2],[5,2],[1,3],[2,3],[3,3],[4,3],[5,3]] }, values: { 'heights on the stack': '1, 2', best: 10 } },
+  { text: 'The last bar, 3, is taller than 2, so push it. Now pretend a bar of height 0 comes next, which clears the stack.', grid: { cells: ['   #  ', '  ##  ', '  ##  ', '  ## #', '# ####', '######'], done: [[5,1],[4,4],[5,4],[3,5],[4,5],[5,5]] }, values: { 'heights on the stack': '1, 2, 3', best: 10 } },
+  { text: 'Pop the 3 for an area of 3. Then pop the 2. The first shorter bar on its left is the 1, so it is 4 wide, for an area of 8.', grid: { cells: ['   #  ', '  ##  ', '  ##  ', '  ## #', '# ####', '######'], on: [[4,2],[4,3],[4,4],[4,5],[5,2],[5,3],[5,4],[5,5]] }, values: { 'heights on the stack': '1', best: 10 } },
+  { text: 'Pop the 1. No bar is shorter, so it covers all 6 bars, for an area of 6. The largest rectangle is 10.', grid: { cells: ['   #  ', '  ##  ', '  ##  ', '  ## #', '# ####', '######'], on: [[5,0],[5,1],[5,2],[5,3],[5,4],[5,5]] }, values: { 'heights on the stack': 'empty', best: 10 } }
+]} />
+
+<CodeTabs name="largest-rectangle">
+
+```python
+class Solution:
+    def largestRectangleArea(self, heights: List[int]) -> int:
+        rising = []
+        best = 0
+        for right in range(len(heights) + 1):
+            # A bar of height 0 at the end clears the stack.
+            current = heights[right] if right < len(heights) else 0
+            while rising and heights[rising[-1]] >= current:
+                height = heights[rising.pop()]
+                left = rising[-1] if rising else -1
+                best = max(best, height * (right - left - 1))
+            rising.append(right)
+        return best
+```
+
+```java
+class Solution {
+    public int largestRectangleArea(int[] heights) {
+        Deque<Integer> rising = new ArrayDeque<>();
+        int best = 0;
+        for (int right = 0; right <= heights.length; right++) {
+            // A bar of height 0 at the end clears the stack.
+            int current = right < heights.length ? heights[right] : 0;
+            while (!rising.isEmpty() && heights[rising.peek()] >= current) {
+                int height = heights[rising.pop()];
+                int left = rising.isEmpty() ? -1 : rising.peek();
+                best = Math.max(best, height * (right - left - 1));
+            }
+            rising.push(right);
+        }
+        return best;
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    int largestRectangleArea(vector<int>& heights) {
+        int n = heights.size();
+        stack<int> rising;
+        int best = 0;
+        for (int right = 0; right <= n; right++) {
+            // A bar of height 0 at the end clears the stack.
+            int current = right < n ? heights[right] : 0;
+            while (!rising.empty() && heights[rising.top()] >= current) {
+                int height = heights[rising.top()];
+                rising.pop();
+                int left = rising.empty() ? -1 : rising.top();
+                best = max(best, height * (right - left - 1));
+            }
+            rising.push(right);
+        }
+        return best;
+    }
+};
+```
+
+```javascript
+function largestRectangleArea(heights) {
+  const rising = [];
+  let best = 0;
+  for (let right = 0; right <= heights.length; right++) {
+    // A bar of height 0 at the end clears the stack.
+    const current = right < heights.length ? heights[right] : 0;
+    while (rising.length > 0 && heights[rising[rising.length - 1]] >= current) {
+      const height = heights[rising.pop()];
+      const left = rising.length > 0 ? rising[rising.length - 1] : -1;
+      best = Math.max(best, height * (right - left - 1));
+    }
+    rising.push(right);
+  }
+  return best;
+}
+```
+
+</CodeTabs>
+
+What about two bars of the same height? The first one is popped too early and gets a rectangle that is too narrow. The last one reaches all the way across both, so the best answer is still right.
+
+## Time and space complexity
+
+A monotonic stack takes O(n) time. The `while` loop looks like it could make it O(n²), but count what happens to each item. It's pushed once and popped at most once, so there are at most 2n stack operations in the whole run. One step may pop many items, and then those items are gone for good.
+
+The stack takes O(n) space. The worst case is an array where nothing ever gets popped, such as temperatures that fall every day.
+
+## Monotonic stack vs. heap
+
+A heap can also hand you the largest or smallest item, so it's a natural thing to try. They answer different questions.
+
+<table>
+  <thead><tr><th></th><th>Monotonic stack</th><th>Monotonic deque</th><th>Heap</th></tr></thead>
+  <tbody>
+    <tr><td>Best for</td><td>The nearest greater or smaller item</td><td>The max or min of a sliding window</td><td>The largest or smallest item overall, again and again</td></tr>
+    <tr><td>Removes from</td><td>The top</td><td>Both ends</td><td>The root</td></tr>
+    <tr><td>Cost for n items</td><td>O(n)</td><td>O(n)</td><td>O(n log n)</td></tr>
+    <tr><td>Example</td><td>739. Daily Temperatures</td><td>239. Sliding Window Maximum</td><td>215. Kth Largest Element in an Array</td></tr>
+  </tbody>
+</table>
+
+You can solve Daily Temperatures with a [heap](/patterns/heaps-and-priority-queues) by popping every cooler day. It works, but each push and pop costs O(log n), and the array order already gives you what the heap is working out.
+
+## Common mistakes
+
+- **Getting `<` and `<=` the wrong way round.** For `[70, 70, 71]`, `<` gives `[2, 1, 0]`, the wait for a warmer day. `<=` gives `[1, 1, 0]`, because it counts an equal day as warmer. Check what the problem says about ties.
+- **Storing values when you need a distance.** Store indexes. You can always get the value from the index, but not the other way round.
+- **Forgetting the items left on the stack.** Set their answers up front, to 0 or -1, or add an extra item at the end that clears the stack.
+- **Reading the top of an empty stack.** Check that the stack isn't empty first, and then compare.
+- **Getting the width wrong.** Neither shorter bar is part of the rectangle, so the width is `right - left - 1`.
+
+## Monotonic stack problems to practice
+
+<table>
+  <thead><tr><th>LeetCode problem</th><th>Level</th><th>What it teaches</th></tr></thead>
+  <tbody>
+    <tr><td>496. Next Greater Element I</td><td>Easy</td><td>The basic loop, with a map for lookups</td></tr>
+    <tr><td>1475. Final Prices With a Special Discount in a Shop</td><td>Easy</td><td>Next smaller or equal</td></tr>
+    <tr><td>739. Daily Temperatures</td><td>Medium</td><td>Storing indexes to get a distance</td></tr>
+    <tr><td>503. Next Greater Element II</td><td>Medium</td><td>Going around a circular array twice</td></tr>
+    <tr><td>901. Online Stock Span</td><td>Medium</td><td>Previous greater, one price at a time</td></tr>
+    <tr><td>853. Car Fleet</td><td>Medium</td><td>Sorting first, then comparing arrival times</td></tr>
+    <tr><td>402. Remove K Digits</td><td>Medium</td><td>Popping a bigger digit to make a smaller number</td></tr>
+    <tr><td>316. Remove Duplicate Letters</td><td>Medium</td><td>Popping only if the letter comes back later</td></tr>
+    <tr><td>907. Sum of Subarray Minimums</td><td>Medium</td><td>Previous and next smaller together, with ties</td></tr>
+    <tr><td>84. Largest Rectangle in Histogram</td><td>Hard</td><td>Width between two shorter bars</td></tr>
+    <tr><td>85. Maximal Rectangle</td><td>Hard</td><td>Problem 84 on every row of a grid</td></tr>
+    <tr><td>42. Trapping Rain Water</td><td>Hard</td><td>Filling water between two taller bars</td></tr>
+    <tr><td>[239. Sliding Window Maximum](/patterns/sliding-window#sliding-window-maximum)</td><td>Hard</td><td>Removing from the front as well</td></tr>
+  </tbody>
+</table>
+
+## Questions people ask
+
+### What is the difference between a monotonic stack and a normal stack?
+
+They are the same data structure. A monotonic stack follows one extra rule: before you push, you pop anything that would put the stack out of order. You use `push`, `pop` and `peek` as usual.
+
+### Is it an increasing or a decreasing stack?
+
+The name usually describes the values from the bottom to the top. The stack for the next greater element goes down, so it's a decreasing stack. The one for the next smaller element goes up. Some people read it from top to bottom and use the opposite name, so say what you pop instead of relying on the name.
+
+### Should I go left to right or right to left?
+
+Both work. Going right to left, you pop everything that isn't bigger than the current item, and then the top is its next greater. Pick one direction and learn it well. This page always goes left to right.
+
+### Can I use a list as a stack in Python?
+
+Yes. `append` and `pop` work on the end of the list, and both take O(1) on average. `stack[-1]` reads the top. In Java, use an `ArrayDeque`. Java's own documentation recommends a `Deque` over the older `Stack` class.
+
+## What to practice next
+
+- [Min Stack](/course/max-min-stack/walkthrough) also keeps extra information on a stack, so you can read the smallest value at any time.
+- [Valid Parentheses](/course/valid-brackets) is a good first stack problem if this page went too fast.
+- [Stacks](/course/stacks) covers push, pop and peek from the start.
+- [Sliding window maximum](/patterns/sliding-window#sliding-window-maximum) uses the same idea with a deque.
+- [The stack visualizer](/tools/stack-and-queue-visualizer) is worth a minute if you want to see push and pop first.

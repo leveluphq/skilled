@@ -1,0 +1,200 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+## Binary search tree search in 10 languages
+
+<LanguageTabs>
+
+<LanguagePanel language="python">
+
+```python
+from typing import Optional
+
+def contains_bst(values: list[Optional[int]], target: int) -> bool:
+    index = 0
+    while index < len(values) and values[index] is not None:
+        value = values[index]
+        if value == target:
+            return True
+        index = 2 * index + 1 if target < value else 2 * index + 2
+    return False
+```
+
+The loop checks `is not None`, so a node that holds 0 doesn't end the search.
+
+</LanguagePanel>
+
+<LanguagePanel language="java">
+
+```java
+import java.util.*;
+
+class ContainsBSTExample {
+static boolean containsBST(List<Integer> values, int target) {
+    int index = 0;
+    while (index < values.size() && values.get(index) != null) {
+        int value = values.get(index);
+        if (value == target) return true;
+        index = target < value ? 2 * index + 1 : 2 * index + 2;
+    }
+    return false;
+}
+}
+```
+
+`int value = values.get(index)` turns the `Integer` into an `int`. If you compare two `Integer` objects with `==`, it checks whether they are the same object, which goes wrong for larger numbers.
+
+</LanguagePanel>
+
+<LanguagePanel language="cpp">
+
+```cpp
+#include <vector>
+#include <optional>
+
+bool containsBST(const std::vector<std::optional<int>>& values, int target) {
+    std::size_t index = 0;
+    while (index < values.size() && values[index]) {
+        const int value = *values[index];
+        if (value == target) return true;
+        index = target < value ? 2 * index + 1 : 2 * index + 2;
+    }
+    return false;
+}
+```
+
+`values[index]` on its own asks if the `optional` holds a value. Put a `*` in front to read the number.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function containsBST(values, target) {
+    let index = 0;
+    while (index < values.length && values[index] !== null) {
+        const value = values[index];
+        if (value === target)
+            return true;
+        index = target < value ? 2 * index + 1 : 2 * index + 2;
+    }
+    return false;
+}
+```
+
+`===` never converts types, so a search for `'6'` won't find `6`. Search with the same type that you stored.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function containsBST(values: readonly (number | null)[], target: number): boolean {
+  let index = 0;
+  while (index < values.length && values[index] !== null) {
+    const value = values[index]!;
+    if (value === target) return true;
+    index = target < value ? 2 * index + 1 : 2 * index + 2;
+  }
+  return false;
+}
+```
+
+`index` changes in the loop, so the compiler doesn't carry over the `null` check on `values[index]`. The `!` tells it the slot isn't `null`.
+
+</LanguagePanel>
+
+<LanguagePanel language="csharp">
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+public static class ContainsBSTExample {
+public static bool ContainsBST(List<int?> values, int target) {
+    int index = 0;
+    while (index < values.Count && values[index] != null) {
+        int value = values[index].Value;
+        if (value == target) return true;
+        index = target < value ? 2 * index + 1 : 2 * index + 2;
+    }
+    return false;
+}
+}
+```
+
+`values[index] != null` checks for a node, and `.Value` then reads the number from the `int?`.
+
+</LanguagePanel>
+
+<LanguagePanel language="go">
+
+```go
+func ContainsBST(values []*int, target int) bool {
+    index := 0
+    for index < len(values) && values[index] != nil {
+        value := *values[index]
+        if value == target { return true }
+        if target < value { index = 2*index+1 } else { index = 2*index+2 }
+    }
+    return false
+}
+```
+
+Each slot is a `*int`. `nil` means there is no node, and `*values[index]` reads the number.
+
+</LanguagePanel>
+
+<LanguagePanel language="kotlin">
+
+```kotlin
+fun containsBST(values: List<Int?>, target: Int): Boolean {
+    var index = 0
+    while (index < values.size) {
+        val value = values[index] ?: break
+        if (value == target) return true
+        index = if (target < value) 2 * index + 1 else 2 * index + 2
+    }
+    return false
+}
+```
+
+`?: break` leaves the loop at an empty slot, which means the value isn't in the tree.
+
+</LanguagePanel>
+
+<LanguagePanel language="swift">
+
+```swift
+func containsBST(_ values: [Int?], _ target: Int) -> Bool {
+    var index = 0
+    while index < values.count, let value = values[index] {
+        if value == target { return true }
+        index = target < value ? 2 * index + 1 : 2 * index + 2
+    }
+    return false
+}
+```
+
+The `while` line checks the index and unwraps the slot together, so the loop ends at an empty slot.
+
+</LanguagePanel>
+
+<LanguagePanel language="rust">
+
+```rust
+fn contains_bst(values: &[Option<i32>], target: i32) -> bool {
+    let mut index = 0;
+    while index < values.len() {
+        let Some(value) = values[index] else { break; };
+        if value == target { return true; }
+        index = if target < value { 2 * index + 1 } else { 2 * index + 2 };
+    }
+    false
+}
+```
+
+`let ... else` leaves the loop at an empty slot. It needs Rust 1.65 or later.
+
+</LanguagePanel>
+
+</LanguageTabs>

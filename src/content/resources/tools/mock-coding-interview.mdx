@@ -1,0 +1,79 @@
+Do a free mock coding interview by yourself, with no sign-up. The page plays the interviewer: it asks a question with details missing, answers your questions, gives hints that cost points, and asks follow-ups at the end. Then you score yourself in five areas and find out what to work on. For your first one, choose "Easy" and 45 minutes, and talk out loud the whole time, even though it feels silly.
+
+You write the code in our editor, in your own, or on paper. The clock on this page keeps running while you're in another tab.
+
+## How the mock interview works
+
+<table>
+  <thead><tr><th>Stage</th><th>Minutes</th><th>What you do</th><th>What the page does</th></tr></thead>
+  <tbody>
+    <tr><td>Ask</td><td>5</td><td>Say the question in your own words and ask about what's missing</td><td>Shows the replies, and lets you tick the questions you thought of</td></tr>
+    <tr><td>Plan</td><td>10</td><td>Say the slow way and its cost, then a better one</td><td>Gives hints when you ask for them</td></tr>
+    <tr><td>Code</td><td>17</td><td>Write it, and keep talking</td><td>Keeps the time and the hints</td></tr>
+    <tr><td>Test</td><td>6</td><td>Follow an example through your code, then name edge cases</td><td>Shows the interviewer's test cases with the right answers</td></tr>
+    <tr><td>Wrap up</td><td>7</td><td>Say the time and space cost, then answer follow-ups</td><td>Asks two follow-ups, with an answer for each</td></tr>
+  </tbody>
+</table>
+
+Choose 30 or 60 minutes and the stages shrink or grow with it. When you run over, the clock says by how much and lets you carry on. The score sheet shows the time you planned next to the time you took, and that's often where the surprise is.
+
+## How hints and scoring work
+
+You score five areas from 1 to 4: understanding the problem, problem solving, code, testing and communication. Every score has a sentence next to it. Pick the one that describes what happened.
+
+Hints work the way they do with a person. The first one is a nudge and costs nothing. After that, each one lowers the best score you can give yourself for problem solving.
+
+<table>
+  <thead><tr><th>Hint</th><th>An example, for Two Sum</th><th>Best score left</th></tr></thead>
+  <tbody>
+    <tr><td>A nudge</td><td>For one number, what exactly are you looking for in the rest of the list?</td><td>4</td></tr>
+    <tr><td>A direction</td><td>Could you remember the numbers you have already passed?</td><td>3</td></tr>
+    <tr><td>The idea</td><td>Keep a map from number to position. At each number, look up the target minus that number.</td><td>2</td></tr>
+    <tr><td>The solution</td><td>The whole approach, with its cost</td><td>1</td></tr>
+  </tbody>
+</table>
+
+Take the hint when you've been stuck for two or three minutes. A 3 with working code beats a 4 you never reached. The full scoring table, with a sheet to print for a friend, is on the [mock interview rubric](/reference/mock-interview-rubric) page.
+
+## Three ways to use it
+
+1. **Practice only the first stage.** Start an interview, ask your questions, look at the replies, and leave. Do that with five questions in a row. It takes a few minutes each, and it trains the part that's easiest to skip.
+2. **Do the same question twice.** Do it today and again in a week. The second time, watch the planning time in the score sheet. It should drop a lot.
+3. **Be the interviewer.** Open the list of all 24 questions under the tool and read one to a friend. You have the replies, the hints, both solutions and the test cases. You learn a lot from watching someone else get stuck.
+
+## What to say when you get stuck
+
+Silence is the thing to avoid, because nobody can help you with a problem they can't see. These sentences all work in a real interview:
+
+- "Let me try this on a smaller example."
+- "The slow way would be to check every pair. I'm looking for the work it repeats."
+- "I think I need to look something up quickly. A map would do that. Let me check whether it fits."
+- "I'm stuck on how to know when to stop. Can I think about it for a minute?"
+
+Record yourself once and listen to it the next day. You'll hear the gaps you didn't notice while you were coding.
+
+## Questions people ask
+
+### Can I practice a coding interview alone?
+
+Yes, and you should before you do one with a person. Alone, you can practice talking, keeping time and testing your code. What you can't practice is someone interrupting you or misunderstanding you, so do at least one with a friend before the real thing.
+
+### What questions come up in a mock coding interview?
+
+The 24 here are well-known ones: arrays and hash maps, stacks, binary search, linked lists, trees, graphs, backtracking and dynamic programming. Most are on LeetCode under the same name, and the number is next to each one. The list below the tool has them all.
+
+### How long should a mock interview be?
+
+45 minutes is a good default, because it's a common length for a real round. Use 30 minutes for a question you half know. Take 60 when you're new and want room to think.
+
+### Should I look at the solution afterwards?
+
+Yes, right after you've scored yourself, while you still remember where it got hard. Compare the approach first and the code second. Then solve the same problem again a few days later without looking.
+
+### How many mock interviews should I do before the real one?
+
+One a week while you study, and two or three in the last week, is a sensible pace. If two in a row show the same weak area, stop doing mocks and practice that area first.
+
+## Where to go next
+
+Low on testing? [Find the bug](/tools/find-the-bug) is practice in breaking code. Low on problem solving? Take the [pattern quiz](/tools/leetcode-patterns-quiz). To fit mock interviews and problems into the weeks you have, let the [study plan builder](/tools/coding-interview-study-plan-generator) lay them out for you. And [how to explain your solution](/guides/explain-your-interview-solution) has a full example of what to say.

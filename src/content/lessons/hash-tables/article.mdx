@@ -21,9 +21,7 @@ import { FixecColorSvgWrapper } from './styles';
 
 <Section>
 
-Hash tables are one of the most common data structures in coding interviews which makes them essential to master.
-
-The reason hash tables are so important is that they offer constant time <BigO.constant /> lookup / set / insert / delete.
+Hash tables are one of the most common data structures in coding interviews, which makes them essential to master.
 They are frequently used with other data structures to improve the performance of our solution.
 
 **In every single interview, you should consider if a hash table could be used to improve your answer.**
@@ -71,17 +69,17 @@ However, since arrays only use ordered integers as the indexes, our data can not
 If we stored our `inventory` in an array, reading the item at `inventory[42]` tells a developer nothing, but `inventory.computers` gives direct meaning.
 String keys provide a powerful abstraction.
 
-The tradeoff for hash tables is that we lose the order of the data.
+The tradeoff for hash tables is that they don't keep our data sorted, and in many languages they don't even remember the order we added it in.
 This is why we often pair hash tables with other data structures.
 The original data structure gives us the input in the desired order,
 and then we construct the hash table as an additional data structure to be able to look an item up by a meaningful attribute in <BigO.constant /> time.
-The trade off is that we add an additional <BigO.n /> space complexity by using a hash table.
+The cost is an additional <BigO.n /> space for the hash table.
 
 </Section>
 
 <Section>
 
-<SubsectionHeader>How Hash Tables Work Underneath Hood</SubsectionHeader>
+<SubsectionHeader>How Hash Tables Work Underneath the Hood</SubsectionHeader>
 
 > If this section is confusing, it may become more clear when we <Link href={`/${PageRoot.Course}/implement-a-hash-table`} passHref><a>implement a hash table</a></Link>.
 
@@ -97,11 +95,11 @@ Then when we give the hash table a key, our programming language maps this key t
 <Image src="/images/hashtable.gif" isVisuAlgo alt="A hash function maps a key to a bucket index for storing and retrieving its value." width={400} height={300} />
 
 To map the key to an index, our hash table uses something called a hash function. The hash function converts the key input to an integer index in the array.
-The input to the hash function can be anything (and is therefore infinite), but the array that actually stores the data is a fixed size.
+There is no end to the keys we could pass to the hash function, but the array that actually stores the data has a fixed size.
 This means multiple keys can map to the same index, and we call this a **hash collision**.
 
 Since multiple keys map to the same index, we have to create a bucket at this index to store the different values it can take.
-A bucket is typically implemented as a <Link href={`/${PageRoot.Course}/linked-lists`} passHref><a>linked list</a></Link>,
+A bucket is often implemented as a <Link href={`/${PageRoot.Course}/linked-lists`} passHref><a>linked list</a></Link>,
 and each node stores a particular key-value pair.
 So when we have a hash collision, our hash table will find the bucket, iterate through its linked list, and look for the node that contains the matching key and then return the value.
 
@@ -113,7 +111,7 @@ So when we have a hash collision, our hash table will find the bucket, iterate t
 
 In the image above, "John Smith" and "Sandra Dee" both hash to 152, so we store both in bucket 152 using a linked list.
 Notice that it stores both the key and the value.
-When we look up an item by key, it first returns the hash of the bucket that the key is contained in.
+When we look up an item by key, it first hashes the key to find the bucket it belongs in.
 Then it iterates through this bucket's linked list to search for the key that we want and returns the associated value.
 
 </Section>
@@ -161,7 +159,8 @@ We can also assume that the number of items in a bucket is much smaller than `n`
 Now imagine a hash table with 1,000,000 items that stores them in an array of length 250,000.
 A good hashing function would mean we store ~4 items per bucket.
 Even with the collisions, we would only be iterating through 4 nodes to find our key-value pair.
-Since 4 is significantly lower than our `n = 1000000`, it is constant time.
+And because the table adds more buckets as it grows, that number stays at about 4 whether we store a million items or a billion.
+That is what makes it constant time.
 
 Collisions are unavoidable, so they just need to be managed effectively which every common programming language does.
 **You can always assume a hash table's operations are performed in <BigO.constant /> time in your interviews**.

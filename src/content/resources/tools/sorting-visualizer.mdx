@@ -1,0 +1,94 @@
+Pick a sort and press play. Each step shows which two values are being compared, what moves, and which line of the code is running, in Python or JavaScript. To see all seven sorts work on the same array at once, choose **Race them all**.
+
+- **Use your own numbers.** Type up to 60 values, or drag the size slider for a random array.
+- **Change the starting order.** Try random, nearly sorted, reversed, and an array with many repeats. The order changes how much work some sorts do.
+- **Go at your own pace.** Play, pause, change the speed, or move one step forward or back.
+
+## Sorting algorithms compared
+
+These are the comparisons plus writes each sort on this page needs for 50 different values. The random column is the average of 1,000 shuffles.
+
+<table>
+  <thead><tr><th>Sort</th><th>Already sorted</th><th>Random</th><th>Reversed</th><th>Average time</th><th>Worst time</th></tr></thead>
+  <tbody>
+    <tr><td>Bubble sort</td><td>49</td><td>2,424</td><td>3,675</td><td>O(n²)</td><td>O(n²)</td></tr>
+    <tr><td>Selection sort</td><td>1,225</td><td>1,316</td><td>1,275</td><td>O(n²)</td><td>O(n²)</td></tr>
+    <tr><td>Insertion sort</td><td>98</td><td>1,316</td><td>2,499</td><td>O(n²)</td><td>O(n²)</td></tr>
+    <tr><td>Merge sort</td><td>439</td><td>508</td><td>419</td><td>O(n log n)</td><td>O(n log n)</td></tr>
+    <tr><td>Quicksort</td><td>317</td><td>543</td><td>461</td><td>O(n log n)</td><td>O(n²)</td></tr>
+    <tr><td>Heap sort</td><td>974</td><td>899</td><td>793</td><td>O(n log n)</td><td>O(n log n)</td></tr>
+    <tr><td>Counting sort</td><td>50</td><td>50</td><td>50</td><td>O(n + k)</td><td>O(n + k)</td></tr>
+  </tbody>
+</table>
+
+Two things stand out. Bubble and insertion sort have almost nothing to do when the array is already sorted, and do the most work when it's reversed. Merge sort hardly notices the order at all.
+
+Counting sort looks unbeatable because it never compares two values. It pays in a way the table doesn't show: it also walks through one counter for every number up to the largest value `k`. Here `k` is at most 99. If the largest value were a billion, it would need a billion counters.
+
+Counting operations isn't the same as timing. Quicksort does about as many operations as merge sort here, and it's often faster in real programs, because it works inside one array and reads memory in order. For best cases, memory use and which sorts are stable, see the [sorting table on the Big O cheat sheet](/reference/big-o-cheat-sheet#sorting-algorithms).
+
+## Bubble sort
+
+Compare each value with its neighbor and swap them if they're in the wrong order. After one pass, the biggest value has moved all the way to the end. After two passes, the two biggest are in place, and so on.
+
+What to watch: if a whole pass makes no swap, the array is sorted and the sort stops. Choose **Nearly sorted** to see it finish early.
+
+## Selection sort
+
+Look through everything that isn't sorted yet, find the smallest value, and swap it to the front. Then do the same with what's left.
+
+What to watch: it makes the same number of comparisons whatever the order, because it can't know a value is the smallest until it has seen them all. In return it moves very little. It never makes more than one swap per position.
+
+## Insertion sort
+
+This is how most people sort a hand of cards. Take the next value, shift every bigger value on its left one place to the right, and drop it into the gap.
+
+What to watch: on a nearly sorted array, each value moves only a place or two. That's why Python's and Java's built-in sorts use insertion sort for short runs inside a bigger sort.
+
+## Merge sort
+
+Split the array in half until every piece has one value. Then merge the pieces back together in order. Merging two sorted halves is easy: compare the first value of each, and take the smaller one.
+
+What to watch: the two halves appear below the chart while they're being merged. Those copies are the O(n) extra memory that merge sort needs. The merging step on its own is a popular interview question, [Merge Two Sorted Lists](/course/combine-blockchains/walkthrough).
+
+## Quicksort
+
+Pick one value as the pivot. Move everything smaller to its left, and put the pivot between the two groups. The pivot is now in its final place. Do the same to the left group and the right group.
+
+What to watch: this version uses the middle value as the pivot, so sorted and reversed arrays split evenly. Then choose **Many repeats**. Values equal to the pivot all land on the same side, the split is lopsided, and the work climbs toward O(n²). With 50 equal values, quicksort makes 1,225 comparisons, as many as selection sort. Built-in versions avoid this with a three-way split: smaller, equal, larger.
+
+## Heap sort
+
+First turn the array into a max-heap, where every parent is at least as big as its two children. The biggest value is then at the front. Swap it to the end, let the new front value sink to where it belongs, and repeat.
+
+What to watch: the comparisons jump around the array, between position `i` and positions `2i + 1` and `2i + 2`. Those are a parent and its children. The [heap visualizer](/tools/heap-visualizer) draws the same thing as a tree.
+
+## Counting sort
+
+Count how many times each value appears. Then go through the counts from smallest to largest and write each value that many times.
+
+What to watch: there are no comparisons, only one read and one write per value. It works for whole numbers in a small range, such as ages or test scores. [Age Sort](/course/age-sort/walkthrough) is an interview question with exactly this answer.
+
+## Questions people ask
+
+**Which sorting algorithm is the fastest?**
+For small whole numbers, counting sort. For everything else, quicksort, merge sort and heap sort all take O(n log n) on average, and no sort that works by comparing values can do better than that in general. In your own code, use the built-in sort. It's well tested and combines more than one of these ideas.
+
+**Which one should I know for an interview?**
+Merge sort and quicksort. Be able to write one of them, and to say when quicksort slows down. You're rarely asked to write bubble or selection sort, but you may be asked why they're slow.
+
+**Why learn slow sorts?**
+They're short enough to follow by hand, and they show where O(n²) comes from: a loop inside a loop. They also make it clear what merge sort and quicksort gain by splitting the array.
+
+**What does stable mean?**
+Equal values keep the order they started in. It matters when you sort people by name and then by age, and want people of the same age to stay in name order. Bubble, insertion and merge sort are stable. Selection sort, quicksort and heap sort aren't.
+
+**Where is the source code?**
+Skilled.dev is open source. The [steps of each sort](https://github.com/leveluphq/skilled/blob/main/src/utils/shared/sortingSteps.ts) and the [visualizer itself](https://github.com/leveluphq/skilled/blob/main/src/components/pages/Resources/tools/SortingVisualizer.tsx) are on GitHub.
+
+## What to practice next
+
+- [Sorting lesson](/course/sorting): how each sort works, with a video and code in ten languages.
+- [Searching and sorting interview questions](/topics/searching-and-sorting): what to practice, in order.
+- [Recursion visualizer](/tools/recursion-visualizer): merge sort and quicksort call themselves, so see how that works.
+- [Pathfinding visualizer](/tools/pathfinding-visualizer): watch searches race through a maze.

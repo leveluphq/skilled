@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="searching-and-binary-search" answer={"Binary search finds a value in a sorted list by halving the range that could contain it. Look at the middle value. If it is smaller than the target, continue in the right half. Otherwise keep the middle and continue in the left half. When the range is empty, the low position is where the target would be, so check whether the value there matches. This version returns the first match when there are duplicates. It takes O(log n) time."} />;
+  return <WatchPage slug="searching-and-binary-search" answer={"Binary search finds an item in a sorted array by checking the middle item and throwing away the half that can't contain the target. It repeats that with the half that's left until it finds the target or runs out of items. Each check cuts the remaining items in half, so it takes **O(log n)** time: a sorted array of a million items needs at most 20 checks. It only works if the array is sorted."} />;
 }

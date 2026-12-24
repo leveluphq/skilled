@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="shifted-search" answer={"Use binary search with one extra check. Wherever you split a rotated sorted array, at least one half is still in order. Find that half by comparing its first value with the middle value. If the target falls inside the sorted half's range, search there. Otherwise search the other half. This takes O(log n) time and O(1) space, and it needs the values to be distinct."} />;
+  return <WatchPage slug="shifted-search" answer={"Use binary search, and at each step work out which half is in order. If the start value is less than or equal to the middle value, the left half is in order. Otherwise the right half is. Check whether the target is inside the range of that sorted half. If it is, search there, and if not, search the other half. Return -1 when nothing is left. This takes O(log n) time and O(1) space, and it relies on the values being unique."} />;
 }

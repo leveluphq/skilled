@@ -1,0 +1,108 @@
+Paste a tree the way LeetCode writes it, such as `[3,9,20,null,null,15,7]`, and press Draw. Then pick an order and press Play to see each node being visited, with the call stack, stack or queue beside it. Try the same tree in all four orders first, and keep an eye on when the top node comes out.
+
+## How to write a binary tree as an array
+
+Go through the tree level by level, from left to right. Write each node's value, and write `null` where a node has no child on that side.
+
+`[3,9,20,null,null,15,7]` reads like this:
+
+- 3 is the root.
+- 9 and 20 are its left and right child.
+- The next two entries belong to 9. Both are `null`, so 9 has no children.
+- The next two belong to 20: 15 on the left and 7 on the right.
+
+A missing child gets one `null`, and nothing is written for the children it would have had. That's why `[1,null,2,3]` puts 3 under the 2. You can leave out the `null`s at the end.
+
+Some courses use another format, where the children of index `i` are always at `2i + 1` and `2i + 2`. There, a missing child still takes up room for its own children, and the last tree would be `[1,null,2,null,null,3]`. If you paste an array like that, the tool may tell you that a value has no parent. Take out the extra `null`s and it will work.
+
+## Inorder, preorder, postorder and level order
+
+The names say when the node itself comes out, compared with its two sides. These are the results for the tree the tool opens with, `[8,3,10,1,6,null,14]`.
+
+<table>
+  <thead><tr><th>Order</th><th>The rule</th><th>Output</th><th>Good for</th></tr></thead>
+  <tbody>
+    <tr><td>Inorder</td><td>Left side, node, right side</td><td>1, 3, 6, 8, 10, 14</td><td>Reading a search tree in sorted order</td></tr>
+    <tr><td>Preorder</td><td>Node, left side, right side</td><td>8, 3, 1, 6, 10, 14</td><td>Copying or saving a tree, parents first</td></tr>
+    <tr><td>Postorder</td><td>Left side, right side, node</td><td>1, 6, 3, 14, 10, 8</td><td>Heights, sizes and deleting, children first</td></tr>
+    <tr><td>Level order</td><td>Row by row, left to right</td><td>8, 3, 10, 1, 6, 14</td><td>Questions about rows, and the closest match to the root</td></tr>
+  </tbody>
+</table>
+
+The small numbers above the nodes show the order they came out in. In the code, the first three differ by a single line: the one that adds the value to the output sits before, between or after the two calls.
+
+### Recursive traversal and the call stack
+
+With recursion, a node can't finish until the calls for its two sides have finished. The blue nodes are those waiting calls. Together with the current node they always form one path down from the root, so the stack is never deeper than the tree is tall.
+
+### Iterative traversal with a stack
+
+Press Iterative to see the same order without recursion. Now the code keeps its own stack of nodes to come back to.
+
+- **Preorder** is the easiest. Take a node off the stack, output it, and put its right child on before its left one, so that the left one comes off first.
+- **Inorder** goes left as far as it can and stacks every node on the way. Then it takes one off, outputs it, and does the same from its right child.
+- **Postorder** has to leave a node on the stack until its right side is done. The code remembers the last value it added, so it can tell whether it's coming back from the right.
+
+### Level order traversal with a queue
+
+Level order is breadth-first search on a tree. Take a node from the front of a queue and put its children at the back. When a level starts, the queue holds that level and nothing else. That's why the code reads the length of the queue first, and it's how you get one list for each level.
+
+## Height, balanced, complete and search tree
+
+Under the drawing you'll find what people usually want to check about a tree. When the answer is no, it says where.
+
+- **Height** counts levels here, the way LeetCode does for maximum depth. Many textbooks count the lines between nodes instead, which gives one less.
+- **Balanced** means that at every node, the heights of the two sides differ by at most 1.
+- **Complete** means every level is full, except perhaps the last, which fills up from the left. A [heap](/tools/heap-visualizer) always has this shape.
+- **Search tree** means everything on the left of a node is smaller than it, and everything on the right is bigger.
+
+## What to try
+
+1. **Find the root in each output.** Preorder puts it first and postorder puts it last. In inorder it sits between everything from its left side and everything from its right side.
+2. **Compare a long tree with a wide one.** Press One long side and play the recursive inorder: all 5 nodes end up on the call stack. With level order, the queue never holds more than 1. Now press Perfect tree. The call stack stops at 3, and the queue reaches 4.
+3. **Break a search tree.** Press Search tree, change the 7 to a 9 and press Draw. The 9 is a fine right child for 6, but it's on the left side of 8, so the tree isn't a search tree any more. A check that only compares parents with their children misses this.
+
+## Time and space complexity
+
+Every order visits each node once. What differs is how many nodes have to wait.
+
+<table>
+  <thead><tr><th>Traversal</th><th>Time</th><th>Extra space</th><th>Worst case for space</th></tr></thead>
+  <tbody>
+    <tr><td>Inorder, preorder, postorder</td><td>O(n)</td><td>O(h), where h is the height</td><td>O(n) when the tree is one long line</td></tr>
+    <tr><td>Level order</td><td>O(n)</td><td>O(w), where w is the widest level</td><td>O(n), because the last level can hold half of the nodes</td></tr>
+  </tbody>
+</table>
+
+The output isn't counted here. It takes O(n) on its own.
+
+## Questions people ask
+
+### Which tree traversal gives sorted order?
+
+Inorder, and only when the tree is a binary search tree. Everything smaller than a node is on its left, and inorder finishes the left side first. On any other tree, inorder comes out unsorted.
+
+### Is level order traversal the same as BFS?
+
+Yes. Level order is what breadth-first search is called on a tree. A tree has no loops, so you don't need the set of visited nodes that [BFS on a graph](/tools/graph-visualizer) needs.
+
+### What is the difference between a full, complete and perfect binary tree?
+
+In a full tree, every node has either two children or none. In a complete tree, every level is filled from the left and only the last one may have room. In a perfect tree, every level is completely full, so it's always full and complete too.
+
+### Can you rebuild a tree from its traversals?
+
+One order isn't enough, because different trees can give the same list. Inorder together with preorder, or inorder together with postorder, is enough when no value repeats. The first value in preorder is the root, and its place in the inorder list tells you which values go left and which go right.
+
+### Should I use recursion or a stack in an interview?
+
+Write the recursive version first. It's short and hard to get wrong. Know the iterative inorder too, because it's a common follow-up, and because it can stop early, for example at the kth smallest value.
+
+## Where to go next
+
+- [Tree traversal: inorder, preorder and postorder](/course/tree-traversal-in-order-pre-order-post-order) has the code in four languages, and an exercise to run.
+- [Maximum depth of a binary tree](/course/binary-tree-max-depth/walkthrough) is a good first problem for postorder.
+- [Validate a binary search tree](/course/binary-search-tree-validate/walkthrough) solves the third experiment above.
+- [Lowest common ancestor](/course/closest-common-ancestor-in-binary-tree/walkthrough) works its answer out from the bottom up.
+- [The search tree visualizer](/tools/binary-search-tree-visualizer) lets you insert and delete, and shows how AVL and red-black trees stay short.
+- [Tree interview questions](/topics/trees) puts the lessons and problems in order.

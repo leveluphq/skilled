@@ -1,14 +1,89 @@
 {/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
 
-Merge overlapping interview intervals into a sorted list of combined intervals. An interval has `start` and `end` values with start no greater than end. Touching endpoints count as overlap in this lesson: `[1, 3]` and `[3, 5]` merge into `[1, 5]`. An empty input returns an empty list.
+You are given a list of intervals, each with a start and an end, in any order. Merge the ones that overlap and return what's left. For `[[1, 3], [2, 6], [8, 10]]` the answer is `[[1, 6], [8, 10]]`, because the first two share the time from 2 to 3.
+
+The course calls this Interview Scheduler. The intervals are people's meetings, written as `{ start: 9, end: 10.5 }`, where 10.5 is 10:30. LeetCode writes each interval as a pair of whole numbers, such as `[9, 11]`.
 
 ## Short answer
 
-Sort the intervals by start time and put the first one in the result. For each next interval, compare its start with the end of the last interval in the result. If it starts at or before that end, they overlap, so extend the end to the larger of the two. Otherwise add it as a new interval. Sorting dominates the cost: O(n log n) time.
+Sort the intervals by start time and put the first one in the result. For each next interval, compare its start with the end of the last interval in the result. If it starts at or before that end, they overlap, so extend the end to the larger of the two. Otherwise add it as a new interval. Sorting is the slow part, so it takes O(n log n) time, plus O(n) space for the result.
 
 <NextSteps />
 
-## Solution code
+## LeetCode 56 solution
+
+Sort by start, then merge in one pass, in LeetCode's format.
+
+<CodeTabs name="sort">
+
+```python
+class Solution:
+    def merge(self, intervals: List[List[int]]) -> List[List[int]]:
+        intervals.sort(key=lambda interval: interval[0])
+        merged = []
+        for start, end in intervals:
+            if merged and start <= merged[-1][1]:
+                merged[-1][1] = max(merged[-1][1], end)
+            else:
+                merged.append([start, end])
+        return merged
+```
+
+```java
+class Solution {
+    public int[][] merge(int[][] intervals) {
+        Arrays.sort(intervals, (a, b) -> Integer.compare(a[0], b[0]));
+        List<int[]> merged = new ArrayList<>();
+        for (int[] interval : intervals) {
+            int[] last = merged.isEmpty() ? null : merged.get(merged.size() - 1);
+            if (last != null && interval[0] <= last[1]) {
+                last[1] = Math.max(last[1], interval[1]);
+            } else {
+                merged.add(interval.clone());
+            }
+        }
+        return merged.toArray(new int[merged.size()][]);
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    vector<vector<int>> merge(vector<vector<int>>& intervals) {
+        sort(intervals.begin(), intervals.end());
+        vector<vector<int>> merged;
+        for (const vector<int>& interval : intervals) {
+            if (!merged.empty() && interval[0] <= merged.back()[1]) {
+                merged.back()[1] = max(merged.back()[1], interval[1]);
+            } else {
+                merged.push_back(interval);
+            }
+        }
+        return merged;
+    }
+};
+```
+
+```javascript
+function merge(intervals) {
+  intervals.sort((a, b) => a[0] - b[0]);
+  const merged = [];
+  for (const [start, end] of intervals) {
+    const last = merged[merged.length - 1];
+    if (last && start <= last[1]) {
+      last[1] = Math.max(last[1], end);
+    } else {
+      merged.push([start, end]);
+    }
+  }
+  return merged;
+}
+```
+
+</CodeTabs>
+
+## Solution in 10 languages
 
 <LanguageTabs>
 
@@ -46,7 +121,7 @@ def merge_overlapping_intervals(intervals):
     return merged_intervals
 ```
 
-The interval representation uses dictionaries. Sorting the list and updating an end value can affect the original list and its objects.
+`intervals.sort(...)` sorts the list you were given and returns `None`. The result also shares its dictionaries with the input, so their `end` values change too. Copy them first if you still need the originals.
 
 </LanguagePanel>
 
@@ -90,7 +165,7 @@ class Solution {
 }
 ```
 
-The interval array is sorted by start. Extending an existing `Interval` object also changes that object through other retained references.
+`Comparator.comparingDouble` is the right tool for times like 9.5. A comparator that casts `a.start - b.start` to an `int` would treat 9 and 9.5 as equal.
 
 </LanguagePanel>
 
@@ -136,7 +211,7 @@ public:
 };
 ```
 
-The interval vector is sorted through its reference parameter. The merge must use the larger end to avoid shrinking a containing interval.
+`mergedIntervals.back()` returns a reference, and `Interval&` keeps it as one. Without the `&` you would extend a copy, and the result would never change.
 
 </LanguagePanel>
 
@@ -177,7 +252,7 @@ const mergeOverlappingIntervals = (intervals) => {
 }
 ```
 
-The numeric comparator avoids JavaScript’s default text sorting. Sorting and extending interval objects can change the input and its shared objects.
+`sort` needs the comparator. Without one it compares the objects as text, and they all turn into `[object Object]`, so nothing gets sorted. It also reorders the array you passed in.
 
 </LanguagePanel>
 
@@ -223,7 +298,7 @@ const mergeOverlappingIntervals = (intervals: MeetingInterval[]): MeetingInterva
 }
 ```
 
-The interval objects are mutable references. A copied outer array would still share their end fields with the caller.
+The types don't tell you that the input changes, but it does. The array is reordered, and the merged intervals are the same objects you passed in. Start with `intervals.map((item) => ({ ...item }))` to avoid that.
 
 </LanguagePanel>
 
@@ -266,7 +341,7 @@ public class Solution {
 }
 ```
 
-The returned collection contains interval class instances. Updating the latest merged end can be visible to callers retaining those instances.
+`CompareTo` compares two doubles safely. `Array.Sort` can swap intervals that start at the same time, and that's fine here, because those always merge into one.
 
 </LanguagePanel>
 
@@ -312,7 +387,7 @@ func mergeOverlappingIntervals(intervals []Interval) []Interval {
 }
 ```
 
-`slices.SortFunc` changes input order. Interval structs copied into the result have value semantics, so extending a result end differs from mutating a shared class.
+`&mergedIntervals[len(mergedIntervals)-1]` gives you a pointer to the last block, so changing `End` changes the result. Without the `&` you would change a copy. `slices.SortFunc` needs Go 1.21.
 
 </LanguagePanel>
 
@@ -355,7 +430,7 @@ class Solution {
 }
 ```
 
-The sorted traversal compares each start with the last result end. Shared interval objects can retain mutations even when the outer collection is copied.
+`sortBy` sorts the array you were given, while `sortedBy` would return a new list. The merged intervals are the same objects as the input, so their `end` can change.
 
 </LanguagePanel>
 
@@ -399,7 +474,7 @@ class Solution {
 }
 ```
 
-`sorted` creates an ordered array, but `Interval` is a class. Updating its end still mutates the shared interval instance.
+`sorted` returns a new array, so the input keeps its order. `Interval` is a class, though, so extending `end` still changes the caller's object.
 
 </LanguagePanel>
 
@@ -443,38 +518,187 @@ impl Solution {
 }
 ```
 
-The owned vector sorts by `f64::total_cmp`. Provided `Interval` values are copied into result storage, and the last result receives the merged end.
+`sort()` won't compile for `f64`, because NaN has no place in the order. `total_cmp` gives every `f64` a position, so it works inside `sort_by`.
 
 </LanguagePanel>
 
 </LanguageTabs>
 
-## Sort by the start time
+## How to solve Merge Intervals
 
-Sorting makes every future interval begin no earlier than the current one. Initialize the result with the first sorted interval. For each next interval, compare its start with the end of the last interval in the result. If the new start is no greater than that end, the two overlap. Extend the result's end to the larger of their end values.
+First, work out what it means for two meetings to overlap. Say one runs from 0 to 4 and another from 3 to 6. The second starts at 3, before the first ends at 4, so they overlap. Together they cover 0 to 6.
 
-If the new start is larger, append the interval as a new result group. No later interval can overlap the earlier completed group, because all later starts are at least as large as the current start. This is why the algorithm only needs to compare with the last merged interval.
+Now try three: 0 to 3, 2 to 5, and 4 to 7. The first two overlap, so combine them into 0 to 5. The third starts at 4, before that combined block ends at 5, so it joins too. The result is a single block from 0 to 7. The first and third meetings don't touch each other at all. They end up together because the second one bridges them.
 
-## Follow a contained interval and a bridge
+That's the algorithm. Walk through the meetings while tracking one combined block. **If the next meeting starts by the time the block ends, it belongs to the block.** If it ends later than the block, stretch the block to the new end.
 
-For `[[6, 8], [1, 4], [2, 3], [4, 7]]`, sorting gives `[[1, 4], [2, 3], [4, 7], [6, 8]]`. The interval `[2, 3]` is contained in `[1, 4]`, so the end remains 4. Next `[4, 7]` touches that end and extends it to 7. Finally `[6, 8]` extends the same merged interval to 8.
+Those examples were already in order, though. What about 0 to 3, 7 to 10, and 2 to 5? The third meeting overlaps the first, but by the time you reach it, you've moved on to the block at 7.
 
-Assigning the current interval's end directly would incorrectly shrink the result to 3 when processing the contained interval. Taking the maximum preserves the coverage already accumulated. The bridge example also shows why comparing only pairs from the original input is insufficient: merging changes the endpoint used for the next comparison.
+So put them in order first. Sort by start time, because the question at every step is "when does the next one begin?" After sorting, a meeting that starts after the block ends tells you the block is finished. Every meeting after it starts at the same time or later, so nothing can reach back.
 
-## State the prefix invariant
+<Steps title="Merging [8, 10], [1, 4], [2, 3], [4, 6] on a timeline from 1 to 10" frames={[
+  { text: 'The intervals as given, one per row, drawn on the hours they cover. The one that starts first is in the second row.', grid: { cells: [[null, null, null, null, null, null, null, 8, 9, 10], [1, 2, 3, 4, null, null, null, null, null, null], [null, 2, 3, null, null, null, null, null, null, null], [null, null, null, 4, 5, 6, null, null, null, null]] } },
+  { text: 'Sort them by start. Now each interval can only overlap the block being built just before it.', grid: { cells: [[1, 2, 3, 4, null, null, null, null, null, null], [null, 2, 3, null, null, null, null, null, null, null], [null, null, null, 4, 5, 6, null, null, null, null], [null, null, null, null, null, null, null, 8, 9, 10]] } },
+  { text: 'The first interval starts the first block, from 1 to 4.', grid: { cells: [[1, 2, 3, 4, null, null, null, null, null, null], [null, 2, 3, null, null, null, null, null, null, null], [null, null, null, 4, 5, 6, null, null, null, null], [null, null, null, null, null, null, null, 8, 9, 10]], on: [[0,0],[0,1],[0,2],[0,3]] }, rows: [{ label: 'merged', cells: ['[1, 4]'] }] },
+  { text: 'The next one starts at 2, before 4, so it overlaps. It ends at 3, which is inside the block, so the end stays at 4.', grid: { cells: [[1, 2, 3, 4, null, null, null, null, null, null], [null, 2, 3, null, null, null, null, null, null, null], [null, null, null, 4, 5, 6, null, null, null, null], [null, null, null, null, null, null, null, 8, 9, 10]], done: [[0,0],[0,1],[0,2],[0,3]], on: [[1,1],[1,2]] }, rows: [{ label: 'merged', cells: ['[1, 4]'] }] },
+  { text: 'The next one starts at 4, exactly where the block ends. Touching counts as overlapping, so the block stretches to 6.', grid: { cells: [[1, 2, 3, 4, null, null, null, null, null, null], [null, 2, 3, null, null, null, null, null, null, null], [null, null, null, 4, 5, 6, null, null, null, null], [null, null, null, null, null, null, null, 8, 9, 10]], done: [[0,0],[0,1],[0,2],[0,3],[1,1],[1,2]], on: [[2,3],[2,4],[2,5]] }, rows: [{ label: 'merged', cells: ['[1, 6]'] }] },
+  { text: 'The last one starts at 8, after the block ends at 6. There is a gap, so the first block is finished and a new one begins. The answer is [1, 6] and [8, 10].', grid: { cells: [[1, 2, 3, 4, null, null, null, null, null, null], [null, 2, 3, null, null, null, null, null, null, null], [null, null, null, 4, 5, 6, null, null, null, null], [null, null, null, null, null, null, null, 8, 9, 10]], done: [[0,0],[0,1],[0,2],[0,3],[1,1],[1,2],[2,3],[2,4],[2,5]], on: [[3,7],[3,8],[3,9]] }, rows: [{ label: 'merged', cells: ['[1, 6]', '[8, 10]'] }] }
+]} />
 
-After each iteration, the result is a sorted collection of disjoint intervals whose union equals the union of all processed intervals. The final result interval is the only one that can still grow. On overlap, extending its end preserves that union. On separation, appending starts a new disjoint interval without changing any completed group.
+Two cases are easy to miss, and both are in that example:
 
-Every input interval is processed once after sorting, so the invariant proves the final union is complete. Equality in the overlap comparison encodes the touching-endpoint rule. A half-open scheduling system might treat `[1, 3)` and `[3, 5)` as separate meetings. That would require a strict comparison and a clearly different contract.
+- **One interval sits inside another.** Merging `[1, 4]` with `[2, 3]` has to keep the end at 4. That's why the code takes the larger of the two ends.
+- **Two intervals touch.** `[1, 4]` and `[4, 6]` become `[1, 6]`. That's why the comparison is `<=` and not `<`.
 
-## Explain the mutation choices
+## Merge intervals without sorting
 
-Several implementations sort the supplied collection and extend existing interval objects. The returned list may therefore share interval objects with the input. Copying only the outer list does not prevent changes to an interval's fields through those aliases. If callers require input preservation, copy each interval before modifying it.
+You can also build the answer one interval at a time. Keep a list of blocks that don't overlap. For each new interval, go through that list. Any block that overlaps the new interval gets absorbed into it, and the rest are kept. Then add the new, possibly bigger, interval to the list.
 
-Sorting costs O(n log n), and the merge scan costs O(n). The output contains at most n intervals. Auxiliary sorting space depends on the language's sort, and copied or rebuilt intervals add storage. Avoid claiming universal O(1) total space for a method that allocates an output list or uses a sort with additional memory.
+This is the brute force answer. Every interval can be compared with every block, so it takes O(n²) time. It's still useful to know, because it never needs to see all the intervals up front. If they arrive one by one and you need the merged list after each, sorting everything again every time would be more work.
 
-## Test coverage and endpoint rules
+<CodeTabs name="one-at-a-time">
 
-Use disjoint intervals, identical intervals, one interval containing all others, an unsorted input, and a chain of touching intervals. Include zero-duration intervals if the contract permits them. A two-interval test with equal boundary values fixes the intended overlap rule more clearly than a prose label alone.
+```python
+class Solution:
+    def merge(self, intervals: List[List[int]]) -> List[List[int]]:
+        merged = []
+        for start, end in intervals:
+            apart = []
+            for block in merged:
+                if block[1] < start or end < block[0]:
+                    apart.append(block)
+                else:
+                    start = min(start, block[0])
+                    end = max(end, block[1])
+            apart.append([start, end])
+            merged = apart
+        return merged
+```
 
-For an independent check, collect endpoint coordinates and compare the covered segments before and after merging, then verify sorted disjoint output. A follow-up can ask for the number of simultaneous interviews. That is a sweep-line counting problem: merging intervals loses the overlap counts and cannot by itself answer how many rooms are needed.
+```java
+class Solution {
+    public int[][] merge(int[][] intervals) {
+        List<int[]> merged = new ArrayList<>();
+        for (int[] interval : intervals) {
+            int start = interval[0];
+            int end = interval[1];
+            List<int[]> apart = new ArrayList<>();
+            for (int[] block : merged) {
+                if (block[1] < start || end < block[0]) {
+                    apart.add(block);
+                } else {
+                    start = Math.min(start, block[0]);
+                    end = Math.max(end, block[1]);
+                }
+            }
+            apart.add(new int[] {start, end});
+            merged = apart;
+        }
+        return merged.toArray(new int[merged.size()][]);
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    vector<vector<int>> merge(vector<vector<int>>& intervals) {
+        vector<vector<int>> merged;
+        for (const vector<int>& interval : intervals) {
+            int start = interval[0];
+            int end = interval[1];
+            vector<vector<int>> apart;
+            for (const vector<int>& block : merged) {
+                if (block[1] < start || end < block[0]) {
+                    apart.push_back(block);
+                } else {
+                    start = min(start, block[0]);
+                    end = max(end, block[1]);
+                }
+            }
+            apart.push_back({start, end});
+            merged = apart;
+        }
+        return merged;
+    }
+};
+```
+
+```javascript
+function merge(intervals) {
+  let merged = [];
+  for (let [start, end] of intervals) {
+    const apart = [];
+    for (const block of merged) {
+      if (block[1] < start || end < block[0]) {
+        apart.push(block);
+      } else {
+        start = Math.min(start, block[0]);
+        end = Math.max(end, block[1]);
+      }
+    }
+    apart.push([start, end]);
+    merged = apart;
+  }
+  return merged;
+}
+```
+
+</CodeTabs>
+
+The blocks come out in no particular order, so sort them at the end if the order matters.
+
+## Time and space complexity
+
+<table>
+  <thead><tr><th>Approach</th><th>Time</th><th>Extra space</th><th>Use it when</th></tr></thead>
+  <tbody>
+    <tr><td>Sort, then merge</td><td>O(n log n)</td><td>O(n)</td><td>You have all the intervals. The expected answer</td></tr>
+    <tr><td>One at a time</td><td>O(n²)</td><td>O(n)</td><td>Intervals keep arriving and you need the result after each one</td></tr>
+  </tbody>
+</table>
+
+In the first approach, sorting is the slow part. The merge itself looks at each interval once, which is O(n). If the input is already sorted by start, you can skip the sort and the whole thing is O(n).
+
+The O(n) space is the list you return, which holds all n intervals when none of them overlap. The sort may need some memory of its own too. That depends on the language: up to O(n) in Python and in Java's sort for objects, and O(log n) in C++.
+
+## Common mistakes
+
+- **Setting the end to the new interval's end.** For `[1, 10]` and `[2, 3]` that shrinks the block to `[1, 3]`. Take the larger end.
+- **Comparing with the previous interval instead of the last block.** In `[1, 10], [2, 3], [4, 5]`, the last two don't overlap each other, but both are inside `[1, 10]`. Compare with the end of the block you're building.
+- **Skipping the sort.** Overlapping intervals can be far apart in the input, and one pass would miss them.
+- **Calling `sort()` with no comparator in JavaScript.** It compares the intervals as text, so `[10, 11]` comes before `[9, 12]`. Pass `(a, b) => a[0] - b[0]`.
+- **Changing the caller's data by accident.** All four sorted versions above reorder the input array. Copy it first if someone else still needs the original order.
+
+## Questions people ask
+
+### Do intervals that only touch count as overlapping?
+
+In LeetCode 56 and in the course, yes: `[1, 4]` and `[4, 5]` become `[1, 5]`. In real scheduling, back-to-back meetings may be separate things. If so, change `<=` to `<`. Ask before you write the comparison.
+
+### Can I sort by end instead of start?
+
+Not with this loop. Take `[2, 3], [5, 6], [1, 10]`, which is sorted by end. You would finish two blocks and then meet an interval that covers both. Sorting by end works if you walk from the back and compare starts, which is the same algorithm in a mirror.
+
+### Can it be done in place?
+
+Yes, apart from whatever the sort uses. After sorting, keep an index for the last finished block and write merged blocks over the front of the input. The result never has more intervals than the input, so you never write over one you haven't read.
+
+### How do I find the free time between meetings?
+
+Merge everyone's meetings, then look at the gaps. Each gap runs from the end of one block to the start of the next. That's the reason for merging in the course's story: it shows when the whole team is free.
+
+### How is this different from Meeting Rooms II?
+
+Meeting Rooms II (LeetCode 253) asks how many meetings overlap at once, and merging throws that number away. Go through all the starts and ends in time order instead. Add 1 at a start, subtract 1 at an end, and remember the highest count. An end at the same time as a start goes first, since the room is free again.
+
+### What about Insert Interval?
+
+In LeetCode 57 the intervals are already sorted and don't overlap, and you add one more. Keep the ones that end before it, absorb the ones that overlap it, then keep the rest. That's one O(n) pass with no sort.
+
+## What to practice next
+
+- [Sorting algorithms](/course/sorting) explains where the O(n log n) comes from.
+- [Greedy algorithms](/patterns/greedy-algorithms) has more problems where sorting first makes each choice easy.
+- [Merge Two Sorted Lists](/course/combine-blockchains/walkthrough) merges in one pass, with input that's already in order.
+- [Age Sort](/course/age-sort/walkthrough) sorts faster than O(n log n) by counting.

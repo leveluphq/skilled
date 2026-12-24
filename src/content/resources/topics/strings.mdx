@@ -1,41 +1,208 @@
-String exercises combine sequence operations with a meaning assigned to characters. A palindrome cares about order, an anagram comparison cares about frequencies, and a substring problem cares about contiguity. Choose the representation from the requested relationship instead of treating every text problem as a sorting exercise.
+String interview questions come back to a few ideas: compare the string from both ends, count its letters, slide a window along it, or grow a palindrome from its middle. Most are array questions with letters in place of numbers. The list below is in the order to do them, with the idea behind each one, and the linked problems have full solutions here.
 
-Start with [Strings](/course/strings), then compare [palindromes, permutations, and anagrams](/course/palindromes-permutataions-anagrams). The distinction between those terms determines what information a solution may discard.
+## String interview questions list
 
-## Clarify what counts as a character
+<table>
+  <thead><tr><th>Problem</th><th>LeetCode</th><th>Level</th><th>Technique</th><th>The idea</th></tr></thead>
+  <tbody>
+    <tr><td>Reverse String</td><td>344</td><td>Easy</td><td>Two pointers</td><td>Swap the two ends and move inward.</td></tr>
+    <tr><td>Valid Palindrome</td><td>125</td><td>Easy</td><td>Two pointers</td><td>Compare from both ends, skipping anything that isn't a letter or digit.</td></tr>
+    <tr><td>Valid Anagram</td><td>242</td><td>Easy</td><td>Letter counts</td><td>Same letters, same counts. The order doesn't matter.</td></tr>
+    <tr><td>First Unique Character in a String</td><td>387</td><td>Easy</td><td>Letter counts, two passes</td><td>Count every letter, then find the first one that appears once.</td></tr>
+    <tr><td>Longest Common Prefix</td><td>14</td><td>Easy</td><td>Compare column by column</td><td>Stop at the first position where any two words differ, or where a word ends.</td></tr>
+    <tr><td>[Valid Parentheses](/course/valid-brackets/walkthrough)</td><td>20</td><td>Easy</td><td>Stack</td><td>A closing bracket must match the most recent open one.</td></tr>
+    <tr><td>[Group Anagrams](/course/group-permutations-of-palindromes/walkthrough)</td><td>49</td><td>Medium</td><td>A shared key</td><td>Give words with the same letters the same key. The course version also checks which can become a palindrome.</td></tr>
+    <tr><td>Reverse Words in a String</td><td>151</td><td>Medium</td><td>Split and rebuild</td><td>Collect the words, drop the extra spaces, and join them in reverse.</td></tr>
+    <tr><td>[Permutations](/course/generate-all-permutations/walkthrough)</td><td>46</td><td>Medium</td><td>Backtracking</td><td>Choose each unused letter in turn, go deeper, then put it back. LeetCode uses numbers, and the course uses a string.</td></tr>
+    <tr><td>[Longest Substring Without Repeating Characters](/guides/longest-substring-without-repeating-characters)</td><td>3</td><td>Medium</td><td>Sliding window</td><td>When a letter repeats, move the left edge past its last position.</td></tr>
+    <tr><td>Longest Repeating Character Replacement</td><td>424</td><td>Medium</td><td>Sliding window</td><td>A window works if its length minus its most common letter is at most `k`.</td></tr>
+    <tr><td>Permutation in String</td><td>567</td><td>Medium</td><td>Fixed-size window</td><td>Slide a window the length of the first string and compare letter counts.</td></tr>
+    <tr><td>Longest Palindromic Substring</td><td>5</td><td>Medium</td><td>Expand from the middle</td><td>Every palindrome has a center. Try each one and grow outward.</td></tr>
+    <tr><td>Palindromic Substrings</td><td>647</td><td>Medium</td><td>Expand from the middle</td><td>The same loop as the last one, but count every step that matches.</td></tr>
+    <tr><td>Decode String</td><td>394</td><td>Medium</td><td>Stack</td><td>Save the text and the repeat count when you meet `[`, and combine them at `]`.</td></tr>
+    <tr><td>String to Integer (atoi)</td><td>8</td><td>Medium</td><td>Careful reading</td><td>Spaces, sign, digits, then limits. It tests whether you handle every case.</td></tr>
+    <tr><td>Encode and Decode Strings</td><td>271 (Premium)</td><td>Medium</td><td>Length before the text</td><td>Write each word's length and a marker before it, so the text can contain anything.</td></tr>
+    <tr><td>Word Break</td><td>139</td><td>Medium</td><td>Dynamic programming</td><td>A position can be reached if an earlier reachable position plus a word ends there.</td></tr>
+    <tr><td>Minimum Window Substring</td><td>76</td><td>Hard</td><td>Sliding window</td><td>Grow until the window has every letter you need, then shrink while it still does.</td></tr>
+  </tbody>
+</table>
 
-An exercise limited to lowercase English letters permits a small fixed alphabet and simple indexing assumptions. General user text can require decisions about code units, code points, displayed character clusters, normalization, and case handling.
+## How to tell which technique a question wants
 
-A language's string iteration rule does not automatically match every displayed character. If the exercise uses general Unicode text, ask what comparison and segmentation behavior is intended. If the contract is ASCII, state it and keep the implementation focused.
+<table>
+  <thead><tr><th>The question mentions</th><th>Try this</th></tr></thead>
+  <tbody>
+    <tr><td>A palindrome you are given</td><td>Two pointers from the ends inward</td></tr>
+    <tr><td>A palindrome you have to find</td><td>Two pointers from each middle outward</td></tr>
+    <tr><td>Anagram, permutation or "same letters"</td><td>Letter counts. An array of 26 is enough for lowercase English</td></tr>
+    <tr><td>The longest or shortest substring that meets a rule</td><td>[Sliding window](/patterns/sliding-window)</td></tr>
+    <tr><td>A substring of a fixed length</td><td>A window that never changes size</td></tr>
+    <tr><td>Brackets, nesting or undoing</td><td>A [stack](/topics/stacks-and-queues)</td></tr>
+    <tr><td>Every arrangement or every way to split</td><td>[Backtracking](/patterns/backtracking)</td></tr>
+    <tr><td>Two strings, and "fewest changes" or "longest in common"</td><td>[Dynamic programming](/topics/dynamic-programming)</td></tr>
+    <tr><td>Many words that share a beginning</td><td>A [trie](/patterns/tries)</td></tr>
+  </tbody>
+</table>
 
-Also decide whether punctuation and whitespace matter. A phrase-palindrome task that ignores spaces is different from an exact string comparison. Normalizing input is part of the algorithm when the contract requires it.
+Before you start, ask what characters can appear. "Only lowercase English letters" means an array of 26 counts will do. Ask about spaces, capitals and empty strings too, because they're easy to miss and simple to handle once you know.
 
-## Match the state to the question
+## Worked example: Longest Palindromic Substring
 
-For an exact palindrome, compare corresponding positions from opposite ends. Once an outer pair matches, the remaining question concerns the interior. The [two-pointers guide](/patterns/two-pointers) includes a concrete implementation and discusses its character model.
+LeetCode 5 asks for the longest piece of a string that reads the same both ways. In `cabbad` it is `abba`.
 
-For anagrams, matching character counts can establish equivalence when order is irrelevant. A sorted representation is another possible key, with its sorting cost included. For a fixed alphabet, a count vector can avoid sorting while making its alphabet assumption explicit.
+You could check every substring, but there are about n²/2 of them and each check takes O(n). Think about how you'd spot a palindrome by eye instead. You'd find its middle, then look at the letters on each side and keep going while they match.
 
-For a longest substring without repeated characters, maintain a contiguous window and occurrence state. A map of all characters seen anywhere in the past does not directly describe the current window. The [sliding-window guide](/patterns/sliding-window) develops the required repair rule.
+So try every middle. A palindrome with an odd length has a letter in the middle, like `aba`. One with an even length has a gap between two letters, like `abba`. That makes 2n - 1 middles to try.
 
-## Understand permutations and output size
+<Steps title="Growing palindromes in cabbad" frames={[
+  { text: 'Start with the letter c as the middle. There is nothing to its left, so the palindrome is just c.', rows: [{ cells: ['c', 'a', 'b', 'b', 'a', 'd'], on: [0], indexes: true }], values: { best: 'c' } },
+  { text: 'Try the letter a at position 1. Its neighbors c and b differ, so it stops at length 1.', rows: [{ cells: ['c', 'a', 'b', 'b', 'a', 'd'], on: [1], off: [0, 2], indexes: true }], values: { best: 'c' } },
+  { text: 'Try the gap between positions 2 and 3. Both letters are b, so bb is a palindrome.', rows: [{ cells: ['c', 'a', 'b', 'b', 'a', 'd'], on: [2, 3], indexes: true }], values: { found: 'bb', best: 'c' } },
+  { text: 'Take one more step each way. Positions 1 and 4 are both a, so it grows to abba.', rows: [{ cells: ['c', 'a', 'b', 'b', 'a', 'd'], on: [1, 4], done: [2, 3], indexes: true }], values: { found: 'abba', best: 'c' } },
+  { text: 'Another step compares c with d. They differ, so this middle is finished. Its palindrome has length 4, which beats the best so far.', rows: [{ cells: ['c', 'a', 'b', 'b', 'a', 'd'], off: [0, 5], done: [1, 2, 3, 4], indexes: true }], values: { best: 'abba' } },
+  { text: 'None of the other middles gets past length 1. The answer is abba.', rows: [{ cells: ['c', 'a', 'b', 'b', 'a', 'd'], done: [1, 2, 3, 4], indexes: true }], values: { best: 'abba' } }
+]} />
 
-A permutation is an arrangement of entries. Generating all arrangements can require a large output even when the input is short. Repeated characters also raise the question of whether identical-looking arrangements should be emitted more than once.
+<CodeTabs name="longest-palindrome">
 
-The [Generate All Permutations exercise](/course/generate-all-permutations) develops the recursive choice structure. Before adapting it to text, state whether positions or distinct values define the choices and whether duplicates must be consolidated.
+```python
+class Solution:
+    def longestPalindrome(self, s: str) -> str:
+        best = ""
+        for middle in range(len(s)):
+            for right in (middle, middle + 1):
+                left = middle
+                while left >= 0 and right < len(s) and s[left] == s[right]:
+                    left -= 1
+                    right += 1
+                # Both indexes have gone one step too far.
+                if right - left - 1 > len(best):
+                    best = s[left + 1:right]
+        return best
+```
 
-When grouping possible palindrome relationships, reason about which counts permit a palindrome. Pairs can occupy mirrored positions, and the allowed center controls odd counts. Use [Group Permutations of Palindromes](/course/group-permutations-of-palindromes) to connect that condition to grouping state.
+```java
+class Solution {
+    public String longestPalindrome(String s) {
+        String best = "";
+        for (int middle = 0; middle < s.length(); middle++) {
+            for (int start = middle; start <= middle + 1; start++) {
+                int left = middle;
+                int right = start;
+                while (left >= 0 && right < s.length() && s.charAt(left) == s.charAt(right)) {
+                    left--;
+                    right++;
+                }
+                // Both indexes have gone one step too far.
+                if (right - left - 1 > best.length()) {
+                    best = s.substring(left + 1, right);
+                }
+            }
+        }
+        return best;
+    }
+}
+```
 
-## Include construction and key costs
+```cpp
+class Solution {
+public:
+    string longestPalindrome(string s) {
+        string best;
+        int length = s.size();
+        for (int middle = 0; middle < length; middle++) {
+            for (int start = middle; start <= middle + 1; start++) {
+                int left = middle;
+                int right = start;
+                while (left >= 0 && right < length && s[left] == s[right]) {
+                    left--;
+                    right++;
+                }
+                // Both indexes have gone one step too far.
+                if (right - left - 1 > (int)best.size()) {
+                    best = s.substr(left + 1, right - left - 1);
+                }
+            }
+        }
+        return best;
+    }
+};
+```
 
-Repeatedly appending to an immutable string may create additional work or depend on runtime optimizations. A list or array of fragments followed by a join can make the output construction easier to analyze. Include that collection and the final result in the appropriate memory accounting.
+```javascript
+function longestPalindrome(s) {
+  let best = '';
+  for (let middle = 0; middle < s.length; middle++) {
+    for (const start of [middle, middle + 1]) {
+      let left = middle;
+      let right = start;
+      while (left >= 0 && right < s.length && s[left] === s[right]) {
+        left--;
+        right++;
+      }
+      // Both indexes have gone one step too far.
+      if (right - left - 1 > best.length) {
+        best = s.slice(left + 1, right);
+      }
+    }
+  }
+  return best;
+}
+```
 
-A map lookup's cost does not remove the cost of constructing its key. Sorting every word, copying a substring at each boundary, or serializing a frequency vector can become a significant part of the algorithm.
+</CodeTabs>
 
-Returning every matching substring also has an output-size cost. An algorithm that finds boundaries efficiently may still need substantial work to materialize all requested strings.
+This takes O(n²) time, and the only extra memory is the answer itself. An O(n) method called Manacher's algorithm exists. You can mention it, but the version above is the one to write.
 
-## Test cases that distinguish the intended relationship
+## What order to do them in
 
-Use empty and one-character inputs, repeated characters, different character counts, equal counts in different orders, and examples where punctuation changes the answer. For a window problem, use a duplicate that requires several removals before validity returns, such as the middle of `abba`.
+1. **Two pointers and counting.** Reverse String, Valid Palindrome, Valid Anagram and First Unique Character in a String.
+2. **Keys and stacks.** Group Anagrams, Valid Parentheses and Reverse Words in a String.
+3. **Windows.** Longest Substring Without Repeating Characters, Permutation in String, then Longest Repeating Character Replacement.
+4. **Palindromes from the middle.** Longest Palindromic Substring, then Palindromic Substrings with almost the same code.
+5. **The long ones.** Decode String, Word Break, and Minimum Window Substring last.
 
-Write the exact contract beside the test. If a solution passes because its normalization discarded a character the problem considers significant, it has solved a different problem. Retry the exercise in your chosen language using the same contract and check the language-specific representation costs.
+## Common mistakes
+
+- **Building a string inside a loop.** In languages where strings can't change, each `+=` may copy everything so far, which can turn O(n) into O(n²). Collect the pieces in a list and join them at the end.
+- **Forgetting that slices copy.** Comparing `s` with `s[::-1]` is short and correct, but it uses O(n) extra memory. Say so.
+- **Missing the even palindromes.** `abba` has no middle letter. If you only grow from letters, you never find it.
+- **Assuming 26 letters.** Capitals, digits and spaces break an array of 26. Use a hash map if you're not sure.
+- **Comparing with `==` in Java.** That checks whether two variables hold the same object. Use `equals`.
+
+## Questions people ask
+
+### Why does it matter that strings are immutable?
+
+Immutable means a string can't be changed after it's made. In Python, Java, JavaScript, C# and Go, "changing" a string makes a new one and copies the characters. So adding one letter at a time can cost O(n) each time.
+
+<Picture src="/images/string-copy.png" alt="Before the change, the variable str points to a memory address holding hello. After it, hello is still there and str points to a second address holding hello with an exclamation mark." width={1600} height={1259} maxWidth={520} caption="Adding one character makes a second string. The first one is never edited." />
+
+C++ strings can be changed in place, and so can Java's `StringBuilder`.
+
+### What is the difference between String, StringBuilder and StringBuffer in Java?
+
+A `String` can't change. A `StringBuilder` can, so use it to build text in a loop. A `StringBuffer` is an older class that does the same job with synchronized methods, which makes it slower when only one thread uses it. In an interview, `StringBuilder` is nearly always the one you want.
+
+### What is the difference between a substring and a subsequence?
+
+A substring is a run of neighboring characters. A subsequence keeps the order but can skip some. In `planet`, `lane` is a substring, and `pan` is only a subsequence. "Substring" often points to a sliding window, and "subsequence" often points to dynamic programming.
+
+### Is it better to sort or count to check for an anagram?
+
+Counting takes O(n) time. Sorting both strings takes O(n log n), but it is one line of code. Give the counting answer, and mention sorting as the simpler version.
+
+### How do you check whether letters can be rearranged into a palindrome?
+
+Count the letters. At most one of them can have an odd count, because everything except the middle letter needs a partner on the other side. `carrace` works, since only `e` appears once. That check is half of [the course's Group Anagrams problem](/course/group-permutations-of-palindromes/walkthrough).
+
+### Can I use built-in functions like reverse or split?
+
+Ask. If the built-in does the whole question, such as `reverse()` for Reverse String, write it yourself. If it is a small step on the way, it's usually fine, as long as you know what it costs.
+
+## What to practice next
+
+- [Valid Parentheses](/course/valid-brackets/walkthrough) and [Group Anagrams](/course/group-permutations-of-palindromes/walkthrough) are the two string problems to do first in the course.
+- [Strings](/course/strings) and [palindromes, permutations and anagrams](/course/palindromes-permutataions-anagrams) explain the basics from the start.
+- [Sliding window](/patterns/sliding-window) covers the four window questions above.
+- [Edge cases to test](/guides/coding-interview-edge-cases) lists the empty strings, single letters and other inputs that are easy to forget.

@@ -1,0 +1,19 @@
+`for...in` gives you keys. `for...of` gives you values.
+
+```javascript
+const colors = ['red', 'blue'];
+colors.label = 'warm and cool';
+
+for (const key in colors) {
+  console.log(key); // '0', then '1', then 'label'
+}
+
+for (const color of colors) {
+  console.log(color); // 'red', then 'blue'
+}
+```
+
+Notice that the keys are strings, and that `for...in` also finds `label`. It even finds enumerable keys that were inherited. That's why you shouldn't use it on arrays.
+
+`for...of` works on anything you can iterate: arrays, strings, maps, sets, and generators.
+A plain object isn't one of those, so loop over `Object.keys(obj)`, `Object.values(obj)`, or `Object.entries(obj)`.

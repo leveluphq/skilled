@@ -1,41 +1,306 @@
-Tree problems often become manageable when one recursive call has a precise responsibility. A traversal decides when to process a node. A depth calculation combines child results. A binary-search-tree check passes constraints from ancestors into each subtree.
+Most binary tree interview questions can be solved in one of two ways. Either each node asks its two children for an answer and combines them, or you go through the tree one level at a time with a queue. If you can write both from memory, most of this list is a small change to one of them. The questions are in the order to do them, and the linked ones have full solutions in ten languages.
 
-Start with [Trees](/course/trees), then compare [traversal orders](/course/tree-traversal-in-order-pre-order-post-order). Use the [tree playground](/tools/tree-traversal) to predict the output on a tree with missing children before following the actual visits.
+## Binary tree interview questions list
 
-## Separate shape from ordering
+<table>
+  <thead><tr><th>Problem</th><th>LeetCode</th><th>Level</th><th>How to walk it</th><th>The idea</th></tr></thead>
+  <tbody>
+    <tr><td>[Maximum Depth of Binary Tree](/course/binary-tree-max-depth/walkthrough)</td><td>104</td><td>Easy</td><td>Ask both children</td><td>One more than the deeper child. LeetCode counts nodes, and the course counts the links between them.</td></tr>
+    <tr><td>Invert Binary Tree</td><td>226</td><td>Easy</td><td>Ask both children</td><td>Swap the two children at every node.</td></tr>
+    <tr><td>Same Tree</td><td>100</td><td>Easy</td><td>Two trees at once</td><td>Same value here, and the same on the left and on the right.</td></tr>
+    <tr><td>Symmetric Tree</td><td>101</td><td>Easy</td><td>Two sides at once</td><td>Compare the outside pair and the inside pair.</td></tr>
+    <tr><td>Balanced Binary Tree</td><td>110</td><td>Easy</td><td>Ask both children</td><td>Return the height, or a signal that something below is already unbalanced.</td></tr>
+    <tr><td>Diameter of Binary Tree</td><td>543</td><td>Easy</td><td>Ask both children</td><td>Return the height, and separately remember the largest left plus right.</td></tr>
+    <tr><td>Path Sum</td><td>112</td><td>Easy</td><td>Pass the total down</td><td>Take each value away from the target, and check at a leaf.</td></tr>
+    <tr><td>Binary Tree Level Order Traversal</td><td>102</td><td>Medium</td><td>Level by level</td><td>Take out as many nodes as the queue held when the level began.</td></tr>
+    <tr><td>Binary Tree Right Side View</td><td>199</td><td>Medium</td><td>Level by level</td><td>Keep the last node of each level.</td></tr>
+    <tr><td>Subtree of Another Tree</td><td>572</td><td>Easy</td><td>A tree inside a tree</td><td>At each node, run Same Tree.</td></tr>
+    <tr><td>[Lowest Common Ancestor of a Binary Tree](/course/closest-common-ancestor-in-binary-tree/walkthrough)</td><td>236</td><td>Medium</td><td>Ask both children</td><td>If both sides find something, this node is the answer.</td></tr>
+    <tr><td>Count Good Nodes in Binary Tree</td><td>1448</td><td>Medium</td><td>Pass the largest value down</td><td>A node is good if nothing above it is larger.</td></tr>
+    <tr><td>Construct Binary Tree from Preorder and Inorder Traversal</td><td>105</td><td>Medium</td><td>Split and repeat</td><td>The first value in preorder is the root. Its place in inorder splits left from right.</td></tr>
+    <tr><td>Serialize and Deserialize Binary Tree</td><td>297</td><td>Hard</td><td>Preorder with markers</td><td>Write down the empty spots too, and the tree can be read back.</td></tr>
+    <tr><td>Binary Tree Maximum Path Sum</td><td>124</td><td>Hard</td><td>Ask both children</td><td>Like the diameter question with sums. Drop a side when its total is below 0.</td></tr>
+  </tbody>
+</table>
 
-An ordinary binary tree limits each node to at most two children. A binary search tree adds an ordering relationship between a node and the values in its subtrees. A balanced tree adds a shape or height guarantee that an arbitrary BST does not have.
+## Binary search tree interview questions
 
-Those properties support different algorithms. Inorder traversal visits any binary tree, but produces sorted values only when the relevant BST ordering contract holds. BST search can still take linear time on a chain-shaped tree.
+A binary search tree keeps smaller values on the left and larger ones on the right, at every node. So you can skip half the work, or read the values in sorted order.
 
-Clarify duplicate-value handling and whether comparisons use values or node identity. A common-ancestor problem can ask about specific nodes even when several nodes contain equal values.
+<table>
+  <thead><tr><th>Problem</th><th>LeetCode</th><th>Level</th><th>What it uses</th><th>The idea</th></tr></thead>
+  <tbody>
+    <tr><td>Search in a Binary Search Tree</td><td>700</td><td>Easy</td><td>The order</td><td>Smaller goes left, larger goes right.</td></tr>
+    <tr><td>[Validate Binary Search Tree](/course/binary-search-tree-validate/walkthrough)</td><td>98</td><td>Medium</td><td>Limits passed down</td><td>Each node must fit between the limits set by every node above it.</td></tr>
+    <tr><td>Kth Smallest Element in a BST</td><td>230</td><td>Medium</td><td>Inorder walk</td><td>Left, node, right visits the values in order. Stop at the `k`th.</td></tr>
+    <tr><td>Lowest Common Ancestor of a Binary Search Tree</td><td>235</td><td>Medium</td><td>The order</td><td>Walk down until the two values are on different sides.</td></tr>
+    <tr><td>Convert Sorted Array to Binary Search Tree</td><td>108</td><td>Easy</td><td>Split at the middle</td><td>The middle value becomes the root, then do the same with each half.</td></tr>
+    <tr><td>Delete Node in a BST</td><td>450</td><td>Medium</td><td>Three cases</td><td>A leaf goes away, one child moves up, and with two children you swap in the next larger value.</td></tr>
+  </tbody>
+</table>
 
-## Define the recursive return value
+## How to tell which way to walk
 
-For [Maximum Depth](/course/binary-tree-max-depth), decide what an empty subtree returns and whether depth counts nodes or edges. Then combine the child results consistently. A one-node example should agree with that definition.
+<table>
+  <thead><tr><th>The question says</th><th>Try this</th></tr></thead>
+  <tbody>
+    <tr><td>Height, depth, balanced, "for every subtree"</td><td>Ask both children, then combine</td></tr>
+    <tr><td>A path from the root down</td><td>Pass what you have so far down to the children</td></tr>
+    <tr><td>Level, row, nearest, "from the side"</td><td>A queue, one level at a time</td></tr>
+    <tr><td>Sorted order, or "the `k`th smallest" in a search tree</td><td>Inorder: left, node, right</td></tr>
+    <tr><td>Copy it, save it, or print the structure</td><td>Preorder: node, left, right</td></tr>
+    <tr><td>Delete it, or work out a folder's size</td><td>Postorder: left, right, node</td></tr>
+  </tbody>
+</table>
 
-For a traversal, the return may be a collected sequence or the function may invoke an operation at each visit. Preorder, inorder, and postorder differ in whether the node is processed before, between, or after its child traversals.
+## Pattern 1: ask both children
 
-Writing the same shared output array through recursive calls can be valid, but include that output storage in the appropriate accounting. Recursion also retains active frames proportional to tree height.
+LeetCode 543, Diameter of Binary Tree, asks for the longest path between any two nodes, counted in links. The path doesn't have to go through the root, and that is what makes it interesting.
 
-## Pass ancestor bounds through BST validation
+Stand on one node. The longest path that bends here goes down the left side as far as it can, and down the right side as far as it can. So you need the height of each side. Your parent needs something else from you: only your height, because a path can't go down both of your sides and also up.
 
-A parent-only check can miss an invalid node deeper in a subtree. A value in the left subtree must satisfy the relevant ancestor constraints as well as its immediate parent's local comparison.
+So each call **returns** one thing (its height) and **records** another (the best path so far). Many of the harder tree questions work this way.
 
-[BST Validate](/course/binary-search-tree-validate) develops that problem. Track lower and upper bounds or use another complete ordering argument. Decide how equality is treated before selecting strict or inclusive comparisons.
+<Steps title="Finding the longest path, from the bottom up" frames={[
+  { text: 'Go down to the leaves first. Node 6 has no children, so its height is 1 and no path bends here.', tree: { nodes: [1, 2, null, 4, 5, null, null, 6, null, null, 7], on: [7], notes: { 7: 'height 1' } }, values: { best: 0 } },
+  { text: 'Node 4 has a left side of height 1 and nothing on the right. The path that bends here is 1 link, and its height is 2.', tree: { nodes: [1, 2, null, 4, 5, null, null, 6, null, null, 7], on: [3], done: [7], notes: { 7: 'height 1', 3: 'height 2' } }, values: { best: 1 } },
+  { text: 'Node 7 is a leaf, so its height is 1.', tree: { nodes: [1, 2, null, 4, 5, null, null, 6, null, null, 7], on: [10], done: [3, 7], notes: { 7: 'height 1', 3: 'height 2', 10: 'height 1' } }, values: { best: 1 } },
+  { text: 'Node 5 has only a right side, of height 1. Its height is 2.', tree: { nodes: [1, 2, null, 4, 5, null, null, 6, null, null, 7], on: [4], done: [3, 7, 10], notes: { 7: 'height 1', 3: 'height 2', 10: 'height 1', 4: 'height 2' } }, values: { best: 1 } },
+  { text: 'Node 2 has height 2 on both sides, so a path of 4 links bends here: 6, 4, 2, 5, 7. That is the best so far.', tree: { nodes: [1, 2, null, 4, 5, null, null, 6, null, null, 7], on: [1, 3, 4, 7, 10], notes: { 3: 'height 2', 4: 'height 2', 1: 'height 3' } }, values: { best: 4 } },
+  { text: 'The root has height 3 on the left and nothing on the right, so its path is 3 links. The answer stays 4, and the longest path never touches the root.', tree: { nodes: [1, 2, null, 4, 5, null, null, 6, null, null, 7], on: [0], done: [1, 3, 4, 7, 10], notes: { 0: 'height 4', 1: 'height 3' } }, values: { best: 4 } }
+]} />
 
-Build a test where a node fits its immediate parent but violates the root's bound. It should fail even though every local-looking branch appears plausible. That test distinguishes the full tree rule from an incomplete approximation.
+<CodeTabs name="diameter">
 
-## Combine subtree evidence for ancestors
+```python
+class Solution:
+    def diameterOfBinaryTree(self, root: Optional[TreeNode]) -> int:
+        best = 0
 
-[Closest Common Ancestor](/course/closest-common-ancestor-in-binary-tree) asks how two target nodes relate through the tree. Define what a recursive call returns when it finds a target, finds both targets below, or finds neither.
+        def height(node):
+            nonlocal best
+            if not node:
+                return 0
+            left = height(node.left)
+            right = height(node.right)
+            best = max(best, left + right)
+            return 1 + max(left, right)
 
-Also clarify whether both targets are guaranteed to exist. A method that returns one found target may need additional presence information when one target can be absent. A node can be its own ancestor under common conventions, but use the exercise's definition.
+        height(root)
+        return best
+```
 
-Draw cases with targets on opposite sides, one target above the other, equal payload values on different nodes, and a deep skewed shape. The recursive return contract should cover all of them.
+```java
+class Solution {
+    private int best = 0;
 
-## Review height and output costs
+    public int diameterOfBinaryTree(TreeNode root) {
+        height(root);
+        return best;
+    }
 
-A full traversal takes O(n) visits when each node's local work is constant. Active recursive stack space is O(h), with h determined by the shape. A balanced example alone does not justify an O(log n) stack bound for every allowed input.
+    private int height(TreeNode node) {
+        if (node == null) {
+            return 0;
+        }
+        int left = height(node.left);
+        int right = height(node.right);
+        best = Math.max(best, left + right);
+        return 1 + Math.max(left, right);
+    }
+}
+```
 
-An explicit stack can avoid dependence on a runtime's recursive call limit while retaining similar algorithmic state. A level-order traversal uses a queue and may hold a broad frontier. The [graph guide](/guides/bfs-vs-dfs) compares those structures and explains the extra visited state a general graph requires.
+```cpp
+class Solution {
+public:
+    int diameterOfBinaryTree(TreeNode* root) {
+        height(root);
+        return best;
+    }
+
+private:
+    int best = 0;
+
+    int height(TreeNode* node) {
+        if (!node) {
+            return 0;
+        }
+        int left = height(node->left);
+        int right = height(node->right);
+        best = max(best, left + right);
+        return 1 + max(left, right);
+    }
+};
+```
+
+```javascript
+function diameterOfBinaryTree(root) {
+  let best = 0;
+
+  function height(node) {
+    if (!node) return 0;
+    const left = height(node.left);
+    const right = height(node.right);
+    best = Math.max(best, left + right);
+    return 1 + Math.max(left, right);
+  }
+
+  height(root);
+  return best;
+}
+```
+
+</CodeTabs>
+
+It visits each node once, so it takes O(n) time. The call stack holds one call for each level, so it uses O(h) space for a tree of height h.
+
+## Pattern 2: level by level
+
+LeetCode 102, Binary Tree Level Order Traversal, asks for the values one row at a time. Use a queue. The one trick is to count how many nodes are in the queue before you start a row. Those are exactly the nodes on that row, and everything you add while handling them belongs to the next one.
+
+<CodeTabs name="level-order">
+
+```python
+class Solution:
+    def levelOrder(self, root: Optional[TreeNode]) -> List[List[int]]:
+        levels = []
+        queue = deque([root] if root else [])
+        while queue:
+            level = []
+            for _ in range(len(queue)):
+                node = queue.popleft()
+                level.append(node.val)
+                if node.left:
+                    queue.append(node.left)
+                if node.right:
+                    queue.append(node.right)
+            levels.append(level)
+        return levels
+```
+
+```java
+class Solution {
+    public List<List<Integer>> levelOrder(TreeNode root) {
+        List<List<Integer>> levels = new ArrayList<>();
+        Queue<TreeNode> queue = new ArrayDeque<>();
+        if (root != null) {
+            queue.add(root);
+        }
+        while (!queue.isEmpty()) {
+            List<Integer> level = new ArrayList<>();
+            for (int left = queue.size(); left > 0; left--) {
+                TreeNode node = queue.remove();
+                level.add(node.val);
+                if (node.left != null) {
+                    queue.add(node.left);
+                }
+                if (node.right != null) {
+                    queue.add(node.right);
+                }
+            }
+            levels.add(level);
+        }
+        return levels;
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    vector<vector<int>> levelOrder(TreeNode* root) {
+        vector<vector<int>> levels;
+        queue<TreeNode*> pending;
+        if (root) {
+            pending.push(root);
+        }
+        while (!pending.empty()) {
+            vector<int> level;
+            for (int left = pending.size(); left > 0; left--) {
+                TreeNode* node = pending.front();
+                pending.pop();
+                level.push_back(node->val);
+                if (node->left) {
+                    pending.push(node->left);
+                }
+                if (node->right) {
+                    pending.push(node->right);
+                }
+            }
+            levels.push_back(level);
+        }
+        return levels;
+    }
+};
+```
+
+```javascript
+function levelOrder(root) {
+  const levels = [];
+  let row = root ? [root] : [];
+  while (row.length) {
+    levels.push(row.map((node) => node.val));
+    const next = [];
+    for (const node of row) {
+      if (node.left) next.push(node.left);
+      if (node.right) next.push(node.right);
+    }
+    row = next;
+  }
+  return levels;
+}
+```
+
+</CodeTabs>
+
+The JavaScript version uses a new array for each row, which does the same job without `shift()`. Right Side View keeps the last value of each row, and Zigzag Level Order (LeetCode 103) reverses every second one.
+
+## What order to do them in
+
+1. **One line of thought.** Maximum Depth, Invert Binary Tree and Same Tree. Write the empty tree case first, every time.
+2. **Return one thing, record another.** Balanced Binary Tree and Diameter of Binary Tree.
+3. **Levels.** Level Order Traversal, then Right Side View.
+4. **Search trees.** Search in a Binary Search Tree, Validate Binary Search Tree, then Kth Smallest Element in a BST.
+5. **Putting it together.** Lowest Common Ancestor, Construct Binary Tree from Preorder and Inorder Traversal, then Serialize and Deserialize Binary Tree.
+6. **A hard one.** Binary Tree Maximum Path Sum. It's the diameter code with sums in place of lengths.
+
+## Common mistakes
+
+- **Checking a search tree one parent at a time.** In the picture below, 90 is larger than its parent 45, so that pair looks fine. But 90 is on the left of 50, where everything must be smaller.
+
+<Picture src="/images/invalid-bst.png" alt="A tree with 50 at the root. 90 is the right child of 45, inside the left side of the tree. The 50 and the 90 are highlighted." width={1242} height={938} maxWidth={440} />
+
+- **Assuming the tree is balanced.** Without that promise, a tree can be one long chain. Then the height is `n`, a search takes O(n), and recursion can go `n` calls deep.
+- **Mixing up depth in nodes and in links.** A single node has depth 1 if you count nodes and 0 if you count links. Ask which one is wanted.
+- **Treating a node with one child as a leaf.** For Minimum Depth (LeetCode 111), the missing side isn't a path of length 0.
+
+## Questions people ask
+
+### What is the difference between a binary tree and a binary search tree?
+
+A binary tree only says that each node has at most two children. A binary search tree adds an order: everything on the left of a node is smaller, and everything on the right is larger. That order is what makes searching fast.
+
+### Is searching a binary search tree O(log n)?
+
+Only if it's balanced. Then each step skips about half of what's left. If you insert 1, 2, 3, 4 in that order into a plain search tree, you get a chain, and searching it takes O(n). Red-black trees and AVL trees rearrange themselves to stay balanced.
+
+### When do you use preorder, inorder and postorder?
+
+Inorder reads a binary search tree in sorted order. Preorder handles a node before its children, so it suits copying or saving a tree. Postorder handles the children first, so it suits anything a node works out from them, such as a height. You can watch all three in the [tree traversal visualizer](/tools/binary-tree-visualizer).
+
+### Should I use DFS or BFS on a tree?
+
+Both visit every node in O(n). Use BFS for levels and for the nearest something, and DFS for the rest, since it's shorter to write. DFS memory grows with the height of the tree, and BFS memory with its widest level.
+
+### What is the difference between a tree and a graph?
+
+A tree is a graph with no loops, where there is exactly one path between any two nodes. That's why you don't need a visited set for a tree. In a [graph](/topics/graphs) you do.
+
+## What to practice next
+
+- [Maximum Depth of Binary Tree](/course/binary-tree-max-depth/walkthrough), [Validate Binary Search Tree](/course/binary-search-tree-validate/walkthrough) and [Lowest Common Ancestor of a Binary Tree](/course/closest-common-ancestor-in-binary-tree/walkthrough) are the three to do in the course.
+- [The trees lesson](/course/trees) and [binary search trees](/course/binary-search-trees) start from the beginning.
+- [Implement a Binary Search Tree](/course/implement-a-binary-search-tree) covers inserting and deleting.
+- [Heaps](/patterns/heaps-and-priority-queues) and [tries](/patterns/tries) are the two other trees that come up in interviews.
+- [The binary search tree visualizer](/tools/binary-search-tree-visualizer) shows inserts, deletes and rotations on a tree you build.

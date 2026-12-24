@@ -1,0 +1,782 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+<LanguageTabs>
+
+<LanguagePanel language="python">
+
+```python
+class DynamicArray:
+    def __init__(self):
+        self.length = 0
+        self.data = {}
+
+    def get(self, index):
+        return self.data[index]
+
+    def push(self, item):
+        self.data[self.length] = item
+        self.length += 1
+
+        return self.length
+
+    def pop(self):
+        if self.length == 0:
+            return None
+
+        popped_item = self.data[self.length - 1]
+        del self.data[self.length - 1]
+        self.length -= 1
+
+        return popped_item
+
+    def insert(self, index, item):
+        if index > self.length - 1 or index < 0:
+            return None
+
+        self.length += 1
+
+        for i in range(self.length - 1, index, -1):
+            self.data[i] = self.data[i - 1]
+
+        self.data[index] = item
+
+        return self.data
+
+    def remove(self, index):
+        if self.length == 0:
+            return None
+
+        if index > self.length - 1 or index < 0:
+            return None
+
+        item_to_be_removed = self.data[index]
+
+        for i in range(index, self.length - 1):
+            self.data[i] = self.data[i+1]
+
+        del self.data[self.length - 1]
+        self.length -= 1
+
+        return item_to_be_removed
+```
+
+`get` raises a `KeyError` for an index that isn't there, while `pop` and `remove` return `None`. `del` removes the last key, so old items don't stay behind.
+
+</LanguagePanel>
+
+<LanguagePanel language="java">
+
+```java
+import java.util.*;
+
+class DynamicArray<T> {
+    private int length;
+    private Map<Integer, T> data;
+
+    public DynamicArray() {
+        this.length = 0;
+        this.data = new HashMap<>();
+    }
+
+    public T get(int index) {
+        return data.get(index);
+    }
+
+    public int push(T item) {
+        data.put(length, item);
+        length++;
+
+        return length;
+    }
+
+    public T pop() {
+        if (length == 0) {
+            return null;
+        }
+
+        T poppedItem = data.get(length - 1);
+        data.remove(length - 1);
+        length--;
+
+        return poppedItem;
+    }
+
+    public Map<Integer, T> insert(int index, T item) {
+        if (index > length - 1 || index < 0) {
+            return null;
+        }
+
+        length++;
+
+        for (int i = length - 1; i > index; i--) {
+            data.put(i, data.get(i - 1));
+        }
+
+        data.put(index, item);
+
+        return data;
+    }
+
+    public T remove(int index) {
+        if (length == 0) {
+            return null;
+        }
+
+        if (index > length - 1 || index < 0) {
+            return null;
+        }
+
+        T itemToBeRemoved = data.get(index);
+
+        for (int i = index; i < length - 1; i++) {
+            data.put(i, data.get(i + 1));
+        }
+
+        data.remove(length - 1);
+        length--;
+
+        return itemToBeRemoved;
+    }
+}
+```
+
+`get`, `pop`, and `remove` all return `null` when there's nothing at that index. The `<T>` lets you store any type, such as `new DynamicArray<String>()`.
+
+</LanguagePanel>
+
+<LanguagePanel language="cpp">
+
+```cpp
+#include <unordered_map>
+#include <optional>
+
+using namespace std;
+
+class DynamicArray {
+public:
+    int length;
+    unordered_map<int, int> data;
+
+    DynamicArray() {
+        length = 0;
+        data = {};
+    }
+
+    int get(int index) {
+        return data.at(index);
+    }
+
+    int push(int item) {
+        data[length] = item;
+        length++;
+
+        return length;
+    }
+
+    optional<int> pop() {
+        if (length == 0) {
+            return nullopt;
+        }
+
+        int poppedItem = data[length - 1];
+        data.erase(length - 1);
+        length--;
+
+        return poppedItem;
+    }
+
+    bool insert(int index, int item) {
+        if (index > length - 1 || index < 0) {
+            return false;
+        }
+
+        length++;
+
+        for (int i = length - 1; i > index; i--) {
+            data[i] = data[i - 1];
+        }
+
+        data[index] = item;
+
+        return true;
+    }
+
+    optional<int> remove(int index) {
+        if (length == 0) {
+            return nullopt;
+        }
+
+        if (index > length - 1 || index < 0) {
+            return nullopt;
+        }
+
+        int itemToBeRemoved = data[index];
+
+        for (int i = index; i < length - 1; i++) {
+            data[i] = data[i + 1];
+        }
+
+        data.erase(length - 1);
+        length--;
+
+        return itemToBeRemoved;
+    }
+};
+```
+
+`get` uses `at`, which throws if the index isn't there. `pop` and `remove` return an `optional`, so check that it has a value before you use it.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+class DynamicArray {
+  constructor() {
+    this.length = 0;
+    this.data = {};
+  }
+
+  get(index) {
+    return this.data[index];
+  }
+
+  push(item) {
+    this.data[this.length] = item;
+    this.length++;
+
+    return this.length;
+  }
+
+  pop() {
+    if (this.length === 0) {
+      return undefined;
+    }
+
+    const poppedItem = this.data[this.length - 1];
+    delete this.data[this.length - 1];
+    this.length--;
+
+    return poppedItem;
+  }
+
+  insert(index, item) {
+    if (index > this.length - 1 || index < 0) {
+      return undefined;
+    }
+
+    this.length++;
+
+    for (let i = this.length - 1; i > index; i--) {
+      this.data[i] = this.data[i - 1];
+    }
+
+    this.data[index] = item;
+
+    return this.data;
+  }
+
+  remove(index) {
+    if (this.length === 0) {
+      return undefined;
+    }
+
+    if (index > this.length - 1 || index < 0) {
+      return undefined;
+    }
+
+    const itemToBeRemoved = this.data[index];
+
+    for (let i = index; i < this.length - 1; i++) {
+      this.data[i] = this.data[i + 1];
+    }
+
+    delete this.data[this.length - 1];
+    this.length--;
+
+    return itemToBeRemoved;
+  }
+}
+```
+
+`get` returns `undefined` for an index that isn't there. `delete` removes the last key, so old items don't stay behind after `pop` and `remove`.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+interface HashTable {
+  [key: number]: any;
+}
+
+class DynamicArray {
+  length: number;
+  data: HashTable;
+
+  constructor() {
+    this.length = 0;
+    this.data = {};
+  }
+
+  get(index: number): any {
+    return this.data[index];
+  }
+
+  push(item: any) {
+    this.data[this.length] = item;
+    this.length++;
+
+    return this.length;
+  }
+
+  pop(): any {
+    if (this.length === 0) {
+      return undefined;
+    }
+
+    const poppedItem = this.data[this.length - 1];
+    delete this.data[this.length - 1];
+    this.length--;
+
+    return poppedItem;
+  }
+
+  insert(index: number, item: any): HashTable | undefined {
+    if (index > this.length - 1 || index < 0) {
+      return undefined;
+    }
+
+    this.length++;
+
+    for (let i = this.length - 1; i > index; i--) {
+      this.data[i] = this.data[i - 1];
+    }
+
+    this.data[index] = item;
+
+    return this.data;
+  }
+
+  remove(index: number): any {
+    if (this.length === 0) {
+      return undefined;
+    }
+
+    if (index > this.length - 1 || index < 0) {
+      return undefined;
+    }
+
+    const itemToBeRemoved = this.data[index];
+
+    for (let i = index; i < this.length - 1; i++) {
+      this.data[i] = this.data[i + 1];
+    }
+
+    delete this.data[this.length - 1];
+    this.length--;
+
+    return itemToBeRemoved;
+  }
+}
+```
+
+`any` lets you store anything. If you want TypeScript to check the items, make the class `DynamicArray<T>` and use `T` in its place.
+
+</LanguagePanel>
+
+<LanguagePanel language="csharp">
+
+```csharp
+using System.Collections.Generic;
+
+public class DynamicArray<T> {
+    public int length;
+    public Dictionary<int, T> data;
+
+    public DynamicArray() {
+        this.length = 0;
+        this.data = new Dictionary<int, T>();
+    }
+
+    public T Get(int index) {
+        return this.data[index];
+    }
+
+    public int Push(T item) {
+        this.data[this.length] = item;
+        this.length++;
+
+        return this.length;
+    }
+
+    public T Pop() {
+        if (this.length == 0) {
+            return default;
+        }
+
+        T poppedItem = this.data[this.length - 1];
+        this.data.Remove(this.length - 1);
+        this.length--;
+
+        return poppedItem;
+    }
+
+    public Dictionary<int, T> Insert(int index, T item) {
+        if (index > this.length - 1 || index < 0) {
+            return null;
+        }
+
+        this.length++;
+
+        for (int i = this.length - 1; i > index; i--) {
+            this.data[i] = this.data[i - 1];
+        }
+
+        this.data[index] = item;
+
+        return this.data;
+    }
+
+    public T Remove(int index) {
+        if (this.length == 0) {
+            return default;
+        }
+
+        if (index > this.length - 1 || index < 0) {
+            return default;
+        }
+
+        T itemToBeRemoved = this.data[index];
+
+        for (int i = index; i < this.length - 1; i++) {
+            this.data[i] = this.data[i + 1];
+        }
+
+        this.data.Remove(this.length - 1);
+        this.length--;
+
+        return itemToBeRemoved;
+    }
+}
+```
+
+`Get` throws if the index isn't there. `Pop` and `Remove` return `default`, which is 0 for an `int`, so use `DynamicArray<int?>` if you need to tell a missing item from a real 0.
+
+</LanguagePanel>
+
+<LanguagePanel language="go">
+
+```go
+type DynamicArray struct {
+	length int
+	data   map[int]int
+}
+
+func NewDynamicArray() *DynamicArray {
+	return &DynamicArray{
+		length: 0,
+		data:   map[int]int{},
+	}
+}
+
+func (a *DynamicArray) Get(index int) int {
+	return a.data[index]
+}
+
+func (a *DynamicArray) Push(item int) int {
+	a.data[a.length] = item
+	a.length++
+
+	return a.length
+}
+
+func (a *DynamicArray) Pop() (int, bool) {
+	if a.length == 0 {
+		return 0, false
+	}
+
+	poppedItem := a.data[a.length-1]
+	delete(a.data, a.length-1)
+	a.length--
+
+	return poppedItem, true
+}
+
+func (a *DynamicArray) Insert(index, item int) map[int]int {
+	if index > a.length-1 || index < 0 {
+		return nil
+	}
+
+	a.length++
+
+	for i := a.length - 1; i > index; i-- {
+		a.data[i] = a.data[i-1]
+	}
+
+	a.data[index] = item
+
+	return a.data
+}
+
+func (a *DynamicArray) Remove(index int) (int, bool) {
+	if a.length == 0 {
+		return 0, false
+	}
+
+	if index > a.length-1 || index < 0 {
+		return 0, false
+	}
+
+	itemToBeRemoved := a.data[index]
+
+	for i := index; i < a.length-1; i++ {
+		a.data[i] = a.data[i+1]
+	}
+
+	delete(a.data, a.length-1)
+	a.length--
+
+	return itemToBeRemoved, true
+}
+```
+
+`Pop` and `Remove` return a second value that says whether there was an item. `Get` returns 0 for a missing index, because that's what a Go map does.
+
+</LanguagePanel>
+
+<LanguagePanel language="kotlin">
+
+```kotlin
+class DynamicArray {
+    var length = 0
+    val data = HashMap<Int, Int>()
+
+    fun get(index: Int): Int? {
+        return data[index]
+    }
+
+    fun push(item: Int): Int {
+        data[length] = item
+        length++
+
+        return length
+    }
+
+    fun pop(): Int? {
+        if (length == 0) {
+            return null
+        }
+
+        val poppedItem = data[length - 1]
+        data.remove(length - 1)
+        length--
+
+        return poppedItem
+    }
+
+    fun insert(index: Int, item: Int): HashMap<Int, Int>? {
+        if (index > length - 1 || index < 0) {
+            return null
+        }
+
+        length++
+
+        for (i in length - 1 downTo index + 1) {
+            data[i] = data.getValue(i - 1)
+        }
+
+        data[index] = item
+
+        return data
+    }
+
+    fun remove(index: Int): Int? {
+        if (length == 0) {
+            return null
+        }
+
+        if (index > length - 1 || index < 0) {
+            return null
+        }
+
+        val itemToBeRemoved = data[index]
+
+        for (i in index until length - 1) {
+            data[i] = data.getValue(i + 1)
+        }
+
+        data.remove(length - 1)
+        length--
+
+        return itemToBeRemoved
+    }
+}
+```
+
+`Int?` means the result can be `null`, which is what you get for an index that isn't there. `getValue` throws instead, and we only use it on indexes we know exist.
+
+</LanguagePanel>
+
+<LanguagePanel language="swift">
+
+```swift
+class DynamicArray {
+    var length: Int
+    var data: [Int: Int]
+
+    init() {
+        length = 0
+        data = [:]
+    }
+
+    func get(_ index: Int) -> Int? {
+        return data[index]
+    }
+
+    func push(_ item: Int) -> Int {
+        data[length] = item
+        length += 1
+
+        return length
+    }
+
+    func pop() -> Int? {
+        if length == 0 {
+            return nil
+        }
+
+        let poppedItem = data[length - 1]
+        data.removeValue(forKey: length - 1)
+        length -= 1
+
+        return poppedItem
+    }
+
+    func insert(_ index: Int, _ item: Int) -> [Int: Int]? {
+        if index > length - 1 || index < 0 {
+            return nil
+        }
+
+        length += 1
+
+        for i in stride(from: length - 1, to: index, by: -1) {
+            data[i] = data[i - 1]
+        }
+
+        data[index] = item
+
+        return data
+    }
+
+    func remove(_ index: Int) -> Int? {
+        if length == 0 {
+            return nil
+        }
+
+        if index > length - 1 || index < 0 {
+            return nil
+        }
+
+        let itemToBeRemoved = data[index]
+
+        for i in index..<(length - 1) {
+            data[i] = data[i + 1]
+        }
+
+        data.removeValue(forKey: length - 1)
+        length -= 1
+
+        return itemToBeRemoved
+    }
+}
+```
+
+Looking up a dictionary key gives you an optional, so `get` returns `nil` for an index that isn't there. Swift warns when you ignore a result, so write `_ = array.push(4)`.
+
+</LanguagePanel>
+
+<LanguagePanel language="rust">
+
+```rust
+use std::collections::HashMap;
+
+struct DynamicArray {
+    length: usize,
+    data: HashMap<usize, i32>,
+}
+
+impl DynamicArray {
+    fn new() -> Self {
+        DynamicArray {
+            length: 0,
+            data: HashMap::new(),
+        }
+    }
+
+    fn get(&self, index: usize) -> Option<i32> {
+        self.data.get(&index).copied()
+    }
+
+    fn push(&mut self, item: i32) -> usize {
+        self.data.insert(self.length, item);
+        self.length += 1;
+
+        self.length
+    }
+
+    fn pop(&mut self) -> Option<i32> {
+        if self.length == 0 {
+            return None;
+        }
+
+        let popped_item = self.data.remove(&(self.length - 1));
+        self.length -= 1;
+
+        popped_item
+    }
+
+    fn insert(&mut self, index: usize, item: i32) -> Option<&HashMap<usize, i32>> {
+        if index >= self.length {
+            return None;
+        }
+
+        self.length += 1;
+
+        for i in (index + 1..self.length).rev() {
+            self.data.insert(i, self.data[&(i - 1)]);
+        }
+
+        self.data.insert(index, item);
+
+        Some(&self.data)
+    }
+
+    fn remove(&mut self, index: usize) -> Option<i32> {
+        if self.length == 0 {
+            return None;
+        }
+
+        if index >= self.length {
+            return None;
+        }
+
+        let item_to_be_removed = self.data[&index];
+
+        for i in index..self.length - 1 {
+            self.data.insert(i, self.data[&(i + 1)]);
+        }
+
+        self.data.remove(&(self.length - 1));
+        self.length -= 1;
+
+        Some(item_to_be_removed)
+    }
+}
+```
+
+The index is a `usize`, which can't be negative, so there's no check for that. `get`, `pop`, and `remove` return `None` when there's nothing there.
+
+</LanguagePanel>
+
+</LanguageTabs>

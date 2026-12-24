@@ -1,18 +1,246 @@
-C# interview code benefits from explicit collection and result contracts. A dictionary lookup can miss even though its out parameter has a perfectly valid zero value. A nullable result can represent no answer without inventing an impossible index. A priority queue has different ordering from an ordinary FIFO queue.
+For a C# coding interview, know how to use `List`, `Dictionary`, `HashSet`, `Stack`, `Queue`, `PriorityQueue`, `StringBuilder` and `Array.Sort` with your own order. This page shows the calls you need from each, with the result in a comment. After that come the C# habits that cost people time, like reading a dictionary key that isn't there, and a list of [questions to practice](#c-coding-interview-questions-to-practice).
 
-The examples use standard .NET collections and nullable value tuples. They are checked on .NET 10, while the collection operations shown have been available in earlier supported runtimes. Match the lesson's starter signature and available runtime before selecting a newer API or package.
+LeetCode ran C# 14 on .NET 10 [when we checked](https://support.leetcode.com/hc/en-us/articles/360011833974-What-are-the-environments-for-the-programming-languages) in December 2026. If your interview uses another editor, ask which version it has, because `PriorityQueue` only exists from .NET 6 on. These four lines cover every snippet below:
 
-## Match the collection to the repeated operation
+```csharp snippet
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+```
 
-Use an array for fixed-size indexed data, a List for a resizable sequence, a Dictionary for key-to-value state, and a HashSet for membership. Queue and Stack expose FIFO and LIFO schedules directly. Removing the first element of a List repeatedly does not provide the same operation model as dequeuing from a queue.
+## C# cheat sheet at a glance
 
-Generic collections preserve their element types. `List<int>` stores integer values without requiring a boxed object for each element, unlike a collection whose element type is object. A list of reference-type nodes still contains references, so copying that list does not clone the nodes.
+<table>
+  <thead>
+    <tr><th>You want</th><th>Type</th><th>Calls to know</th><th>Cost</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>A list that grows</td><td>`List<int>`</td><td>`Add`, `list[i]`, `Count`, `RemoveAt`</td><td>O(1) to read or add at the end, O(n) to remove from the front</td></tr>
+    <tr><td>Lookup by key</td><td>`Dictionary<string, int>`</td><td>`TryGetValue`, `GetValueOrDefault`, `ContainsKey`</td><td>O(1) on average</td></tr>
+    <tr><td>Membership</td><td>`HashSet<int>`</td><td>`Add`, `Contains`</td><td>O(1) on average</td></tr>
+    <tr><td>Last in, first out</td><td>`Stack<int>`</td><td>`Push`, `Pop`, `Peek`</td><td>O(1), amortized for `Push`</td></tr>
+    <tr><td>First in, first out</td><td>`Queue<int>`</td><td>`Enqueue`, `Dequeue`, `Peek`</td><td>O(1), amortized for `Enqueue`</td></tr>
+    <tr><td>The smallest item next</td><td>`PriorityQueue<string, int>`</td><td>`Enqueue(item, priority)`, `Dequeue`, `Peek`</td><td>O(log n), O(1) for `Peek`</td></tr>
+    <tr><td>Values kept in order</td><td>`SortedSet<int>`</td><td>`Add`, `Min`, `Max`, `GetViewBetween`</td><td>O(log n) to add or remove</td></tr>
+  </tbody>
+</table>
 
-Choose the map entry's meaning before coding. It may hold a frequency, a previous index, a distance, or a cached answer. Default zero has a different interpretation in each case, and a successful lookup should not be inferred from the value alone.
+Arrays and strings have `Length`. The collections have `Count`.
 
-## Preserve absence and widen before subtraction
+## Reading input from the console
 
-Two Sum returns a nullable pair of indexes. A successful pair can begin at zero, while null means no matching distinct positions. `TryGetValue` supplies the presence bit separately from the stored integer index.
+LeetCode passes you the arguments. Other sites give you text on standard input. Here the first line is `4 9` (a size and a target) and the second is `2 7 11 15`:
+
+```csharp stdin
+string[] header = Console.ReadLine()!.Split(' ');
+int size = int.Parse(header[0]);
+int target = int.Parse(header[1]);
+int[] nums = Array.ConvertAll(Console.ReadLine()!.Split(' '), x => int.Parse(x));
+Console.WriteLine(target + ": " + string.Join(", ", nums)); // 9: 2, 7, 11, 15
+```
+
+`ReadLine` returns `null` at the end of the input, and the `!` tells the compiler you know a line is there. When you don't know how many lines are coming, loop with `while (Console.ReadLine() is { } line)`.
+
+## Arrays and lists
+
+```csharp snippet
+int[] nums = { 5, 3, 8 };
+int size = nums.Length;                    // 3
+int last = nums[^1];                       // 8
+int[] tail = nums[1..];                    // [3, 8]
+int largest = nums.Max();                  // 8
+
+var list = new List<int>(nums);
+list.Add(9);
+int count = list.Count;                    // 4
+int[] back = list.ToArray();               // [5, 3, 8, 9]
+
+int[][] grid = new int[2][];
+for (int row = 0; row < grid.Length; row++)
+    grid[row] = new int[3];                // two separate rows of zeros
+```
+
+`nums[1..]` copies the values into a new array, so inside a loop it adds O(n) work each time. `Max`, `Min` and `Sum` come from `System.Linq`.
+
+C# has two kinds of grid. `int[][]` is an array of rows, and it's the one LeetCode uses. `int[,]` is a single block that you read with `table[row, col]` and measure with `table.GetLength(0)`.
+
+## Strings and StringBuilder
+
+```csharp snippet
+string s = "interview";
+char first = s[0];                         // 'i'
+string part = s.Substring(2, 3);           // "ter"
+string rest = s[5..];                      // "view"
+int offset = 'c' - 'a';                    // 2
+char letter = (char)('a' + 2);             // 'c'
+string[] words = "two words".Split(' ');   // ["two", "words"]
+string joined = string.Join("-", words);   // "two-words"
+
+char[] letters = "tea".ToCharArray();
+Array.Sort(letters);
+string key = new string(letters);          // "aet"
+
+var sb = new StringBuilder();
+for (int i = s.Length - 1; i >= 0; i--)
+    sb.Append(s[i]);
+string reversed = sb.ToString();           // "weivretni"
+```
+
+The second argument of `Substring` is a length. If you're used to Java or JavaScript, where it's an end index, `s[2..5]` may be easier to get right. It means the same as `s.Substring(2, 3)`.
+
+`==` on two strings compares their text. A string can't be edited in place, so build a long result with `StringBuilder` instead of `+=`.
+
+## Dictionary
+
+```csharp snippet
+var counts = new Dictionary<string, int>();
+foreach (string word in new[] { "a", "b", "a" })
+    counts[word] = counts.GetValueOrDefault(word) + 1;
+int a = counts["a"];                       // 2
+int z = counts.GetValueOrDefault("z");     // 0
+
+var byLength = new Dictionary<int, List<string>>();
+foreach (string word in new[] { "fig", "kiwi", "pea" })
+{
+    if (!byLength.TryGetValue(word.Length, out var bucket))
+        byLength[word.Length] = bucket = new List<string>();
+    bucket.Add(word);
+}
+List<string> threes = byLength[3];         // ["fig", "pea"]
+```
+
+The first half counts and the second half groups. `TryGetValue` does the check and the read in one lookup, where `ContainsKey` followed by `counts[key]` does two. To visit everything, write `foreach (var (key, value) in counts)`.
+
+## HashSet and SortedSet
+
+```csharp snippet
+var seen = new HashSet<int>();
+bool isNew = seen.Add(7);                  // true
+bool isNewAgain = seen.Add(7);             // false
+
+var visited = new HashSet<(int Row, int Col)>();
+visited.Add((0, 1));
+bool found = visited.Contains((0, 1));     // true
+
+var bookings = new SortedSet<int> { 9, 13 };
+int before = bookings.GetViewBetween(0, 12).Max;  // 9
+int after = bookings.GetViewBetween(12, 24).Min;  // 13
+```
+
+Tuples compare by value, which makes `(row, col)` a good key for grid problems. `GetViewBetween` gives you the closest value on either side of a number. When nothing falls in the range, `Min` and `Max` [return the default value](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.sortedset-1.min?view=net-10.0), which is 0 for an `int`, so check the view's `Count` first.
+
+## Stack and Queue
+
+```csharp snippet
+var stack = new Stack<int>();
+stack.Push(1);
+stack.Push(2);
+int top = stack.Pop();                     // 2
+
+var queue = new Queue<int>();
+queue.Enqueue(1);
+queue.Enqueue(2);
+int front = queue.Dequeue();               // 1
+int next = queue.Peek();                   // 2
+```
+
+`Pop`, `Dequeue` and `Peek` throw `InvalidOperationException` when there's nothing left. Test `stack.Count > 0` first, or call `stack.TryPop(out int value)`, which returns `false` instead.
+
+## PriorityQueue (heap)
+
+`PriorityQueue` takes the item and its priority as two separate values, and the lowest priority comes out first.
+
+```csharp snippet
+var smallest = new PriorityQueue<string, int>();
+smallest.Enqueue("rest", 30);
+smallest.Enqueue("code", 10);
+string first = smallest.Dequeue();         // "code"
+
+var largest = new PriorityQueue<int, int>(
+    Comparer<int>.Create((x, y) => y.CompareTo(x)));
+foreach (int n in new[] { 5, 1, 9 })
+    largest.Enqueue(n, n);
+int most = largest.Dequeue();              // 9
+```
+
+Items with the same priority [can come out in any order](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.priorityqueue-2?view=net-10.0). If the question says that ties go to whoever arrived first, add a counter to the priority:
+
+```csharp snippet
+var jobs = new PriorityQueue<string, (int Priority, int Sequence)>();
+jobs.Enqueue("A", (4, 0));
+jobs.Enqueue("B", (4, 1));
+jobs.Enqueue("C", (1, 2));
+// Dequeue returns "C", then "A", then "B"
+```
+
+You can't change the priority of something that's already inside. In Dijkstra's algorithm, enqueue the node again with its shorter distance, and skip any node you've already finished when it comes out a second time.
+
+## Sorting with a custom order
+
+```csharp snippet
+int[] nums = { 5, 3, 8 };
+Array.Sort(nums);                          // [3, 5, 8]
+Array.Sort(nums, (x, y) => y.CompareTo(x)); // [8, 5, 3]
+
+int[][] intervals = { new[] { 8, 10 }, new[] { 1, 3 }, new[] { 2, 6 } };
+Array.Sort(intervals, (x, y) => x[0].CompareTo(y[0]));
+int[] earliest = intervals[0];             // [1, 3]
+
+var words = new List<string> { "pear", "fig", "apple", "kiwi" };
+List<string> ordered = words
+    .OrderByDescending(word => word.Length)
+    .ThenBy(word => word, StringComparer.Ordinal)
+    .ToList();                             // ["apple", "kiwi", "pear", "fig"]
+```
+
+`Array.Sort` and `list.Sort` change what you give them, and they may swap items that compare as equal. `OrderBy` leaves the original alone, returns a new sequence, and [keeps equal items in their old order](https://learn.microsoft.com/en-us/dotnet/api/system.linq.enumerable.orderby?view=net-10.0).
+
+Use `CompareTo` rather than `x - y`. The subtraction overflows when the numbers are far apart, and then the order is wrong.
+
+## Integer limits
+
+```csharp snippet
+int max = int.MaxValue;                    // 2147483647
+int wrapped = max + 1;                     // -2147483648
+long wrong = max * 2;                      // -2
+long right = max * 2L;                     // 4294967294
+int quotient = -7 / 2;                     // -3
+int remainder = -7 % 3;                    // -1
+int positive = ((-7 % 3) + 3) % 3;         // 2
+```
+
+By default an `int` wraps around without telling you. While you're debugging, `checked(max + 1)` throws `OverflowException` at the exact spot. `Math.Abs(int.MinValue)` throws the same exception, because the positive version doesn't fit in an `int`.
+
+## Binary search
+
+```csharp snippet
+int[] nums = { 1, 3, 3, 5 };
+int found = Array.BinarySearch(nums, 5);   // 3
+int missing = Array.BinarySearch(nums, 4); // -4
+int insertAt = ~missing;                   // 3
+```
+
+When the value isn't there you get a negative number, and `~` turns it into the index where the value would go. With duplicates, `Array.BinarySearch` can return [any one of them](https://learn.microsoft.com/en-us/dotnet/api/system.array.binarysearch?view=net-10.0). To find the first, write it yourself:
+
+```csharp snippet
+static int LowerBound(int[] nums, int target)
+{
+    int low = 0, high = nums.Length;
+    while (low < high)
+    {
+        int middle = low + (high - low) / 2;
+        if (nums[middle] >= target) high = middle;
+        else low = middle + 1;
+    }
+    return low;
+}
+// LowerBound(new[] { 1, 3, 3, 5 }, 3) returns 1
+```
+
+## Two Sum and BFS in C#
+
+Practice these two until you can type them without looking. The first is the usual `Dictionary` pattern, and the second is the usual `Queue` pattern.
 
 ```csharp
 using System;
@@ -52,40 +280,88 @@ static class CSharpInterview
 }
 ```
 
-The inputs are non-null, and graph neighbor lists contain integer labels. A missing adjacency key means no outgoing edges. Two Sum checks the complement before storing the current index, so an element cannot match itself. Duplicate values at different positions remain usable.
+`TwoSum` returns a nullable tuple. The caller writes `if (TwoSum(nums, 9) is { } pair)` and then reads `pair.First`. On LeetCode you'd return `new[] { earlier, index }`. The `long` protects the subtraction from overflow, and you can drop it when the limits in the question are small.
 
-Casting target to long before subtracting makes every difference of two int values fit in the chosen arithmetic type. Assigning an already-overflowed int expression to long would be too late. This argument depends on the bounded int inputs; changing the function to arbitrary long inputs requires another overflow policy.
+`BfsOrder` adds a node to `seen` when it goes into the queue. If you wait until it comes out, the same node can be queued several times.
 
-The [TryGetValue documentation](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.dictionary-2.trygetvalue?view=net-10.0) describes its success flag and absent-value behavior. If a dictionary stores nullable reference values, presence and a non-null payload can be separate questions. The domain in the example stores only integer indexes, so the bool is sufficient.
+## Common C# mistakes in interviews
 
-## Separate a nullable result from an exception
+### Counting with counts[word]++ on a new key
 
-The pair result describes an ordinary unsuccessful search. Exceptions are more appropriate when an input violates a stated precondition or an operation cannot fulfill its contract. Decide whether no match is routine before making callers catch an exception for it.
+This reads the key before it writes, so the first time you see a word it throws `KeyNotFoundException`. Use the `GetValueOrDefault` line from the [Dictionary section](#dictionary).
 
-Pattern matching can inspect a nullable tuple's successful case, or a caller can check HasValue before reading Value. A forced read of Value on an absent result throws. The types make the branch visible, but the caller still has to take it.
+### Returning the wrong list type
 
-For a function returning several possible outcomes, a dedicated result type may express the cases more clearly than sentinel numbers. Keep the representation proportional to the exercise. A short pair search rarely needs a broad error framework before the underlying invariant is correct.
+Many LeetCode methods return `IList<IList<int>>`, and a `List<List<int>>` won't compile there. The inner type has to match exactly, so create the outer list like this:
 
-Checked arithmetic settings can also change how an overflowing operation fails. Give the algorithm an explicit range argument or use a checked operation where failure belongs to its contract. BigInteger can represent larger exact values, but its arithmetic cost grows with the represented magnitude; replacing int with it does not preserve a constant-work numeric model automatically.
+```csharp snippet
+IList<IList<int>> result = new List<IList<int>>();
+result.Add(new List<int> { 1, 2 });
+```
 
-## Distinguish queue order from priority order
+### Using an array as a dictionary key
 
-The BFS marks a neighbor when enqueuing it. A second parent or a cycle therefore cannot add it again. It visits reachable vertices in hop layers under equal edge costs, with expected O(V + E) work under the usual bounded-key hash model and O(V) retained collection state.
+Two arrays with the same numbers count as different keys, because arrays compare by reference. Use a tuple such as `(row, col)`, or turn the values into a string with `string.Join(",", values)`.
 
-A `PriorityQueue<TElement, TPriority>` instead removes the lowest priority first. Equal priorities do not guarantee arrival order. If deterministic ties are required, include a sequence number in the priority, such as a `(priority, sequence)` tuple, or supply a comparison with the required tie rule. The [priority queue reference](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.priorityqueue-2?view=net-10.0) documents this ordering.
+### Sorting strings in language order
 
-Use CompareTo or a suitable comparer for numeric order. A comparator implemented as subtraction can overflow. Reversing the subtraction to obtain descending order retains that risk. Test minimum and maximum values alongside duplicate priorities.
+`Array.Sort(words)` follows the rules of the current language, so "apple" can come before "Banana". Most questions want plain character order, where capitals come first. Pass `StringComparer.Ordinal` as the second argument.
 
-## Make equality and text units deliberate
+### Running a LINQ query twice
 
-Dictionary keys need an equality and hashing policy consistent with the problem. String keys can use an explicit StringComparer when case sensitivity or ordinal comparison is part of the contract. A mutable key whose hash-relevant state changes after insertion can make lookup behavior unsuitable for the algorithm.
+`nums.Where(x => x > 0)` doesn't do any work until you loop over it, and it starts again every time you do. Add `.ToList()` if you'll use the result more than once.
 
-A C# string uses UTF-16 code units for Length and indexing. A supplementary Unicode scalar can occupy two char values. For code-point processing, Rune-based traversal provides a different unit; user-perceived grapheme clusters require another segmentation decision. A lowercase-English constraint can justify a small frequency array, while arbitrary text cannot silently inherit that alphabet assumption.
+### Changing a list inside foreach
 
-For mutable collections, remember which layer was copied. An array or list copy preserves element values, including object references. A two-dimensional jagged array should create independent inner rows when later cell mutation is supposed to affect only one row.
+Adding or removing items makes the next step of the loop throw `InvalidOperationException`. Use `list.RemoveAll(x => x < 0)`, or loop by index from the end.
 
-## Practice with contracts that expose mistakes
+### Saving the path without copying it
 
-Test Two Sum with index zero, repeated values, empty input, no match, negative values, and extreme int values. Compare with an exhaustive pair reference using widened addition so the test itself does not overflow. Validate the returned pair rather than requiring one particular answer when several pairs are valid.
+In backtracking, `result.Add(path)` stores a reference to a list you're about to change. Store `new List<int>(path)`.
 
-For BFS, test a cycle, shared neighbors, an isolated start, and a vertex that occurs only as a neighbor. Verify each reachable label appears once. Then solve [bracket matching](/course/valid-brackets), [Two Sum](/course/target-two-sum), and [BFS](/course/breadth-first-search) with the editor's provided C# signature when that language is available. Explain the collection state, absent case, arithmetic range, and total retained memory before moving to a harder problem.
+## C# coding interview questions to practice
+
+Every link opens our solution on its C# tab. The last column is the part of this page you'll use.
+
+<table>
+  <thead>
+    <tr><th>Question</th><th>LeetCode</th><th>C# you'll practice</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>[Two Sum](/course/target-two-sum/walkthrough#csharp)</td><td>1 (ours returns every pair)</td><td>`Dictionary` and `TryGetValue`</td></tr>
+    <tr><td>[Valid Parentheses](/course/valid-brackets/walkthrough#csharp)</td><td>20</td><td>`Stack<char>`, with a `Count` check before `Pop`</td></tr>
+    <tr><td>[Merge Two Sorted Lists](/course/combine-blockchains/walkthrough#csharp)</td><td>21</td><td>Node references, and `??` to attach whichever list is left</td></tr>
+    <tr><td>[Maximum Depth of Binary Tree](/course/binary-tree-max-depth/walkthrough#csharp)</td><td>104 (ours counts edges)</td><td>A stack of `(Node, Depth)` tuples</td></tr>
+    <tr><td>[Group Anagrams](/course/group-permutations-of-palindromes/walkthrough#csharp)</td><td>49 (ours adds a palindrome rule)</td><td>A sorted `char[]` turned into a string key</td></tr>
+    <tr><td>[Min Stack](/course/max-min-stack/walkthrough#csharp)</td><td>155 (ours tracks the maximum too)</td><td>A class with private fields</td></tr>
+    <tr><td>[Merge Intervals](/course/interview-scheduler/walkthrough#csharp)</td><td>56</td><td>`Array.Sort` with `CompareTo`</td></tr>
+    <tr><td>[First Bad Version](/course/first-bad-version/walkthrough#csharp)</td><td>278</td><td>A binary search whose middle can't overflow</td></tr>
+    <tr><td>[Number of Islands](/course/count-islands/walkthrough#csharp)</td><td>200</td><td>A `char[][]` grid and recursion</td></tr>
+    <tr><td>[Coin Change](/course/vending-machine/walkthrough#csharp)</td><td>322</td><td>`Array.Fill`, and care with `int.MaxValue + 1`</td></tr>
+  </tbody>
+</table>
+
+## Questions people ask
+
+### Is C# good for coding interviews?
+
+Yes. It has a hash map, a heap, a sorted set and tuples in the standard library, and LINQ makes small jobs short. If you use C# at work, you'll be faster in it than in a language you picked up for the interview.
+
+### Can I use LINQ in a coding interview?
+
+Use it for the small steps, like `nums.Max()` or sorting by two fields. Write the main algorithm as a loop, so the interviewer can see how it works and what it costs. `OrderBy` inside a loop is still a sort each time around.
+
+### What do experienced C# developers get asked?
+
+The coding round uses the same kind of problems. With 5 or 10 years of C#, also expect questions about the language, so be ready to explain:
+
+- when you'd choose a `struct` over a `class`
+- how `==` and `Equals` differ
+- why a class used as a dictionary key needs both `Equals` and `GetHashCode`
+- what `await` does to the thread that runs it
+
+LRU Cache (LeetCode 146) covers both sides at once. Keep a `LinkedList<T>` in order of use, and a `Dictionary` from each key to its `LinkedListNode<T>`. `Remove(node)` and `AddFirst(node)` are both O(1), so each read and write of the cache is O(1) on average.
+
+## What to do next
+
+Open an empty file and type the counting line, the max heap and the sort for `intervals`. If all three compile the first time, move on to [Valid Parentheses](/course/valid-brackets) and say the time and space cost out loud before you read our answer. The [Big O cheat sheet](/reference/big-o-cheat-sheet) lists what each collection costs.

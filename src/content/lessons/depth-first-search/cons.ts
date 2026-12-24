@@ -2,9 +2,9 @@ import { Item } from 'content/blocks/InstructionalArticles/ProsCons/props';
 
 const cons: Item[] = [
   {
-    title: 'Deep graphs are slow',
+    title: "Doesn't find the shortest path",
     description:
-      'DFS can get slow if the graph is deep because it follows paths fully before moving to the next. BFS outperforms DFS when graphs are deeper than they are wide.',
+      'It can follow a long path first, even when the target is next to the start. Use BFS for the fewest steps.',
   },
 ];
 

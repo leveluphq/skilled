@@ -46,6 +46,21 @@ jobs:
       - name: SEO audit checks
         run: npm run test:seo-audit
 
+  solutions:
+    # Runs every solution shown in code tabs on the written pages, in Python,
+    # Java, C++ and JavaScript, against the cases in test/walkthroughs/approaches.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm run test:content:solutions
+
   build:
     # The production build, as a fresh clone makes it (docs/README.md): pages
     # read the lessons from Hasura while they're built, so it starts Hasura

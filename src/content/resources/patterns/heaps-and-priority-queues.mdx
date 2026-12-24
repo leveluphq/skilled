@@ -1,108 +1,960 @@
-A priority queue returns the item with the highest priority according to a comparison rule. A binary heap is one implementation. It keeps the best item at the root and repairs only one root-to-leaf path after insertion or removal, giving logarithmic update work.
+A heap is a binary tree, stored in a plain array, that always keeps its smallest item at the top. That's a min-heap. A max-heap keeps the largest there instead. Reading the top takes O(1), and adding an item or removing the top takes O(log n). A priority queue is the job of always handing you the most important item next, and a heap is the usual way to do that job.
 
-Heaps are useful when candidates arrive over time and you repeatedly need the current minimum or maximum. Keeping the K largest stream values is a common example. The heap exposes the weakest retained candidate so a stronger arrival can replace it without sorting everything seen so far.
+Reach for one when you keep needing the smallest or largest of a group that keeps changing: the K largest numbers, the next task to run, the meeting that ends first.
 
-## Separate heap order from sorted order
+<table>
+  <thead><tr><th>Operation</th><th>Time</th><th>Why</th></tr></thead>
+  <tbody>
+    <tr><td>Look at the top</td><td>O(1)</td><td>It's the first item in the array</td></tr>
+    <tr><td>Add an item</td><td>O(log n)</td><td>It climbs at most the height of the tree</td></tr>
+    <tr><td>Remove the top</td><td>O(log n)</td><td>Its replacement sinks at most the height of the tree</td></tr>
+    <tr><td>Build a heap from n items (heapify)</td><td>O(n)</td><td>Most items are near the bottom and hardly move</td></tr>
+    <tr><td>Find any other item</td><td>O(n)</td><td>The heap doesn't tell you which side it's on</td></tr>
+    <tr><td>List everything in order</td><td>O(n log n)</td><td>You remove the top n times</td></tr>
+  </tbody>
+</table>
 
-For a numeric min-heap, each parent is at most its children. That guarantees the root is a minimum, but says nothing about which sibling is smaller. Reading the backing array from beginning to end does not generally produce sorted values.
+A heap of n items takes O(n) space.
 
-Store a complete binary tree in an array. At index i, children are at 2i + 1 and 2i + 2; the parent of a non-root node is `Math.floor((i - 1) / 2)`. The complete shape gives height O(log n), while the parent-child invariant supplies priority order along each path. [Python's heapq documentation](https://docs.python.org/3/library/heapq.html) describes this same zero-indexed min-heap representation.
+## How a heap works
 
-A binary search tree uses a different ordering rule: values in a left subtree compare before the node, and values in a right subtree compare after it. A heap is designed to expose an extreme efficiently, rather than support arbitrary ordered lookup. The similar tree drawings do not make those structures interchangeable.
+There are two rules, and they're all you need to remember.
 
-## Insert upward and remove downward
+1. **Every parent is no larger than its children.** So the smallest item has to be at the top. Two children of the same parent can be in either order, which is why a heap isn't a sorted list.
+2. **The tree has no gaps.** Each level is full before the next one starts, and the last level fills from the left. That keeps it short: a million items make a tree only 20 levels deep.
 
-The implementation below accepts finite JavaScript numbers. Empty `peek` and `pop` return undefined. It permits duplicate values. Its backing array is visible for teaching; callers must treat that array as read-only to preserve the invariant.
+The second rule also means you don't need nodes and pointers. Read the tree from top to bottom, left to right, and write it into an array. For the item at index `i`:
+
+- its left child is at `2 * i + 1`
+- its right child is at `2 * i + 2`
+- its parent is at `(i - 1) / 2`, rounded down
+
+### Adding an item
+
+Put the new item in the next free spot, at the end of the array. Then let it climb. While it's smaller than its parent, swap them.
+
+<Steps title="Adding 1 to a min-heap" frames={[
+  { text: 'A heap of six items. Every parent is smaller than its children, but the array isn\'t sorted.', tree: { nodes: [2, 5, 3, 9, 6, 8] }, rows: [{ label: 'array', cells: [2, 5, 3, 9, 6, 8], indexes: true }] },
+  { text: 'Put 1 at the end of the array, at index 6. In the tree, that\'s the next free spot on the last level.', tree: { nodes: [2, 5, 3, 9, 6, 8, 1], on: [6] }, rows: [{ label: 'array', cells: [2, 5, 3, 9, 6, 8, 1], indexes: true, on: [6] }] },
+  { text: 'Its parent is at index (6 - 1) / 2, rounded down, which is 2. The 3 there is larger than 1, so swap them.', tree: { nodes: [2, 5, 1, 9, 6, 8, 3], on: [2], done: [6] }, rows: [{ label: 'array', cells: [2, 5, 1, 9, 6, 8, 3], indexes: true, on: [2], done: [6] }] },
+  { text: 'The new parent is at index 0. The 2 there is larger than 1, so swap again. The 1 is at the top, so stop.', tree: { nodes: [1, 5, 2, 9, 6, 8, 3], on: [0], done: [2] }, rows: [{ label: 'array', cells: [1, 5, 2, 9, 6, 8, 3], indexes: true, on: [0], done: [2] }] }
+]} />
+
+### Removing the top
+
+You can't just take the first item, because that leaves a hole. Move the last item into its place, then let it sink. While it's larger than one of its children, swap it with the smaller child.
+
+<Steps title="Removing the smallest item" frames={[
+  { text: 'The answer is the top item, 1.', tree: { nodes: [1, 5, 2, 9, 6, 8, 3], on: [0] }, rows: [{ label: 'array', cells: [1, 5, 2, 9, 6, 8, 3], indexes: true, on: [0] }] },
+  { text: 'Move the last item, 3, to the top. The tree still has no gaps, but 3 may be in the wrong place.', tree: { nodes: [3, 5, 2, 9, 6, 8], on: [0] }, rows: [{ label: 'array', cells: [3, 5, 2, 9, 6, 8], indexes: true, on: [0] }] },
+  { text: 'Its children are 5 and 2. The smaller one is 2, and 3 is larger than it, so swap them.', tree: { nodes: [2, 5, 3, 9, 6, 8], on: [2], done: [0] }, rows: [{ label: 'array', cells: [2, 5, 3, 9, 6, 8], indexes: true, on: [2], done: [0] }] },
+  { text: 'The only child of 3 is now 8, which is larger. Both rules hold again, so stop.', tree: { nodes: [2, 5, 3, 9, 6, 8], on: [2], done: [5] }, rows: [{ label: 'array', cells: [2, 5, 3, 9, 6, 8], indexes: true, on: [2], done: [5] }] }
+]} />
+
+Try it with your own numbers in the [heap visualizer](/tools/heap-visualizer), which draws the tree and the array side by side.
+
+Always swap with the smaller child. If you moved the 5 up instead, it would sit above the 2 and break the first rule.
+
+## Heap implementation
+
+This is a complete min-heap. For a max-heap, turn the comparisons around.
+
+<CodeTabs name="min-heap">
+
+```python
+class MinHeap:
+    def __init__(self):
+        self.items = []
+
+    def size(self) -> int:
+        return len(self.items)
+
+    def peek(self) -> int:
+        return self.items[0]
+
+    def push(self, value: int) -> None:
+        items = self.items
+        items.append(value)
+        i = len(items) - 1
+        while i > 0:
+            parent = (i - 1) // 2
+            if items[parent] <= items[i]:
+                break
+            items[parent], items[i] = items[i], items[parent]
+            i = parent
+
+    def pop(self) -> int:
+        items = self.items
+        smallest = items[0]
+        last = items.pop()
+        if items:
+            items[0] = last
+            self._sink(0)
+        return smallest
+
+    def _sink(self, i: int) -> None:
+        items = self.items
+        while 2 * i + 1 < len(items):
+            child = 2 * i + 1
+            if child + 1 < len(items) and items[child + 1] < items[child]:
+                child += 1
+            if items[i] <= items[child]:
+                break
+            items[i], items[child] = items[child], items[i]
+            i = child
+```
+
+```java
+class MinHeap {
+    private final List<Integer> items = new ArrayList<>();
+
+    public int size() {
+        return items.size();
+    }
+
+    public int peek() {
+        return items.get(0);
+    }
+
+    public void push(int value) {
+        items.add(value);
+        int i = items.size() - 1;
+        while (i > 0) {
+            int parent = (i - 1) / 2;
+            if (items.get(parent) <= items.get(i)) {
+                break;
+            }
+            Collections.swap(items, parent, i);
+            i = parent;
+        }
+    }
+
+    public int pop() {
+        int smallest = items.get(0);
+        int last = items.remove(items.size() - 1);
+        if (!items.isEmpty()) {
+            items.set(0, last);
+            sink(0);
+        }
+        return smallest;
+    }
+
+    private void sink(int i) {
+        while (2 * i + 1 < items.size()) {
+            int child = 2 * i + 1;
+            if (child + 1 < items.size() && items.get(child + 1) < items.get(child)) {
+                child++;
+            }
+            if (items.get(i) <= items.get(child)) {
+                break;
+            }
+            Collections.swap(items, i, child);
+            i = child;
+        }
+    }
+}
+```
+
+```cpp
+class MinHeap {
+public:
+    int size() const {
+        return items.size();
+    }
+
+    int peek() const {
+        return items[0];
+    }
+
+    void push(int value) {
+        items.push_back(value);
+        int i = items.size() - 1;
+        while (i > 0) {
+            int parent = (i - 1) / 2;
+            if (items[parent] <= items[i]) {
+                break;
+            }
+            swap(items[parent], items[i]);
+            i = parent;
+        }
+    }
+
+    int pop() {
+        int smallest = items[0];
+        items[0] = items.back();
+        items.pop_back();
+        sink(0);
+        return smallest;
+    }
+
+private:
+    vector<int> items;
+
+    void sink(int i) {
+        int n = items.size();
+        while (2 * i + 1 < n) {
+            int child = 2 * i + 1;
+            if (child + 1 < n && items[child + 1] < items[child]) {
+                child++;
+            }
+            if (items[i] <= items[child]) {
+                break;
+            }
+            swap(items[i], items[child]);
+            i = child;
+        }
+    }
+};
+```
 
 ```javascript
 class MinHeap {
   constructor() {
-    this.values = [];
+    this.items = [];
   }
 
-  get size() { return this.values.length; }
-  peek() { return this.values[0]; }
+  size() {
+    return this.items.length;
+  }
+
+  peek() {
+    return this.items[0];
+  }
 
   push(value) {
-    if (!Number.isFinite(value)) throw new TypeError('Expected a finite number');
-    const heap = this.values;
-    heap.push(value);
-    let index = heap.length - 1;
-    while (index > 0) {
-      const parent = Math.floor((index - 1) / 2);
-      if (heap[parent] <= heap[index]) break;
-      [heap[parent], heap[index]] = [heap[index], heap[parent]];
-      index = parent;
+    const items = this.items;
+    items.push(value);
+    let i = items.length - 1;
+    while (i > 0) {
+      const parent = Math.floor((i - 1) / 2);
+      if (items[parent] <= items[i]) break;
+      [items[parent], items[i]] = [items[i], items[parent]];
+      i = parent;
     }
   }
 
   pop() {
-    const heap = this.values;
-    if (heap.length === 0) return undefined;
-    const minimum = heap[0];
-    const last = heap.pop();
-    if (heap.length === 0) return minimum;
-    heap[0] = last;
-    let index = 0;
-    while (2 * index + 1 < heap.length) {
-      const left = 2 * index + 1;
-      const right = left + 1;
-      let smaller = left;
-      if (right < heap.length && heap[right] < heap[left]) smaller = right;
-      if (heap[index] <= heap[smaller]) break;
-      [heap[index], heap[smaller]] = [heap[smaller], heap[index]];
-      index = smaller;
+    const items = this.items;
+    const smallest = items[0];
+    const last = items.pop();
+    if (items.length > 0) {
+      items[0] = last;
+      this.sink(0);
     }
-    return minimum;
+    return smallest;
+  }
+
+  sink(i) {
+    const items = this.items;
+    while (2 * i + 1 < items.length) {
+      let child = 2 * i + 1;
+      if (child + 1 < items.length && items[child + 1] < items[child]) child++;
+      if (items[i] <= items[child]) break;
+      [items[i], items[child]] = [items[child], items[i]];
+      i = child;
+    }
   }
 }
 ```
 
-Insertion appends at the next available tree position, then swaps upward while the new value is smaller than its parent. Other subtrees remain valid. Removal saves the root, moves the final leaf to the root, and repeatedly swaps with the smaller child until the parent-child rule holds again. Choosing the larger child could leave the smaller child above its allowed parent and break the invariant.
+</CodeTabs>
 
-For a one-element heap, removing the final leaf empties the array and immediately returns. For a node with only a left child, the right-child bounds check prevents comparing against a missing value. Those small shapes expose indexing errors hidden by a balanced seven-node example.
+Check the size before you call `peek` or `pop`. This code doesn't handle an empty heap for you.
 
-## Keep the K largest values in a stream
+## Why heapify takes O(n)
 
-Use a min-heap with capacity K. Before it is full, insert every arrival. Once full, ignore a value at or below the root; it cannot improve the retained K largest values. A larger arrival replaces the current minimum.
+You could build a heap by adding n items one at a time, which takes O(n log n) in the worst case. If you already have all the items, there's a faster way. Leave them where they are, start at the last item that has a child, and let each one sink, moving back toward the top.
+
+<Steps title="Turning [5, 3, 8, 1, 9, 2] into a min-heap" frames={[
+  { text: 'Start with the array as it is. The items at indexes 3, 4 and 5 have no children, so there\'s nothing to do for them.', tree: { nodes: [5, 3, 8, 1, 9, 2], done: [3, 4, 5] }, rows: [{ label: 'array', cells: [5, 3, 8, 1, 9, 2], indexes: true, done: [3, 4, 5] }] },
+  { text: 'Index 2: the 8 is larger than its only child, 2, so they swap.', tree: { nodes: [5, 3, 2, 1, 9, 8], on: [2, 5] }, rows: [{ label: 'array', cells: [5, 3, 2, 1, 9, 8], indexes: true, on: [2, 5] }] },
+  { text: 'Index 1: the 3 is larger than its smaller child, 1, so they swap.', tree: { nodes: [5, 1, 2, 3, 9, 8], on: [1, 3] }, rows: [{ label: 'array', cells: [5, 1, 2, 3, 9, 8], indexes: true, on: [1, 3] }] },
+  { text: 'Index 0: the 5 swaps with 1, its smaller child.', tree: { nodes: [1, 5, 2, 3, 9, 8], on: [0, 1] }, rows: [{ label: 'array', cells: [1, 5, 2, 3, 9, 8], indexes: true, on: [0, 1] }] },
+  { text: 'The 5 keeps sinking. Its children are now 3 and 9, so it swaps with the 3. The heap is ready.', tree: { nodes: [1, 3, 2, 5, 9, 8], on: [1, 3] }, rows: [{ label: 'array', cells: [1, 3, 2, 5, 9, 8], indexes: true, on: [1, 3] }] }
+]} />
+
+Half of the items are at the bottom and don't move at all. A quarter can drop one level at most, an eighth can drop two, and so on. Only the top item can fall the whole way. Add it up, n/4 + 2n/8 + 3n/16 + ..., and the total never passes n.
+
+<CodeTabs name="heapify">
+
+```python
+def heapify(nums: List[int]) -> None:
+    n = len(nums)
+    for start in range(n // 2 - 1, -1, -1):
+        i = start
+        while 2 * i + 1 < n:
+            child = 2 * i + 1
+            if child + 1 < n and nums[child + 1] < nums[child]:
+                child += 1
+            if nums[i] <= nums[child]:
+                break
+            nums[i], nums[child] = nums[child], nums[i]
+            i = child
+```
+
+```java
+class Solution {
+    public void heapify(int[] nums) {
+        int n = nums.length;
+        for (int start = n / 2 - 1; start >= 0; start--) {
+            int i = start;
+            while (2 * i + 1 < n) {
+                int child = 2 * i + 1;
+                if (child + 1 < n && nums[child + 1] < nums[child]) {
+                    child++;
+                }
+                if (nums[i] <= nums[child]) {
+                    break;
+                }
+                int moved = nums[i];
+                nums[i] = nums[child];
+                nums[child] = moved;
+                i = child;
+            }
+        }
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    void heapify(vector<int>& nums) {
+        int n = nums.size();
+        for (int start = n / 2 - 1; start >= 0; start--) {
+            int i = start;
+            while (2 * i + 1 < n) {
+                int child = 2 * i + 1;
+                if (child + 1 < n && nums[child + 1] < nums[child]) {
+                    child++;
+                }
+                if (nums[i] <= nums[child]) {
+                    break;
+                }
+                swap(nums[i], nums[child]);
+                i = child;
+            }
+        }
+    }
+};
+```
 
 ```javascript
-function largestK(values, k) {
-  if (!Number.isSafeInteger(k) || k < 0) {
-    throw new RangeError('K must be a nonnegative safe integer');
-  }
-  const heap = new MinHeap();
-  for (const value of values) {
-    if (!Number.isFinite(value)) throw new TypeError('Expected finite numbers');
-    if (k === 0) continue;
-    if (heap.size < k) heap.push(value);
-    else if (value > heap.peek()) {
-      heap.pop();
-      heap.push(value);
+function heapify(nums) {
+  const n = nums.length;
+  for (let start = Math.floor(n / 2) - 1; start >= 0; start--) {
+    let i = start;
+    while (2 * i + 1 < n) {
+      let child = 2 * i + 1;
+      if (child + 1 < n && nums[child + 1] < nums[child]) child++;
+      if (nums[i] <= nums[child]) break;
+      [nums[i], nums[child]] = [nums[child], nums[i]];
+      i = child;
     }
   }
-  return [...heap.values];
 }
 ```
 
-The return value is a heap-ordered array, with duplicates retained. If K exceeds the number of arrivals, every input value is returned. K zero returns an empty array while still validating the input stream. The function does not mutate an input array, and can also consume a generator or other iterable of finite numbers.
+</CodeTabs>
 
-Consider values `[5, 1, 9, 3, 9]` with K = 3. After the first three arrivals, the heap contains 1, 5, and 9. Arrival 3 replaces 1. The final 9 replaces 3, leaving 5, 9, and 9. Duplicates represent separate arrivals and therefore separate retained values.
+## Priority queue vs. heap
 
-A max-heap would expose the largest retained value, which is the candidate you most want to keep. For this top-K task, the useful root is the smallest among the retained winners. Define priority from the update you need to perform, rather than assuming “largest K” requires a max-heap.
+A priority queue is what you want done: add items, and get the most important one back first. A heap is one way to build it. You could also build a priority queue from a sorted list, but then every new item could mean shifting everything after it.
 
-## State the cost and the output order
+It's the same as a queue and the array or linked list inside it. When someone asks for a priority queue in an interview, use the one your language gives you:
 
-Heap insertion and removal traverse at most one tree-height path, costing O(log h) comparisons and swaps for a heap of size h at least two, with constant work for smaller heaps. These bounds assume array capacity is available; a dynamic array may occasionally resize and copy its storage. `peek` is O(1). Building a heap by repeated insertion takes O(n log n) comparison work in the worst case; bottom-up heap construction can take O(n), but that is a separate algorithm from the constructor shown here.
+<table>
+  <thead><tr><th>Language</th><th>Built in</th><th>What comes out first</th><th>Add, look, remove</th><th>To reverse it</th></tr></thead>
+  <tbody>
+    <tr><td>Python</td><td>`heapq`, on a normal list</td><td>Smallest</td><td>`heappush(h, x)`, `h[0]`, `heappop(h)`</td><td>Push `-x`, or use `heappush_max` and `heappop_max` in Python 3.14 and later</td></tr>
+    <tr><td>Java</td><td>`PriorityQueue`</td><td>Smallest</td><td>`add(x)`, `peek()`, `poll()`</td><td>`new PriorityQueue<>(Comparator.reverseOrder())`</td></tr>
+    <tr><td>C++</td><td>`priority_queue`</td><td>Largest</td><td>`push(x)`, `top()`, `pop()`</td><td>`priority_queue<int, vector<int>, greater<int>>`</td></tr>
+    <tr><td>JavaScript</td><td>Nothing built in</td><td></td><td></td><td>Write one, or use a library</td></tr>
+  </tbody>
+</table>
 
-For n arrivals and capacity K, the selection uses O(n log(K + 1)) time for K at least one and O(n) input validation work when K is zero. The heap holds at most min(n, K) values. Returning a copy uses the same order of output space. An arbitrary enormous K does not cause an enormous preallocation in this implementation.
+C++ is the odd one out, with the largest on top, and its `pop()` returns nothing, so read `top()` first. For custom objects and comparators in Java, see [the Java PriorityQueue guide](/guides/java-priority-queue).
 
-If the caller requires the selected values sorted, sort the K retained values with a numeric comparator, adding O(K log K) work when K values are present. Selecting the correct set and ordering the output are separate requirements. For a static array and K close to n, sorting once may be simpler. A stream of unknown length makes the bounded storage of a heap more useful.
+On LeetCode, JavaScript solutions can use `PriorityQueue` from the `@datastructures-js/priority-queue` library. The JavaScript solutions below carry their own short heap so that they run anywhere.
 
-## Test and extend the heap
+## How to tell that a problem needs a heap
 
-Compare a sequence of removals with a numeric sort of all inserted values. Interleave insertions and removals, inspect the parent-child invariant after every operation, and test empty, one-element, duplicate-heavy, increasing, decreasing, and negative inputs. Validate that NaN and infinities are rejected rather than allowed to corrupt comparisons.
+- **The K largest, smallest, closest or most frequent.** Keep a heap of only K items.
+- **You keep taking the best item, and new ones keep arriving.** Scheduling tasks, or joining the two shortest ropes again and again.
+- **Several sorted lists to combine.** Hold the front item of each list in a heap.
+- **The middle of a growing list.** Use two heaps, one for each half.
+- **Shortest path when edges have different costs.** Dijkstra's algorithm takes the closest unfinished node from a heap.
 
-For top-K selection, sort a copy of the original input in descending numeric order and take its first K values. Compare that multiset with a sorted copy of the heap result. Include K zero, K one, K larger than n, and repeated largest values.
+If you have all the data up front and only need one answer, try sorting first. It's one line, and O(n log n) is often fast enough.
 
-To store tasks with priorities, introduce a comparator and a sequence number for deterministic ties. Do not assume equal-priority heap entries preserve arrival order automatically. Changing an arbitrary queued task's priority also needs a repair strategy or an indexed heap; mutating the priority in place can break the structure. Start with [tree concepts](/topics/trees), compare ordered boundaries in [binary search](/patterns/binary-search), and use the [pattern quiz](/tools/pattern-quiz) to practice choosing the retained heap's orientation.
+## Top K template (LeetCode 215)
+
+To find the K largest numbers, use a min-heap. That sounds backward until you think of the heap as a club with K places. The only member who matters when someone new arrives is the weakest one inside, and a min-heap keeps that one at the top, ready to leave.
+
+<Steps title="The 3 largest numbers in [5, 1, 9, 3, 7]" frames={[
+  { text: 'The first three numbers all get in. The smallest of them, 1, is at the top.', rows: [{ label: 'numbers', cells: [5, 1, 9, 3, 7], done: [0, 1, 2] }, { label: 'heap', cells: [1, 5, 9], on: [0] }] },
+  { text: 'Add 3. Now there are four, which is one too many.', rows: [{ label: 'numbers', cells: [5, 1, 9, 3, 7], done: [0, 1, 2], on: [3] }, { label: 'heap', cells: [1, 3, 9, 5], on: [1] }] },
+  { text: 'Remove the top. The 1 can\'t be among the three largest, because three numbers here are larger.', rows: [{ label: 'numbers', cells: [5, 1, 9, 3, 7], done: [0, 2, 3], off: [1] }, { label: 'heap', cells: [3, 5, 9], on: [0] }] },
+  { text: 'Add 7, then remove the top again. This time the 3 leaves.', rows: [{ label: 'numbers', cells: [5, 1, 9, 3, 7], done: [0, 2, 4], off: [1, 3] }, { label: 'heap', cells: [5, 7, 9], on: [0] }] },
+  { text: 'The heap holds the three largest numbers, and the top, 5, is the third largest.', rows: [{ label: 'numbers', cells: [5, 1, 9, 3, 7], done: [0, 2, 4], off: [1, 3] }, { label: 'heap', cells: [5, 7, 9], on: [0] }] }
+]} />
+
+<CodeTabs name="top-k">
+
+```python
+import heapq
+
+class Solution:
+    def findKthLargest(self, nums: List[int], k: int) -> int:
+        heap = []
+        for num in nums:
+            heapq.heappush(heap, num)
+            if len(heap) > k:
+                heapq.heappop(heap)
+        return heap[0]
+```
+
+```java
+class Solution {
+    public int findKthLargest(int[] nums, int k) {
+        PriorityQueue<Integer> heap = new PriorityQueue<>();
+        for (int num : nums) {
+            heap.add(num);
+            if (heap.size() > k) {
+                heap.poll();
+            }
+        }
+        return heap.peek();
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    int findKthLargest(vector<int>& nums, int k) {
+        priority_queue<int, vector<int>, greater<int>> heap;
+        for (int num : nums) {
+            heap.push(num);
+            if ((int)heap.size() > k) {
+                heap.pop();
+            }
+        }
+        return heap.top();
+    }
+};
+```
+
+```javascript
+function findKthLargest(nums, k) {
+  const heap = new Heap((a, b) => a - b);
+  for (const num of nums) {
+    heap.push(num);
+    if (heap.size > k) heap.pop();
+  }
+  return heap.peek();
+}
+
+class Heap {
+  constructor(compare) {
+    this.compare = compare;
+    this.items = [];
+  }
+
+  get size() {
+    return this.items.length;
+  }
+
+  peek() {
+    return this.items[0];
+  }
+
+  push(item) {
+    const items = this.items;
+    let i = items.push(item) - 1;
+    while (i > 0) {
+      const parent = (i - 1) >> 1;
+      if (this.compare(items[parent], items[i]) <= 0) break;
+      [items[parent], items[i]] = [items[i], items[parent]];
+      i = parent;
+    }
+  }
+
+  pop() {
+    const items = this.items;
+    const top = items[0];
+    const last = items.pop();
+    if (items.length === 0) return top;
+    items[0] = last;
+    for (let i = 0; ; ) {
+      let next = i;
+      for (const child of [2 * i + 1, 2 * i + 2]) {
+        if (child < items.length && this.compare(items[child], items[next]) < 0) next = child;
+      }
+      if (next === i) return top;
+      [items[next], items[i]] = [items[i], items[next]];
+      i = next;
+    }
+  }
+}
+
+```
+
+</CodeTabs>
+
+This takes O(n log k) time and O(k) space, and it works on a stream you can't store. Sorting takes O(n log n). Quickselect finds one Kth item in O(n) on average, but it needs the whole array in memory. For the K smallest, do the same with a max-heap.
+
+## Merge sorted lists (LeetCode 378)
+
+Kth Smallest Element in a Sorted Matrix gives you rows that are already sorted. The smallest number left is always at the front of some row, so keep one item per row in the heap. Each time you take an item out, put in the next one from the same row.
+
+<CodeTabs name="merge-sorted-lists">
+
+```python
+import heapq
+
+class Solution:
+    def kthSmallest(self, matrix: List[List[int]], k: int) -> int:
+        heap = [(row[0], r, 0) for r, row in enumerate(matrix)]
+        heapq.heapify(heap)
+        for _ in range(k - 1):
+            _, r, c = heapq.heappop(heap)
+            if c + 1 < len(matrix[r]):
+                heapq.heappush(heap, (matrix[r][c + 1], r, c + 1))
+        return heap[0][0]
+```
+
+```java
+class Solution {
+    public int kthSmallest(int[][] matrix, int k) {
+        // Each entry is {row, column}, ordered by the number stored there.
+        PriorityQueue<int[]> heap = new PriorityQueue<>(
+            (a, b) -> Integer.compare(matrix[a[0]][a[1]], matrix[b[0]][b[1]]));
+        for (int r = 0; r < matrix.length; r++) {
+            heap.add(new int[] {r, 0});
+        }
+        for (int i = 1; i < k; i++) {
+            int[] spot = heap.poll();
+            if (spot[1] + 1 < matrix[spot[0]].length) {
+                heap.add(new int[] {spot[0], spot[1] + 1});
+            }
+        }
+        int[] answer = heap.peek();
+        return matrix[answer[0]][answer[1]];
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    int kthSmallest(vector<vector<int>>& matrix, int k) {
+        using Entry = array<int, 3>; // number, row, column
+        priority_queue<Entry, vector<Entry>, greater<Entry>> heap;
+        for (int r = 0; r < (int)matrix.size(); r++) {
+            heap.push({matrix[r][0], r, 0});
+        }
+        for (int i = 1; i < k; i++) {
+            auto [number, r, c] = heap.top();
+            heap.pop();
+            if (c + 1 < (int)matrix[r].size()) {
+                heap.push({matrix[r][c + 1], r, c + 1});
+            }
+        }
+        return heap.top()[0];
+    }
+};
+```
+
+```javascript
+function kthSmallest(matrix, k) {
+  const heap = new Heap((a, b) => a.number - b.number);
+  matrix.forEach((row, r) => heap.push({ number: row[0], r, c: 0 }));
+  for (let i = 1; i < k; i++) {
+    const { r, c } = heap.pop();
+    if (c + 1 < matrix[r].length) {
+      heap.push({ number: matrix[r][c + 1], r, c: c + 1 });
+    }
+  }
+  return heap.peek().number;
+}
+
+class Heap {
+  constructor(compare) {
+    this.compare = compare;
+    this.items = [];
+  }
+
+  get size() {
+    return this.items.length;
+  }
+
+  peek() {
+    return this.items[0];
+  }
+
+  push(item) {
+    const items = this.items;
+    let i = items.push(item) - 1;
+    while (i > 0) {
+      const parent = (i - 1) >> 1;
+      if (this.compare(items[parent], items[i]) <= 0) break;
+      [items[parent], items[i]] = [items[i], items[parent]];
+      i = parent;
+    }
+  }
+
+  pop() {
+    const items = this.items;
+    const top = items[0];
+    const last = items.pop();
+    if (items.length === 0) return top;
+    items[0] = last;
+    for (let i = 0; ; ) {
+      let next = i;
+      for (const child of [2 * i + 1, 2 * i + 2]) {
+        if (child < items.length && this.compare(items[child], items[next]) < 0) next = child;
+      }
+      if (next === i) return top;
+      [items[next], items[i]] = [items[i], items[next]];
+      i = next;
+    }
+  }
+}
+
+```
+
+</CodeTabs>
+
+Each step costs O(log m) when there are m rows, because the heap never holds more than one item per row. Merge k Sorted Lists (LeetCode 23) is the same loop with linked list nodes in the heap. If combining sorted lists is new to you, do [Merge Two Sorted Lists](/course/combine-blockchains/walkthrough) first.
+
+## Two heaps for the median (LeetCode 295)
+
+To find the median of numbers as they arrive, split them into a lower half and an upper half. Keep the lower half in a max-heap and the upper half in a min-heap. The two numbers in the middle are then the two tops.
+
+Every new number goes through both heaps, so each half keeps the right numbers. Then, if the upper half has more, give one back.
+
+<CodeTabs name="two-heaps">
+
+```python
+import heapq
+
+class MedianFinder:
+    def __init__(self):
+        self.low = []  # A max-heap, stored as negative numbers.
+        self.high = []
+
+    def addNum(self, num: int) -> None:
+        heapq.heappush(self.low, -num)
+        heapq.heappush(self.high, -heapq.heappop(self.low))
+        if len(self.high) > len(self.low):
+            heapq.heappush(self.low, -heapq.heappop(self.high))
+
+    def findMedian(self) -> float:
+        if len(self.low) > len(self.high):
+            return -self.low[0]
+        return (self.high[0] - self.low[0]) / 2
+```
+
+```java
+class MedianFinder {
+    private final PriorityQueue<Integer> low = new PriorityQueue<>(Comparator.reverseOrder());
+    private final PriorityQueue<Integer> high = new PriorityQueue<>();
+
+    public void addNum(int num) {
+        low.add(num);
+        high.add(low.poll());
+        if (high.size() > low.size()) {
+            low.add(high.poll());
+        }
+    }
+
+    public double findMedian() {
+        if (low.size() > high.size()) {
+            return low.peek();
+        }
+        return (low.peek() + high.peek()) / 2.0;
+    }
+}
+```
+
+```cpp
+class MedianFinder {
+public:
+    void addNum(int num) {
+        low.push(num);
+        high.push(low.top());
+        low.pop();
+        if (high.size() > low.size()) {
+            low.push(high.top());
+            high.pop();
+        }
+    }
+
+    double findMedian() {
+        if (low.size() > high.size()) {
+            return low.top();
+        }
+        return (low.top() + high.top()) / 2.0;
+    }
+
+private:
+    priority_queue<int> low;
+    priority_queue<int, vector<int>, greater<int>> high;
+};
+```
+
+```javascript
+class MedianFinder {
+  constructor() {
+    this.low = new Heap((a, b) => b - a);
+    this.high = new Heap((a, b) => a - b);
+  }
+
+  addNum(num) {
+    this.low.push(num);
+    this.high.push(this.low.pop());
+    if (this.high.size > this.low.size) this.low.push(this.high.pop());
+  }
+
+  findMedian() {
+    if (this.low.size > this.high.size) return this.low.peek();
+    return (this.low.peek() + this.high.peek()) / 2;
+  }
+}
+
+class Heap {
+  constructor(compare) {
+    this.compare = compare;
+    this.items = [];
+  }
+
+  get size() {
+    return this.items.length;
+  }
+
+  peek() {
+    return this.items[0];
+  }
+
+  push(item) {
+    const items = this.items;
+    let i = items.push(item) - 1;
+    while (i > 0) {
+      const parent = (i - 1) >> 1;
+      if (this.compare(items[parent], items[i]) <= 0) break;
+      [items[parent], items[i]] = [items[i], items[parent]];
+      i = parent;
+    }
+  }
+
+  pop() {
+    const items = this.items;
+    const top = items[0];
+    const last = items.pop();
+    if (items.length === 0) return top;
+    items[0] = last;
+    for (let i = 0; ; ) {
+      let next = i;
+      for (const child of [2 * i + 1, 2 * i + 2]) {
+        if (child < items.length && this.compare(items[child], items[next]) < 0) next = child;
+      }
+      if (next === i) return top;
+      [items[next], items[i]] = [items[i], items[next]];
+      i = next;
+    }
+  }
+}
+
+```
+
+</CodeTabs>
+
+Adding a number takes O(log n) and reading the median takes O(1).
+
+## Scheduling: which one ends first (LeetCode 253)
+
+Meeting Rooms II asks how many rooms you need for a list of meetings. Go through them by start time and keep a heap of the end times of the rooms in use. The only room worth checking is the one that frees up first. If it's free by the time this meeting starts, reuse it.
+
+<CodeTabs name="meeting-rooms">
+
+```python
+import heapq
+
+class Solution:
+    def minMeetingRooms(self, intervals: List[List[int]]) -> int:
+        ends = []
+        for start, end in sorted(intervals):
+            if ends and ends[0] <= start:
+                heapq.heappop(ends)
+            heapq.heappush(ends, end)
+        return len(ends)
+```
+
+```java
+class Solution {
+    public int minMeetingRooms(int[][] intervals) {
+        Arrays.sort(intervals, (a, b) -> Integer.compare(a[0], b[0]));
+        PriorityQueue<Integer> ends = new PriorityQueue<>();
+        for (int[] meeting : intervals) {
+            if (!ends.isEmpty() && ends.peek() <= meeting[0]) {
+                ends.poll();
+            }
+            ends.add(meeting[1]);
+        }
+        return ends.size();
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    int minMeetingRooms(vector<vector<int>>& intervals) {
+        sort(intervals.begin(), intervals.end());
+        priority_queue<int, vector<int>, greater<int>> ends;
+        for (auto& meeting : intervals) {
+            if (!ends.empty() && ends.top() <= meeting[0]) {
+                ends.pop();
+            }
+            ends.push(meeting[1]);
+        }
+        return ends.size();
+    }
+};
+```
+
+```javascript
+function minMeetingRooms(intervals) {
+  intervals.sort((a, b) => a[0] - b[0]);
+  const ends = new Heap((a, b) => a - b);
+  for (const [start, end] of intervals) {
+    if (ends.size > 0 && ends.peek() <= start) ends.pop();
+    ends.push(end);
+  }
+  return ends.size;
+}
+
+class Heap {
+  constructor(compare) {
+    this.compare = compare;
+    this.items = [];
+  }
+
+  get size() {
+    return this.items.length;
+  }
+
+  peek() {
+    return this.items[0];
+  }
+
+  push(item) {
+    const items = this.items;
+    let i = items.push(item) - 1;
+    while (i > 0) {
+      const parent = (i - 1) >> 1;
+      if (this.compare(items[parent], items[i]) <= 0) break;
+      [items[parent], items[i]] = [items[i], items[parent]];
+      i = parent;
+    }
+  }
+
+  pop() {
+    const items = this.items;
+    const top = items[0];
+    const last = items.pop();
+    if (items.length === 0) return top;
+    items[0] = last;
+    for (let i = 0; ; ) {
+      let next = i;
+      for (const child of [2 * i + 1, 2 * i + 2]) {
+        if (child < items.length && this.compare(items[child], items[next]) < 0) next = child;
+      }
+      if (next === i) return top;
+      [items[next], items[i]] = [items[i], items[next]];
+      i = next;
+    }
+  }
+}
+
+```
+
+</CodeTabs>
+
+The heap never shrinks from one meeting to the next, because each meeting removes at most one end time and adds one. So its size at the end is the most rooms you ever needed. The whole thing takes O(n log n) time. [Merge Intervals](/course/interview-scheduler/walkthrough) is a good warm-up, with the same sort by start time.
+
+## Heap vs. sorted array vs. binary search tree
+
+<table>
+  <thead><tr><th></th><th>Heap</th><th>Sorted array</th><th>Balanced binary search tree</th></tr></thead>
+  <tbody>
+    <tr><td>Find the smallest</td><td>O(1)</td><td>O(1)</td><td>O(log n)</td></tr>
+    <tr><td>Add an item</td><td>O(log n)</td><td>O(n)</td><td>O(log n)</td></tr>
+    <tr><td>Remove the smallest</td><td>O(log n)</td><td>O(n), or O(1) if the smallest is kept at the end</td><td>O(log n)</td></tr>
+    <tr><td>Find any item</td><td>O(n)</td><td>O(log n)</td><td>O(log n)</td></tr>
+    <tr><td>Build from n items</td><td>O(n)</td><td>O(n log n)</td><td>O(n log n)</td></tr>
+    <tr><td>List in order</td><td>O(n log n)</td><td>O(n)</td><td>O(n)</td></tr>
+  </tbody>
+</table>
+
+Choose a heap when you only ever need the top. Choose [a binary search tree](/course/binary-search-trees) when you also need to look things up, or find the next larger item.
+
+## Common mistakes
+
+- **Using a max-heap for the K largest.** It works if you put in all n items and remove the top K times, but a min-heap never has to hold more than K + 1.
+- **Treating the array as sorted.** Only the first item is in its final place. To get sorted output, remove items one at a time or sort what's left.
+- **Changing an item that's already in the heap.** The heap won't notice, and the order breaks. Add the new version, and skip the old one when it comes out. Dijkstra's algorithm is often written this way.
+- **Subtracting to compare in Java or C++.** `a - b` can overflow when one number is large and the other is a large negative. Use `Integer.compare(a, b)` in Java.
+- **Letting a tie compare the next field.** Python compares tuples from left to right, so `(priority, task)` fails with a `TypeError` when two priorities match and the tasks can't be compared. Put a counter between them.
+
+## Heap problems on LeetCode
+
+<table>
+  <thead><tr><th>Problem</th><th>Difficulty</th><th>Pattern</th></tr></thead>
+  <tbody>
+    <tr><td>1046. Last Stone Weight</td><td>Easy</td><td>Keep taking the two largest</td></tr>
+    <tr><td>703. Kth Largest Element in a Stream</td><td>Easy</td><td>Top K, as numbers arrive</td></tr>
+    <tr><td>215. Kth Largest Element in an Array</td><td>Medium</td><td>Top K</td></tr>
+    <tr><td>347. Top K Frequent Elements</td><td>Medium</td><td>Count first, then top K</td></tr>
+    <tr><td>973. K Closest Points to Origin</td><td>Medium</td><td>Top K with a max-heap</td></tr>
+    <tr><td>378. Kth Smallest Element in a Sorted Matrix</td><td>Medium</td><td>Merge sorted lists</td></tr>
+    <tr><td>23. Merge k Sorted Lists</td><td>Hard</td><td>Merge sorted lists</td></tr>
+    <tr><td>253. Meeting Rooms II</td><td>Medium</td><td>Which one ends first (needs a paid account)</td></tr>
+    <tr><td>621. Task Scheduler</td><td>Medium</td><td>Take the most common task that's allowed</td></tr>
+    <tr><td>295. Find Median from Data Stream</td><td>Hard</td><td>Two heaps</td></tr>
+    <tr><td>743. Network Delay Time</td><td>Medium</td><td>Dijkstra's algorithm</td></tr>
+    <tr><td>502. IPO</td><td>Hard</td><td>Sort by cost, then take the best you can afford</td></tr>
+  </tbody>
+</table>
+
+Meeting Rooms II needs a paid LeetCode account. For counting, the first half of Top K Frequent Elements, start with [Most Frequent Element](/course/catch-the-hacker/walkthrough).
+
+## Questions people ask
+
+### Is a heap always sorted?
+
+No. The top is the smallest, and each parent is no larger than its children, but nothing is promised between the left and right sides. `[1, 9, 2]` is a valid min-heap.
+
+### Is the heap data structure the same as heap memory?
+
+No, they only share a name. Heap memory is where a program keeps objects that need to outlive a function call. It has nothing to do with a tree that keeps its smallest item on top.
+
+### Is a heap the same as a binary search tree?
+
+No. A binary search tree puts smaller items on the left and larger ones on the right, so you can search it. A heap only orders parents against children, so it's quick at the top and slow for everything else.
+
+### Do items with the same priority come out in the order they went in?
+
+Not on their own. A heap gives no promise about ties. If it matters, add a counter that goes up with every item and compare it when the priorities are equal.
+
+### Should I write my own heap in an interview?
+
+Use the one in your language unless you're asked to build it. In JavaScript, ask whether you can assume a priority queue exists. Practice writing `push` and `pop` once or twice, so you can do it if the answer is no.
+
+## What to practice next
+
+- [The Java PriorityQueue guide](/guides/java-priority-queue) covers comparators, max-heaps and custom objects.
+- [Python collections](/reference/python-collections) has `heapq` next to the other structures you'll use with it.
+- [Trees](/course/trees) explains height and levels, which is where the log n comes from.
+- [The pattern quiz](/tools/leetcode-patterns-quiz) gives you a problem and asks which technique fits.

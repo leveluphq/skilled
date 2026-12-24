@@ -22,7 +22,7 @@ We can iterate through a string where the time complexity is based on its length
 Iterating is <BigO.n /> time, and in most languages accessing a character by index is <BigO.constant /> time.
 (Swift and Rust store strings as UTF-8 and walk from the start to find the nth character, so they don't offer constant-time indexing.)
 
-We think of strings as primitive types because individual characters are actually represented as integers because they are mapped to a value using an encoding standard such as ASCII or Unicode.
+Strings feel like a primitive type because each character is really just an integer underneath. An encoding standard such as ASCII or Unicode decides which number each character gets.
 You can see this by printing the numeric code behind each character of a string:
 
 <EncodingCharacters />
@@ -35,7 +35,7 @@ There are a few important reasons strings should be learned separately:
 
 - Strings provide meaning to us, so they are tested differently than arrays in interviews
 - Strings may be mutable or immutable in a given language
-- Strings implementations vary by language
+- String implementations vary by language
 - String methods may be entirely different than array methods
 
 The most common string interview questions include:
@@ -44,9 +44,9 @@ The most common string interview questions include:
 - Counting or transforming strings based on repeated characters, unique characters, or sequences
 - Finding or grouping substrings of a string
 
-<Section>
-
 </Section>
+
+<Section>
 
 <SubsectionHeader>Strings and Arrays</SubsectionHeader>
 
@@ -90,15 +90,15 @@ when you modify a string (`push`, `pop`, `set`), it becomes an <BigO.n /> operat
 
 <SubsectionHeader>Impact of Immutability</SubsectionHeader>
 
-Immutability means that a variable can't be changed after it is declared.
+Immutability means that a value can't be changed after it is created.
 So if we want to update something that is immutable,
-what actually happens is a new variable is created that contains the changes we wanted.
+what actually happens is a new value is created that contains the changes we wanted, and our variable points to the new one.
 
 **In immutable string languages, trying to mutate a string requires <BigO.n /> time for any change because it creates a new copy of the string for every update.**
 
 In JavaScript, Golang, C#, and Python, strings are immutable.
 In Java/Kotlin, strings are immutable unless you use `StringBuilder`.
-In C++ strings are mutable.
+In C++, Rust, and Swift, you can change a string in place as long as the variable allows it (`mut` in Rust, `var` in Swift).
 
 For immutable strings, anytime we append values, an <BigO.n /> operation occurs because we copy all the characters and create a new string with the additional character(s) at the end.
 

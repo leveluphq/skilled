@@ -1,0 +1,23 @@
+The promise callback runs first, even if the timer's delay is `0`.
+
+```javascript
+console.log('start');
+
+setTimeout(() => console.log('timeout'), 0);
+
+Promise.resolve().then(() => console.log('promise'));
+
+console.log('end');
+
+// start
+// end
+// promise
+// timeout
+```
+
+All the normal code runs first, so you get `start` and `end`.
+Promise callbacks wait in the microtask queue, and timers wait in the task queue (also called the macrotask queue).
+When the call stack is empty, JavaScript runs every microtask before it takes the next task.
+
+If a microtask adds another microtask, that one also runs before the timer.
+The [event loop guide](/guides/javascript-event-loop) goes through longer examples.

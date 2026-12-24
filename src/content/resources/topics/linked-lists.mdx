@@ -1,41 +1,268 @@
-Linked-list problems depend on reachability. A node leads to the next node through a reference, and changing that reference can disconnect the remainder of the structure. Draw the links before writing an update and preserve any reference you still need afterward.
+Linked list interview questions are short to describe and easy to get wrong, because one link changed too early loses the rest of the list. Three moves solve most of them: reversing links, running a slow and a fast pointer, and putting a dummy node in front of the head. Here are the questions in the order to do them, then the three moves explained, and a problem that puts two of them together.
 
-Study [Linked Lists](/course/linked-lists) and [Pointers](/course/pointers), then [Implement a Linked List](/course/implement-a-linked-list). The later exercises ask you to redirect or combine existing chains rather than treating a list as an array with slower indexing.
+## Linked list interview questions list
 
-## Distinguish a node from its value
+The linked problems have a full solution here, with code in ten languages.
 
-Two nodes can contain the same value and still be different nodes. A cycle exists when following links revisits a node identity, not merely when two values compare equal. An ancestor or intersection question can depend on the same distinction.
+<table>
+  <thead><tr><th>Problem</th><th>LeetCode</th><th>Level</th><th>Technique</th><th>The idea</th></tr></thead>
+  <tbody>
+    <tr><td>[Reverse Linked List](/course/reverse-a-linked-list/walkthrough)</td><td>206</td><td>Easy</td><td>Reverse links</td><td>Save the next node, turn this link around, step forward.</td></tr>
+    <tr><td>Middle of the Linked List</td><td>876</td><td>Easy</td><td>Slow and fast pointers</td><td>One moves twice as fast. When it reaches the end, the other is in the middle.</td></tr>
+    <tr><td>[Merge Two Sorted Lists](/course/combine-blockchains/walkthrough)</td><td>21</td><td>Easy</td><td>Dummy node</td><td>Keep attaching the smaller front node to the end of the result.</td></tr>
+    <tr><td>Linked List Cycle</td><td>141</td><td>Easy</td><td>Slow and fast pointers</td><td>On a loop, the fast one catches the slow one.</td></tr>
+    <tr><td>[Remove Nth Node From End of List](/course/mirror-delete/walkthrough)</td><td>19</td><td>Medium</td><td>Two pointers, a gap apart</td><td>Start one pointer `n` nodes ahead. When it reaches the end, the other is next to the node to remove. The course counts back from 0.</td></tr>
+    <tr><td>Remove Duplicates from Sorted List</td><td>83</td><td>Easy</td><td>One pointer</td><td>The list is sorted, so repeats are neighbors. Skip over them.</td></tr>
+    <tr><td>Remove Linked List Elements</td><td>203</td><td>Easy</td><td>Dummy node</td><td>The head might be the one to go, and a dummy node makes that case the same as the rest.</td></tr>
+    <tr><td>Palindrome Linked List</td><td>234</td><td>Easy</td><td>Middle, then reverse</td><td>Reverse the second half and compare it with the first.</td></tr>
+    <tr><td>Intersection of Two Linked Lists</td><td>160</td><td>Easy</td><td>Two pointers</td><td>When one pointer runs out, send it to the other list's head. Both then walk the same distance.</td></tr>
+    <tr><td>Add Two Numbers</td><td>2</td><td>Medium</td><td>Dummy node and a carry</td><td>Add digit by digit, and don't forget the last carry.</td></tr>
+    <tr><td>Odd Even Linked List</td><td>328</td><td>Medium</td><td>Two lists at once</td><td>Build the odd nodes and the even nodes separately, then join them.</td></tr>
+    <tr><td>Linked List Cycle II</td><td>142</td><td>Medium</td><td>Slow and fast pointers</td><td>After they meet, restart one from the head. They meet again where the loop starts.</td></tr>
+    <tr><td>Reorder List</td><td>143</td><td>Medium</td><td>Middle, reverse, merge</td><td>Three easier problems in a row.</td></tr>
+    <tr><td>Reverse Linked List II</td><td>92</td><td>Medium</td><td>Reverse links</td><td>Reverse only a stretch, and reconnect both of its ends.</td></tr>
+    <tr><td>Copy List with Random Pointer</td><td>138</td><td>Medium</td><td>Old node to new node</td><td>Keep a map from each node to its copy.</td></tr>
+    <tr><td>LRU Cache</td><td>146</td><td>Medium</td><td>Doubly linked list and a map</td><td>The list keeps the order of use. The map finds a node in O(1).</td></tr>
+    <tr><td>Merge k Sorted Lists</td><td>23</td><td>Hard</td><td>Heap, or merge in pairs</td><td>Always take the smallest front node out of `k` lists.</td></tr>
+    <tr><td>Reverse Nodes in k-Group</td><td>25</td><td>Hard</td><td>Reverse links</td><td>Count `k` nodes first, reverse them, then connect the groups.</td></tr>
+  </tbody>
+</table>
 
-A variable holding a node is a reference to that node, not an automatic copy of the entire list. Changing the variable to another node and changing a node's next link have different effects. Trace which object each reference names after the update.
+## The three moves
 
-When an exercise supplies node classes and field names, follow that contract. Replacing the representation with arrays may solve a related problem while ignoring the required pointer operations.
+**Reverse the links.** Keep three names: the node behind you, the node you're on, and the node after it. Save the next node first, because the moment you turn the link around you can't reach it any more.
 
-## Preserve the next node during reversal
+**Slow and fast pointers.** Move one a step at a time and the other two. This finds the middle, finds a loop, and splits a list in half, all in one pass and with no extra memory.
 
-In [Reverse a Linked List](/course/reverse-a-linked-list), keep references to the previous node, current node, and original next node. Save the next reference before redirecting the current link toward the reversed prefix.
+**A dummy node.** Make a node that isn't part of the answer and put it before the head. Now every real node has one before it, so removing or adding at the head isn't a special case. Return `dummy.next`.
 
-After one iteration, the previous reference identifies the reversed prefix and current identifies the untouched suffix. That invariant gives each variable a clear meaning and explains why no node is lost.
+<table>
+  <thead><tr><th>The question asks for</th><th>Use</th></tr></thead>
+  <tbody>
+    <tr><td>The middle, or half of the list</td><td>Slow and fast pointers</td></tr>
+    <tr><td>Something counted from the end</td><td>Two pointers, a gap apart</td></tr>
+    <tr><td>Whether it loops, or where</td><td>Slow and fast pointers</td></tr>
+    <tr><td>The list in another order</td><td>Reverse all or part of it</td></tr>
+    <tr><td>A new list made from others</td><td>A dummy node to build on</td></tr>
+    <tr><td>A node that might be the head removed</td><td>A dummy node</td></tr>
+    <tr><td>A fast lookup as well as an order</td><td>A hash map beside the list</td></tr>
+  </tbody>
+</table>
 
-Test an empty list, a single node, two nodes, and repeated payload values. Confirm that the final head changes and that the original head becomes the tail. A returned sequence of values does not by itself prove the node links were updated correctly.
+## Worked example: Palindrome Linked List
 
-## Include the search for the update location
+LeetCode 234 asks whether a list reads the same both ways, like 1 → 2 → 3 → 2 → 1. With an array you'd compare the two ends and move inward. In a singly linked list you can't move backward.
 
-Inserting after a known node can take constant link work. Finding the node at an arbitrary index can still take linear traversal. Deleting from a singly linked list may require the predecessor, while a doubly linked list stores more relationships to update.
+You could copy the values into an array, and that is a fine first answer with O(n) extra memory. To do it with O(1), make the second half walk backward: find the middle, turn around every link after it, then compare from both ends.
 
-Head and tail transitions deserve explicit tests. Removing the only node changes both. Appending to an empty list differs from appending to a nonempty one. A helper that assumes a predecessor exists can fail at the head.
+<Steps title="Is 1, 2, 3, 2, 1 a palindrome?" frames={[
+  { text: 'Both pointers start at the head. The slow one moves one node at a time and the fast one moves two.', list: { nodes: [1, 2, 3, 2, 1], pointers: { slow: 0, fast: 0 }, on: [0] } },
+  { text: 'After one move, slow is on the second node and fast is on the third.', list: { nodes: [1, 2, 3, 2, 1], pointers: { slow: 1, fast: 2 }, on: [1] } },
+  { text: 'After another, fast is on the last node and can\'t move again. Slow is on the middle node.', list: { nodes: [1, 2, 3, 2, 1], pointers: { slow: 2, fast: 4 }, on: [2] } },
+  { text: 'Turn around the links after the middle. Now both halves lead to the 3.', list: { nodes: [1, 2, 3, 2, 1], links: ['next', 'next', 'prev', 'prev'], on: [2, 3, 4] } },
+  { text: 'Walk in from both ends. 1 matches 1.', list: { nodes: [1, 2, 3, 2, 1], links: ['next', 'next', 'prev', 'prev'], pointers: { left: 0, right: 4 }, on: [0, 4] } },
+  { text: 'Move both pointers in by one node. 2 matches 2.', list: { nodes: [1, 2, 3, 2, 1], links: ['next', 'next', 'prev', 'prev'], pointers: { left: 1, right: 3 }, on: [1, 3], done: [0, 4] } },
+  { text: 'Both pointers reach the 3, and there is nothing after it. Everything matched, so the list is a palindrome.', list: { nodes: [1, 2, 3, 2, 1], links: ['next', 'next', 'prev', 'prev'], pointers: { left: 2, right: 2 }, done: [0, 1, 2, 3, 4] } }
+]} />
 
-The [complexity reference](/reference/data-structure-time-complexity) separates location-finding from the local update. Use that distinction when explaining why a linked-list operation is or is not constant time.
+<CodeTabs name="palindrome-list">
 
-## Practice combining and deleting chains
+```python
+class Solution:
+    def isPalindrome(self, head: Optional[ListNode]) -> bool:
+        # Find the middle.
+        slow = fast = head
+        while fast and fast.next:
+            slow = slow.next
+            fast = fast.next.next
 
-[Combine Blockchains](/course/combine-blockchains) provides a setting for combining linked relationships. Identify which chain owns each next reference and what shape the output must have before connecting them.
+        # Turn around every link from the middle on.
+        previous = None
+        while slow:
+            following = slow.next
+            slow.next = previous
+            previous = slow
+            slow = following
 
-[Mirror Delete](/course/mirror-delete) adds deletion decisions. State which nodes have already been examined and which references must remain valid for the next step. A diagram with three or four nodes can reveal a lost suffix more quickly than a long console dump.
+        # Walk in from both ends.
+        left, right = head, previous
+        while right:
+            if left.val != right.val:
+                return False
+            left = left.next
+            right = right.next
+        return True
+```
 
-If you use a dummy head, explain how it makes the head-removal case uniform. Return the actual list head after the dummy node, and include any dummy-node allocation in the implementation's constant extra storage.
+```java
+class Solution {
+    public boolean isPalindrome(ListNode head) {
+        // Find the middle.
+        ListNode slow = head;
+        ListNode fast = head;
+        while (fast != null && fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+        }
 
-## Check identity and structure in tests
+        // Turn around every link from the middle on.
+        ListNode previous = null;
+        while (slow != null) {
+            ListNode following = slow.next;
+            slow.next = previous;
+            previous = slow;
+            slow = following;
+        }
 
-Traverse the result with a safety bound or identity set while testing, so a newly introduced cycle cannot hang the test. Inspect the expected node identities as well as values when the contract requires reusing existing nodes.
+        // Walk in from both ends.
+        ListNode left = head;
+        ListNode right = previous;
+        while (right != null) {
+            if (left.val != right.val) {
+                return false;
+            }
+            left = left.next;
+            right = right.next;
+        }
+        return true;
+    }
+}
+```
 
-For the explanation, name the reachable prefix and suffix after each iteration. If the solution uses recursion, include active call frames in space usage. Retry reversal after studying another topic and reconstruct the reference invariant without reading the previous implementation.
+```cpp
+class Solution {
+public:
+    bool isPalindrome(ListNode* head) {
+        // Find the middle.
+        ListNode* slow = head;
+        ListNode* fast = head;
+        while (fast && fast->next) {
+            slow = slow->next;
+            fast = fast->next->next;
+        }
+
+        // Turn around every link from the middle on.
+        ListNode* previous = nullptr;
+        while (slow) {
+            ListNode* following = slow->next;
+            slow->next = previous;
+            previous = slow;
+            slow = following;
+        }
+
+        // Walk in from both ends.
+        ListNode* left = head;
+        ListNode* right = previous;
+        while (right) {
+            if (left->val != right->val) {
+                return false;
+            }
+            left = left->next;
+            right = right->next;
+        }
+        return true;
+    }
+};
+```
+
+```javascript
+function isPalindrome(head) {
+  // Find the middle.
+  let slow = head;
+  let fast = head;
+  while (fast && fast.next) {
+    slow = slow.next;
+    fast = fast.next.next;
+  }
+
+  // Turn around every link from the middle on.
+  let previous = null;
+  while (slow) {
+    const following = slow.next;
+    slow.next = previous;
+    previous = slow;
+    slow = following;
+  }
+
+  // Walk in from both ends.
+  let left = head;
+  let right = previous;
+  while (right) {
+    if (left.val !== right.val) return false;
+    left = left.next;
+    right = right.next;
+  }
+  return true;
+}
+```
+
+</CodeTabs>
+
+This takes O(n) time and O(1) extra space. It also changes the list, so tell your interviewer, and offer to reverse the second half back before you return.
+
+## What order to do them in
+
+1. **One move at a time.** Reverse Linked List, Middle of the Linked List, Merge Two Sorted Lists and Linked List Cycle. Do each until you can write it without looking.
+2. **Near the head and the tail.** Remove Nth Node From End of List, Remove Linked List Elements and Remove Duplicates from Sorted List.
+3. **Two moves together.** Palindrome Linked List and Reorder List.
+4. **With another structure.** Copy List with Random Pointer, LRU Cache and Merge k Sorted Lists.
+5. **The hard version of reversing.** Reverse Nodes in k-Group.
+
+Draw three or four nodes on paper every time. A mistake is easy to see as an arrow pointing at the wrong box.
+
+## Common mistakes
+
+- **Losing the rest of the list.** `current.next = previous` before you save `current.next` leaves you with no way forward.
+- **Reading `.next` of nothing.** Check `fast` and `fast.next` before you use `fast.next.next`, in that order.
+- **Returning the old head.** After a reversal, the old head is the tail. After a removal, the head may be gone.
+- **Leaving a loop behind.** When you split or reorder a list, set the last node's `next` to null.
+- **Comparing values when you mean nodes.** Two nodes can hold the same value. In LeetCode 160, the lists meet at the same node, not at an equal number.
+
+## Questions people ask
+
+### How do you detect a loop in a linked list?
+
+Send a slow pointer one step at a time and a fast pointer two. If there is an end, the fast one reaches it. If there is a loop, both end up inside it, and the gap between them shrinks by one on every step until they meet. This is called Floyd's cycle detection, or the tortoise and the hare.
+
+<Steps title="A list where 5 links back to 3" frames={[
+  { text: 'Both pointers start on node 1.', graph: { nodes: { 1: [5, 30], 2: [28, 30], 3: [51, 30], 4: [78, 10], 5: [78, 50] }, edges: [['1', '2'], ['2', '3'], ['3', '4'], ['4', '5'], ['5', '3']], directed: true, on: ['1'] }, values: { slow: 1, fast: 1 } },
+  { text: 'Slow moves one step to node 2. Fast moves two, to node 3.', graph: { nodes: { 1: [5, 30], 2: [28, 30], 3: [51, 30], 4: [78, 10], 5: [78, 50] }, edges: [['1', '2'], ['2', '3'], ['3', '4'], ['4', '5'], ['5', '3']], directed: true, on: ['2'], done: ['3'] }, values: { slow: 2, fast: 3 } },
+  { text: 'Slow moves to node 3. Fast moves through 4 to node 5.', graph: { nodes: { 1: [5, 30], 2: [28, 30], 3: [51, 30], 4: [78, 10], 5: [78, 50] }, edges: [['1', '2'], ['2', '3'], ['3', '4'], ['4', '5'], ['5', '3']], directed: true, on: ['3'], done: ['5'] }, values: { slow: 3, fast: 5 } },
+  { text: 'Slow moves to node 4. Fast follows the link back to 3 and on to node 4. They meet, so there is a loop.', graph: { nodes: { 1: [5, 30], 2: [28, 30], 3: [51, 30], 4: [78, 10], 5: [78, 50] }, edges: [['1', '2'], ['2', '3'], ['3', '4'], ['4', '5'], ['5', '3']], directed: true, on: ['4'] }, values: { slow: 4, fast: 4 } }
+]} />
+
+```python
+def has_cycle(head):
+    slow = fast = head
+    while fast and fast.next:
+        slow = slow.next
+        fast = fast.next.next
+        if slow is fast:
+            return True
+    return False
+```
+
+It takes O(n) time and O(1) space. A set of visited nodes works too, with O(n) space.
+
+### When would you use a linked list instead of an array?
+
+When you add and remove at the ends or next to a node you already have, and never need the item at position `i`. Queues and LRU caches are the usual examples. For most other jobs an array is faster, because its items sit side by side in memory.
+
+### What is the difference between a singly and a doubly linked list?
+
+A singly linked node points only to the next one. A doubly linked node points both ways, so you can walk backward and remove a node without searching for the one before it. It costs one more link for each node, and there are more links to keep right.
+
+### Is inserting into a linked list O(1) or O(n)?
+
+Both answers are right for different questions. Changing the links takes O(1) once you're standing at the right spot. Walking to the 500th node to get there takes O(n). At the head there's no walk, so it's O(1).
+
+### Why reverse a list with a loop when recursion is shorter?
+
+The recursive version keeps a call waiting for every node, so it uses O(n) stack space and can overflow on a long list. The loop uses three variables. Know both, and write the loop first.
+
+## What to practice next
+
+- [Reverse Linked List](/course/reverse-a-linked-list/walkthrough) comes first, because four of the later questions need it. Then [Merge Two Sorted Lists](/course/combine-blockchains/walkthrough) and [Remove Nth Node From End of List](/course/mirror-delete/walkthrough).
+- [The linked list lesson](/course/linked-lists) and [pointers](/course/pointers) explain what a link is in memory.
+- [The linked list visualizer](/tools/linked-list-visualizer) steps through a reversal, one link at a time.
+- [Implement a Linked List](/course/implement-a-linked-list) has you build one, which is a common question on its own.

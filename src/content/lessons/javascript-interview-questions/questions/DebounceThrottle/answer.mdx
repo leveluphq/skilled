@@ -1,0 +1,8 @@
+They both stop a function from running too often.
+
+- **Debounce** waits until the calls stop, then runs once. Use it when you only care about the final result, such as searching after someone stops typing.
+- **Throttle** runs at a steady rate while the calls keep coming. Use it when you want updates along the way, such as tracking the scroll position.
+
+If someone types for three seconds without a break and the delay is 300ms, a debounced function runs once, 300ms after the last key. A throttled one runs about every 300ms.
+
+You'll often be asked to write one of them. Practice [debounce](/course/debounce) and [throttle](/course/throttle), or [compare them on a timeline](/tools/debounce-throttle-visualizer).

@@ -2,8 +2,8 @@
 type ResultTuple = [number, number];
 
 const getTargetIndexes = (array: number[], target: number): ResultTuple[] => {
-  const results = [];
-  const arrayElementAtIndex = {};
+  const results: ResultTuple[] = [];
+  const arrayElementAtIndex: Record<number, number> = {};
 
   // Loop through our input array and
   // create a hash table that stores the array value and

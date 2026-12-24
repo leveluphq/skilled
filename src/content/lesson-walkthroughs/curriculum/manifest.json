@@ -3,112 +3,112 @@
     "lesson": "age-sort",
     "variant": "Solution",
     "notes": {
-      "javascript": "Initialize all 101 array counters with `fill(0)`. An uninitialized JavaScript slot would make an increment produce `NaN`.",
-      "typescript": "The `number[]` contract still requires integer ages in range. The type annotation cannot make an out-of-range counter index valid.",
-      "python": "The count list holds independent integer entries. Expansion appends each age repeatedly, preserving the original frequency without sorting the input.",
-      "java": "The output array is allocated at the exact input length. A separate write index fills it as the age counters are expanded.",
-      "cpp": "The counter array indexes the bounded age directly. The returned vector grows as counts are expanded; the input reference is only read.",
-      "csharp": "The result list reserves input-length capacity, then `ToArray` creates the required array return value. Include that final allocation in storage accounting.",
-      "go": "The result slice starts at length zero with input-length capacity. `append` adds output items; capacity alone does not create initialized result positions.",
-      "kotlin": "`IntArray` initializes counters to zero. The mutable result list is converted to an `IntArray` to satisfy the course return contract.",
-      "swift": "The result array appends ages in counter order. The input array remains a value passed for reading; this function never changes its elements.",
-      "rust": "The age is cast to `usize` for indexing. The bounded nonnegative contract makes that cast valid; `with_capacity` reserves output storage without filling it."
+      "javascript": "`fill(0)` matters. Without it the slots are `undefined`, and adding 1 to `undefined` gives `NaN`.",
+      "typescript": "The type `number[]` also allows -1 and 35.5, and neither one has a slot. Check the ages first if you can't trust the input.",
+      "python": "You can replace the inner loop with `sorted_age_list.extend([age] * count)`. A negative age wouldn't fail here, because `age_count[-1]` is the slot for 100.",
+      "java": "A new `int[]` starts out full of zeros, so the counts are ready to use. `sortedIndex` keeps track of the next free spot in the result.",
+      "cpp": "Call `sortedAgeList.reserve(ageList.size())` first if you want to avoid the vector growing several times as you add to it.",
+      "csharp": "A new `int[]` starts out full of zeros. `ToArray` copies the finished list into the array that the course asks for.",
+      "go": "`make([]int, 0, len(ageList))` makes an empty slice with room to grow. If you write `make([]int, len(ageList))` and then append, the result starts with a run of zeros.",
+      "kotlin": "`IntArray(MAX_AGE + 1)` starts out full of zeros. `repeat(count)` does nothing when the count is 0, so empty slots need no special check.",
+      "swift": "`0..<count` is an empty range when the count is 0, so the loop is skipped. `1...count` would crash there.",
+      "rust": "A slot number has to be a `usize`, so each age is converted. A negative age would turn into a huge number, and the program would panic."
     }
   },
   {
     "lesson": "best-time-to-buy-and-sell-stock",
     "variant": "Solution",
     "notes": {
-      "javascript": "The empty loop preserves a zero profit for empty input. No array sorting is used, so the original chronology remains available throughout.",
-      "typescript": "Both running states are numbers. Keep the profit comparison before the minimum update to make the earlier-purchase invariant explicit.",
-      "python": "The early length check handles empty and singleton lists before reading the first price. The scan retains only the minimum and best profit.",
-      "java": "The early return protects the first array access. Integer subtraction must remain within bounds even when both supplied prices individually fit `int`.",
-      "cpp": "The vector is passed by reference but only read. The running minimum replaces an O(n²) enumeration of all legal buy-and-sell pairs.",
-      "csharp": "The length guard prevents indexing an empty array. `Math.Max` retains zero when every legal trade would lose money.",
-      "go": "The empty-slice guard precedes the first indexed price. Updating scalar state avoids allocating a table of profits for every day.",
-      "kotlin": "The empty-array check protects initialization. `maxOf` and `minOf` update separate summaries of the already scanned prefix.",
-      "swift": "The scan tracks scalar values while reading the array. Keeping profit initially zero implements the option to make no trade.",
-      "rust": "The owned vector is traversed without constructing price pairs. The two scalar summaries retain all information needed for the one-transaction contract."
+      "javascript": "No empty check is needed. With an empty array `prices[0]` is `undefined`, the loop never runs, and the function returns 0.",
+      "typescript": "TypeScript calls `prices[0]` a `number` even though the array could be empty. That does no harm here, because the loop doesn't run on an empty array.",
+      "python": "The length check comes first because `prices[0]` raises an `IndexError` on an empty list.",
+      "java": "Read the first price only after checking the length. `prices[0]` on an empty array throws an `ArrayIndexOutOfBoundsException`.",
+      "cpp": "Reading `prices[0]` from an empty vector is undefined behavior. It might crash or give you garbage, so the `empty` check has to come first.",
+      "csharp": "The length check matters, because `prices[0]` on an empty array throws an `IndexOutOfRangeException`.",
+      "go": "`min` and `max` have been built in since Go 1.21. On an older version, write an `if` for each.",
+      "kotlin": "`maxOf` and `minOf` compare the two values you pass in. `prices.min()` would look at the whole array, including days after the sale.",
+      "swift": "`prices.first` is an optional, so `guard var` handles an empty array and gives you a variable to update, all in one line.",
+      "rust": "`let ... else` returns early when there is no first price. After that the `for` loop consumes `prices`, which is fine because nothing needs it again."
     }
   },
   {
     "lesson": "catch-the-hacker",
     "variant": "Solution",
     "notes": {
-      "javascript": "The table uses email strings as object keys. For a reusable counter over arbitrary strings, prefer `Map` or an object without inherited properties.",
-      "typescript": "The frequency table receives dynamically computed keys. A stricter standalone TypeScript project can annotate it as `Record<string, number>`.",
-      "python": "Dictionary membership distinguishes a missing address from an existing count. The second pass selects the greatest completed frequency.",
-      "java": "`HashMap<String, Integer>` stores boxed counts. Iterating `entrySet` exposes both the address and count without searching the original array again.",
-      "cpp": "The hash table counts string keys, then the winner scan compares their frequencies. The unique maximum makes iteration order irrelevant.",
-      "csharp": "`Dictionary<string, int>` requires initializing an absent key before incrementing it. The separate winner scan reads the completed counts.",
-      "go": "A missing map entry reads as zero, so the count increment needs no explicit insertion branch. Map iteration order does not affect a unique winner.",
-      "kotlin": "The mutable map stores counts for exact strings. Nullable lookup needs a default count before addition; it does not imply address normalization.",
-      "swift": "The dictionary maps complete strings to counts. A default zero supports counting without treating an absent entry as a valid winning address.",
-      "rust": "The `HashMap` owns address strings and counts. Entry-based updates avoid scanning for a key, and the returned winner owns its string value."
+      "javascript": "Object keys are always strings, which is fine for emails. Use a `Map` for numbers, or for text that could match a built-in name such as `constructor`.",
+      "typescript": "`Record<string, number>` is the type of a plain object used as a table of counts. Without it, strict mode rejects the lookups.",
+      "python": "`Counter(emails).most_common(1)[0][0]` does the same job in one line. Write the loop when you're asked to show how it works.",
+      "java": "`merge(email, 1, Integer::sum)` stores 1 for a new email and adds 1 to one you've seen. `entrySet` hands you each email with its count, so you don't look it up again.",
+      "cpp": "`emailCountTable[email]++` works for a new email because `[]` adds the key with a count of 0. Splitting each pair with `auto& [email, count]` needs C++17.",
+      "csharp": "Add a new email with a count of 0 before you use `++`, because reading a missing key throws a `KeyNotFoundException`.",
+      "go": "A missing key reads as 0, so `emailCountTable[email]++` needs no check. Go visits a map in random order, so if two emails tied you could get either one.",
+      "kotlin": "A new email reads as `null`, and `?: 0` turns that into 0 before the 1 is added.",
+      "swift": "`[email, default: 0] += 1` covers new and repeated emails in one line. Dictionary order can change from run to run, so don't count on it to break a tie.",
+      "rust": "`entry(email).or_insert(0)` finds the count or starts it at 0, and `*` lets you add to it in place. The loop moves each email into the table, so nothing is copied."
     }
   },
   {
     "lesson": "first-bad-version",
     "variant": "Solution",
     "notes": {
-      "javascript": "`Math.floor` turns the midpoint into an integer version. Call the supplied `isBadVersion`; its behavior depends on each test case.",
-      "typescript": "A `number` annotation does not imply integer division. The explicit floor is required before calling the provided version predicate.",
-      "python": "The predicate uses the snake_case name `is_bad_version`. Integer midpoint calculation keeps every call inside the remaining version interval.",
-      "java": "`Solution` inherits `VersionControl`, which supplies the predicate. Preserve that inheritance rather than implementing a test-specific replacement method.",
-      "cpp": "The provided version predicate is callable from the solution. Integer division floors the nonnegative interval width, avoiding a floating midpoint.",
-      "csharp": "`VersionControl` supplies `IsBadVersion` through inheritance. The midpoint uses the difference between bounds to avoid overflowing their sum.",
-      "go": "The provided `isBadVersion` function closes over the test boundary. The solution only supplies candidate version numbers and narrows its bounds.",
-      "kotlin": "`VersionControl()` constructs the base class that exposes the predicate. Keep the midpoint candidate when the predicate reports a bad version.",
-      "swift": "The inherited predicate belongs to `VersionControl`. Swift integer division already produces the required whole-number midpoint for positive bounds.",
-      "rust": "This entry takes `&self` because the predicate is a supplied method. Preserve that receiver when moving the code into the starter."
+      "javascript": "`isBadVersion` is already defined here, so you only call it. LeetCode passes it in instead, which is why its version is wrapped in `solution`.",
+      "typescript": "Dividing in TypeScript can give a decimal like 2.5, which isn't a version. `Math.floor` rounds it down to a whole number.",
+      "python": "The course names the function `is_bad_version`, and LeetCode names it `isBadVersion`. `(upper_bound - lower_bound) // 2` is a shorter way to write the halving, and it never goes through a decimal.",
+      "java": "`isBadVersion` comes from the parent class `VersionControl`, so keep the `extends`. LeetCode sets it up the same way.",
+      "cpp": "`isBadVersion` is an ordinary function that's already there for you. Don't change the midpoint to `(lowerBound + upperBound) / 2`, because that sum can be too big for an `int`.",
+      "csharp": "`IsBadVersion` has a capital I in C#, and it comes from the parent class `VersionControl`.",
+      "go": "`for` with only a condition is how Go writes a while loop. `isBadVersion` is provided as an ordinary function.",
+      "kotlin": "The parentheses in `VersionControl()` call the parent class's constructor, and Kotlin needs them. Parameters can't be changed, so `n` is copied into `upperBound`.",
+      "swift": "The `_` before `n` means you call this as `firstBadVersion(5)`, with no label. `isBadVersion` comes from the parent class `VersionControl`.",
+      "rust": "`is_bad_version` is a method here, so the solution takes `&self` and calls `self.is_bad_version(...)`."
     }
   },
   {
     "lesson": "reverse-a-linked-list",
     "variant": "Solution",
     "notes": {
-      "javascript": "The temporary next-node variable preserves the suffix before `currentNode.next` is overwritten. The returned object is the new head, not an array.",
-      "typescript": "Node references describe mutable links. The null terminator must remain a real absence value even if the original annotation is permissive.",
-      "python": "Python assignment shares node objects. Saving `current_node.next` preserves the suffix while changing the current object’s next field.",
-      "java": "Local `ListNode` variables hold references. Reassigning a variable moves a pointer; assigning its `next` field changes the original list.",
-      "cpp": "The `ListNode*` values are non-owning traversal pointers here. Relinking does not allocate replacement nodes or reverse their data values.",
-      "csharp": "The local variables refer to node instances. The temporary next reference must be captured before assigning the current node’s `next` field.",
-      "go": "The `*ListNode` pointers preserve node identity. Use the returned pointer as the head after the final current pointer becomes nil.",
-      "kotlin": "Nullable `ListNode` references represent the terminator. The loop condition establishes that the current node exists before accessing its next link.",
-      "swift": "`ListNode` is a class, so changing `next` mutates that shared node despite Swift arrays elsewhere having value semantics.",
-      "rust": "`node.next.take()` detaches the suffix while leaving `None` behind. Each owned box moves into the reversed prefix without cloning the list."
+      "javascript": "The loop checks for `null`. If you build your own test lists and leave the last `next` as `undefined`, the loop runs once too often and throws. `while (currentNode)` handles both.",
+      "typescript": "The types include `null` because an empty list is `null` on the way in and on the way out.",
+      "python": "Python can do the whole step on one line: `current.next, previous, current = previous, current, current.next`. Keep `current` last on the left side, because Python assigns from left to right and `current.next` has to be set while `current` is still the old node.",
+      "java": "Assigning to `previousNode` or `currentNode` only moves a pointer. The one line that changes the list is `currentNode.next = previousNode`.",
+      "cpp": "No node is copied, so there is nothing to `new` or `delete`. After the call your old `head` pointer is on the last node, so carry on with the returned pointer.",
+      "csharp": "`ListNode` is a class, so these variables are references and no node is copied. If your project has nullable reference types turned on, declare them as `ListNode?`.",
+      "go": "`var previousNode *ListNode` starts as `nil`, which is what the new last node has to point at. Go can also do the whole step at once: `currentNode.Next, previousNode, currentNode = previousNode, currentNode, currentNode.Next`.",
+      "kotlin": "`currentNode` is a local `var`, so Kotlin knows it isn't null inside the loop and you don't need `!!`. That stops working if you move it into a class property.",
+      "swift": "`while let node = currentNode` unwraps the optional and ends the loop at `nil`. `ListNode` is a class, so setting `node.next` changes the original list.",
+      "rust": "`node.next.take()` moves the rest of the list out and leaves `None` behind, so the node can then be moved onto the reversed part. The function takes ownership of the list, and nothing is cloned."
     }
   },
   {
     "lesson": "mirror-delete",
     "variant": "Solution",
     "notes": {
-      "javascript": "The lead pointer advances `k + 1` links. The separate null check after that loop distinguishes valid head removal from an oversized k.",
-      "typescript": "The implementation returns a head reference, which may change. Callers must keep that return value instead of assuming the original head survives.",
-      "python": "Identity checks against `None` delimit the list. Removing the head returns its successor; interior deletion changes the predecessor’s next link.",
-      "java": "The early null check prevents reading through an exhausted lead reference. The return value handles the head-deletion case without a dummy node.",
-      "cpp": "The raw pointers walk existing nodes. The relink skips one node; memory ownership outside the course representation needs a separate deletion policy.",
-      "csharp": "The null checks protect the offset walk. Relinking the predecessor changes the original chain, and the returned head can be different.",
-      "go": "The provided node uses exported `Next` fields. A nil lead after exactly the offset identifies a valid head deletion.",
-      "kotlin": "The nullable references distinguish an absent node from a value. Assertions inside traversal rely on the established gap and list-length conditions.",
-      "swift": "Optional chaining relinks the predecessor safely after the offset checks. Returning `head?.next` handles deletion of the original first node.",
-      "rust": "The code first counts the follower steps through an immutable borrow, then takes a mutable walk. This avoids simultaneous aliasing mutable pointers."
+      "javascript": "`follow.next.next` can't fail here. When the loop ends, `follow` is `k + 1` nodes behind the tail, so there is always at least one node after it.",
+      "typescript": "The return type is `ListNode | null`, because removing the only node leaves an empty list. Each `!` marks a node that the lead pointer has already passed, so it can't be null.",
+      "python": "Call it as `head = mirror_delete(head, k)`. The function can't change the variable you passed in, so if you ignore the return value, deleting the first node looks like it did nothing.",
+      "java": "Java passes the reference by value, so setting `head` inside the method wouldn't change the caller's variable. That is why the method returns the head.",
+      "cpp": "The node is taken out of the list but its memory isn't freed. If your list owns its nodes, keep a pointer to the removed node and `delete` it after relinking.",
+      "csharp": "A `ref` parameter could update the caller's variable, but returning the head is the usual style and what LeetCode expects. The garbage collector frees the removed node once nothing refers to it.",
+      "go": "Reading `.Next` from a nil pointer panics, so the first loop checks `lead == nil` before every move. That check also catches a `k` that is too big.",
+      "kotlin": "The `?.` calls on `follow` are only there for the compiler. After the two checks, `follow` and the node after it always exist.",
+      "swift": "`guard var leadNode = lead else` handles removing the head. `lead` is `nil` at that point only when `k` lands exactly on the first node.",
+      "rust": "Rust won't let one pointer read the list while another can change it. So `lead` goes first and counts the steps, then a mutable `follow` takes that many. It is still O(n) time and O(1) space."
     }
   },
   {
     "lesson": "combine-blockchains",
     "variant": "Solution",
     "notes": {
-      "javascript": "The final `currentNode1 || currentNode2` selects the remaining node reference. It attaches a whole sorted suffix without copying its values.",
-      "typescript": "The node parameters are mutable references. Reassigning `combinedTail.next` joins original chains, so callers should treat both inputs as consumed.",
-      "python": "The conditional head selection retains an original node. Python’s `or` selects the non-None suffix when one input is exhausted.",
-      "java": "All traversal variables reference supplied nodes. The selected head remains fixed while the tail advances, avoiding a return of only the last node.",
-      "cpp": "Pointer relinking reuses original nodes. The strict timestamp comparison chooses the second chain on ties while retaining both equal-valued nodes.",
-      "csharp": "The merge changes `next` fields on original node instances. Its output therefore shares those instances rather than containing copied timestamps.",
-      "go": "Exported `Data` and `Next` fields belong to the provided node type. Only the contributing chain pointer advances after a comparison.",
-      "kotlin": "The implementation handles nullable initial heads before selecting a non-null result tail. Subsequent nullable links describe each remaining suffix.",
-      "swift": "The initial guard also handles an absent chain. Node classes retain reference identity, so sorting the links consumes the original chain structure.",
-      "rust": "The contributing option is taken, its next link is detached, and the owned box moves to the result. No cloned suffix is needed."
+      "javascript": "`currentNode1 || currentNode2` gives you whichever list still has nodes. This is safe because a node is an object, and objects are always truthy, even when their `data` is 0.",
+      "typescript": "The two moving pointers are `ListNode | null`, since each list ends in `null`. The check in the loop is what lets TypeScript read `data` inside it.",
+      "python": "`current_node1 or current_node2` gives you the first one that isn't `None`. The function reads `chain_head1.data` right away, so an empty list raises an `AttributeError`. The LeetCode version above handles that case.",
+      "java": "The method reads `chainHead1.data` right away, so an empty list throws a `NullPointerException`. The course promises both have a node. For LeetCode, where a list can be empty, use the dummy node version above.",
+      "cpp": "Reading `chainHead1->data` from a null pointer is undefined behavior, so this relies on the course's promise that neither chain is empty. The LeetCode version above handles empty lists.",
+      "csharp": "`currentNode1 ?? currentNode2` gives you the first one that isn't null. Both heads are read before any check, so an empty list throws a `NullReferenceException`.",
+      "go": "Go has no `||` for pointers, so the last step is a plain `if` that picks the list with nodes left. Reading `Data` from a nil head panics, so both lists need at least one node.",
+      "kotlin": "The parameters are nullable, so this version deals with an empty chain first. After those checks Kotlin treats both heads as non-null, and `?:` picks the list with nodes left.",
+      "swift": "`guard let chainHead1, let chainHead2` handles an empty chain and unwraps both heads. That short form without `=` needs Swift 5.7 or later.",
+      "rust": "`combined_tail` is a mutable reference to the empty `next` where the following node goes, so there is no dummy node and no special first step. `take()` moves each node out of its list without cloning it."
     }
   },
   {
@@ -131,272 +131,321 @@
     "lesson": "binary-search-tree-validate",
     "variant": "Solution",
     "notes": {
-      "javascript": "The initial bounds are negative and positive infinity. Strict comparisons reject duplicate data values while admitting finite endpoint integers.",
-      "typescript": "The bound parameters are numbers, and infinities represent an unrestricted root. Child calls narrow one bound while retaining the inherited other bound.",
-      "python": "The recursive bounds use numeric infinities. The null base case accepts an empty subtree without reading any node fields.",
-      "java": "The bounds are `long`, wider than the node’s `int` data. This permits both endpoint int values without special subtraction or addition.",
-      "cpp": "The helper uses `long long` bounds around integer node data. Pointer null checks precede every field access.",
-      "csharp": "The helper’s `long` bounds extend beyond the `int` node range. Strict comparisons encode the lesson’s duplicate-rejection rule.",
-      "go": "The root is a node pointer, while the initial bounds use machine-sized integer extremes. The runner’s 32-bit node values fit inside those bounds.",
-      "kotlin": "The nullable node check is separate from `Long` bounds. Converting node data to the bound type preserves strict comparisons at Int endpoints.",
-      "swift": "The initial `Int.min` and `Int.max` surround the runner’s 32-bit node values on this platform. A full-width Int contract would need optional bounds.",
-      "rust": "Tree links use shared `Rc<RefCell<BinaryNode>>` handles. Borrowed node data and child handles carry recursive bounds without replacing tree identities."
+      "javascript": "`-Infinity` and `Infinity` are ordinary numbers that compare correctly with any value, so the root needs no special case.",
+      "typescript": "The helper's `root` is `BinaryNode | null` because it also receives the missing child below a leaf.",
+      "python": "`float(\"-inf\")` and `float(\"inf\")` are below and above every integer, so the root always passes. Python stops at about 1,000 nested calls by default, so use the in-order version below for a tree deeper than that.",
+      "java": "The bounds are `long`, although the values are `int`. With `Integer.MIN_VALUE` and `Integer.MAX_VALUE` as the first bounds, a node holding one of those two values would be rejected.",
+      "cpp": "The bounds are `long long`, so `LLONG_MIN` and `LLONG_MAX` sit outside anything an `int` can hold. With `INT_MIN` and `INT_MAX`, a node holding one of those values would be rejected.",
+      "csharp": "The bounds are `long` and the values are `int`, so `long.MinValue` and `long.MaxValue` sit outside every value the tree can hold.",
+      "go": "An `int` is 64 bits on most machines, so `math.MinInt` and `math.MaxInt` are outside the 32-bit values that LeetCode uses. If your values can use the full range, pass `*int` bounds and let `nil` mean no bound.",
+      "kotlin": "The bounds are `Long`, so each value is converted with `toLong()` before it's passed down. Kotlin doesn't widen an `Int` to a `Long` for you.",
+      "swift": "`Int` is 64 bits on a 64-bit machine, so `Int.min` and `Int.max` are outside the 32-bit values that LeetCode uses. For values that can use the full range, make the bounds optional and let `nil` mean no bound.",
+      "rust": "The bounds are `i64` and the values are `i32`, so `i64::MIN` and `i64::MAX` can't match a real value. Each node is only borrowed for reading, so nothing is cloned."
     }
   },
   {
     "lesson": "binary-tree-max-depth",
     "variant": "Solution",
     "notes": {
-      "javascript": "The stack stores objects containing both a node and its depth. Initial maximum -1 preserves the empty-tree result.",
-      "typescript": "The stack pairs mutable node references with numeric depths. The null check prevents absent children from contributing an extra level.",
-      "python": "The stack contains node-depth records and uses end removal. It avoids Python recursion limits for the traversal itself.",
-      "java": "A `NodeAtDepth` record carries a nullable node inside a non-null queue element. This avoids inserting null directly into `ArrayDeque`.",
-      "cpp": "The stack holds node-depth pairs. Structured binding extracts both values together, keeping each depth attached to its correct subtree.",
-      "csharp": "A typed `Stack<(BinaryNode Node, int Depth)>` groups each pending node with its depth. The maximum starts below every real-node depth.",
-      "go": "The `nodeDepth` struct keeps pointer and depth together in the slice stack. The final element is removed for depth-first traversal.",
-      "kotlin": "`ArrayDeque<Pair<BinaryNode?, Int>>` stores nullable children inside non-null pair objects. Each pair retains the correct edge count.",
-      "swift": "The tuple array stores an optional node and its edge depth. Popping from the end processes pending subtrees without shifting the array.",
-      "rust": "The stack stores optional shared tree handles and depths. Cloning child `Rc` handles shares existing nodes; it does not clone entire subtrees."
+      "javascript": "`push` and `pop` both work at the end of the array, so each one is fast. A plain object keeps the node and its depth together.",
+      "typescript": "As far as TypeScript knows, `stack.pop()` can return `undefined`. The `!` tells it that the loop has already checked that the stack isn't empty.",
+      "python": "`append` and `pop` both work at the end of the list, so each one is fast. Because the stack is a list, a very deep tree can't hit Python's recursion limit.",
+      "java": "An `ArrayDeque` doesn't accept `null`, but a `NodeAtDepth` that holds a null node is fine, so missing children can go on the stack. Records need Java 16 or newer.",
+      "cpp": "`auto [node, depth]` splits the pair into two variables and needs C++17. `pop()` doesn't return anything, so read `top()` first.",
+      "csharp": "The stack holds tuples, so a node and its depth travel together without a class of their own. `var (node, depth)` splits them again.",
+      "go": "Go has no stack type, so a slice does the job: read the last item, then cut it off. The built-in `max` needs Go 1.21 or newer.",
+      "kotlin": "This is Kotlin's own `ArrayDeque`, not Java's. `addLast` and `removeLast` make it work as a stack.",
+      "swift": "The array holds tuples with an optional node. `if let node` skips the missing children, and `removeLast` takes from the end, so nothing has to shift.",
+      "rust": "`clone()` on a child copies the `Rc` pointer, not the subtree, so it's cheap. `while let` ends the loop when `pop` returns `None`."
     }
   },
   {
     "lesson": "closest-common-ancestor-in-binary-tree",
     "variant": "Solution",
     "notes": {
-      "javascript": "The function returns an original object reference from the tree. Constructing a new object with matching data would violate the identity contract.",
-      "typescript": "The nullable return type describes either an original node or absence. Both non-null child results identify a split beneath the current node.",
-      "python": "The function propagates original node objects. Returning a data integer would lose the node identity required by the course.",
-      "java": "The `BinaryNode` return is an input-tree reference. The recursive split rule depends on structure, without ordering comparisons between target values.",
-      "cpp": "The returned `BinaryNode*` must point into the input tree. A newly allocated node with equal data is not a valid ancestor reference.",
-      "csharp": "The recursive result is a node instance from the original graph. Reference identity survives propagation through parent calls.",
-      "go": "The returned `*BinaryNode` is either an original node pointer or nil. Target values choose matches, while child links determine ancestry.",
-      "kotlin": "The nullable result distinguishes a missing subtree match. Return the current original node when both child searches produce a result.",
-      "swift": "The node class has reference semantics. Optional results propagate a found original instance, including when a target is itself the ancestor.",
-      "rust": "Cloned `Rc` handles preserve pointer identity. The temporary `RefCell` borrow is released before recursion needs the child handles."
+      "javascript": "Missing children are `null`, so the checks use `=== null`. If your tree leaves them `undefined`, use `== null` to catch both.",
+      "typescript": "The return type includes `null` because most calls find nothing. If you know both values are in the tree, the caller can use `!` on the result.",
+      "python": "`root == None` works here, but `root is None` is the usual way to write it. The strings in triple quotes are only comments.",
+      "java": "Return the node from the tree, not a new one with the same value. The two values are `int`, so `==` compares them correctly.",
+      "cpp": "The function returns a pointer to a node in the tree. Nothing is allocated, so there is nothing to free.",
+      "csharp": "The last line can also be written as `leftSearchResult ?? rightSearchResult`, which returns the first one that isn't null.",
+      "go": "Go has no `a ? b : c`, so the last step is a plain `if`. The function returns a pointer to a node in the tree, or `nil`.",
+      "kotlin": "`leftSearchResult ?: rightSearchResult` returns the left result unless it's null. That covers the last two cases in one line.",
+      "swift": "`leftSearchResult ?? rightSearchResult` returns the left result unless it's `nil`. `BinaryNode` is a class, so you return the node itself, not a copy.",
+      "rust": "`root?` returns `None` right away when the tree is empty. Cloning an `Rc` only copies a pointer, so the result is still a node in the original tree."
     }
   },
   {
     "lesson": "generate-all-permutations",
     "variant": "Solution",
     "notes": {
-      "javascript": "String indexing and slicing use UTF-16 code units. The course’s simple text fits that model; arbitrary displayed Unicode characters need another representation.",
-      "typescript": "The `string[]` result retains duplicate entries. Type annotations do not change the positional branches created by repeated input characters.",
-      "python": "Slicing builds a new remaining string for each branch. List appends preserve duplicate results rather than deduplicating equal strings.",
-      "java": "`charAt` and substring operate on UTF-16 units. The intermediate `ArrayList` is converted to the required string array at return.",
-      "cpp": "Indexing `std::string` selects bytes. This matches the course’s simple text, while arbitrary UTF-8 character permutations need explicit decoding.",
-      "csharp": "Indexing selects UTF-16 `char` values. `Substring` removes the chosen position, and `ToArray` returns every collected occurrence.",
-      "go": "This version slices bytes and chooses byte positions. Its contract is the course’s ASCII text; multibyte UTF-8 needs a rune-based rewrite.",
-      "kotlin": "Indexed strings use UTF-16 `Char` values. The mutable result list collects every branch, including identical strings from repeated positions.",
-      "swift": "The character array permits integer indexing of Swift `Character` values. Creating it and rebuilding suffix strings contributes copying work.",
-      "rust": "The code collects Unicode scalar `char` values before removing a position. Those are not necessarily user-perceived grapheme clusters."
+      "javascript": "Letters are taken by position with `string[i]`, which splits an emoji into two broken halves. Use `[...string]` first if the text can contain them.",
+      "typescript": "Repeated letters give repeated strings, as the course asks. Wrap the result in `[...new Set(result)]` if you only want the different ones.",
+      "python": "`string[:i] + string[i+1:]` makes a new string without the letter at position `i`. The built-in `itertools.permutations` gives the same results as tuples.",
+      "java": "`frontCharacter + permutation` joins a `char` and a `String`, which gives a `String`. Two `char` values added together would give a number.",
+      "cpp": "`frontCharacter + permutation` works because one side is a `std::string`. The function takes `s` by value, so the caller's string never changes.",
+      "csharp": "`s.Substring(0, i) + s.Substring(i + 1)` makes a new string without the letter at position `i`. When `i` is the last position, `Substring(i + 1)` returns an empty string, not an error.",
+      "go": "`s[i : i+1]` takes one byte as a string, which is one letter in plain English text. For accented letters or emoji, convert the string to `[]rune` first.",
+      "kotlin": "`frontCharacter + permutation` works because Kotlin can add a `String` to a `Char`. The result is a `List<String>`, so there's no need to convert it to an array.",
+      "swift": "Swift strings can't be indexed with a number, so the code makes an array of characters first. `remove(at:)` changes a copy, and the original array is ready for the next letter.",
+      "rust": "Rust strings can't be indexed with a number either, so the letters go into a `Vec<char>`. `characters[..i].iter().chain(&characters[i + 1..])` walks over everything except the chosen letter."
     }
   },
   {
     "lesson": "group-permutations-of-palindromes",
     "variant": "Solution",
     "notes": {
-      "javascript": "Parity counting iterates characters, while the sorted key uses split-and-sort. Those units agree for the course’s lowercase alphanumeric input.",
-      "typescript": "The nested string-array return preserves input occurrences. The table’s sorted keys group anagrams only after the palindrome parity check succeeds.",
-      "python": "`sorted(string)` supplies a canonical character order. Dictionary groups retain the original strings, including repeated input occurrences.",
-      "java": "`computeIfAbsent` creates one list per sorted key. The parity helper uses character counts before each eligible string joins its group.",
-      "cpp": "The code sorts a copy of each eligible string as its key. The original string is appended to the hash-table group.",
-      "csharp": "The dictionary stores `List<string>` groups and converts them to arrays on return. `Array.Sort` affects the temporary key characters.",
-      "go": "The sorted key uses a byte slice, matching lowercase alphanumeric input. Map values are collected without promising a group iteration order.",
-      "kotlin": "`getOrPut` creates a mutable list for a new sorted key. The key and the output string have different roles and must not be interchanged.",
-      "swift": "The dictionary’s default empty array lets a qualifying string append directly to its group. Sorting uses Swift Character ordering.",
-      "rust": "The key is rebuilt from sorted Unicode scalars. `HashMap` entry updates preserve each owned input string in the matching group."
+      "javascript": "Strings can't be sorted directly, so `split('')`, `sort()` and `join('')` go through an array. A plain object works as the hash map here because every key is a string.",
+      "typescript": "`Record<string, string[]>` is the type of an object with string keys and lists as values. Without it, strict mode rejects the lookups.",
+      "python": "`sorted(string)` returns a list, which can't be a dictionary key, so `''.join(...)` turns it back into a string. `collections.defaultdict(list)` would save you the check for a new key.",
+      "java": "Use `new String(characters)` to make the key. Calling `toString()` on a `char[]` doesn't give you its letters.",
+      "cpp": "The code sorts a copy of each string, so the original can still go in the group. `unordered_map` doesn't keep any order, so the groups can come out in any order, which the problem allows.",
+      "csharp": "`Array.Sort` sorts the `char[]` in place, and `new string(characters)` turns it into the key. `Select` and `ToArray` at the end need `using System.Linq`.",
+      "go": "Appending to a key that isn't in the map yet works, because a missing key gives a nil slice. `maps.Values` and `slices.Collect` need Go 1.23 or newer, and a map's order changes from run to run.",
+      "kotlin": "`getOrPut` returns the list for a key and creates it the first time. `sorted()` gives a list of characters, so `joinToString(\"\")` turns it back into a string.",
+      "swift": "`string.sorted()` gives an array of characters, and `String(...)` turns it into the key. `[key, default: []]` starts an empty group the first time a key appears.",
+      "rust": "`entry(...).or_default()` finds the group or creates an empty one. The loop owns each `String`, so `push(string)` moves it into the group without copying."
     }
   },
   {
     "lesson": "interview-scheduler",
     "variant": "Solution",
     "notes": {
-      "javascript": "The numeric comparator avoids JavaScript’s default text sorting. Sorting and extending interval objects can change the input and its shared objects.",
-      "typescript": "The interval objects are mutable references. A copied outer array would still share their end fields with the caller.",
-      "python": "The interval representation uses dictionaries. Sorting the list and updating an end value can affect the original list and its objects.",
-      "java": "The interval array is sorted by start. Extending an existing `Interval` object also changes that object through other retained references.",
-      "cpp": "The interval vector is sorted through its reference parameter. The merge must use the larger end to avoid shrinking a containing interval.",
-      "csharp": "The returned collection contains interval class instances. Updating the latest merged end can be visible to callers retaining those instances.",
-      "go": "`slices.SortFunc` changes input order. Interval structs copied into the result have value semantics, so extending a result end differs from mutating a shared class.",
-      "kotlin": "The sorted traversal compares each start with the last result end. Shared interval objects can retain mutations even when the outer collection is copied.",
-      "swift": "`sorted` creates an ordered array, but `Interval` is a class. Updating its end still mutates the shared interval instance.",
-      "rust": "The owned vector sorts by `f64::total_cmp`. Provided `Interval` values are copied into result storage, and the last result receives the merged end."
+      "javascript": "`sort` needs the comparator. Without one it compares the objects as text, and they all turn into `[object Object]`, so nothing gets sorted. It also reorders the array you passed in.",
+      "typescript": "The types don't tell you that the input changes, but it does. The array is reordered, and the merged intervals are the same objects you passed in. Start with `intervals.map((item) => ({ ...item }))` to avoid that.",
+      "python": "`intervals.sort(...)` sorts the list you were given and returns `None`. The result also shares its dictionaries with the input, so their `end` values change too. Copy them first if you still need the originals.",
+      "java": "`Comparator.comparingDouble` is the right tool for times like 9.5. A comparator that casts `a.start - b.start` to an `int` would treat 9 and 9.5 as equal.",
+      "cpp": "`mergedIntervals.back()` returns a reference, and `Interval&` keeps it as one. Without the `&` you would extend a copy, and the result would never change.",
+      "csharp": "`CompareTo` compares two doubles safely. `Array.Sort` can swap intervals that start at the same time, and that's fine here, because those always merge into one.",
+      "go": "`&mergedIntervals[len(mergedIntervals)-1]` gives you a pointer to the last block, so changing `End` changes the result. Without the `&` you would change a copy. `slices.SortFunc` needs Go 1.21.",
+      "kotlin": "`sortBy` sorts the array you were given, while `sortedBy` would return a new list. The merged intervals are the same objects as the input, so their `end` can change.",
+      "swift": "`sorted` returns a new array, so the input keeps its order. `Interval` is a class, though, so extending `end` still changes the caller's object.",
+      "rust": "`sort()` won't compile for `f64`, because NaN has no place in the order. `total_cmp` gives every `f64` a position, so it works inside `sort_by`."
     }
   },
   {
     "lesson": "max-min-stack",
     "variant": "Solution",
     "notes": {
-      "javascript": "The two history arrays include equal extrema. Independent comparisons during pop allow one removed item to update both histories.",
-      "typescript": "The class maintains three arrays whose tops must agree about current extrema. Keep the push return value consistent with the course API.",
-      "python": "The main list and two history lists use end append and pop. Empty operations remain outside the declared contract.",
-      "java": "The auxiliary stacks record duplicate extrema. Reading their tops is constant work and does not scan the main stack.",
-      "cpp": "The class stores value and extremum histories. Equality on pop restores earlier records without searching for a replacement minimum or maximum.",
-      "csharp": "The class separates ordinary stack contents from extremum history. Equal extrema need repeated history entries so one pop does not erase all copies.",
-      "go": "The slice-backed histories remove their final elements. Queries read those final elements directly rather than iterating the stack.",
-      "kotlin": "The mutable collections retain earlier extrema under the current ones. Duplicate comparisons preserve correct results after repeated-value pops.",
-      "swift": "The class’s arrays hold the value stack and extrema histories. End operations avoid the shifts caused by front removal.",
-      "rust": "The design object owns its vectors. Query methods read history tops; push and pop update all required histories through mutable access."
+      "javascript": "Reading past the end of an array gives `undefined` instead of an error. If the two extra stacks get out of step, you'll see `undefined` as the minimum, so check for that when a test fails.",
+      "typescript": "`pop` returns `number | undefined`, because an empty stack has nothing to remove.",
+      "python": "A list is all you need for a stack. `append` and `pop()` work on the right end, and `[-1]` reads the last item without removing it. On an empty stack, both `pop()` and `[-1]` raise an `IndexError`.",
+      "java": "`pop` stores the value in an `int` before comparing it. Comparing two `Integer` objects with `==` checks whether they are the same object, which goes wrong for numbers outside −128 to 127.",
+      "cpp": "`pop_back()` doesn't return the value, so `pop` reads `back()` first. Calling either one on an empty vector is undefined behavior.",
+      "csharp": "`Stack<int>` has `Peek` and `Pop` built in, and both throw an `InvalidOperationException` when the stack is empty. The values are plain `int`s, so `==` compares the numbers.",
+      "go": "The methods use a pointer receiver, `*MaxMinStack`. With a plain value receiver, `Push` would change a copy and the new item would be lost.",
+      "kotlin": "This is Kotlin's own `ArrayDeque`, used from one end only. `last()` reads the top and `removeLast()` takes it off, and both throw if the stack is empty.",
+      "swift": "`push` returns the value, so Swift warns if you ignore it. Write `_ = stack.push(5)`, or mark the method `@discardableResult`.",
+      "rust": "`last()` returns an `Option`, because the stack might be empty. `expect` takes the value out and panics with your message if there isn't one."
     }
   },
   {
     "lesson": "pilot-a-rocket",
     "variant": "Solution",
     "notes": {
-      "javascript": "The queue implementation is part of the time bound. A head index avoids repeated front insertion or removal as the BFS frontier grows.",
-      "typescript": "The predecessor table distinguishes an undiscovered key from the start’s null predecessor. That distinction also prevents revisiting the start through a cycle.",
-      "python": "Check the queue’s operations when stating complexity. List front insertion or removal costs linear time; a deque preserves the graph algorithm’s linear bound.",
-      "java": "The FIFO queue and predecessor map separate discovery order from route reconstruction. Missing predecessor values terminate the reversed chain at the start.",
-      "cpp": "The queue processes discovered vertices FIFO. The predecessor map records one incoming edge for each newly visited vertex.",
-      "csharp": "The queue holds pending vertex names. The predecessor dictionary supports reconstructing one shortest route without storing a route per pending item.",
-      "go": "The queue advances by reslicing its front. The empty-string predecessor marks base, while map membership distinguishes undiscovered vertices.",
-      "kotlin": "The queue and mutable predecessor map preserve breadth-first discovery. A missing route remains a nullable result rather than an empty successful route.",
-      "swift": "The queue keeps a front index instead of removing the array’s first element. The start is excluded explicitly when testing predecessor absence.",
-      "rust": "`VecDeque` provides FIFO operations. Borrowed string keys in the predecessor map refer to the owned graph, and the final route owns its strings."
+      "javascript": "The queue keeps a `head` index because `shift()` can move every waiting item. A plain object already has keys such as `constructor`, so use a `Map` if node names could be anything.",
+      "typescript": "`PreviousNodeMap` allows `null` because no node comes before the start. That `null` is also what stops the walk back.",
+      "python": "A `deque` takes items off the front in constant time. `list.pop(0)` moves every other item along, which makes a wide search slow.",
+      "java": "The start is stored with a `null` value, so check `containsKey`. `get` returns `null` both for the start and for a node you haven't seen.",
+      "cpp": "`satellites[node]` adds an empty list when the key is missing, so a satellite without an entry is safe. `contains` needs C++20. Use `count` before that.",
+      "csharp": "`satellites[node]` throws an exception when the key is missing, so give every satellite an entry, even if its list is empty.",
+      "go": "Looking up a missing key in a Go map returns an empty string, which is also what the start is stored with. The two-value lookup tells you whether the key is really there.",
+      "kotlin": "`satellites[node].orEmpty()` turns a missing entry into an empty array. `ArrayDeque` here is Kotlin's own class, so it needs no import.",
+      "swift": "Swift has no built-in queue, so this one moves a `front` index instead of calling `removeFirst()`, which shifts every other item. The start has no entry in the dictionary, so the code checks for it by name.",
+      "rust": "The queue and the map borrow the names in `satellites` as `&str`, so the search copies no strings. Only the final path creates new ones."
     }
   },
   {
     "lesson": "robot-maze",
     "variant": "Solution",
     "notes": {
-      "javascript": "The memo rows begin with absent entries. Explicit comparisons with true and false distinguish both completed answers from unknown cells.",
-      "typescript": "The memo’s Boolean cells are filled lazily. A truthiness-only lookup would fail to reuse known-false answers.",
-      "python": "The memo separates unknown from cached Boolean answers. Both successful and failed suffix searches should stop repeated recursion.",
-      "java": "Boxed `Boolean[][]` entries start null. `Boolean.TRUE.equals` and `Boolean.FALSE.equals` inspect them without unboxing an unknown null.",
-      "cpp": "`optional<bool>` represents unknown, false, and true separately. Comparing it with false must preserve the difference from an empty optional.",
-      "csharp": "Nullable `bool` entries distinguish unknown from known false. Each memo row must be allocated before recursive lookup.",
-      "go": "The memo uses integer states to distinguish unknown from completed answers. That representation avoids conflating a false result with a missing state.",
-      "kotlin": "`arrayOfNulls<Boolean>` supplies unknown entries. Nullable Boolean comparisons let false results be cached as effectively as true results.",
-      "swift": "The optional memo stores three states. The helper changes that table through its mutation interface while reading room values.",
-      "rust": "`Option<bool>` stores the tri-state memo explicitly. Shared room slices and mutable memo slices separate read-only input from computed state."
+      "javascript": "The memo starts as empty rows, so a cell you haven't solved is `undefined`. Comparing with `=== true` and `=== false` keeps it apart from a real `false`.",
+      "typescript": "Unsolved cells are really `undefined`, which `memo: boolean[][]` doesn't show. `(boolean | undefined)[][]` is a more accurate type.",
+      "python": "`None` marks a cell that hasn't been solved yet. `None == False` is `False` in Python, so the comparisons here are safe, but `not memo[row][col]` would treat the two as the same.",
+      "java": "The memo is `Boolean[][]` with a capital B, so unsolved cells are `null`. Using a `null` as a plain `boolean` throws an exception, which is why the code calls `Boolean.TRUE.equals(...)`.",
+      "cpp": "`optional<bool>` can be empty, false, or true. Compare it with `== false`, as the code does. `!memo[row][col]` asks whether it is empty instead.",
+      "csharp": "A `bool?` can be null, true, or false. `memo[row][col] == false` is not true for null, so an unsolved cell is never mistaken for a dead end.",
+      "go": "A Go `bool` has no third value for \"not checked yet\", so the memo holds integers. A new slice is filled with 0, which is already `notChecked`.",
+      "kotlin": "`arrayOfNulls<Boolean>` starts every cell at null, which means not solved yet. A `Boolean?` can't be used directly in an `if`, so the code compares it with `== true` and `== false`.",
+      "swift": "The memo is passed as `inout`, so every call fills in the same table. Each `Bool?` starts as `nil`, which means not solved yet.",
+      "rust": "`Option<bool>` covers not solved, dead end, and reaches the exit. `usize` is safe for the row and column because the robot never moves up or left, so they never go below zero."
     }
   },
   {
     "lesson": "shifted-search",
     "variant": "Solution",
     "notes": {
-      "javascript": "`Math.floor` keeps midpoint indexes integral. The two ordered-half range tests use inclusive outer bounds and exclude the checked midpoint.",
-      "typescript": "The numeric array is read without mutation. TypeScript’s number type still needs an explicit whole-number midpoint.",
-      "python": "The inclusive end starts at length minus one, so an empty list exits before indexing. Floor-based midpoint calculation matches the bound convention.",
-      "java": "The midpoint uses the interval difference. Each unsuccessful branch moves strictly beyond that midpoint, ensuring two-element intervals terminate.",
-      "cpp": "The index variables are signed so an empty vector can begin with end -1. Avoid unsigned underflow when adapting this pattern.",
-      "csharp": "The Int indexes can represent the empty interval’s negative end. Exact midpoint equality is checked before selecting an ordered half.",
-      "go": "The signed integer end can be -1 for an empty slice. The loop guard prevents indexing until a nonempty interval exists.",
-      "kotlin": "The method reads an `IntArray` and returns an Int index. Moving a bound past the midpoint preserves termination without making a subarray.",
-      "swift": "The search indexes the array without slicing it. Signed bounds represent the empty interval and preserve the missing-value sentinel.",
-      "rust": "The closure converts signed candidate indexes to `usize` only during guarded lookup. Keeping the search bounds signed represents end -1 safely."
+      "javascript": "Dividing can give a decimal, and `items[2.5]` is `undefined`. `Math.floor` keeps the index a whole number.",
+      "typescript": "TypeScript has one `number` type for whole numbers and decimals, so `Math.floor` is still needed to get a valid index.",
+      "python": "`(end_index - start_index) // 2` does the same as `math.floor(... / 2)` and needs no import. An empty list makes `end_index` -1, so the loop never runs.",
+      "java": "Dividing two `int` values drops the remainder, so no rounding is needed. An empty array makes `endIndex` -1, and the loop never runs.",
+      "cpp": "`size()` returns an unsigned number, so the code turns it into an `int` before subtracting 1. An empty vector then gives -1, and the loop never runs.",
+      "csharp": "`Array.BinarySearch` won't work here, because it expects the whole array to be in order.",
+      "go": "`for` with only a condition is how Go writes a while loop. Passing the slice doesn't copy the array behind it.",
+      "kotlin": "The two ends change, so they are `var`. The middle is worked out fresh on every pass, so it is a `val`.",
+      "swift": "Reading an index outside the array crashes the program. The loop condition makes sure there is at least one item left before the code reads any.",
+      "rust": "`end_index` can drop to -1, which a `usize` can't hold. So the indexes are `i32`, and `item_at` converts them only when it reads an item."
     }
   },
   {
     "lesson": "sorted-matrix-search",
     "variant": "Solution",
     "notes": {
-      "javascript": "The loop checks the row bound before reading the first row’s length. That short-circuit order protects an empty outer matrix.",
-      "typescript": "The return annotation fixes row-first coordinates as a two-number tuple. The missing result uses the same shape with two negative indexes.",
-      "python": "The row starts at length minus one. The loop’s short-circuit guard prevents a first-row lookup when the outer list is empty.",
-      "java": "The returned `int[]` contains row then column. The traversal moves only up or right and never creates a flattened array.",
-      "cpp": "The signed row can become -1 to terminate above the matrix. Guard it before indexing the vector with a converted size type.",
-      "csharp": "The method returns a two-element integer array. The first loop condition protects the first-row access for empty outer input.",
-      "go": "The returned slice stores row-first coordinates. A negative row exits before the code reads a cell or the first-row width.",
-      "kotlin": "`intArrayOf` keeps the return in the starter’s primitive-array form. Bound checks precede every matrix access.",
-      "swift": "The two-element array reports coordinates. The method reads value-semantic input without copying it into a flattened search space.",
-      "rust": "The row is signed, while the column is an indexing type. Bounds establish a valid row before the code casts it for access."
+      "javascript": "`row >= 0` has to come first in the loop condition. With no rows at all, `matrix[0].length` would throw an error, and this order never reaches it.",
+      "typescript": "The return type `[number, number]` is a tuple, which means exactly two numbers. A plain `number[]` could be any length.",
+      "python": "`matrix[-1]` is the last row in Python, not an error. Without the `row >= 0` check, the search would carry on from the bottom again.",
+      "java": "The answer is an `int[]`. Use `Arrays.toString` to print it, because printing the array itself shows a type and a hash code.",
+      "cpp": "`size()` returns an unsigned number. Turning it into an `int` lets `row` go down to -1, which ends the loop when the search goes off the top.",
+      "csharp": "This takes an `int[][]`, so each row has its own `Length`. For an `int[,]` you would use `GetLength(1)` for the number of columns.",
+      "go": "There are only two cases left after the match is ruled out, so a plain `else` is enough for moving right.",
+      "kotlin": "Two `IntArray` values with the same numbers aren't equal with `==`. Use `contentEquals` if you compare the result in a test.",
+      "swift": "Reading outside an array crashes the program in Swift, so the loop checks both the row and the column before it reads a value.",
+      "rust": "`row` is an `i32` because it can go down to -1. `col` only goes up, so it can stay a `usize`."
     }
   },
   {
     "lesson": "steal-packages",
     "variant": "Solution",
     "notes": {
-      "javascript": "The temporary previous optimum must be saved before `maxProfit` changes. Otherwise the next step can combine adjacent houses.",
-      "typescript": "The two numeric states summarize prefixes, not individual house values. Their update order preserves that meaning at the next iteration.",
-      "python": "The loop uses scalar prefix optima and leaves the input list untouched. Starting from zero allows selecting no house.",
-      "java": "The method uses bounded `int` sums. Expanded value ranges need a wider intermediate even when every individual house value fits.",
-      "cpp": "The vector reference is read only. Saving the old optimum before assignment prevents the rolling recurrence from using the new state twice.",
-      "csharp": "`Math.Max` chooses take or skip. The temporary old optimum becomes the two-houses-back state only after the new optimum is computed.",
-      "go": "The slice is traversed by value. Two scalar states replace a full DP table when only the maximum total is required.",
-      "kotlin": "The loop reads primitive array values. `maxOf` compares two legal prefix constructions, and the saved old optimum advances the history.",
-      "swift": "The method keeps bounded Int totals while reading the array. No selection indexes are stored, so it cannot reconstruct chosen houses.",
-      "rust": "The vector is consumed for iteration, while the recurrence stores two totals. Arithmetic bounds must cover sums, not merely individual values."
+      "javascript": "`maxBeforeReachingCurrentHouse` saves the old total before `maxProfit` changes. You could also update both at once with `[a, b] = [b, Math.max(b, a + value)]`.",
+      "typescript": "Only the parameter and the return value need types. TypeScript works out the rest from the starting values of `0`.",
+      "python": "You can update both totals on one line with `a, b = b, max(b, a + value)`. Python works out the whole right side first, so you don't need the temporary variable.",
+      "java": "The totals are `int`, which is plenty for LeetCode's limits. Use `long` if the values or the street could be much larger.",
+      "cpp": "If you change only one of the totals to `long long`, `max` won't compile, because both of its arguments must have the same type. Change them together.",
+      "csharp": "`foreach` is enough because the code never needs the index. An empty array skips the loop and returns 0.",
+      "go": "The built-in `max` needs Go 1.21 or later. On an older version, write the comparison with an `if`.",
+      "kotlin": "The two totals are `var` because they change at every house. The saved total is a `val`, because it is set once each time around.",
+      "swift": "Swift stops the program if an `Int` overflows instead of giving you a wrong total. `Int` is 64 bits on current devices, so real house values won't get near that.",
+      "rust": "`for current_value in package_values` uses up the vector, which is fine because nothing needs it afterward. Loop over `&package_values` if you want to keep it."
     }
   },
   {
     "lesson": "sum-digits",
     "variant": "Solution",
     "notes": {
-      "javascript": "`Math.floor(number / 10)` removes the final digit. Ordinary division alone would leave fractions and break the nonnegative-integer recurrence.",
-      "typescript": "The number annotation permits fractions, so the lesson’s integer precondition still matters. The explicit floor makes each recursive argument smaller.",
-      "python": "Integer floor division removes the final digit. Python’s unbounded integers allow wider inputs, but recursion depth still grows with their digit count.",
-      "java": "Integer division by ten truncates nonnegative input as required. The zero base case stops before another recursive call.",
-      "cpp": "The `%` remainder supplies one digit, and integer division supplies the prefix. The nonnegative precondition avoids signed-remainder ambiguity.",
-      "csharp": "The integer parameter keeps division integral. Add the current remainder to the returned suffix sum rather than overwriting either contribution.",
-      "go": "Integer division and remainder provide the two recurrence terms. The recursive result combines with the current digit after the call returns.",
-      "kotlin": "Int division removes one decimal digit for nonnegative input. The zero return is both the stopping rule and additive identity.",
-      "swift": "Swift Int division gives the remaining prefix directly. Negative-number extensions need a deliberate magnitude policy before using the recurrence.",
-      "rust": "The associated function calls itself through `Solution`. Its i32 input bounds recursion depth, while the zero case closes the recurrence."
+      "javascript": "`123 / 10` is 12.3 in JavaScript, so `Math.floor` is needed to drop the decimal part.",
+      "typescript": "The type `number` includes decimals, so the compiler won't warn you if you leave out `Math.floor`.",
+      "python": "Use `//` and not `/`, which gives a decimal. Python stops at about 1,000 nested calls, so a number with 1,000 digits needs a loop.",
+      "java": "Dividing two `int` values drops the remainder. An `int` holds at most 2,147,483,647, so use `long` for anything larger.",
+      "cpp": "Dividing two `int` values drops the remainder. Use `long long` for numbers that don't fit in an `int`.",
+      "csharp": "Dividing two `int` values drops the remainder, so no rounding is needed. Use `long` for larger numbers.",
+      "go": "Dividing two `int` values drops the remainder, so no rounding is needed. An `int` is 64 bits on most machines today, so it holds up to 19 digits.",
+      "kotlin": "Dividing two `Int` values drops the remainder. Use `Long` for numbers above 2,147,483,647.",
+      "swift": "The `_` before `n` means you call this as `sumDigits(123)`, with no label. Dividing two `Int` values drops the remainder.",
+      "rust": "This function has no `self`, so it calls itself as `Self::sum_digits`. An `i32` holds at most 2,147,483,647, so use `u64` for larger numbers."
     }
   },
   {
     "lesson": "three-moves",
     "variant": "IterativeSolution",
     "notes": {
-      "javascript": "The three scalar counts start at 0, 0, and 1. Compute their sum before shifting to preserve the empty-sequence seed.",
-      "typescript": "The numeric states count complete sequences, not move lengths. Very large targets can exceed Number’s safe integer range.",
-      "python": "The iterative version avoids recursive calls. Python integers grow as counts grow, so wide inputs increase arithmetic cost despite constant state count.",
-      "java": "The three `int` states avoid a table, but the exponentially growing answer eventually exceeds their range. Bound the requested board length.",
-      "cpp": "The iterative loop retains only three preceding counts. Signed integer overflow is invalid, so larger targets need a wider or arbitrary-precision result.",
-      "csharp": "The Int states implement the ordered-sequence recurrence. Overflow behavior must be defined if the accepted board length is expanded.",
-      "go": "The loop advances exactly one board position per iteration. The machine-sized integer type bounds the largest representable count.",
-      "kotlin": "The negative-input return precedes iteration. Three rolling Int counts avoid recursion and allocation of a per-position table.",
-      "swift": "The negative guard precedes the range loop. Adding the three Int counts can trap if expanded targets exceed the representable range.",
-      "rust": "The i32 counts use checked arithmetic in the runner. The implementation returns before iteration for a negative target."
-    }
+      "javascript": "JavaScript numbers are exact up to `2 ** 53 - 1`. The count passes that at a board length of 62, so use `BigInt` from there.",
+      "typescript": "`number` is only exact up to `2 ** 53 - 1`, and the count passes that at a board length of 62. For longer boards, use `bigint` for the counts and the return type.",
+      "python": "Python integers don't overflow, so this works for any board length. The loop never uses `i`, so you will often see it written as `for _ in range(board_length)`.",
+      "java": "The count is too big for an `int` from a board length of 37, and Java wraps around without a warning. A `long` is right up to 72.",
+      "cpp": "The count is too big for an `int` from a board length of 37, and overflowing a signed integer is undefined behavior. A `long long` is right up to 72.",
+      "csharp": "The count is too big for an `int` from a board length of 37, and C# wraps around by default. A `long` is right up to 72, and `BigInteger` works for any length.",
+      "go": "`int` is 64 bits on most machines, so the count is right up to a board length of 72. After that it wraps around without an error.",
+      "kotlin": "`until` leaves out the end, so the loop runs exactly `boardLength` times. The count is too big for an `Int` from a board length of 37, and a `Long` is right up to 72.",
+      "swift": "`0..<boardLength` crashes when `boardLength` is negative, so the early return has to come before the loop.",
+      "rust": "The count is too big for an `i32` from a board length of 37. A debug build panics there and a release build wraps around, so use `u64` for longer boards."
+    },
+    "heading": "Solution for moves of 1, 2 or 3 in 10 languages"
   },
   {
     "lesson": "vending-machine",
     "variant": "Solution",
     "notes": {
-      "javascript": "`Infinity` remains infinite when one is added, so unreachable predecessor amounts cannot become falsely competitive candidates.",
-      "typescript": "The table contains numbers including `Infinity`. The final sentinel comparison translates an unreachable target into the contract’s -1 result.",
-      "python": "Floating infinity represents unreachable amounts while reachable entries remain integer counts. An unreachable predecessor stays infinite after addition.",
-      "java": "The integer maximum is a sentinel, not arithmetic infinity. The guard excludes it before adding one and prevents an overflowed candidate.",
-      "cpp": "The `INT_MAX` sentinel must be checked before addition. Only reachable predecessor states can improve the current amount.",
-      "csharp": "The int maximum denotes an unreachable amount. The reachability guard prevents adding one to that sentinel.",
-      "go": "The sentinel is `math.MaxInt32`. The guarded recurrence avoids treating a sentinel increment as a valid coin count.",
-      "kotlin": "`Int.MAX_VALUE` is guarded before incrementing. The primitive IntArray keeps one minimum count for each amount through the target.",
-      "swift": "The `Int.max` sentinel cannot safely be incremented. The predecessor guard keeps unreachable states out of candidate arithmetic.",
-      "rust": "`saturating_add(1)` keeps the maximum sentinel at the maximum instead of overflowing. Reachable smaller counts can still improve the minimum."
+      "javascript": "`Infinity + 1` is still `Infinity`, so amounts that can't be made never look like a good answer. No extra check is needed.",
+      "typescript": "`new Array(target + 1)` gives you an `any[]`. Write `new Array<number>(target + 1)` if you want TypeScript to check what goes into the table.",
+      "python": "`float(\"inf\") + 1` is still infinity, so amounts that can't be made never look like a good answer. The counts themselves stay plain integers.",
+      "java": "`Integer.MAX_VALUE + 1` overflows to a negative number, which would look like the best answer. The check against `INFINITY` before adding prevents that.",
+      "cpp": "Adding 1 to `INT_MAX` is undefined behavior in C++, so the code checks for `NO_COMBINATION` before it adds.",
+      "csharp": "`int.MaxValue + 1` wraps around to a negative number by default, so the code checks for `NoCombination` before it adds.",
+      "go": "`int` is 64 bits on most machines, so adding 1 to `math.MaxInt32` doesn't overflow and there is no extra check. The built-in `min` needs Go 1.21 or later.",
+      "kotlin": "`Int.MAX_VALUE + 1` wraps around to a negative number, so the code checks for `INFINITY` before it adds. `IntArray` stores plain integers without boxing them.",
+      "swift": "Adding 1 to `Int.max` crashes in Swift, so the loop skips any smaller amount that can't be made.",
+      "rust": "`saturating_add(1)` leaves `i32::MAX` where it is. A plain `+ 1` would panic in a debug build and wrap around in a release build."
     }
   },
   {
     "lesson": "valid-sudoku-board",
     "variant": "Solution",
     "notes": {
-      "javascript": "The tracker factories create fresh objects for every region. Filling an array with one shared object would mix unrelated rows or columns.",
-      "typescript": "The record-based trackers count positive cell values. Fresh tracker objects are required even when their outer arrays have fixed lengths.",
-      "python": "The region dictionaries are independent. Their counts ignore zeros and reject the second occurrence of any filled value in a region.",
-      "java": "The list factories allocate a new HashMap for every row, column, and block. Reusing one map would create false cross-region duplicates.",
-      "cpp": "The per-region maps count filled values. The computed block row and column use integer division by the subsquare side length.",
-      "csharp": "The array factory constructs independent dictionaries. A shared dictionary instance would wrongly merge the membership of separate regions.",
-      "go": "The map factories initialize each map before assigning counts. A nil map can be read but cannot receive these updates.",
-      "kotlin": "The Array initializer calls the factory for each entry, creating separate mutable maps. This avoids aliasing trackers across rows and blocks.",
-      "swift": "The dictionaries track region membership while the board is read. Integer block coordinates follow the square-root shape check.",
-      "rust": "The vectors contain independent HashMap values. Entry increments record row, column, and block counts without modifying the owned board."
+      "javascript": "`Array(9).fill({})` would put the same object in all nine places. Mapping over the array makes a new object for each row.",
+      "typescript": "`Record<number, number>` claims every key has a number, so TypeScript won't warn you that an unseen digit reads as `undefined`. The `|| 0` takes care of it.",
+      "python": "`math.sqrt` returns a float such as `3.0`. That's why the code uses `int` before building the grid of boxes, and `math.floor` to find the box.",
+      "java": "`merge(cellValue, 1, Integer::sum)` adds 1 to the count and returns the new count, so there is no second lookup. Dividing two `int` values already rounds down.",
+      "cpp": "`rows[row][cellValue]++` works for a new digit because `[]` adds the key with a count of 0. `vector<unordered_map<int, int>> rows(n)` gives you n separate maps.",
+      "csharp": "`GetValueOrDefault` gives 0 for a digit you haven't seen. Reading it with `rows[row][cellValue]` would throw a `KeyNotFoundException`.",
+      "go": "A map has to be created before you write to it, which is what `sliceOfMaps` does. Writing to a `nil` map panics.",
+      "kotlin": "`rows[row][cellValue]` can be `null`, so `?: 0` fills in the first count. After that, `getValue` returns a plain `Int` because the key is there.",
+      "swift": "Dictionaries are copied when you assign them, so `repeating: [:]` gives every row its own. `[cellValue, default: 0] += 1` handles a digit you haven't seen.",
+      "rust": "`vec![HashMap::new(); n]` clones the empty map, so every row gets its own. `entry(...).or_insert(0)` finds a count or starts it at 0."
     }
   },
   {
     "lesson": "walk-a-matrix",
     "variant": "Solution",
     "notes": {
-      "javascript": "The result uses append-style array pushes. Bounds change after each edge, and final reverse-direction edges need their own guards.",
-      "typescript": "The `number[]` return contains values rather than coordinates. Numeric boundary variables describe the remaining rectangle without a visited table.",
-      "python": "The result list appends emitted cells. Empty outer input needs a guard before deriving the first row’s width.",
-      "java": "The result array has exactly row-count times column-count slots. The write index must advance once per emitted cell and never revisit an edge.",
-      "cpp": "The signed boundary indexes can cross to end traversal. The input vector reference is read without marking cells.",
-      "csharp": "The List result grows during traversal and converts to an array at return. Count that conversion when discussing output allocation.",
-      "go": "The result slice starts empty and appends cells in edge order. Empty input must be handled before indexing the first row.",
-      "kotlin": "The mutable result list is separate from the matrix. The final row and column guards prevent duplicates on narrow rectangles.",
-      "swift": "The array appends cells while four signed boundaries shrink. Guard dimensions before constructing ranges for empty or exhausted edges.",
-      "rust": "The first-row width uses `first().map_or`, so empty outer input is safe. Signed boundaries are converted only during valid cell reads."
+      "javascript": "Check `matrix.length` before you read `matrix[0].length`, which throws on an empty array. An input of `[[]]` is fine, because with no columns the loop never runs.",
+      "typescript": "`const result = []` has no type of its own. TypeScript works it out from the numbers you push, so it still matches the `number[]` return type.",
+      "python": "`range` stops before its end value. To walk left all the way to `start_column`, the end has to be `start_column - 1`.",
+      "java": "The number of cells is known up front, so this fills an `int[]` of that size. LeetCode's version returns a `List<Integer>`.",
+      "cpp": "`rowCount` is an `int` on purpose. `matrix.size()` is unsigned, so on an empty grid `matrix.size() - 1` would be a huge number instead of -1.",
+      "csharp": "This is a jagged array, `int[][]`, so `matrix[0].Length` is the number of columns. For a rectangular `int[,]`, use `matrix.GetLength(1)`.",
+      "go": "Returning `[]int{}` means an empty grid becomes `[]` in JSON. A `nil` slice would become `null`.",
+      "kotlin": "`startRow..endRow` is empty when the start is past the end, so the first two loops need no check. To count down, use `downTo`.",
+      "swift": "The loops use `stride` because a range such as `startRow...endRow` crashes when the start is past the end. That happens as soon as a single row is left.",
+      "rust": "The bounds are `i32` because `end_row` can reach -1, and a `usize` can't go below 0. The `item_at` closure turns them back into indexes."
+    }
+  },
+  {
+    "lesson": "target-two-sum",
+    "variant": "Solution",
+    "notes": {
+      "javascript": "A missing number reads as `undefined`, and `undefined >= 0` is false, so one comparison is enough. `if (matchedIndex)` would be wrong, because position 0 counts as false.",
+      "typescript": "A missing key gives `undefined`, although `Record<number, number>` says that every lookup is a number. `undefined >= 0` is false, so the check still works.",
+      "python": "`get(matched_value, -1)` gives -1 for a number that isn't in the table, so one comparison covers a missing number and a used one. Don't shorten it to `if matched_index:`, because 0 is a real position and counts as false.",
+      "java": "`get` returns `null` for a missing number, so the result goes in an `Integer` and is checked first. Putting it straight into an `int` would throw a `NullPointerException`.",
+      "cpp": "Use `find` to check for a number. `arrayElementAtIndex[matchedValue]` would add a missing number with a value of 0, which looks like a real position.",
+      "csharp": "`TryGetValue` checks for the number and reads its position in one step. Reading `arrayElementAtIndex[matchedValue]` directly throws a `KeyNotFoundException` when the number isn't there.",
+      "go": "A missing key reads as 0, which is also a real position. The second result, `found`, tells the two apart.",
+      "kotlin": "A missing number reads as `null`. After the `matchedIndex != null` check, Kotlin treats it as a plain `Int`, so you don't need `!!`.",
+      "swift": "Reading a dictionary gives an optional, and `if let` runs only when the number is there. Position 0 is a value like any other, so it isn't mistaken for a missing one.",
+      "rust": "`if let ... && ...` is called a let chain. It needs Rust 1.88 or newer and the 2024 edition. On anything older, put the last two checks in an `if` of their own inside the `if let`."
+    }
+  },
+  {
+    "lesson": "product-array",
+    "variant": "Solution",
+    "notes": {
+      "javascript": "A negative number times zero gives `-0`. It equals 0 with `===`, but Jest's `toEqual` treats them as different, so a test can fail on an answer that looks right.",
+      "typescript": "`new Array(n).fill(1)` has the type `any[]`, so TypeScript won't check what you do with it. Write `new Array<number>(n).fill(1)` to get a `number[]`.",
+      "python": "The parameter is called `input`, which hides Python's built-in `input()` inside this function. That's harmless here, but `nums` is a better name in your own code.",
+      "java": "A new `long` array is full of zeros, and anything times zero is zero, so `Arrays.fill` sets it to 1 first. The values are `long` because products quickly get too big for an `int`.",
+      "cpp": "The second argument in `results(n, 1)` fills the vector with 1s. The default is 0, and every product would come out as 0.",
+      "csharp": "`new long[n]` is full of zeros, so `Array.Fill` sets it to 1 first. Overflow is silent by default. Wrap the loops in `checked` if you would rather get an exception.",
+      "go": "`make` fills the slice with zeros, so the first loop sets every value to 1. An `int64` that overflows wraps around without an error.",
+      "kotlin": "`LongArray(nums.size) { 1L }` creates the array with 1 in every position. On the JVM a `LongArray` holds plain numbers, while an `Array<Long>` wraps each one in an object.",
+      "swift": "`stride` does nothing when the list has fewer than two numbers. A range such as `0...(nums.count - 2)` would crash there. Swift also stops the program if a product overflows.",
+      "rust": "`nums.len()` can't be negative, so `nums.len() - 1` would overflow for an empty list. It's safe here because the loop over `1..nums.len()` doesn't run."
+    }
+  },
+  {
+    "lesson": "valid-brackets",
+    "variant": "Solution",
+    "notes": {
+      "javascript": "`pop()` on an empty array returns `undefined` instead of throwing. That's why the code checks `!latestBracket` after popping, which catches a string that starts with a closing bracket.",
+      "typescript": "`pop()` returns `undefined` when the stack is empty, so the code checks `latestBracket` before it looks up the matching bracket.",
+      "python": "`pop()` on an empty list raises an `IndexError`, so the empty check comes first. `append` and `pop()` both work on the right end of the list. `pop(0)` would take the oldest bracket instead of the newest.",
+      "java": "Use `ArrayDeque` as the stack. `poll()` returns null when it's empty, while `pop()` throws a `NoSuchElementException`. The older `Stack` class works too, but Java's own docs recommend a `Deque`.",
+      "cpp": "`ranges::contains` needs C++23. On an older compiler, compare the character with the three brackets directly. `top()` and `pop()` on an empty `stack` are undefined behavior, so check `empty()` first.",
+      "csharp": "`TryPop` returns false on an empty stack, so one `if` covers both ways to fail. `Pop()` would throw an `InvalidOperationException`.",
+      "go": "Go has no built-in stack, so a slice does the job: `append` pushes, and reslicing to `len - 1` pops. `slices.Collect` and `maps.Keys` need Go 1.23.",
+      "kotlin": "This is Kotlin's own `ArrayDeque`, so it needs no import. `removeLastOrNull()` returns null when it's empty, where `removeLast()` would throw.",
+      "swift": "`popLast()` returns `nil` on an empty array, while `removeLast()` crashes. Swift also reads a bracket followed by a combining accent as one character, so loop over `s.unicodeScalars` if your text might contain that.",
+      "rust": "`pop()` returns an `Option`. On an empty stack it gives `None`, which never equals `Some(&character)`, so an unmatched closing bracket returns false without a separate check."
     }
   }
 ]

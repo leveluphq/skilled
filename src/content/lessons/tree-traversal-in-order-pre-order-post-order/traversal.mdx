@@ -20,7 +20,7 @@ The only difference is when we "visit" a node which is when we use the current n
 Since we are using recursion, we are building up a stack of function calls, and it will unwind when we reach the leaf nodes which is the base case.
 What determines the order is if we "visit" the node before the recursive call, after visiting the `left` node recursively, or after visiting both the `left` and `right` nodes recursively.
 
-The input function will be the following node implementation:
+Each function takes a node with the following implementation:
 
 <BinaryTreeNode />
 
@@ -36,7 +36,7 @@ Pre-order traversal will always visit the current node before visiting its child
 The root is the first node visited. It follows the left path and visits each node as it encounters them.
 After that, it follows the right paths and still visits the nodes as it encounters them before continuing on with the path.
 
-Use this if you want to explore a given level before reaching the leaf node of a path.
+Use this if you need to handle a node before anything below it, such as when you copy a tree.
 
 <PreOrderTraversal />
 

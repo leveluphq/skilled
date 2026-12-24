@@ -1,0 +1,108 @@
+Press **Play** to watch the algorithm you picked work through the graph. The queue or stack, the order of the visits and the line of code that is running all move with it. Then try **Dijkstra**, or put in a graph of your own under **Your graph**.
+
+- **Paste a graph.** Use an edge list with `A B` on each line, or `A B 4` for a weight of 4. An adjacency list such as `A: B C` works, and so does a list copied from your code, such as `[[0, 1], [1, 2]]`.
+- **Change the drawing.** Drag a node to move it. Click two nodes to connect them. Click an edge to change its weight or remove it.
+- **Share it.** **Copy a link to this graph** gives you a link that opens your graph with the same algorithm.
+
+## Draw a graph from an edge list
+
+Each line is one edge. With **Directed** off, `A B` connects both ways. With it on, the arrow goes from A to B only. A name on a line by itself is a node with no edges.
+
+The tool looks for a drawing with few crossed lines. A tree gets its root on top. If a directed graph has no cycles, its arrows usually point down the page. After you drag a node, your arrangement stays until you press **Tidy up**. There is room for 30 nodes and 80 edges, and it's easiest to read with 20 nodes or fewer.
+
+An algorithm looks at a node's neighbors in the order the edges appear in your list. If your class goes in alphabetical order, sort the lines first.
+
+## BFS visualizer
+
+Breadth-first search keeps a queue. It takes the node at the front, then adds that node's new neighbors to the back. Nodes found first are visited first, so BFS finishes everything one step from the start before anything two steps away.
+
+The number under each node is its distance from the start, in edges. Pick a node under **Show the path to** and you get a path with the fewest edges.
+
+## DFS visualizer
+
+Depth-first search goes to the first new neighbor right away. When it gets stuck, it goes back one node and tries the next neighbor. The number under each node is its place in the order of visits.
+
+**DFS** uses recursion, so you can watch the call stack grow and shrink. **DFS (stack)** does the same job with a stack of its own. Both visit the nodes in the same order here, but a node can be on that stack more than once. For help with choosing a search, read [BFS vs. DFS](/guides/bfs-vs-dfs).
+
+## Dijkstra's algorithm visualizer
+
+Dijkstra's algorithm finds the cheapest way from the start to every other node when edges have weights. The table shows the best distance found so far and the node it came from. At each step:
+
+1. Take the closest node out of the priority queue. Its distance is now final.
+2. For each neighbor, add the weight of the edge to that distance.
+3. If the total beats what the table says, write it down and put the neighbor in the queue.
+
+On the weighted example, B first gets a distance of 7, straight from A. Then the search finds the way through C, which costs 3 + 2 = 5, and changes B to 5.
+
+## Topological sort visualizer
+
+A topological sort puts the nodes of a directed graph in an order where every arrow points forward. This one is Kahn's algorithm. The number under each node counts the arrows that still come from unfinished nodes, which is its in-degree. A node with 0 is ready. Taking it lowers the count of every node it points to.
+
+If nodes are left and none of them is ready, there is a cycle and no order works. The course example shows why this matters: you can't take two courses that each require the other.
+
+## Connected components and cycles
+
+**Components** starts a search from every node that hasn't been reached yet. Each search finds one connected group. In a directed graph it ignores the arrows, which gives the weakly connected components.
+
+**Cycles** follows one path at a time with DFS. In a directed graph, an edge back to a node on the current path closes a cycle. In an undirected graph, the edge you just came along doesn't count.
+
+## Minimum spanning tree: Prim and Kruskal
+
+A minimum spanning tree connects every node for the lowest total weight. **Prim** grows one tree from the start and always adds the lightest edge that reaches a new node. **Kruskal** goes through all the edges from lightest to heaviest and skips any that would make a cycle. The code uses [union-find](/patterns/union-find) to tell.
+
+## Three things to try
+
+1. **See two paths to one node.** Open **Graph with a cycle**, start at A and show the path to H. BFS finds a path of 3 edges. Switch to DFS and it arrives after 7.
+2. **Break a topological sort.** Open **Course prerequisites** with **Topological sort**. Click AI, then Data, to add an arrow between them. Now four courses are left and none is ready. Choose **Cycles** to see which arrows cause it.
+3. **Build the same tree twice.** Open **Weighted graph** and run Prim, then Kruskal. They add the edges in a different order, and both end with a total weight of 18.
+
+## Time and space complexity
+
+V is the number of nodes and E is the number of edges, stored as an adjacency list.
+
+<table>
+  <thead><tr><th>Algorithm</th><th>Time</th><th>Extra space</th><th>Keeps</th></tr></thead>
+  <tbody>
+    <tr><td>BFS</td><td>O(V + E)</td><td>O(V)</td><td>A queue</td></tr>
+    <tr><td>DFS with recursion</td><td>O(V + E)</td><td>O(V)</td><td>The call stack</td></tr>
+    <tr><td>DFS with a stack</td><td>O(V + E)</td><td>O(V + E)</td><td>A stack that can hold a node twice</td></tr>
+    <tr><td>Dijkstra</td><td>O((V + E) log V)</td><td>O(V + E)</td><td>A priority queue (heap)</td></tr>
+    <tr><td>Topological sort</td><td>O(V + E)</td><td>O(V)</td><td>In-degrees and a queue</td></tr>
+    <tr><td>Components, cycles</td><td>O(V + E)</td><td>O(V)</td><td>A stack</td></tr>
+    <tr><td>Prim</td><td>O((V + E) log V)</td><td>O(V + E)</td><td>A priority queue (heap)</td></tr>
+    <tr><td>Kruskal</td><td>O(E log E)</td><td>O(V + E)</td><td>Sorted edges and union-find</td></tr>
+  </tbody>
+</table>
+
+The times for Dijkstra and Prim are for a heap, which the Python code uses. The JavaScript code sorts an array instead because the language has no built-in heap. Kruskal's time needs a union-find that keeps its groups shallow. The short one in the code panel skips that step.
+
+## Questions people ask
+
+### How do I draw a graph from an adjacency matrix?
+
+Turn it into edges first. For every 1 in row `i` and column `j`, write a line with `i j`. If the matrix holds weights, write `i j weight`. An undirected matrix lists each edge twice, and the tool keeps one of them.
+
+### Why doesn't Dijkstra's algorithm work with negative weights?
+
+It calls a distance final as soon as it takes the node out of the queue. That is safe only if going further can never make a path cheaper, and a negative edge can. Use Bellman-Ford when weights can be negative.
+
+### Can a graph have more than one topological order?
+
+Yes. When two nodes are ready at the same time, either can go first. In the course example, Intro and Math both start with nothing to wait for. There is a single order only when exactly one node is ready at every step.
+
+### Does BFS work on a weighted graph?
+
+It runs, but it ignores the weights. You get the path with the fewest edges, which may cost more than a longer one. Try the weighted example: BFS goes from A to B along the edge that costs 7, and Dijkstra goes through C for 5.
+
+### Can I see these searches in a maze?
+
+Yes. In the [pathfinding visualizer](/tools/pathfinding-visualizer) you draw walls on a grid and watch the searches look for a way through, with A* as well.
+
+## Where to go next
+
+- [Breadth-first search](/course/breadth-first-search) and [depth-first search](/course/depth-first-search) teach each search from the beginning.
+- [Implement a Graph](/course/implement-a-graph) builds the adjacency list these algorithms run on.
+- [Shortest path in an unweighted graph](/course/pilot-a-rocket/walkthrough) turns BFS into an interview answer.
+- [Number of Islands](/course/count-islands/walkthrough) counts connected components in a grid.
+- [Graph interview questions](/topics/graphs) lists what to practice, including Course Schedule, which is a topological sort.
+- [The tree traversal visualizer](/tools/binary-tree-visualizer) shows preorder, inorder, postorder and level order.

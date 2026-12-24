@@ -1,85 +1,443 @@
-Binary search finds a boundary in an ordered decision space. A sorted array is one example: values smaller than a target come before values at least as large. A sequence of passing and failing versions is another, provided failure never reverses. The useful question is which half can be discarded after one predicate evaluation.
+One binary search template covers almost every problem: find the first position where a yes or no question turns to yes. Lower bound, upper bound, first and last position, and "the smallest speed that works" all use the same loop with a different question. It handles duplicates and missing values without special cases.
 
-A boundary formulation handles duplicate values and missing answers without a special equality return. Use one interval convention throughout the code, explain what is already ruled out, and make every branch shrink the unresolved interval.
+## The binary search template
 
-## Find the first true position
+This is LeetCode 35, Search Insert Position. It returns the first index whose value is at least `target`, which is also called the **lower bound**.
 
-Assume a predicate over indexes 0 through n - 1 is false for a prefix and true thereafter. Either part may be empty. Return the first true index, or n when every position is false. The sentinel n is a valid answer, but it is never passed to the predicate.
+<CodeTabs name="template">
 
-Maintain a half-open unresolved interval `[lo, hi)`. Every real index before lo is known false. Every real index at or after hi is known true. Initially neither assertion needs an observed element: lo is zero and hi is n.
+```python
+class Solution:
+    def searchInsert(self, nums: List[int], target: int) -> int:
+        lo, hi = 0, len(nums)
+        while lo < hi:
+            mid = (lo + hi) // 2
+            if nums[mid] >= target:  # The question. Change this line.
+                hi = mid
+            else:
+                lo = mid + 1
+        return lo
+```
+
+```java
+class Solution {
+    public int searchInsert(int[] nums, int target) {
+        int lo = 0;
+        int hi = nums.length;
+        while (lo < hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (nums[mid] >= target) { // The question. Change this line.
+                hi = mid;
+            } else {
+                lo = mid + 1;
+            }
+        }
+        return lo;
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    int searchInsert(vector<int>& nums, int target) {
+        int lo = 0;
+        int hi = nums.size();
+        while (lo < hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (nums[mid] >= target) { // The question. Change this line.
+                hi = mid;
+            } else {
+                lo = mid + 1;
+            }
+        }
+        return lo;
+    }
+};
+```
 
 ```javascript
-function firstTrue(length, predicate) {
-  if (!Number.isSafeInteger(length) || length < 0) {
-    throw new RangeError('Length must be a nonnegative safe integer');
-  }
+function searchInsert(nums, target) {
   let lo = 0;
-  let hi = length;
+  let hi = nums.length;
   while (lo < hi) {
     const mid = lo + Math.floor((hi - lo) / 2);
-    if (predicate(mid)) hi = mid;
+    if (nums[mid] >= target) hi = mid; // The question. Change this line.
     else lo = mid + 1;
   }
   return lo;
 }
 ```
 
-A true midpoint may itself be the first true position, so keep it as the candidate upper boundary. A false midpoint rules out the midpoint and everything before it, so move lo to mid + 1. When lo equals hi, no unresolved indexes remain and the two known regions meet at the answer.
+</CodeTabs>
 
-The predicate must stay consistent during the search. If values change between calls, or if true and false alternate, the elimination argument no longer holds. Testing the predicate at two endpoints does not prove monotonicity across the entire domain; that property must come from the problem contract.
+To use it on another problem, decide three things:
 
-## Trace a boundary and the sentinel
+1. **The range.** `lo` is the first possible answer. `hi` is the last possible answer, which may be one past the end of the array.
+2. **The question.** Ask something about `mid` that is no, no, no and then yes, yes, yes.
+3. **What to do with `lo` at the end.** Return it, return `lo - 1`, or check the value there first.
 
-For `[false, false, false, true, true, true]`, the initial interval is `[0, 6)`. The first midpoint is 3 and returns true, making hi = 3. Midpoint 1 is false, making lo = 2. Midpoint 2 is false, making lo = 3. The search returns 3.
+New to binary search? Our lesson on [searching and binary search](/course/searching-and-binary-search) explains why cutting the list in half works.
 
-An all-false sequence moves lo right until it reaches n. An all-true sequence moves hi left until it reaches zero. Length zero returns zero without calling the predicate. These cases use the same loop; no separate first-element or last-element probe is necessary.
+## How the template works
 
-The midpoint expression avoids JavaScript bitwise coercion. Operators such as `>>` and `|` work on 32-bit integers and can corrupt large indexes. A valid safe-integer domain also prevents a nominal midpoint from becoming imprecise at numbers beyond exact integer representation.
+Take `[2, 4, 4, 4, 7, 9]` and look for the first number that is at least 4. Ask "is it at least 4?" about every number, and the answers are no, yes, yes, yes, yes, yes. You want the first yes.
 
-## Lower and upper bounds in sorted arrays
+Two things stay true the whole time. Everything before `lo` is a no. Everything from `hi` onward is a yes. Each question moves one of them, and when they meet, that spot is the first yes.
 
-A lower bound is the first position whose value is at least the target. An upper bound is the first position whose value is greater than the target. For a sorted array of finite numbers, both are monotone predicates.
+<Steps title="Find the first number that is at least 4" frames={[
+  { text: 'lo starts at index 0 and hi starts just past the end. The middle is index 3. Is 4 at least 4? Yes, so the first yes is at index 3 or before it.', rows: [{ cells: [2, 4, 4, 4, 7, 9, 'end'], indexes: true, pointers: { lo: 0, mid: 3, hi: 6 }, on: [3] }] },
+  { text: 'Move hi to 3. The middle is now index 1. Is 4 at least 4? Yes, so the first yes is at index 1 or before it.', rows: [{ cells: [2, 4, 4, 4, 7, 9, 'end'], indexes: true, pointers: { lo: 0, mid: 1, hi: 3 }, on: [1], done: [3, 4, 5] }] },
+  { text: 'Move hi to 1. The middle is index 0. Is 2 at least 4? No, so the first yes comes after index 0.', rows: [{ cells: [2, 4, 4, 4, 7, 9, 'end'], indexes: true, pointers: { lo: 0, mid: 0, hi: 1 }, on: [0], done: [1, 2, 3, 4, 5] }] },
+  { text: 'Move lo to 1. lo and hi have met, so stop. The first number that is at least 4 is at index 1.', rows: [{ cells: [2, 4, 4, 4, 7, 9, 'end'], indexes: true, pointers: { lo: 1, hi: 1 }, off: [0], done: [1, 2, 3, 4, 5] }] }
+]} />
 
-```javascript
-function lowerBound(values, target) {
-  return firstTrue(values.length, (index) => values[index] >= target);
-}
+You can run the template on your own numbers in the [binary search visualizer](/tools/binary-search-visualizer).
 
-function upperBound(values, target) {
-  return firstTrue(values.length, (index) => values[index] > target);
-}
+- When the answer is **yes**, `mid` might be the first yes, so keep it: `hi = mid`.
+- When the answer is **no**, `mid` can't be the answer, so skip it: `lo = mid + 1`.
 
-function equalRange(values, target) {
-  return [lowerBound(values, target), upperBound(values, target)];
+If every answer is no, `lo` ends up at `len(nums)`. That's the right place to insert a number bigger than all the others.
+
+## Lower bound vs. upper bound
+
+The lower bound is the first position with a value **at least** the target. The upper bound is the first position with a value **greater than** the target. In code, they differ by one character: `>=` or `>`.
+
+Here is what you get for `[2, 4, 4, 4, 7, 9]` and a target of 4:
+
+<table>
+  <thead><tr><th>You want</th><th>Question about mid</th><th>Answer</th><th>For 4</th></tr></thead>
+  <tbody>
+    <tr><td>First value at least the target (lower bound)</td><td>`nums[mid] >= target`</td><td>`lo`</td><td>1</td></tr>
+    <tr><td>First value greater than the target (upper bound)</td><td>`nums[mid] > target`</td><td>`lo`</td><td>4</td></tr>
+    <tr><td>Last value that is at most the target</td><td>`nums[mid] > target`</td><td>`lo - 1`</td><td>3</td></tr>
+    <tr><td>Last value less than the target</td><td>`nums[mid] >= target`</td><td>`lo - 1`</td><td>0</td></tr>
+    <tr><td>How many times the target appears</td><td>Both</td><td>Upper bound minus lower bound</td><td>3</td></tr>
+    <tr><td>Whether the target is there at all</td><td>`nums[mid] >= target`</td><td>`lo` is inside the array and `nums[lo]` is the target</td><td>Yes</td></tr>
+  </tbody>
+</table>
+
+To find the **last** value that fits, find the first one that doesn't and step back by one. If that gives you -1, nothing fits.
+
+## First and last position of an element
+
+LeetCode 34 asks for the first and last index of `target`, or `[-1, -1]` if it isn't there. Put the loop in a helper that takes the question as a function, then call it twice.
+
+<CodeTabs name="first-and-last">
+
+```python
+class Solution:
+    def searchRange(self, nums: List[int], target: int) -> List[int]:
+        def first_true(lo, hi, test):
+            while lo < hi:
+                mid = (lo + hi) // 2
+                if test(mid):
+                    hi = mid
+                else:
+                    lo = mid + 1
+            return lo
+
+        start = first_true(0, len(nums), lambda i: nums[i] >= target)
+        end = first_true(start, len(nums), lambda i: nums[i] > target)
+        return [start, end - 1] if start < end else [-1, -1]
+```
+
+```java
+class Solution {
+    public int[] searchRange(int[] nums, int target) {
+        int start = firstTrue(0, nums.length, i -> nums[i] >= target);
+        int end = firstTrue(start, nums.length, i -> nums[i] > target);
+        return start < end ? new int[] {start, end - 1} : new int[] {-1, -1};
+    }
+
+    private int firstTrue(int lo, int hi, IntPredicate test) {
+        while (lo < hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (test.test(mid)) {
+                hi = mid;
+            } else {
+                lo = mid + 1;
+            }
+        }
+        return lo;
+    }
 }
 ```
 
-For `[2, 2, 2, 5]`, target 2 has equal range `[0, 3)`. Target 3 has `[3, 3)`, an empty range at its insertion point. Target 8 has `[4, 4)`. The number of occurrences is upper bound minus lower bound.
+```cpp
+class Solution {
+public:
+    vector<int> searchRange(vector<int>& nums, int target) {
+        int n = nums.size();
+        int start = firstTrue(0, n, [&](int i) { return nums[i] >= target; });
+        int end = firstTrue(start, n, [&](int i) { return nums[i] > target; });
+        if (start == end) {
+            return {-1, -1};
+        }
+        return {start, end - 1};
+    }
 
-To answer exact membership, compute a lower bound and then check that the index is below the length and its value equals the target. Returning on any equal midpoint is enough for finding an arbitrary occurrence, but it does not identify the first occurrence. [Python's bisect documentation](https://docs.python.org/3/library/bisect.html) specifies the same left and right insertion partitions for its library functions.
+private:
+    int firstTrue(int lo, int hi, function<bool(int)> test) {
+        while (lo < hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (test(mid)) {
+                hi = mid;
+            } else {
+                lo = mid + 1;
+            }
+        }
+        return lo;
+    }
+};
+```
 
-The code assumes sorted input and a total numeric comparison. NaN violates that assumption because comparisons with it do not partition the array as expected. Custom records need a consistent comparator or projected key; preserve the ordering used to sort them.
+```javascript
+function searchRange(nums, target) {
+  function firstTrue(lo, hi, test) {
+    while (lo < hi) {
+      const mid = lo + Math.floor((hi - lo) / 2);
+      if (test(mid)) hi = mid;
+      else lo = mid + 1;
+    }
+    return lo;
+  }
 
-## Search an answer only when feasibility is monotone
+  const start = firstTrue(0, nums.length, (i) => nums[i] >= target);
+  const end = firstTrue(start, nums.length, (i) => nums[i] > target);
+  return start < end ? [start, end - 1] : [-1, -1];
+}
+```
 
-Some tasks search capacities, rates, or distances rather than array positions. Suppose work must fit into a fixed number of days and increasing a capacity can never make a feasible schedule infeasible. After defining a correct feasibility check and a finite candidate range, binary search can find the smallest feasible capacity.
+</CodeTabs>
 
-Before coding, prove the implication: if candidate x is feasible, every larger candidate in the search domain is feasible. Then establish bounds containing an answer, or define a no-answer sentinel explicitly. An intuitive statement that a problem involves minimizing something does not establish monotonicity.
+If the target is missing, both searches stop at the same place, so `start` equals `end`. You don't need a separate check.
 
-The [First Bad Version lesson](/course/first-bad-version) is a direct boundary exercise. [Shifted Search](/course/shifted-search) needs additional reasoning because the complete array is not in ordinary sorted order. A branch must identify an ordered region or otherwise justify discarding a half; pasting a lower-bound template into a rotated array does not supply that proof.
+## Binary search on the answer
 
-## Count predicate work as well as loop iterations
+You don't need an array at all. You need a range of possible answers and a question that turns from no to yes once.
 
-With O(1) predicate evaluations, a search takes O(log n) time for n at least two and O(1) auxiliary space. More generally, state O(log(n + 1)) evaluations plus constant overhead, which also describes empty and one-position domains without treating log zero as a cost.
+In Koko Eating Bananas (LeetCode 875), Koko has to finish some piles of bananas in `h` hours. Each hour she picks one pile and eats up to `speed` bananas from it. What is the slowest speed that works?
 
-If each feasibility evaluation scans m items, the overall work is O(m log n), not merely O(log n). Sorting an unsorted array first adds its own cost and may change what indexes mean. For a single membership query, a linear scan can be cheaper than sorting solely to use binary search. Repeated queries can justify preprocessing when the original-order contract permits it.
+You could try speed 1, then 2, then 3. But if a speed is fast enough, every faster speed is too. So the answers to "can she finish at this speed?" go no, no, no, yes, yes, yes. Find the first yes.
 
-An insertion-point query also differs from physically inserting a value. Finding a position is logarithmic; shifting array or list elements to create a slot can still take linear time. The library search bound does not make all subsequent operations logarithmic.
+<Steps title="Piles of 3, 6, 7 and 11 bananas, and 8 hours" frames={[
+  { text: 'The slowest possible speed is 1. Speed 11 always works, because she finishes any pile in an hour. Try the middle, 6. The piles take 1 + 1 + 2 + 2 = 6 hours. That works, so the answer is 6 or less.', rows: [{ label: 'speed', cells: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], pointers: { lo: 0, mid: 5, hi: 10 }, on: [5] }] },
+  { text: 'Try 3. The piles take 1 + 2 + 3 + 4 = 10 hours. That is too slow, so the answer is more than 3.', rows: [{ label: 'speed', cells: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], pointers: { lo: 0, mid: 2, hi: 5 }, on: [2], done: [5, 6, 7, 8, 9, 10] }] },
+  { text: 'Try 5. The piles take 1 + 2 + 2 + 3 = 8 hours. That works, so the answer is 4 or 5.', rows: [{ label: 'speed', cells: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], pointers: { lo: 3, mid: 4, hi: 5 }, on: [4], off: [0, 1, 2], done: [5, 6, 7, 8, 9, 10] }] },
+  { text: 'Try 4. The piles also take 1 + 2 + 2 + 3 = 8 hours. That works.', rows: [{ label: 'speed', cells: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], pointers: { lo: 3, mid: 3, hi: 4 }, on: [3], off: [0, 1, 2], done: [4, 5, 6, 7, 8, 9, 10] }] },
+  { text: 'lo and hi have met at 4, so the slowest speed that works is 4.', rows: [{ label: 'speed', cells: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], pointers: { lo: 3, hi: 3 }, off: [0, 1, 2], done: [3, 4, 5, 6, 7, 8, 9, 10] }] }
+]} />
 
-## Test the boundary invariant
+<CodeTabs name="on-the-answer">
 
-Enumerate every possible boundary for small lengths, including zero and n. For each boundary b, define the predicate as `index >= b` and check that the search returns b. Also verify it never calls the predicate outside the real domain. This directly tests the contract instead of relying on a few lucky sorted arrays.
+```python
+class Solution:
+    def minEatingSpeed(self, piles: List[int], h: int) -> int:
+        def can_finish(speed):
+            # Rounding up, because a small leftover still takes an hour.
+            return sum((pile + speed - 1) // speed for pile in piles) <= h
 
-For lower and upper bounds, compare with a linear scan on duplicate-heavy arrays, a missing middle target, targets outside both ends, and an empty input. Check that the original array is unchanged. Trace a one-position interval by hand to catch a branch that leaves lo or hi unchanged.
+        lo, hi = 1, max(piles)
+        while lo < hi:
+            mid = (lo + hi) // 2
+            if can_finish(mid):
+                hi = mid
+            else:
+                lo = mid + 1
+        return lo
+```
 
-After implementing the search, explain each assignment in terms of what was eliminated. Use the [pattern quiz](/tools/pattern-quiz) to contrast any-equal search with first-valid search, then add boundary practice to a [study plan](/tools/study-plan-builder).
+```java
+class Solution {
+    public int minEatingSpeed(int[] piles, int h) {
+        int lo = 1;
+        int hi = Arrays.stream(piles).max().getAsInt();
+        while (lo < hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (canFinish(piles, h, mid)) {
+                hi = mid;
+            } else {
+                lo = mid + 1;
+            }
+        }
+        return lo;
+    }
+
+    private boolean canFinish(int[] piles, int h, int speed) {
+        long hours = 0;
+        for (int pile : piles) {
+            // Rounding up, because a small leftover still takes an hour.
+            hours += (pile + speed - 1) / speed;
+        }
+        return hours <= h;
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    int minEatingSpeed(vector<int>& piles, int h) {
+        int lo = 1;
+        int hi = *max_element(piles.begin(), piles.end());
+        while (lo < hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (canFinish(piles, h, mid)) {
+                hi = mid;
+            } else {
+                lo = mid + 1;
+            }
+        }
+        return lo;
+    }
+
+private:
+    bool canFinish(vector<int>& piles, int h, int speed) {
+        long long hours = 0;
+        for (int pile : piles) {
+            // Rounding up, because a small leftover still takes an hour.
+            hours += (pile + speed - 1) / speed;
+        }
+        return hours <= h;
+    }
+};
+```
+
+```javascript
+function minEatingSpeed(piles, h) {
+  function canFinish(speed) {
+    let hours = 0;
+    // Rounding up, because a small leftover still takes an hour.
+    for (const pile of piles) hours += Math.ceil(pile / speed);
+    return hours <= h;
+  }
+
+  let lo = 1;
+  let hi = Math.max(...piles);
+  while (lo < hi) {
+    const mid = lo + Math.floor((hi - lo) / 2);
+    if (canFinish(mid)) hi = mid;
+    else lo = mid + 1;
+  }
+  return lo;
+}
+```
+
+</CodeTabs>
+
+Look for this shape when a problem asks for the **smallest** capacity, speed or time that works, or tells you to **minimize the largest** of something. Checking one answer has to be easy, even though finding the best one looks hard.
+
+## One template, eight problems
+
+Only the range and the question change. In this table, `n` is the length of the array.
+
+<table>
+  <thead><tr><th>LeetCode problem</th><th>lo and hi</th><th>Question about mid</th><th>Return</th></tr></thead>
+  <tbody>
+    <tr><td>704. Binary Search</td><td>0 and n</td><td>`nums[mid] >= target`</td><td>`lo` if the target is there, or -1</td></tr>
+    <tr><td>278. First Bad Version</td><td>1 and n</td><td>Is version `mid` bad?</td><td>`lo`</td></tr>
+    <tr><td>69. Sqrt(x)</td><td>0 and x + 1</td><td>`mid * mid > x`</td><td>`lo - 1`</td></tr>
+    <tr><td>74. Search a 2D Matrix</td><td>0 and rows × cols</td><td>Is the value at row `mid / cols` and column `mid % cols` at least the target?</td><td>Whether the value at `lo` is the target</td></tr>
+    <tr><td>153. Find Minimum in Rotated Sorted Array</td><td>0 and n - 1</td><td>`nums[mid] <= nums[n - 1]`</td><td>`nums[lo]`</td></tr>
+    <tr><td>162. Find Peak Element</td><td>0 and n - 1</td><td>`nums[mid] > nums[mid + 1]`</td><td>`lo`</td></tr>
+    <tr><td>1011. Capacity To Ship Packages Within D Days</td><td>The heaviest package and the total weight</td><td>Can you ship everything in time with capacity `mid`?</td><td>`lo`</td></tr>
+    <tr><td>410. Split Array Largest Sum</td><td>The largest number and the total</td><td>Can you split the array into at most k parts that each add up to `mid` or less?</td><td>`lo`</td></tr>
+  </tbody>
+</table>
+
+In Java and C++, make `mid` a `long` in the square root problem, because `mid * mid` can be too big for an `int`, and so can `x + 1`.
+
+## Should I use `lo < hi` or `lo <= hi`?
+
+Both work. Each one goes with its own way of moving `hi`, and bugs come from mixing them.
+
+<table>
+  <thead><tr><th></th><th>First yes</th><th>Exact match</th></tr></thead>
+  <tbody>
+    <tr><td>Start `hi` at</td><td>`n`</td><td>`n - 1`</td></tr>
+    <tr><td>Loop while</td><td>`lo < hi`</td><td>`lo <= hi`</td></tr>
+    <tr><td>Move `hi` to</td><td>`mid`</td><td>`mid - 1`</td></tr>
+    <tr><td>Inside the loop</td><td>Never returns</td><td>Returns as soon as `nums[mid]` is the target</td></tr>
+    <tr><td>With duplicates</td><td>Finds the first one</td><td>Finds any one of them</td></tr>
+    <tr><td>If the target is missing</td><td>Gives you the place to insert it</td><td>Returns -1</td></tr>
+  </tbody>
+</table>
+
+If you want to remember only one, remember the first.
+
+## Common mistakes
+
+- **Writing `hi = mid` with `lo <= hi`.** When `lo` and `hi` are equal and the answer is yes, nothing moves and the loop never ends.
+- **Writing `lo = mid`.** When two positions are left, `mid` rounds down to `lo`, so `lo` never moves. Always use `lo = mid + 1`.
+- **Starting `hi` at `n - 1` for a lower bound.** You can never return `n`, so a target bigger than everything gets the wrong place.
+- **Reading `nums[lo]` without checking.** `lo` can be `n`, which is past the end of the array.
+- **Stopping at the first match you hit.** With duplicates, that can be any of them.
+- **Asking a question that changes back.** If the answers can go no, yes, no, the search may throw away the half you need. Sort first, or ask something else.
+- **Adding two large numbers.** `(lo + hi) / 2` can overflow an `int` in Java and C++. Use `lo + (hi - lo) / 2`.
+
+To test your code, try an empty array, one item, a target smaller than everything, a target bigger than everything, and an array where every value is the same.
+
+## Time and space complexity
+
+Every question cuts the range in half, so you ask O(log n) of them. A range of a million takes about 20. The loop uses O(1) extra space.
+
+When a question isn't free, multiply. In Koko's problem, checking one speed looks at every pile, so the total is O(n log m) for `n` piles, where `m` is the largest pile.
+
+## Binary search in the standard library
+
+- **Python:** `bisect_left` is the lower bound and `bisect_right` is the upper bound. Both are in the `bisect` module.
+- **C++:** `lower_bound` and `upper_bound` return iterators. [Our guide to C++ search boundaries](/guides/cpp-lower-bound-upper-bound) covers custom comparators, sets and maps.
+- **Java:** `Arrays.binarySearch` returns any match when there are duplicates, so write your own loop to get the first. If the value is missing, it returns `-(insertion point) - 1`.
+- **JavaScript:** there isn't one, so you need the template.
+
+In an interview, ask before you use one of these. Writing the loop may be the point of the question.
+
+## Binary search problems to practice
+
+<table>
+  <thead><tr><th>LeetCode problem</th><th>Level</th><th>What it teaches</th></tr></thead>
+  <tbody>
+    <tr><td>704. Binary Search</td><td>Easy</td><td>The basic loop</td></tr>
+    <tr><td>35. Search Insert Position</td><td>Easy</td><td>Lower bound</td></tr>
+    <tr><td>[278. First Bad Version](/course/first-bad-version/walkthrough)</td><td>Easy</td><td>The first yes, with no array</td></tr>
+    <tr><td>69. Sqrt(x)</td><td>Easy</td><td>The last value that works</td></tr>
+    <tr><td>34. Find First and Last Position of Element in Sorted Array</td><td>Medium</td><td>Lower and upper bound together</td></tr>
+    <tr><td>74. Search a 2D Matrix</td><td>Medium</td><td>Treating a grid as one long array</td></tr>
+    <tr><td>153. Find Minimum in Rotated Sorted Array</td><td>Medium</td><td>Finding the right question to ask</td></tr>
+    <tr><td>[33. Search in Rotated Sorted Array](/course/shifted-search/walkthrough)</td><td>Medium</td><td>Working out which half is in order</td></tr>
+    <tr><td>162. Find Peak Element</td><td>Medium</td><td>Binary search on an unsorted array</td></tr>
+    <tr><td>875. Koko Eating Bananas</td><td>Medium</td><td>Binary search on the answer</td></tr>
+    <tr><td>1011. Capacity To Ship Packages Within D Days</td><td>Medium</td><td>The same idea with a different check</td></tr>
+    <tr><td>981. Time Based Key-Value Store</td><td>Medium</td><td>The last value at or before a time</td></tr>
+    <tr><td>410. Split Array Largest Sum</td><td>Hard</td><td>Minimizing the largest part</td></tr>
+    <tr><td>4. Median of Two Sorted Arrays</td><td>Hard</td><td>Searching for where to cut</td></tr>
+  </tbody>
+</table>
+
+## Questions people ask
+
+### Does binary search need a sorted array?
+
+It needs a question whose answers go from no to yes once. A sorted array gives you one for free. So does a speed that is either fast enough or not.
+
+Find Peak Element goes a step further. Its answers can switch back and forth, but the last one always counts as a yes. Any spot where a no is followed by a yes is a peak, so it doesn't matter which one you land on.
+
+### What is the difference between lower bound and upper bound?
+
+The lower bound is the first position with a value at least the target. The upper bound is the first position with a value greater than it. If the target isn't in the array, they are the same position.
+
+### How do I find the last true instead of the first?
+
+If the answers go yes, yes, yes, no, no, ask the opposite question, so they go no, no, no, yes, yes. Find the first yes with the same loop, and subtract 1.
+
+### Why write `lo + (hi - lo) / 2`?
+
+It gives the same middle as `(lo + hi) / 2`, but it never adds two large numbers together. That matters in Java and C++, where a sum above 2,147,483,647 doesn't fit in an `int`. Python integers don't overflow.
+
+## What to practice next
+
+- [First Bad Version](/course/first-bad-version/walkthrough) is the template in its simplest form.
+- [Search in Rotated Sorted Array](/course/shifted-search/walkthrough) finds a target after the array has been shifted.
+- [Search a 2D Matrix II](/course/sorted-matrix-search/walkthrough) looks like a binary search problem, but there is a neater way in from a corner.
+- [The logarithms lesson](/course/logarithms-and-time-complexity) explains where O(log n) comes from.

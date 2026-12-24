@@ -11,12 +11,13 @@ If a `var` variable is declared outside of a function, it is part of the global 
 The `let` keyword was introduced in ES2015.
 A variable declared with `let` can be reassigned at any time, like a `var`.
 
-The primary difference between `let` and `var` is  that `let` is block scoped which means it is only available within a `{}` (including functions).
+The primary difference between `let` and `var` is that `let` is block scoped which means it is only available within the nearest `{}`, such as an `if` block, a loop, or a function.
 
 <Let />
 
 The `const` keyword is used for constant variables and can only have one value ever assigned to it.
 An error will be thrown if we try to reassign a variable created using `const`.
 Like `let`, a `const` variable is block scoped.
+It only protects the variable, not what's inside it. You can still change the properties of a `const` object or push to a `const` array.
 
 <Const />

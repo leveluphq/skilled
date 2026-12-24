@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="sum-digits" answer={"The last digit of a whole number is the remainder after dividing by 10, and integer division by 10 removes it. So the sum of digits is the last digit plus the sum of digits of the rest, and the sum for 0 is 0. For 123 that is 3 + 2 + 1 = 6. There is one call per digit, so a number with d digits takes O(d) time and O(d) stack space."} />;
+  return <WatchPage slug="sum-digits" answer={"The last digit of a number is `n % 10`, and dividing by 10 and rounding down removes it. So the sum of the digits is the last digit plus the sum of the digits of what's left. Stop when the number is 0 and return 0. For 123 that's 3 + 2 + 1 = 6. A number with d digits takes O(d) time, and O(d) space for the calls that are waiting. A loop does the same work in O(1) space."} />;
 }

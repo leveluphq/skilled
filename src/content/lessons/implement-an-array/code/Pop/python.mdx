@@ -4,7 +4,7 @@ def pop(self):
         return None
 
     popped_item = self.data[self.length - 1]
-    self.data[self.length - 1] = None
+    del self.data[self.length - 1]
     self.length -= 1
 
     return popped_item

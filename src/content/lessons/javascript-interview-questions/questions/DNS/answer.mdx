@@ -1,6 +1,6 @@
 import Image from 'content/blocks/Image';
 
-This question looks to see if you understand the fundamentals of the internet and how DNS works.
+This question looks to see if you understand the fundamentals of the internet, starting with how DNS works.
 
 A URL is just a human-readable string to remember a website.
 Behind the scenes, clients/servers actually connect via an IP address, and there are a series of steps taken to translate a domain name to an IP.
@@ -16,3 +16,11 @@ The series of steps that are followed until the IP address is discovered:
 7. The IP address is returned to the resolving nameserver which passes it to the client and can communicate with the server through the IP address matching the domain.
 
 <Image src="/images/dns.png" alt="A DNS lookup follows referrals from root and top-level-domain servers to the domain&#x27;s authoritative server." width={1195} height={985} />
+
+Once the browser has the IP address, it can load the page:
+
+1. It opens a connection to the server. For an `https` address, the two sides also agree on how to encrypt it.
+2. It sends an HTTP request, and the server sends back the HTML.
+3. It reads the HTML and builds the DOM, downloading the CSS, JavaScript, fonts, and images it finds along the way.
+4. It combines the DOM with the CSS to work out where everything goes, then paints the page on the screen.
+5. It runs the JavaScript, which can change the page and make more requests.

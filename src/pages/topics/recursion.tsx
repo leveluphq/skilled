@@ -4,5 +4,5 @@ import ResourcePage from 'components/pages/Resources/ResourcePage';
 import Content from 'content/resources/topics/recursion.mdx';
 
 export default function Page() {
-  return <ResourcePage resourceId="topics/recursion" headings={[{"title":"Give one call a contract","id":"give-one-call-a-contract"},{"title":"Trace calls and returns separately","id":"trace-calls-and-returns-separately"},{"title":"Restore shared state during backtracking","id":"restore-shared-state-during-backtracking"},{"title":"Separate depth from total work","id":"separate-depth-from-total-work"},{"title":"Recognize repeated states before memoizing","id":"recognize-repeated-states-before-memoizing"}]} minutes={3}><Content /></ResourcePage>;
+  return <ResourcePage resourceId="topics/recursion" headings={[{"title":"Recursion interview questions list","id":"recursion-interview-questions-list"},{"title":"How to write a recursive function","id":"how-to-write-a-recursive-function"},{"title":"Worked example: Pow(x, n)","id":"worked-example-powx-n"},{"title":"What order to do them in","id":"what-order-to-do-them-in"},{"title":"Common mistakes","id":"common-mistakes"},{"title":"Questions people ask","id":"questions-people-ask"},{"title":"What to practice next","id":"what-to-practice-next"}]} minutes={7}><Content /></ResourcePage>;
 }

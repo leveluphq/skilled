@@ -1,116 +1,381 @@
-Start an event-loop problem by separating the current synchronous execution from work scheduled for later. A resolved promise does not interrupt the line of code currently running. A zero-delay timer does not jump ahead of promise reactions already waiting for the next microtask checkpoint.
+The event loop decides what JavaScript runs next. JavaScript does one thing at a time, so it first finishes the code that is running now. Then it runs every waiting microtask, such as a promise's `.then` callback. Only then does it take one task, such as a timer or a click, and go around again.
 
-Those two rules explain many small interview examples, but a useful answer also identifies the environment. The browser's event loop, Node.js phases, rendering opportunities, and framework scheduling are related subjects with different details. The examples here use browser-style tasks and promise microtasks. They do not rely on Node-specific APIs such as `process.nextTick` or `setImmediate`.
-
-## Trace the synchronous stack first
-
-Read the whole current script and write down its synchronous output. When a statement schedules a callback, record that callback separately instead of executing it in your head immediately.
+That order answers most "what does this print?" questions. Try this one:
 
 ```javascript
-const output = [];
-output.push('start');
-
-setTimeout(() => output.push('timer'), 0);
-Promise.resolve().then(() => output.push('promise'));
-
-output.push('end');
-// After the timer runs: ['start', 'end', 'promise', 'timer']
+console.log('start');
+setTimeout(() => console.log('timer'), 0);
+Promise.resolve().then(() => console.log('promise'));
+console.log('end');
 ```
 
-The timer registration is synchronous. Creating the promise and attaching the reaction are synchronous too. Their callbacks run later. The final synchronous push happens before either callback.
+Output:
 
-At the relevant microtask checkpoint, the promise reaction pushes `promise`. The timer callback runs in a later task when it is eligible and selected. The zero in `setTimeout` supplies a requested delay, not permission to interrupt a running script.
+```text
+start
+end
+promise
+timer
+```
 
-A practical tracing sheet has three columns: current output, microtasks waiting, and tasks waiting. Add a fourth column only when the example contains an API that needs it. Writing every browser subsystem into a small exercise usually makes the trace harder to follow.
+## JavaScript event loop diagram, step by step
 
-## Microtasks can schedule more microtasks
+Here is what happens to each line of that example. Press Next to go one step at a time, or Play to watch it run.
 
-When a microtask queues another microtask, the new one is considered during the same checkpoint after microtasks already ahead of it. This is why one pass over the original list is insufficient.
+<Steps title="A timer and a promise" frames={[
+  { text: 'The script starts. It goes on the call stack, which holds the code that is running now. Nothing else is waiting.', rows: [{ label: 'Call stack', cells: ['script'], on: [0] }, { label: 'Microtasks', cells: ['empty'], off: [0] }, { label: 'Tasks', cells: ['empty'], off: [0] }, { label: 'Output', cells: ['nothing yet'], off: [0] }] },
+  { text: 'The first line prints start right away.', rows: [{ label: 'Call stack', cells: ['script', 'console.log'], on: [1] }, { label: 'Microtasks', cells: ['empty'], off: [0] }, { label: 'Tasks', cells: ['empty'], off: [0] }, { label: 'Output', cells: ['start'], done: [0] }] },
+  { text: 'setTimeout hands its callback to the browser and returns. The delay is 0, so the callback is soon ready and waits in the task queue.', rows: [{ label: 'Call stack', cells: ['script', 'setTimeout'], on: [1] }, { label: 'Microtasks', cells: ['empty'], off: [0] }, { label: 'Tasks', cells: ['timer'] }, { label: 'Output', cells: ['start'], done: [0] }] },
+  { text: 'The promise is already resolved, so its then callback is ready too. It waits in the microtask queue.', rows: [{ label: 'Call stack', cells: ['script', 'then'], on: [1] }, { label: 'Microtasks', cells: ['promise'] }, { label: 'Tasks', cells: ['timer'] }, { label: 'Output', cells: ['start'], done: [0] }] },
+  { text: 'The last line prints end. Both callbacks are ready, but neither can interrupt the script.', rows: [{ label: 'Call stack', cells: ['script', 'console.log'], on: [1] }, { label: 'Microtasks', cells: ['promise'] }, { label: 'Tasks', cells: ['timer'] }, { label: 'Output', cells: ['start', 'end'], done: [0,1] }] },
+  { text: 'The script is finished and the call stack is empty. The event loop looks at the microtasks first and runs the promise callback, even though the timer was set up before it.', rows: [{ label: 'Call stack', cells: ['promise'], on: [0] }, { label: 'Microtasks', cells: ['empty'], off: [0] }, { label: 'Tasks', cells: ['timer'] }, { label: 'Output', cells: ['start', 'end', 'promise'], done: [0,1,2] }] },
+  { text: 'No microtasks are left, so the event loop takes one task, the timer callback, and runs it. The output is start, end, promise, timer.', rows: [{ label: 'Call stack', cells: ['timer'], on: [0] }, { label: 'Microtasks', cells: ['empty'], off: [0] }, { label: 'Tasks', cells: ['empty'], off: [0] }, { label: 'Output', cells: ['start', 'end', 'promise', 'timer'], done: [0,1,2,3] }] }
+]} />
+
+## How the event loop works
+
+Think of a cook working alone in a kitchen. The cook finishes the dish in front of them before looking at anything else. Then they deal with every sticky note on the counter. Then they take one new order from the rail and start again. The oven timer can ring at any moment, but all it does is add an order to the rail.
+
+<Picture src="/images/eventloop.png" alt="A diagram of the browser. JavaScript holds a memory heap and a call stack. An arrow leads from it to the Web APIs: the DOM, AJAX and setTimeout. Finished callbacks such as onClick, onLoad and onDone wait in a callback queue, and the event loop moves them back to the call stack." width={1024} height={768} caption="The callback queue in this picture holds tasks. Promise callbacks wait in a second queue, the microtask queue." />
+
+- **Call stack:** the functions running right now. When one function calls another, the new one goes on top.
+- **Web APIs:** what the browser does for you outside JavaScript, such as counting down a timer or waiting for a network response. Node.js has its own versions.
+- **Task queue:** callbacks from timers, clicks and other events, waiting for their turn. It's also called the callback queue or macrotask queue.
+- **Microtask queue:** promise callbacks, waiting to run as soon as the call stack is empty.
+- **Event loop:** the part that keeps repeating the four steps below.
+
+1. Take a waiting task and run it to the end. Your script is the first task.
+2. Run every microtask, including any new ones added along the way.
+3. If it's time for a new frame, let the browser update the screen.
+4. Go back to step 1.
+
+Most diagrams leave out one detail. A browser can have several task queues and choose between them, for example to handle a click before a timer. Callbacks from the same queue keep their order.
+
+## Microtasks vs. macrotasks
+
+A macrotask is the same thing as a task. The [HTML standard](https://html.spec.whatwg.org/multipage/webappapis.html#event-loops), which defines the browser's event loop, only says "task". People add "macro" to make the difference clear.
+
+<table>
+  <thead><tr><th></th><th>Microtask</th><th>Task (macrotask)</th></tr></thead>
+  <tbody>
+    <tr><td>Where it comes from</td><td>`.then`, `.catch` and `.finally`, the code after an `await`, `queueMicrotask`, `MutationObserver`</td><td>The script itself, `setTimeout`, `setInterval`, clicks and other events, `postMessage`</td></tr>
+    <tr><td>When it runs</td><td>As soon as the call stack is empty</td><td>When all microtasks are done and its turn comes</td></tr>
+    <tr><td>How many run at a time</td><td>All of them, until the queue is empty</td><td>One, then the microtasks get another turn</td></tr>
+    <tr><td>Can the screen update in between?</td><td>No</td><td>Yes</td></tr>
+  </tbody>
+</table>
+
+### A microtask can add another microtask
+
+New microtasks join the end of the same queue, and the event loop doesn't move on until that queue is empty. So a microtask created late still runs before a timer that has been ready the whole time.
 
 ```javascript
-const order = [];
+setTimeout(() => console.log('timer 1'), 0);
+setTimeout(() => console.log('timer 2'), 0);
 
-Promise.resolve().then(() => {
-  order.push('first');
-  Promise.resolve().then(() => order.push('nested'));
+queueMicrotask(() => {
+  console.log('micro 1');
+  queueMicrotask(() => console.log('micro 3'));
 });
-Promise.resolve().then(() => order.push('second'));
-setTimeout(() => order.push('timer'), 0);
-// After the timer runs: ['first', 'second', 'nested', 'timer']
+queueMicrotask(() => console.log('micro 2'));
 ```
 
-The first two reactions are queued in registration order. Running the first reaction appends the nested reaction behind the second one. The checkpoint continues until the queue is drained, so the nested callback still precedes the timer.
+Output:
 
-A promise chain adds another wrinkle. A later `.then` cannot run until the previous link settles. Do not place every callback in a chain into the queue at the moment you read the expression. Queue the reaction that is ready, then process what that reaction returns.
+```text
+micro 1
+micro 2
+micro 3
+timer 1
+timer 2
+```
 
-## An async function starts synchronously
+<Steps title="Emptying the microtask queue" frames={[
+  { text: 'The script has finished. Two microtasks and two timers are waiting.', rows: [{ label: 'Call stack', cells: ['empty'], off: [0] }, { label: 'Microtasks', cells: ['micro 1', 'micro 2'] }, { label: 'Tasks', cells: ['timer 1', 'timer 2'] }, { label: 'Output', cells: ['nothing yet'], off: [0] }] },
+  { text: 'micro 1 runs. It prints, then adds micro 3 to the end of the microtask queue, behind micro 2.', rows: [{ label: 'Call stack', cells: ['micro 1'], on: [0] }, { label: 'Microtasks', cells: ['micro 2', 'micro 3'] }, { label: 'Tasks', cells: ['timer 1', 'timer 2'] }, { label: 'Output', cells: ['micro 1'], done: [0] }] },
+  { text: 'micro 2 runs. The microtask queue still has something in it, so the timers keep waiting.', rows: [{ label: 'Call stack', cells: ['micro 2'], on: [0] }, { label: 'Microtasks', cells: ['micro 3'] }, { label: 'Tasks', cells: ['timer 1', 'timer 2'] }, { label: 'Output', cells: ['micro 1', 'micro 2'], done: [0,1] }] },
+  { text: 'micro 3 runs before both timers, although it was created after them.', rows: [{ label: 'Call stack', cells: ['micro 3'], on: [0] }, { label: 'Microtasks', cells: ['empty'], off: [0] }, { label: 'Tasks', cells: ['timer 1', 'timer 2'] }, { label: 'Output', cells: ['micro 1', 'micro 2', 'micro 3'], done: [0,1,2] }] },
+  { text: 'The microtask queue is empty at last, so the event loop takes one task, timer 1.', rows: [{ label: 'Call stack', cells: ['timer 1'], on: [0] }, { label: 'Microtasks', cells: ['empty'], off: [0] }, { label: 'Tasks', cells: ['timer 2'] }, { label: 'Output', cells: ['micro 1', 'micro 2', 'micro 3', 'timer 1'], done: [0,1,2,3] }] },
+  { text: 'It checks the microtasks again, finds none, and takes timer 2.', rows: [{ label: 'Call stack', cells: ['timer 2'], on: [0] }, { label: 'Microtasks', cells: ['empty'], off: [0] }, { label: 'Tasks', cells: ['empty'], off: [0] }, { label: 'Output', cells: ['micro 1', 'micro 2', 'micro 3', 'timer 1', 'timer 2'], done: [0,1,2,3,4] }] }
+]} />
 
-Calling an async function executes its body until it reaches an await that suspends it, or until it returns or throws. It always returns a promise to its caller. The continuation after an await runs asynchronously, including when the awaited value is an ordinary value.
+If every microtask adds another one, the queue never empties. Timers, clicks and screen updates never get a turn, and the page freezes.
+
+## Async/await and the event loop
+
+An `async` function starts running right away, like any other function. At the first `await`, it steps aside and lets the code that called it carry on. The rest of the function comes back later as a microtask, even if you awaited a plain value.
 
 ```javascript
-const trace = [];
-
 async function load() {
-  trace.push('inside before await');
-  await 42;
-  trace.push('inside after await');
+  console.log('load starts');
+  await null;
+  console.log('load resumes');
 }
 
-trace.push('before call');
-const pending = load();
-trace.push('after call');
-// After pending fulfills:
-// ['before call', 'inside before await', 'after call', 'inside after await']
+console.log('before');
+load();
+console.log('after');
 ```
 
-The `await` makes the continuation asynchronous. It does not send the entire function to another thread. CPU-intensive work before or after the await can still occupy the same thread that needs to respond to user input.
+Output:
 
-When an awaited promise rejects, execution resumes by throwing at the await expression. A surrounding `try`/`catch` can handle it. If nothing handles it inside the function, the async function's returned promise rejects. That behavior is useful when turning callback-style code into a sequence with explicit error handling.
+```text
+before
+load starts
+after
+load resumes
+```
 
-MDN's [await reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/await) documents the suspension and continuation behavior. The examples above use it to reason about one small execution trace at a time.
+<Steps title="What await does" frames={[
+  { text: 'The script runs its first line and prints before.', rows: [{ label: 'Call stack', cells: ['script'], on: [0] }, { label: 'Microtasks', cells: ['empty'], off: [0] }, { label: 'Output', cells: ['before'], done: [0] }] },
+  { text: 'The script calls load. It goes on top of the call stack and runs at once, so load starts prints next.', rows: [{ label: 'Call stack', cells: ['script', 'load'], on: [1] }, { label: 'Microtasks', cells: ['empty'], off: [0] }, { label: 'Output', cells: ['before', 'load starts'], done: [0,1] }] },
+  { text: 'load reaches await. It leaves the call stack, and the rest of it waits as a microtask.', rows: [{ label: 'Call stack', cells: ['script'], on: [0] }, { label: 'Microtasks', cells: ['rest of load'] }, { label: 'Output', cells: ['before', 'load starts'], done: [0,1] }] },
+  { text: 'The script carries on after the call and prints after.', rows: [{ label: 'Call stack', cells: ['script'], on: [0] }, { label: 'Microtasks', cells: ['rest of load'] }, { label: 'Output', cells: ['before', 'load starts', 'after'], done: [0,1,2] }] },
+  { text: 'The script is done, so the microtask runs. load picks up after its await and prints load resumes.', rows: [{ label: 'Call stack', cells: ['load'], on: [0] }, { label: 'Microtasks', cells: ['empty'], off: [0] }, { label: 'Output', cells: ['before', 'load starts', 'after', 'load resumes'], done: [0,1,2,3] }] }
+]} />
 
-## Promise executors and promise reactions are different
+It helps to read `await` as "put everything below this line in a `.then`".
 
-The function passed to `new Promise` runs immediately. The function passed to `.then` is a reaction that runs after the current synchronous execution permits promise jobs to run.
+## Why setTimeout 0 doesn't run right away
+
+The number you give `setTimeout` is the shortest possible wait. It isn't an appointment. When the time is up, the callback joins the queue and waits for the call stack like everything else.
 
 ```javascript
-const messages = [];
-const promise = new Promise((resolve) => {
-  messages.push('executor');
-  resolve('ready');
-});
+const started = Date.now();
 
-promise.then((value) => messages.push(value));
-messages.push('script');
-// After the reaction: ['executor', 'script', 'ready']
+setTimeout(() => {
+  const waited = Math.round((Date.now() - started) / 100) * 100;
+  console.log(`timer ran after ${waited} ms`);
+}, 0);
+
+while (Date.now() - started < 200) {
+  // Keep the call stack busy for 200 ms.
+}
+console.log('loop finished');
 ```
 
-A common faulty explanation says “promises run asynchronously” and then places the executor after `script`. Name the action precisely: construction and executor invocation happen now; the fulfillment reaction runs later.
+Output:
 
-Throwing inside the executor rejects the created promise. Throwing inside a reaction rejects the promise returned by that `.then`. Those are separate promise objects. When tracing a longer chain, label the object each expression returns so you can identify which rejection a `.catch` will observe.
+```text
+loop finished
+timer ran after 200 ms
+```
 
-## Timers are eligibility rules, not exact appointments
+Browsers add delays of their own. When timers keep setting new timers, each one waits at least 4 ms after the first few. Timers in a background tab may run only once a second, or even less often. [MDN lists the details](https://developer.mozilla.org/en-US/docs/Web/API/Window/setTimeout#reasons_for_longer_delays_than_specified).
 
-A timer's callback can run later than its requested delay. Synchronous work, other tasks, background-tab policies, and nested-timer rules can affect the schedule. A trace that compares a promise callback with a timer can have a clear relative order without promising an exact real-world millisecond.
+## Long tasks freeze the page
 
-For interface code, avoid deriving elapsed time from a count of timer ticks. Read a clock when elapsed time matters. Also avoid treating debounce or throttle as a guarantee that the browser can execute your callback on time. Those wrappers choose when to request or permit work; they cannot create idle main-thread time.
+A click can't run its handler, and the screen can't update, while your code is on the call stack. If a loop takes two seconds, the page is frozen for two seconds. Wrapping that loop in a promise or an `async` function doesn't help, because it still runs on the same thread.
 
-The [debounce and throttle guide](/guides/debounce-vs-throttle) connects this behavior to application code. Its visualizer uses exact timestamps so the wrapper contract is visible, and explains the scheduling assumption separately.
+Break the work into pieces and let the event loop take a turn between them:
 
-## Long microtask chains can delay other work
+```javascript
+const pause = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-Continuing to queue promise reactions or `queueMicrotask` callbacks can prevent the checkpoint from finishing promptly. Moving a large synchronous loop into a series of immediately ready microtasks does not automatically make the interface responsive.
+async function processAll(items, handle) {
+  let started = performance.now();
+  for (const item of items) {
+    handle(item);
+    if (performance.now() - started > 50) {
+      await pause();
+      started = performance.now();
+    }
+  }
+}
+```
 
-If a workload needs to yield to other tasks or rendering, choose a scheduling approach suitable for that workload and environment. A worker can move suitable computation away from the main thread; a timer-based yield makes a different scheduling choice. Neither follows automatically from adding the `async` keyword.
+The pause has to be a task, so `await null` isn't enough. We gave this function 300 ms of work and set a 10 ms timer next to it. With `pause()`, the timer ran after about 50 ms. With `await null` in its place, the timer waited for all 300 ms, because the code after `await null` is a microtask, and microtasks run before any timer.
 
-This is also why a pending promise is not proof that work is happening on another thread. A promise represents an eventual outcome. The operation producing that outcome determines where and how work runs.
+For heavy calculations, use a Web Worker, which has its own thread and its own event loop.
 
-## A repeatable method for output questions
+## The event loop in Node.js
 
-Execute synchronous statements first. Record registrations as they happen. Track which promise each chain link belongs to. At a checkpoint, run ready microtasks in order, including newly queued ones. Then examine the next eligible task and repeat the process.
+The main rule is the same: finish the current code, run the microtasks, then take the next task. Node adds two more ways to schedule work.
 
-Test your predicted output in the stated environment, then explain the first place your prediction differed. If an exercise mixes Node and browser APIs, separate those assumptions before answering. Do not use a browser-specific mnemonic to justify an unrelated Node phase order.
+```javascript
+setImmediate(() => console.log('setImmediate'));
+Promise.resolve().then(() => console.log('promise'));
+process.nextTick(() => console.log('nextTick'));
+console.log('script');
+```
 
-For practice, change the nested example so the inner promise reaction is registered from inside the timer. Then replace a resolved promise with a promise resolved by a later timer. Those small changes force you to trace readiness instead of memorizing a single output list.
+Output:
 
-Continue with [implementing Promise.all](/guides/implement-promise-all). That exercise requires the same separation between synchronous setup, per-input reactions, and settlement of the combined result.
+```text
+script
+nextTick
+promise
+setImmediate
+```
+
+- `process.nextTick` callbacks run before promise callbacks. That's the order in a CommonJS file. At the top level of an ES module (`.mjs`), the same code prints promise before nextTick.
+- `setImmediate` runs in its own phase, right after Node has handled finished files and network requests.
+- At the top level of a script, `setTimeout(fn, 0)` and `setImmediate(fn)` can run in either order. Inside a file or network callback, `setImmediate` always comes first. The [Node.js guide](https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick) goes through every phase.
+
+## JavaScript event loop interview questions
+
+Draw three columns on paper: output, microtasks and tasks. Go through the code once and write down what prints now. When a `.then` or an `await` is ready to continue, add a microtask. When you meet a timer, add a task. Then empty the microtasks from top to bottom, take one task, and check the microtasks again.
+
+Guess each answer before you read the output.
+
+### Question 1: does the promise function run now or later?
+
+```javascript
+console.log('1');
+setTimeout(() => console.log('2'), 0);
+new Promise((resolve) => {
+  console.log('3');
+  resolve();
+  console.log('4');
+}).then(() => console.log('5'));
+console.log('6');
+```
+
+Output:
+
+```text
+1
+3
+4
+6
+5
+2
+```
+
+The function you pass to `new Promise` runs immediately. Calling `resolve` doesn't stop it, so 4 still prints. Only the `.then` callback waits.
+
+### Question 2: a promise inside a timer
+
+```javascript
+setTimeout(() => {
+  console.log('timer 1');
+  Promise.resolve().then(() => console.log('promise'));
+}, 0);
+setTimeout(() => console.log('timer 2'), 0);
+```
+
+Output:
+
+```text
+timer 1
+promise
+timer 2
+```
+
+The event loop takes one task at a time and empties the microtasks after each one. The promise gets in between the two timers.
+
+### Question 3: async functions calling each other
+
+```javascript
+async function first() {
+  console.log('A');
+  await second();
+  console.log('B');
+}
+async function second() {
+  console.log('C');
+}
+
+setTimeout(() => console.log('D'), 0);
+first();
+new Promise((resolve) => {
+  console.log('E');
+  resolve();
+}).then(() => console.log('F'));
+console.log('G');
+```
+
+Output:
+
+```text
+A
+C
+E
+G
+B
+F
+D
+```
+
+A, C, E and G all run in the script itself. B joined the microtasks when `first` reached its `await`, which was before F joined. The timer is last.
+
+### Question 4: two promise chains
+
+```javascript
+Promise.resolve()
+  .then(() => console.log('A1'))
+  .then(() => console.log('A2'));
+
+Promise.resolve()
+  .then(() => console.log('B1'))
+  .then(() => console.log('B2'));
+```
+
+Output:
+
+```text
+A1
+B1
+A2
+B2
+```
+
+The second `.then` in a chain can't join the queue until the first one has finished. When A1 runs, B1 is already waiting, so A2 goes behind it.
+
+### Question 5: does this ever finish?
+
+```js
+let done = false;
+setTimeout(() => {
+  done = true;
+}, 0);
+while (!done) {}
+console.log('finished');
+```
+
+No. The loop never leaves the call stack, so the timer callback that would stop it never gets to run.
+
+### Question 6: two click handlers on one button
+
+```js
+button.addEventListener('click', () => {
+  console.log('first');
+  Promise.resolve().then(() => console.log('promise'));
+});
+button.addEventListener('click', () => console.log('second'));
+```
+
+It depends on who clicks. When a user clicks, Chrome prints first, promise, second. The call stack is empty between the two handlers, so the microtask gets its chance. When your code calls `button.click()`, Chrome prints first, second, promise, because the script that called `click()` is on the call stack the whole time.
+
+## Questions people ask
+
+### Is JavaScript single-threaded?
+
+Your code runs on one thread, unless you start a worker, so two of your functions never run at the same moment. The browser or Node.js does the waiting for timers, files and the network elsewhere, then puts your callback in a queue. That's how one thread can have many requests open at once.
+
+### Which has higher priority, a microtask or a macrotask?
+
+Microtasks. All of them run before the next macrotask starts, no matter which was scheduled first.
+
+### Does fetch create a microtask or a task?
+
+Both are involved. The browser uses a task to tell the page that the response has arrived, and that resolves the promise `fetch` gave you. Your `.then` callback, or the code after your `await`, then runs as a microtask.
+
+### Where does requestAnimationFrame fit in?
+
+It's neither. Its callbacks run as part of the screen update, just before the browser paints. That's why it suits animation better than a timer does.
+
+### Is the event loop part of JavaScript?
+
+The language defines promises and the order of their callbacks. The event loop itself, along with `setTimeout`, comes from the browser or from Node.js.
+
+## What to practice next
+
+- [JavaScript event loop visualizer](/tools/javascript-event-loop-visualizer): watch the call stack and both queues while code runs.
+- [JavaScript output quiz](/tools/javascript-output-questions): short snippets to predict, with an explanation for each.
+- [Implement Promise.all](/guides/implement-promise-all): coordinate several promises yourself.
+- [Build a JavaScript promise](/course/build-a-javascript-promise): see why callbacks have to wait their turn.
+- [Debounce vs. throttle](/guides/debounce-vs-throttle): put timers to work.
+- [JavaScript interview questions](/course/javascript-interview-questions): the event loop next to the other questions you're likely to get.
+
+Two talks are worth your time: Philip Roberts' [What the heck is the event loop anyway?](https://www.youtube.com/watch?v=8aGhZQkoFbQ) and Jake Archibald's [In The Loop](https://www.youtube.com/watch?v=cCOL7MC4Pl0), which covers microtasks and rendering.

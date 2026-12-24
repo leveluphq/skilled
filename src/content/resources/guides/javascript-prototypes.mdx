@@ -1,80 +1,246 @@
-JavaScript property access can find a value on the object itself or continue through its prototype chain. That lookup rule explains inherited methods, property shadowing, class instances, and several mistakes in dictionary-style interview solutions. Start by identifying which object owns a property before explaining why a particular expression returns its value.
-
-A prototype is an object linked through an internal relationship. A property named prototype on a constructor function is a separate, ordinary property used when constructing instances. Giving any random object a prototype-named property does not change that object's internal inheritance link. Use Object.getPrototypeOf to inspect the link directly.
-
-## Trace own and inherited properties
-
-Create a shared object with a method, then create another object whose prototype is that shared object. Put a name directly on the child. A method lookup on the child finds the method through inheritance, while the method's receiver remains the child when called as child.describe().
+Almost every JavaScript object has a hidden link to another object, called its prototype. When you read a property the object doesn't have, JavaScript looks for it on the prototype, then on the prototype's prototype, and keeps going until it finds the property or runs out of objects. That series of links is the prototype chain. It's how every array gets `map`, and how the instances of a class share its methods.
 
 ```javascript
-const profileMethods = {
-  describe() { return `User: ${this.name}`; },
+const animal = {
+  speak() {
+    return `${this.name} makes a sound`;
+  },
 };
-const profile = Object.create(profileMethods);
-profile.name = 'Ada';
 
-function inspectProfile() {
-  return {
-    message: profile.describe(),
-    ownName: Object.prototype.hasOwnProperty.call(profile, 'name'),
-    ownDescribe: Object.prototype.hasOwnProperty.call(profile, 'describe'),
-    hasDescribe: 'describe' in profile,
-    directPrototype: Object.getPrototypeOf(profile) === profileMethods,
-  };
-}
+const rex = Object.create(animal); // a new object whose prototype is animal
+rex.name = 'Rex';
+
+console.log(rex.speak()); // Rex makes a sound
+console.log(Object.hasOwn(rex, 'speak')); // false
 ```
 
-The message is User: Ada. Name is an own property, describe is inherited, and the in operator sees describe because it includes prototype-chain lookup. The method reads this.name from its receiver. It does not automatically read from the object where the function was originally stored.
+`rex` has no `speak` of its own. JavaScript found it one step up, on `animal`.
 
-The [prototype-chain reference](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain) describes this lookup model. To reason about the example, draw the child and shared method object as two separate objects with one prototype link. A copied method table would be a different structure, even if the first method call produced the same text.
+## How the prototype chain works
 
-## Shadow a property without changing its owner
+Think of asking a question at work. If you don't know the answer, you ask your manager, and they ask theirs. The first person who knows answers, and nobody above them is asked. If the person at the top doesn't know either, there is no answer.
 
-For an ordinary writable inherited data property, assigning the same property name on a child normally creates an own property on that child. A later lookup finds the child's value first. Deleting that own property can expose the inherited value again. The assignment does not need to overwrite the prototype's shared data.
+<Steps title="Looking up four properties on rex" frames={[
+  { text: 'Here is the whole chain, one object per row. The prototype of rex is animal. The prototype of animal is Object.prototype, which has no prototype, so the chain ends there.', rows: [{ label: 'rex', cells: ['name'] }, { label: 'animal', cells: ['speak'] }, { label: 'Object.prototype', cells: ['toString', 'valueOf', '...'] }] },
+  { text: 'Read rex.name. It is on rex itself, so the search stops at the first object.', rows: [{ label: 'rex', cells: ['name'], on: [0] }, { label: 'animal', cells: ['speak'], off: [0] }, { label: 'Object.prototype', cells: ['toString', 'valueOf', '...'], off: [0, 1, 2] }], values: { found: 'on rex' } },
+  { text: 'Read rex.speak. It is not on rex, so move up one link. It is on animal, so stop there.', rows: [{ label: 'rex', cells: ['name'], off: [0] }, { label: 'animal', cells: ['speak'], on: [0] }, { label: 'Object.prototype', cells: ['toString', 'valueOf', '...'], off: [0, 1, 2] }], values: { found: 'on animal' } },
+  { text: 'Read rex.toString. It is not on rex or animal. It is on Object.prototype, which nearly every object can reach.', rows: [{ label: 'rex', cells: ['name'], off: [0] }, { label: 'animal', cells: ['speak'], off: [0] }, { label: 'Object.prototype', cells: ['toString', 'valueOf', '...'], on: [0] }], values: { found: 'on Object.prototype' } },
+  { text: 'Read rex.fly. None of the three objects has it and there is nowhere left to look, so the answer is undefined.', rows: [{ label: 'rex', cells: ['name'], off: [0] }, { label: 'animal', cells: ['speak'], off: [0] }, { label: 'Object.prototype', cells: ['toString', 'valueOf', '...'], off: [0, 1, 2] }], values: { found: 'undefined' } }
+]} />
+
+Nothing is copied. If you add a method to `animal` later, `rex` can use it straight away.
+
+One detail trips people up. Inside `speak`, `this` is `rex`, even though the function lives on `animal`. `this` is the object you called the method on, wherever the method was found.
+
+### Setting a property doesn't go up the chain
+
+Reading looks up the chain. Writing normally puts the property on the object itself, where it hides the one above. That is called shadowing.
 
 ```javascript
-function traceShadowing() {
-  const defaults = { color: 'blue' };
-  const item = Object.create(defaults);
-  const before = item.color;
-  item.color = 'green';
-  const during = item.color;
-  const parent = defaults.color;
-  delete item.color;
-  return [before, during, parent, item.color];
-}
+const defaults = { color: 'blue' };
+const theme = Object.create(defaults);
+
+theme.color = 'green';
+console.log(theme.color, defaults.color); // green blue
+
+delete theme.color;
+console.log(theme.color); // blue
 ```
 
-The result is blue, green, blue, blue. Keep the writable-data-property condition in that explanation. An inherited setter can execute instead, and a nonwritable inherited property can prevent the assignment. Property descriptors and strict mode can therefore change what a superficially similar assignment does.
+Deleting the object's own `color` uncovered the inherited one.
 
-Assigning undefined is also different from deleting the property. If item has an own color whose value is undefined, lookup stops at that property and returns undefined. It does not continue to find the inherited blue value. An ownership check still reports true. Delete removes the own property, which allows the inherited value to become visible again. Test those two operations separately when implementing a defaults mechanism.
+Two kinds of inherited property behave differently when you assign to them. If it's a setter, the setter runs. If it's read-only, the assignment fails, with an error in strict mode.
 
-## Follow inherited accessors with the right receiver
+## `prototype` vs. `__proto__`
 
-An inherited getter still runs with the original receiver. If a shared prototype has a getter that returns this.name, a child lookup can observe the child's own name. Reading the prototype object directly would use the prototype as the receiver and could produce a different result.
+The names are the confusing part. `__proto__` is the link from an object to its prototype. `prototype` is an ordinary property that classes and ordinary functions have, and it holds the object that new instances will be linked to.
 
-This is why a simplistic hand-written lookup function that repeatedly assigns object = Object.getPrototypeOf(object) and then reads object[key] can fail to model normal accessors. It finds the owner but changes the receiver. Property lookup and receiver identity are related pieces of the language semantics, not interchangeable variables.
+```javascript
+function Dog(name) {
+  this.name = name;
+}
+Dog.prototype.bark = function () {
+  return `${this.name} says woof`;
+};
 
-For an interview, test both a plain inherited value and an inherited getter. Explain whether your utility is inspecting descriptors, reading values, or copying properties. Those tasks have different side effects. The [deep-clone guide](/guides/javascript-deep-clone) rejects accessors rather than silently executing them while copying data.
+const fido = new Dog('Fido');
 
-## Connect constructor prototypes to instances
+console.log(fido.bark()); // Fido says woof
+console.log(Object.getPrototypeOf(fido) === Dog.prototype); // true
+console.log(fido.__proto__ === Dog.prototype); // true
+console.log(fido.prototype); // undefined
+```
 
-A constructor's prototype object can become the internal prototype of instances created with new. Methods placed there are shared by those instances. Instance fields remain own properties. Class syntax uses the same broad prototype-based lookup model while adding its own rules for construction, methods, and private state.
+<table>
+  <thead><tr><th></th><th>`prototype`</th><th>`__proto__`</th></tr></thead>
+  <tbody>
+    <tr><td>Found on</td><td>Classes and ordinary functions</td><td>Nearly every object</td></tr>
+    <tr><td>What it is</td><td>The object that instances will link to</td><td>The link from this object to its prototype</td></tr>
+    <tr><td>Used when</td><td>You call `new Dog()`</td><td>You read a property the object doesn't have</td></tr>
+    <tr><td>In your code</td><td>Rarely needed, since `class` fills it in</td><td>Use `Object.getPrototypeOf(obj)` instead</td></tr>
+  </tbody>
+</table>
 
-Reassigning a constructor's prototype property later does not rewrite existing instances' prototype links. New instances can inherit from the replacement object while old instances still reference the earlier one. Mutating the already shared prototype object, however, can affect lookup through every instance that still references it.
+`__proto__` works in browsers and Node, but it's kept only for old code. `Object.getPrototypeOf` reads the same link.
 
-Avoid changing built-in prototypes as part of an interview utility. Such a change affects unrelated code and can alter enumeration or lookup assumptions. A helper function that accepts its input explicitly is easier to test and avoids making every array or object in the environment inherit a new behavior.
+`new Dog('Fido')` connects the two. It makes an empty object, links it to `Dog.prototype`, runs `Dog` with `this` set to the new object, and returns that object.
 
-## Choose safe ownership checks for dictionaries
+## Prototype vs. class
 
-Calling input.hasOwnProperty(key) assumes the input has a callable property with that name. A null-prototype object has no inherited method, and an ordinary object can shadow it with data. The explicit call form in the example uses the known built-in method while supplying the target object as its receiver.
+A `class` builds the same chain with nicer syntax. The methods go on `prototype`, and `extends` links one prototype to another.
 
-For a string-keyed frequency table, a Map avoids inherited object keys and distinguishes absent entries with has. Object.create(null) can also create a dictionary without the usual Object prototype. Those choices still have different APIs and key rules. A Map can use an object as a key; ordinary property keys are strings or symbols.
+```javascript
+class Animal {
+  constructor(name) {
+    this.name = name;
+  }
+  eat() {
+    return `${this.name} eats`;
+  }
+}
 
-The in operator asks whether lookup can find a property anywhere on the chain. Object.keys lists enumerable own string keys. Reflect.ownKeys includes all own string and symbol keys, regardless of enumerability. Choose the operation that matches your contract rather than treating these methods as equivalent ways to enumerate everything.
+class Cat extends Animal {
+  purr() {
+    return `${this.name} purrs`;
+  }
+}
 
-## Test ownership, lookup, and mutation separately
+const tom = new Cat('Tom');
 
-Check inspectProfile's five results and the four shadowing values. Add an inherited getter, an own property with the same name, a null-prototype dictionary, and a shadowed hasOwnProperty key. Verify that modifying one child's own data does not alter another child that shares only its prototype.
+console.log(tom.purr()); // Tom purrs
+console.log(tom.eat()); // Tom eats
+console.log(Object.hasOwn(Cat.prototype, 'purr')); // true
+console.log(Object.getPrototypeOf(Cat.prototype) === Animal.prototype); // true
+```
 
-When a function moves between objects, test it as a method and as a detached call. The [closures and this guide](/guides/javascript-closures-and-this) explains why inheritance does not bind a function permanently to the object where it was found. For a follow-up, compare prototype sharing with copying methods into every instance, including the different function identities and allocation costs.
+You can walk any chain with a short loop. It shows what's behind the built-in types too:
+
+```javascript
+function chainOf(value) {
+  const names = [];
+  let current = Object.getPrototypeOf(value);
+  while (current !== null) {
+    names.push(current.constructor.name);
+    current = Object.getPrototypeOf(current);
+  }
+  return names;
+}
+
+console.log(chainOf(tom)); // [ 'Cat', 'Animal', 'Object' ]
+console.log(chainOf([])); // [ 'Array', 'Object' ]
+console.log(chainOf(() => {})); // [ 'Function', 'Object' ]
+```
+
+Classes add a few rules of their own:
+
+- A class must be called with `new`. A plain function can be called without it by accident.
+- Class methods don't show up in a `for...in` loop. Methods you assign to `Dog.prototype` do.
+- `#private` fields only exist in classes. They live on each instance and are never looked up through the chain.
+- A field such as `handle = () => {}` is created again for every instance. A method such as `handle() {}` is shared through the prototype.
+
+Use `class` in new code. Knowing the chain underneath is what lets you answer questions about it and debug it.
+
+## Own properties vs. inherited properties
+
+<table>
+  <thead><tr><th>Check</th><th>Own</th><th>Inherited</th></tr></thead>
+  <tbody>
+    <tr><td>`Object.hasOwn(obj, key)`</td><td>Yes</td><td>No</td></tr>
+    <tr><td>`Object.keys(obj)`</td><td>Yes, if enumerable</td><td>No</td></tr>
+    <tr><td>`key in obj`</td><td>Yes</td><td>Yes</td></tr>
+    <tr><td>`for (const key in obj)`</td><td>Yes, if enumerable</td><td>Yes, if enumerable</td></tr>
+  </tbody>
+</table>
+
+A property is enumerable if loops are meant to see it. The ones you add by assignment are. Class methods and built-in methods such as `toString` aren't.
+
+This matters when you use a plain object to count words:
+
+```javascript
+const counts = {};
+for (const word of ['constructor', 'cat', 'cat']) {
+  counts[word] = (counts[word] || 0) + 1;
+}
+
+console.log(counts.cat); // 2
+console.log(counts.constructor); // function Object() { [native code] }1
+```
+
+`counts.constructor` wasn't missing. It was inherited, so the code added 1 to a function. Use a `Map`, which has no inherited keys. [Hash tables](/course/hash-tables) covers counting in more depth.
+
+## Prototype interview questions
+
+### Write your own instanceof
+
+`tom instanceof Animal` asks whether `Animal.prototype` is anywhere on the chain of `tom`. So walk up the chain and look for it.
+
+```javascript
+function isInstance(value, Class) {
+  if (Object(value) !== value) return false; // numbers, strings, null and so on
+
+  let current = Object.getPrototypeOf(value);
+  while (current !== null) {
+    if (current === Class.prototype) return true;
+    current = Object.getPrototypeOf(current);
+  }
+  return false;
+}
+
+console.log(isInstance(tom, Animal)); // true
+console.log(isInstance(tom, Array)); // false
+console.log(isInstance(5, Number)); // false
+```
+
+`Object(value)` gives back the same value only when it's already an object, so the first line filters out everything else.
+
+`5 instanceof Number` is also `false`, because 5 isn't an object. [LeetCode 2618](https://leetcode.com/problems/check-if-object-instance-of-class/) is a variation that does count it, so read which one you're being asked for.
+
+### Write your own new
+
+Follow the steps `new` takes: make a linked object, run the constructor on it, and return the object. If the constructor returns an object of its own, that one wins.
+
+```javascript
+function construct(Constructor, ...args) {
+  const object = Object.create(Constructor.prototype);
+  const returned = Constructor.apply(object, args);
+  return Object(returned) === returned ? returned : object;
+}
+
+console.log(construct(Dog, 'Bolt').bark()); // Bolt says woof
+```
+
+This works for functions such as `Dog`. A `class` refuses to run without the real `new`.
+
+## Common mistakes
+
+- **Putting an array or object on the prototype.** `Team.prototype.members = []` gives every team the same array, so adding a member to one adds it to all of them. Set it in the constructor.
+- **Replacing `prototype` after making instances.** `Dog.prototype = { ... }` only affects dogs created later. The old ones keep their link to the old object.
+- **Writing prototype methods as arrow functions.** An arrow function doesn't get its own `this`, so `this.name` won't be the instance's name.
+- **Adding methods to `Array.prototype` or `Object.prototype`.** Every array or object in the program gets them, including inside libraries, and they can clash with methods added to JavaScript later.
+- **Copying untrusted keys into objects.** If a merge function follows a key named `__proto__` from someone's JSON, it can write to `Object.prototype` and change every object in the program. This attack is called prototype pollution. Skip the keys `__proto__`, `constructor` and `prototype`, or store the data in a `Map`.
+
+## Questions people ask
+
+### What is at the end of the prototype chain?
+
+`null`. For most objects the last real object is `Object.prototype`, and `Object.getPrototypeOf(Object.prototype)` is `null`. You can end a chain earlier with `Object.create(null)`, which makes an object that inherits nothing, not even `toString`.
+
+### Does JavaScript have real classes?
+
+It has a `class` keyword, and what it creates is a function with a `prototype` object. In languages such as Java, a class is a fixed description that objects are built from. In JavaScript, instances stay linked to a live object, so adding a method to `Cat.prototype` changes cats that already exist.
+
+### What is the difference between Object.create and new?
+
+`Object.create(proto)` makes an empty object linked to `proto` and runs nothing else. `new Dog()` links the object to `Dog.prototype` and then runs the constructor to set it up.
+
+### Can I change an object's prototype later?
+
+Yes, with `Object.setPrototypeOf(obj, proto)`, but avoid it. JavaScript engines speed up property lookups by assuming the chain won't change, and MDN warns that changing it is slow. Choose the prototype when you create the object.
+
+## What to practice next
+
+- [Fix the this keyword](/course/fix-this) is an exercise on what `this` points to inside a method.
+- [JavaScript interview questions](/course/javascript-interview-questions) includes prototypes, `new` and `bind`, with answers.
+- [Build a Promise](/course/build-a-javascript-promise) is a good place to write a class from scratch.
+- [Implement a linked list](/course/implement-a-linked-list) is another structure where each object links to the next.
+- [Closures explained](/guides/javascript-closures) covers the other lookup chain in JavaScript, the one for variables.

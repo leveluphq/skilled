@@ -1,0 +1,215 @@
+The edge cases to check in almost any coding interview are an empty input, a single item, all items the same, negatives and zero, an answer at the very start or end, and no answer at all. After that, each type of input has a few of its own. Read the constraints first so you don't spend time on inputs the problem rules out, then trace two or three cases that could really break your code.
+
+## Edge cases by input type
+
+Find the row that matches your input. The last column says what each case catches, so you can pick the ones that matter for your solution.
+
+<table>
+  <thead><tr><th>Input</th><th>Try these</th><th>What they catch</th></tr></thead>
+  <tbody>
+    <tr><td>Array</td><td>Empty, one item, two items, all the same, answer at the first or last position</td><td>Reading an item that isn't there, loops that stop one step early or late</td></tr>
+    <tr><td>Numbers</td><td>0, 1, negatives, the largest and smallest values allowed</td><td>Starting a maximum at 0, dividing by zero, overflow</td></tr>
+    <tr><td>String</td><td>Empty, one character, all the same character, spaces, mixed upper and lower case</td><td>Wrong assumptions about which characters can appear</td></tr>
+    <tr><td>Sorted array</td><td>Target smaller than everything, larger than everything, first, last, missing from the middle, repeated</td><td>Binary search that never ends or misses an end</td></tr>
+    <tr><td>Counts in a hash map</td><td>All the same, all different, a key that's missing, a key whose value is 0</td><td>Treating "stored 0" as "not there"</td></tr>
+    <tr><td>Sliding window</td><td>Window of 1, window as long as the input, window longer than the input, no window that works</td><td>Forgetting to check the last window</td></tr>
+    <tr><td>Linked list</td><td>Empty, one node, two nodes, removing the first node, removing the last node</td><td>Following a null pointer, losing the head</td></tr>
+    <tr><td>Stack or brackets</td><td>Only openers, only closers, right counts in the wrong order such as <code>([)]</code></td><td>Popping an empty stack, forgetting what's left over</td></tr>
+    <tr><td>Binary tree</td><td>Empty, one node, every node on one side</td><td>Missing base case, assuming both children exist</td></tr>
+    <tr><td>Binary search tree</td><td>A value that fits its parent but not its grandparent, two equal values</td><td>Checking only a node and its children</td></tr>
+    <tr><td>Graph</td><td>No edges, a cycle, two pieces that aren't connected, start and end are the same</td><td>Loops that never end, nodes you never visit</td></tr>
+    <tr><td>Grid</td><td>1 by 1, one row, one column, every cell the same, a blocked start</td><td>Mixing up rows and columns, stepping off the edge</td></tr>
+    <tr><td>Intervals</td><td>Ends that touch, one inside another, two that are identical, unsorted input</td><td>Using <code>&lt;</code> where you need <code>&lt;=</code></td></tr>
+    <tr><td>Recursion or dynamic programming</td><td>The base cases themselves, 0, a target you can't reach</td><td>A wrong base case, which makes every later answer wrong</td></tr>
+  </tbody>
+</table>
+
+For almost any problem, add one more: the largest input the constraints allow. You won't trace it by hand, but say whether your time and memory hold up.
+
+## How to test your code in an interview
+
+1. **Ask about edge cases before you code.** "Can the list be empty? Can the numbers be negative?" The answers can change your solution, and they tell you which cases to skip later.
+2. **Write down two or three cases with their answers.** Do it now, before you have code. If you work out the answer afterward, it's easy to agree with whatever your code does.
+3. **Trace the normal example first.** Go line by line and say what each variable holds. Read what you wrote, not what you meant.
+4. **Trace the case most likely to break it.** Look for the line you're least sure of, and pick the input that stresses that line.
+5. **Fix it, then run the same case again.** A quick fix often breaks something that worked a minute ago.
+
+If time is short, trace the smallest input allowed, one that breaks an assumption you made, and one where there's no answer.
+
+## Example: a solution that passes until you test it
+
+Take Maximum Subarray, LeetCode 53. Find the run of neighboring numbers with the largest sum. Here is a version that looks right:
+
+```python
+def max_subarray(nums):
+    best = current = 0
+    for num in nums:
+        current = max(0, current + num)
+        best = max(best, current)
+    return best
+```
+
+It keeps a running sum and drops back to 0 when the sum goes negative. For `[-2, 1, -3, 4, -1, 2, 1, -5, 4]` it returns 6, which is correct (4 - 1 + 2 + 1).
+
+Now look for the assumption. Both variables start at 0, so this code believes the answer is never below 0. Which input breaks that? One where every number is negative.
+
+<Steps title="Testing the broken version on [-3, -1, -2]" frames={[
+  { text: 'Work out the answer first. The run needs at least one number, so the best choice is -1 on its own.', rows: [{ label: 'nums', cells: [-3, -1, -2], indexes: true, done: [1] }], values: { expected: -1 } },
+  { text: 'Read -3. The running sum would be 0 + (-3) = -3, so the code resets it to 0. The best stays 0.', rows: [{ label: 'nums', cells: [-3, -1, -2], indexes: true, on: [0] }], values: { current: 0, best: 0 } },
+  { text: 'Read -1. The sum would be -1, so it resets to 0 again. The code has just skipped the right answer.', rows: [{ label: 'nums', cells: [-3, -1, -2], indexes: true, on: [1] }], values: { current: 0, best: 0 } },
+  { text: 'Read -2. It resets to 0 once more.', rows: [{ label: 'nums', cells: [-3, -1, -2], indexes: true, on: [2] }], values: { current: 0, best: 0 } },
+  { text: 'The code returns 0, but no run in this list adds up to 0. The test failed, and it points at the starting value.', rows: [{ label: 'nums', cells: [-3, -1, -2], indexes: true }], values: { returned: 0, expected: -1 } }
+]} />
+
+The fix is to start from a real number in the list. At each step, either extend the current run or start a new one at this number, whichever is larger.
+
+<CodeTabs name="max-subarray">
+
+```python
+class Solution:
+    def maxSubArray(self, nums: List[int]) -> int:
+        best = current = nums[0]
+        for num in nums[1:]:
+            current = max(num, current + num)
+            best = max(best, current)
+        return best
+```
+
+```java
+class Solution {
+    public int maxSubArray(int[] nums) {
+        int best = nums[0];
+        int current = nums[0];
+        for (int i = 1; i < nums.length; i++) {
+            current = Math.max(nums[i], current + nums[i]);
+            best = Math.max(best, current);
+        }
+        return best;
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    int maxSubArray(vector<int>& nums) {
+        int best = nums[0];
+        int current = nums[0];
+        for (int i = 1; i < (int)nums.size(); i++) {
+            current = max(nums[i], current + nums[i]);
+            best = max(best, current);
+        }
+        return best;
+    }
+};
+```
+
+```javascript
+function maxSubArray(nums) {
+  let best = nums[0];
+  let current = nums[0];
+  for (let i = 1; i < nums.length; i++) {
+    current = Math.max(nums[i], current + nums[i]);
+    best = Math.max(best, current);
+  }
+  return best;
+}
+```
+
+</CodeTabs>
+
+The fix creates a new edge case. `nums[0]` fails on an empty list. LeetCode promises at least one number here, so that's fine, but say so: "I'm relying on the list not being empty. If it could be, I'd ask what to return."
+
+Then run `[-3, -1, -2]` again. `current` goes -3, -1, -2 and `best` ends at -1, which is right.
+
+## Edge cases that depend on your language
+
+Some code is right in one language and wrong in another. These are the ones to know for interview problems.
+
+<table>
+  <thead><tr><th>Language</th><th>What happens</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td>Java, C++, C#</td><td><code>(left + right) / 2</code> can pass the largest <code>int</code>. In Java, 1,500,000,000 and 2,000,000,000 give -397,483,648</td><td>Write <code>left + (right - left) / 2</code></td></tr>
+    <tr><td>Java</td><td><code>==</code> on two <code>Integer</code> objects compares the objects. By default it's true for 100 and false for 1,000</td><td>Use <code>.equals()</code></td></tr>
+    <tr><td>C++</td><td><code>v.size() - 1</code> on an empty vector is a huge positive number</td><td>Check <code>v.empty()</code>, or turn the size into an <code>int</code> first</td></tr>
+    <tr><td>Python</td><td><code>nums[-1]</code> is the last item, so stepping off the left edge gives no error</td><td>Check the index is at least 0</td></tr>
+    <tr><td>Python</td><td><code>-7 // 2</code> is -4, because it rounds down. Java, C++ and Go give -3</td><td>Use <code>int(a / b)</code> for small numbers when you need to round toward zero</td></tr>
+    <tr><td>JavaScript</td><td><code>[10, 9, 1].sort()</code> gives <code>[1, 10, 9]</code>, because it compares text</td><td>Pass <code>(a, b) =&gt; a - b</code></td></tr>
+    <tr><td>JavaScript</td><td><code>if (map.get(key))</code> skips a stored 0</td><td>Use <code>map.has(key)</code></td></tr>
+    <tr><td>JavaScript, Java</td><td>An emoji such as 🙂 has a length of 2</td><td>Ask whether the text is plain letters. If not, loop over code points</td></tr>
+  </tbody>
+</table>
+
+The [language cheat sheets](/interview-prep) have more of these for each language.
+
+## Let the computer find the edge case
+
+When you practice at home, you don't have to guess. Write the slow, obvious solution as well, and compare the two on lots of small random inputs. Small inputs matter, because the first failure is then short enough to trace by hand.
+
+```python
+import random
+
+def fast(nums):  # the version you want to test
+    best = current = 0
+    for num in nums:
+        current = max(0, current + num)
+        best = max(best, current)
+    return best
+
+def slow(nums):  # checks every run, so it's hard to get wrong
+    n = len(nums)
+    return max(sum(nums[i:j]) for i in range(n) for j in range(i + 1, n + 1))
+
+for _ in range(1000):
+    nums = [random.randint(-5, 5) for _ in range(random.randint(1, 6))]
+    if fast(nums) != slow(nums):
+        print(nums, "fast:", fast(nums), "slow:", slow(nums))
+        break
+```
+
+One run printed this:
+
+```text
+[-5, -3, -5, -2] fast: 0 slow: -2
+```
+
+That's the all-negative case, found without thinking of it. After a few of these you start to see them before the computer does.
+
+## Common mistakes
+
+- **Saying "done" when the code is written.** Trace something first. It's much better for you to find the bug than for your interviewer to.
+- **Testing what the problem rules out.** If the constraints say the list has at least two items, an empty list tells you nothing. Mention it and move on.
+- **Trying only bigger versions of the same example.** Ten ordinary numbers test the same path as five.
+- **Adding a special case for every edge case.** `if len(nums) == 1` often means the main loop starts in the wrong place. Fix the loop and the special case usually goes away.
+- **Changing several lines at once.** Fix the first line that does something you didn't expect, then trace again.
+
+## Questions people ask
+
+### What is an edge case in coding?
+
+An edge case is an input at the limit of what your code has to handle, such as an empty list or the largest number allowed. The usual path through your code often doesn't fit it, which is why bugs collect there. People also say "corner case", which strictly means several limits at once, such as a list with one item that is also the largest number allowed. In an interview the two words mean the same thing.
+
+### Should I ask about edge cases or just handle them?
+
+Ask when the answer changes what you return, such as "what should I return if there's no match?" Handle it yourself when only one answer makes sense, such as 0 for the sum of an empty list, and say that you did.
+
+### How many test cases should I try?
+
+Usually three: the example you were given, the case most likely to break your code, and the smallest input allowed. Add more if you have time and a reason for each one.
+
+### Do I need to write unit tests in a coding interview?
+
+Not unless you're asked. In most algorithm interviews, tracing the code out loud or running a few inputs is enough. If they do ask, give each test a name that says what it checks, such as "returns the largest number when all are negative".
+
+### How do I find edge cases when I can't think of any?
+
+Go through your own code. For every loop, ask what happens if it runs zero times or once. For every index, ask what could push it past either end. For every starting value, ask what input would make it wrong. That last question finds the bug in the example above.
+
+## Practice finding edge cases
+
+- [Edge-case practice](/tools/find-the-bug) shows you a bug and asks which input exposes it.
+- [Product of Array Except Self](/course/product-array/walkthrough) needs a test with one zero and another with two.
+- [Validate Binary Search Tree](/course/binary-search-tree-validate/walkthrough) is the classic value that fits its parent but not its grandparent.
+- [First Bad Version](/course/first-bad-version/walkthrough) is where the overflow in the table above really happens.
+- [Valid Parentheses](/course/valid-brackets/walkthrough) has a test for each way a stack can go wrong.
+- [How to explain your thought process](/guides/explain-your-interview-solution) covers what to say while you test.

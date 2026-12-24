@@ -1,0 +1,45 @@
+## Which language is best for coding interviews?
+
+The best language for a coding interview is the one you already know well. You'll be thinking about the problem while someone watches, so you don't want to be guessing at syntax too. If you know a few equally well, or you're starting from nothing, **Python** is the easiest choice: it takes the least typing, and hash maps, queues and heaps all come with it.
+
+There are two exceptions. If the job is for one language, such as frontend work in JavaScript, use that one. And if a company tells you which languages it allows, pick from those.
+
+## What each language gives you
+
+Most interview problems need a hash map, a queue, and sometimes a heap or a map that keeps its keys in order. Here's what's built in, and what you'd write yourself.
+
+<table>
+  <thead><tr><th>Language</th><th>Queue</th><th>Heap</th><th>Sorted map</th><th>Watch out for</th></tr></thead>
+  <tbody>
+    <tr><td>[Python](/interview-prep/python)</td><td>`deque`</td><td>`heapq`</td><td>None built in</td><td>Deep recursion stops at about 1,000 calls</td></tr>
+    <tr><td>[Java](/interview-prep/java)</td><td>`ArrayDeque`</td><td>`PriorityQueue`</td><td>`TreeMap`</td><td>`==` on `Integer` or `String` objects</td></tr>
+    <tr><td>[C++](/interview-prep/cpp)</td><td>`queue`</td><td>`priority_queue`, largest first</td><td>`map`</td><td>`int` overflow, and `map[key]` adding the key</td></tr>
+    <tr><td>[JavaScript](/interview-prep/javascript)</td><td>Write your own</td><td>Write your own</td><td>None built in</td><td>`sort()` compares numbers as text</td></tr>
+    <tr><td>[TypeScript](/interview-prep/typescript)</td><td>Write your own</td><td>Write your own</td><td>None built in</td><td>`map.get(key)` may be `undefined`</td></tr>
+    <tr><td>[C#](/interview-prep/csharp)</td><td>`Queue`</td><td>`PriorityQueue`</td><td>`SortedDictionary`</td><td>`int` overflow gives a wrong number, not an error</td></tr>
+    <tr><td>[Go](/interview-prep/go)</td><td>A slice</td><td>`container/heap`, with five methods to write</td><td>None built in</td><td>Two slices can share the same memory</td></tr>
+    <tr><td>[Kotlin](/interview-prep/kotlin)</td><td>`ArrayDeque`</td><td>`PriorityQueue`</td><td>`TreeMap`</td><td>`map[key]` may be `null`</td></tr>
+    <tr><td>[Swift](/interview-prep/swift)</td><td>Write your own</td><td>Write your own</td><td>None built in</td><td>You can't use a number to index a string</td></tr>
+    <tr><td>[Rust](/interview-prep/rust)</td><td>`VecDeque`</td><td>`BinaryHeap`, largest first</td><td>`BTreeMap`</td><td>Linked lists and trees take extra care with ownership</td></tr>
+  </tbody>
+</table>
+
+Each cheat sheet has the calls to know, the mistakes that catch people, and problems to practice in that language.
+
+## Questions people ask
+
+### Is Python too slow for coding interviews?
+
+No. Interviewers judge the time complexity of your solution, and that's the same in every language. On sites such as LeetCode the time limits usually leave room for Python when your algorithm is the right one.
+
+### Is JavaScript fine for coding interviews?
+
+Yes. Its arrays, `Map` and `Set` cover most problems. The gaps are a queue and a heap, so learn to write both, or ask whether you can assume one exists. The [JavaScript cheat sheet](/interview-prep/javascript) has a heap short enough to remember.
+
+### Should I learn a new language for interviews?
+
+Not if your interview is within a couple of months. The time does more good on [patterns](/patterns) and [practice problems](/topics). Switch only when the job needs it.
+
+### Can I switch languages during the interview?
+
+Usually you can ask, but it costs you time. Pick one while you prepare, and solve every practice problem in it. By the interview, the syntax should take no thought at all.

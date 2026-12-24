@@ -38,7 +38,7 @@ it('publishes every required language for every published lesson, without drafts
     ),
   ).toThrow();
   expect(() =>
-    validateCoverage([...catalog, { lesson: 'draft', language: 'python' }], course, coverage),
+    validateCoverage([...catalog, { lesson: 'draft', languages: ['python'] }], course, coverage),
   ).toThrow();
   expect(() =>
     validateCoverage(
@@ -54,9 +54,7 @@ it('publishes every required language for every published lesson, without drafts
     }
   for (const lesson of runnable) {
     const pages = catalog.filter((page) => page.lesson === lesson.slug);
-    expect(
-      pages.flatMap((page) => ('languages' in page ? page.languages : page.language)).sort(),
-    ).toEqual([...languages].sort());
+    expect(pages.flatMap((page) => page.languages).sort()).toEqual([...languages].sort());
   }
   for (const entry of manifest)
     for (const language of languages) {

@@ -31,7 +31,8 @@ We just know that we need to account for 35 three times in the output.
 
 All we need to know is the total number of customers in each age bucket.
 From that, we can construct our sorted output array.
-This fixed-range of possible values is exactly how <ConceptModal content={<React.Fragment><h2>Bucket Sort</h2><BucketSort /></React.Fragment>}>bucket sort</ConceptModal> improves over the standard sorting time complexity.
+This is called counting sort, and it's the simplest kind of <ConceptModal content={<React.Fragment><h2>Bucket Sort</h2><BucketSort /></React.Fragment>}>bucket sort</ConceptModal>: every bucket holds one value, so all we need to keep is a count.
+It beats the usual sorting time because the range of possible values is small and fixed.
 
 So for our input above, we create buckets with counts like the following:
 

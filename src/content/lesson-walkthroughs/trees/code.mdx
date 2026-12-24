@@ -1,0 +1,188 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+## Find the height of a binary tree in 10 languages
+
+<LanguageTabs>
+
+<LanguagePanel language="python">
+
+```python
+from typing import Optional
+
+def max_depth(values: list[Optional[int]]) -> int:
+    def height(index):
+        if index >= len(values) or values[index] is None:
+            return -1
+        return 1 + max(height(2 * index + 1), height(2 * index + 2))
+    return height(0)
+```
+
+`values[index] is None` is the right check. `if not values[index]` would also treat a node that holds 0 as missing.
+
+</LanguagePanel>
+
+<LanguagePanel language="java">
+
+```java
+import java.util.*;
+
+class MaxDepthExample {
+static int maxDepth(List<Integer> values) {
+    class Walker {
+        int height(int index) {
+            if (index >= values.size() || values.get(index) == null) return -1;
+            return 1 + Math.max(height(2 * index + 1), height(2 * index + 2));
+        }
+    }
+    return new Walker().height(0);
+}
+}
+```
+
+The list has to hold `null`, so build it with `Arrays.asList(8, 3, 10, null, 6)`. `List.of` throws an exception when you give it a `null`.
+
+</LanguagePanel>
+
+<LanguagePanel language="cpp">
+
+```cpp
+#include <vector>
+#include <optional>
+#include <functional>
+#include <algorithm>
+
+int maxDepth(const std::vector<std::optional<int>>& values) {
+    std::function<int(std::size_t)> height = [&](std::size_t index) -> int {
+        if (index >= values.size() || !values[index]) return -1;
+        return 1 + std::max(height(2 * index + 1), height(2 * index + 2));
+    };
+    return height(0);
+}
+```
+
+A missing node is `std::nullopt`. The helper is a `std::function` so that the lambda can call itself by name.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function maxDepth(values) {
+    function height(index) {
+        if (index >= values.length || values[index] === null)
+            return -1;
+        return 1 + Math.max(height(2 * index + 1), height(2 * index + 2));
+    }
+    return height(0);
+}
+```
+
+Write a missing node as `null`. The code only checks for `null`, so it would count an `undefined` slot as a node.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function maxDepth(values: readonly (number | null)[]): number {
+  function height(index: number): number {
+    if (index >= values.length || values[index] === null) return -1;
+    return 1 + Math.max(height(2 * index + 1), height(2 * index + 2));
+  }
+  return height(0);
+}
+```
+
+`(number | null)[]` says that slots can be empty, and `readonly` stops the function from changing the caller's array.
+
+</LanguagePanel>
+
+<LanguagePanel language="csharp">
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+public static class MaxDepthExample {
+public static int MaxDepth(List<int?> values) {
+    int Height(int index) {
+        if (index >= values.Count || values[index] == null) return -1;
+        return 1 + Math.Max(Height(2 * index + 1), Height(2 * index + 2));
+    }
+    return Height(0);
+}
+}
+```
+
+`int?` is an `int` that can also be `null`, so a node that holds 0 still counts as a node.
+
+</LanguagePanel>
+
+<LanguagePanel language="go">
+
+```go
+func MaxDepth(values []*int) int {
+    var height func(int) int
+    height = func(index int) int {
+        if index >= len(values) || values[index] == nil { return -1 }
+        left, right := height(2*index+1), height(2*index+2)
+        if left > right { return 1+left }
+        return 1+right
+    }
+    return height(0)
+}
+```
+
+The slice holds `*int` because a plain `int` can't be `nil`. `height` is declared before it gets its value, so that the function can call itself.
+
+</LanguagePanel>
+
+<LanguagePanel language="kotlin">
+
+```kotlin
+fun maxDepth(values: List<Int?>): Int {
+    fun height(index: Int): Int {
+        if (index >= values.size || values[index] == null) return -1
+        return 1 + maxOf(height(2 * index + 1), height(2 * index + 2))
+    }
+    return height(0)
+}
+```
+
+`Int?` marks the slots that can be empty. A local function such as `height` can read `values` without passing it along.
+
+</LanguagePanel>
+
+<LanguagePanel language="swift">
+
+```swift
+func maxDepth(_ values: [Int?]) -> Int {
+    func height(_ index: Int) -> Int {
+        if index >= values.count || values[index] == nil { return -1 }
+        return 1 + max(height(2 * index + 1), height(2 * index + 2))
+    }
+    return height(0)
+}
+```
+
+`[Int?]` holds `nil` where a node is missing. `height` is a nested function, so it can read `values` directly.
+
+</LanguagePanel>
+
+<LanguagePanel language="rust">
+
+```rust
+fn max_depth(values: &[Option<i32>]) -> i32 {
+    fn height(values: &[Option<i32>], index: usize) -> i32 {
+        if index >= values.len() || values[index].is_none() { return -1; }
+        1 + height(values, 2 * index + 1).max(height(values, 2 * index + 2))
+    }
+    height(values, 0)
+}
+```
+
+A missing node is `None`. A nested `fn` can't capture variables, so `values` is passed along on every call.
+
+</LanguagePanel>
+
+</LanguageTabs>

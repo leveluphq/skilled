@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="implement-a-stack" answer={"Keep one link to the top node, and let each node link to the one below it. To push, point the new node at the current top and make it the top. To pop, save the top node, move the top link to the node below, and return the saved one. Peek returns the top without moving anything. All three take O(1) time, and an empty stack is simply a top link that points to nothing."} />;
+  return <WatchPage slug="implement-a-stack" answer={"To implement a stack with a linked list, keep one pointer to the top node. **Push** creates a node that links to the old top and becomes the new top. **Pop** moves the pointer to the node underneath and returns the one it removed. Both take O(1). A stack is even shorter with a dynamic array, where you add and remove at the end, and that's fine to use in an interview unless you're asked for a linked list."} />;
 }

@@ -1,41 +1,183 @@
-Array problems often ask you to reduce repeated work while preserving a precise relationship between indices. A direct scan is a useful baseline. The next step might reuse a prefix result, track a minimum, move two boundaries, or process a matrix without revisiting cells.
+Most array interview questions ask you to do in one pass what you would first write with two nested loops. A handful of techniques cover nearly all of them: a running best, products or sums from each side, two pointers, a sliding window, a hash map beside the array, and sorting first. The questions below are in the order to do them. The linked ones have a full solution here, with code in ten languages.
 
-Begin with the [array lesson](/course/arrays) if indexed access, insertion, and resizing are unfamiliar. Then choose an exercise that exposes one kind of state at a time. The order below moves from traversal to reusable work and constrained lookups.
+## Array interview questions list
 
-## Know what an array operation costs
+<table>
+  <thead><tr><th>Problem</th><th>LeetCode</th><th>Level</th><th>Technique</th><th>The idea</th></tr></thead>
+  <tbody>
+    <tr><td>[Best Time to Buy and Sell Stock](/course/best-time-to-buy-and-sell-stock/walkthrough)</td><td>121</td><td>Easy</td><td>Running best</td><td>Remember the lowest price so far. At each price, work out what selling today would make.</td></tr>
+    <tr><td>Contains Duplicate</td><td>217</td><td>Easy</td><td>Hash set</td><td>Add each number to a set. If it's already there, you have your duplicate.</td></tr>
+    <tr><td>[Two Sum](/course/target-two-sum/walkthrough)</td><td>1</td><td>Easy</td><td>Hash map</td><td>At each number, look up `target - number` among the numbers you have already passed. The course version asks for every pair.</td></tr>
+    <tr><td>Move Zeroes</td><td>283</td><td>Easy</td><td>Read and write index</td><td>One index reads every number. A second one marks where the next nonzero number goes.</td></tr>
+    <tr><td>[Product of Array Except Self](/course/product-array/walkthrough)</td><td>238</td><td>Medium</td><td>Prefix and suffix</td><td>Each answer is the product of everything to its left times the product of everything to its right.</td></tr>
+    <tr><td>Maximum Subarray</td><td>53</td><td>Medium</td><td>Running best</td><td>At each number, either extend the run you have or start again here, whichever is larger.</td></tr>
+    <tr><td>Two Sum II - Input Array Is Sorted</td><td>167</td><td>Medium</td><td>Two pointers</td><td>The array is sorted, so a sum that is too small moves the left pointer and one that is too large moves the right.</td></tr>
+    <tr><td>3Sum</td><td>15</td><td>Medium</td><td>Sort, then two pointers</td><td>Fix one number, then find the other two with the previous problem's method. Skip repeats.</td></tr>
+    <tr><td>Container With Most Water</td><td>11</td><td>Medium</td><td>Two pointers</td><td>Start at both ends and always move the shorter wall, since keeping it can never hold more water.</td></tr>
+    <tr><td>[Merge Intervals](/course/interview-scheduler/walkthrough)</td><td>56</td><td>Medium</td><td>Sort by start</td><td>After sorting, an interval can only overlap the last one you merged.</td></tr>
+    <tr><td>Minimum Size Subarray Sum</td><td>209</td><td>Medium</td><td>Sliding window</td><td>Grow the window until the sum is big enough, then shrink it while it still is. This needs positive numbers.</td></tr>
+    <tr><td>Subarray Sum Equals K</td><td>560</td><td>Medium</td><td>Prefix sum and hash map</td><td>Count how many earlier running totals equal `total - k`. This one works with negatives.</td></tr>
+    <tr><td>[Search in Rotated Sorted Array](/course/shifted-search/walkthrough)</td><td>33</td><td>Medium</td><td>Binary search</td><td>One half around the middle is always in order. Check whether the target is inside that half.</td></tr>
+    <tr><td>Trapping Rain Water</td><td>42</td><td>Hard</td><td>Two pointers</td><td>Water above a bar depends on the lower of the tallest walls on each side, so work inward from the lower side.</td></tr>
+  </tbody>
+</table>
 
-An array provides convenient indexed access under the usual array model. Inserting near the beginning may move existing entries, and growing storage can involve occasional copying. Those differences affect an algorithm that performs the operation repeatedly.
+## Matrix interview questions
 
-A loop can also hide work inside sorting, slicing, concatenation, or a callback. Inspect the actual operations before describing a solution as linear. The [complexity reference](/reference/data-structure-time-complexity) separates worst-case, expected, and amortized assumptions.
+A matrix is an array of arrays, so these are array questions with two indexes. Most mistakes are about edges.
 
-If the exercise asks for original indices, sorting values may discard information you still need. If it forbids mutation, an in-place partition is not valid unless you copy first and include that storage. Clarify both requirements before optimizing.
+<table>
+  <thead><tr><th>Problem</th><th>LeetCode</th><th>Level</th><th>Technique</th><th>The idea</th></tr></thead>
+  <tbody>
+    <tr><td>[Spiral Matrix](/course/walk-a-matrix/walkthrough)</td><td>54</td><td>Medium</td><td>Four edges</td><td>Walk the top, right, bottom and left edges, moving each edge inward after you use it.</td></tr>
+    <tr><td>[Valid Sudoku](/course/valid-sudoku-board/walkthrough)</td><td>36</td><td>Medium</td><td>Hash sets</td><td>Keep one set for each row, column and 3 by 3 box. A repeat in any of them breaks the board.</td></tr>
+    <tr><td>Rotate Image</td><td>48</td><td>Medium</td><td>Transpose, then reverse</td><td>Swap across the diagonal, then reverse every row. That is a 90 degree turn in place.</td></tr>
+    <tr><td>Set Matrix Zeroes</td><td>73</td><td>Medium</td><td>First row and column as notes</td><td>Record which rows and columns to clear in the matrix itself, so you need no extra memory.</td></tr>
+    <tr><td>[Search a 2D Matrix II](/course/sorted-matrix-search/walkthrough)</td><td>240</td><td>Medium</td><td>Start in a corner</td><td>From the top right, every comparison rules out a whole row or a whole column.</td></tr>
+  </tbody>
+</table>
 
-## Start with matrix boundaries
+## How to tell which technique a question wants
 
-[Walk a Matrix](/course/walk-a-matrix) gives you practice representing position with a row and column. Write the valid range of each coordinate before changing direction or advancing a boundary. Test a single row, a single column, and a non-square matrix under the lesson's input contract.
+Read the question for one of these clues before you write any code.
 
-For a spiral or other directional traversal, define which boundaries have already been consumed. Moving the top boundary can change whether a later bottom-row pass is still needed. A symmetrical example can hide repeated visits that a one-row matrix reveals.
+<table>
+  <thead><tr><th>The question says</th><th>Try this</th><th>Learn it</th></tr></thead>
+  <tbody>
+    <tr><td>"Best", "most" or "largest" over one pass</td><td>Keep a running best, and decide at each number whether to extend or restart</td><td>[Best Time to Buy and Sell Stock](/course/best-time-to-buy-and-sell-stock/walkthrough)</td></tr>
+    <tr><td>Two numbers that add up to something, unsorted</td><td>A hash map of what you have passed</td><td>[Hash table questions](/topics/hashtables)</td></tr>
+    <tr><td>The array is sorted, and you need a pair</td><td>One pointer at each end</td><td>[Two pointers](/patterns/two-pointers)</td></tr>
+    <tr><td>The array is sorted, and you need one value or a boundary</td><td>Binary search</td><td>[Binary search templates](/patterns/binary-search)</td></tr>
+    <tr><td>The longest or shortest run of neighbors</td><td>A sliding window, if growing the window only ever pushes the condition one way</td><td>[Sliding window](/patterns/sliding-window)</td></tr>
+    <tr><td>Many sums over ranges, or a run that adds up to exactly `k`</td><td>Running totals</td><td>[Prefix sums](/patterns/prefix-sums)</td></tr>
+    <tr><td>The next larger or smaller value</td><td>A stack of values still waiting for an answer</td><td>[Monotonic stack](/patterns/monotonic-stack)</td></tr>
+    <tr><td>Overlapping times or ranges</td><td>Sort by start first</td><td>[Merge Intervals](/course/interview-scheduler/walkthrough)</td></tr>
+    <tr><td>The top `k` items</td><td>A heap of size `k`</td><td>[Heaps](/patterns/heaps-and-priority-queues)</td></tr>
+  </tbody>
+</table>
 
-Draw a small matrix with distinct values and mark each visit. The trace should establish that every required cell is processed once and no invalid coordinate is read.
+If nothing fits, say the nested-loop answer out loud first and ask what it does twice. Two Sum scans the same numbers again and again to find a partner, so you store them. Product of Array Except Self multiplies the same left side again and again, so you carry it along.
 
-## Reuse work between output positions
+## Worked example: Maximum Subarray
 
-[Product Array](/course/product-array) asks for the product of the other values at each position without division. A quadratic baseline recomputes nearly the same products repeatedly. Prefix and suffix information can reuse that work.
+LeetCode 53 asks for the largest sum of a run of neighbors. By hand, you'd walk along the numbers keeping a total. The moment that total drops below zero, it can only hurt whatever comes next, so you'd drop it and start again.
 
-Explain whether the current prefix includes the value at the current index. That convention determines update order. Test one zero, multiple zeros, negative values, and the smallest allowed input. Include every additional prefix/suffix array in the space analysis, even if the final output has its own storage exemption.
+So at each number there are two choices: add it to the run you have, or start a new run here. Keep the larger one, and separately remember the best total you've ever had. This is called Kadane's algorithm.
 
-[Best Time to Buy and Sell Stock](/course/best-time-to-buy-and-sell-stock) maintains a different prefix fact: the best earlier buying opportunity. The “earlier” condition prevents a sale from using a future minimum. A decreasing-price array helps test the no-profitable-trade case.
+<Steps title="The largest run in 3, -5, 4, -1, 2, -6, 1" frames={[
+  { text: 'Start with the first number. The run is 3, and so is the best so far.', rows: [{ cells: [3, -5, 4, -1, 2, -6, 1], on: [0], indexes: true }], values: { run: 3, best: 3 } },
+  { text: 'Adding -5 gives -2. Starting again here would give -5, so extending is still the better choice. The best stays 3.', rows: [{ cells: [3, -5, 4, -1, 2, -6, 1], on: [0, 1], indexes: true }], values: { run: -2, best: 3 } },
+  { text: 'Adding 4 to the old run gives 2. Starting again gives 4, so drop the old run.', rows: [{ cells: [3, -5, 4, -1, 2, -6, 1], on: [2], off: [0, 1], indexes: true }], values: { run: 4, best: 4 } },
+  { text: 'Adding -1 gives 3. That is lower than the best, but better than starting again at -1, so keep going.', rows: [{ cells: [3, -5, 4, -1, 2, -6, 1], on: [2, 3], off: [0, 1], indexes: true }], values: { run: 3, best: 4 } },
+  { text: 'Adding 2 gives 5, a new best.', rows: [{ cells: [3, -5, 4, -1, 2, -6, 1], on: [2, 3, 4], off: [0, 1], indexes: true }], values: { run: 5, best: 5 } },
+  { text: 'Adding -6 gives -1. The best is still 5.', rows: [{ cells: [3, -5, 4, -1, 2, -6, 1], on: [2, 3, 4, 5], off: [0, 1], indexes: true }], values: { run: -1, best: 5 } },
+  { text: 'The last number is better on its own than added to -1. Nothing beats 5, so the answer is 5, from the run 4, -1, 2.', rows: [{ cells: [3, -5, 4, -1, 2, -6, 1], on: [6], done: [2, 3, 4], off: [0, 1, 5], indexes: true }], values: { run: 1, best: 5 } }
+]} />
 
-## Add structure when the contract supports it
+<CodeTabs name="maximum-subarray">
 
-A [two-pointers approach](/patterns/two-pointers) can eliminate candidate endpoints in sorted data. A [sliding window](/patterns/sliding-window) maintains a contiguous interval and state about its contents. Both can produce linear scans, but their movement rules need different proofs.
+```python
+class Solution:
+    def maxSubArray(self, nums: List[int]) -> int:
+        run = best = nums[0]
+        for num in nums[1:]:
+            run = max(num, run + num)
+            best = max(best, run)
+        return best
+```
 
-For a fixed-size window, moving the boundary has a predetermined schedule. For a variable window, validity must change predictably as values enter and leave. Negative values can invalidate a sum-based shrinking argument even though they cause no problem for a fixed-size sum.
+```java
+class Solution {
+    public int maxSubArray(int[] nums) {
+        int run = nums[0];
+        int best = nums[0];
+        for (int i = 1; i < nums.length; i++) {
+            run = Math.max(nums[i], run + nums[i]);
+            best = Math.max(best, run);
+        }
+        return best;
+    }
+}
+```
 
-[Valid Sudoku Board](/course/valid-sudoku-board) adds several overlapping constraints. Track rows, columns, and subgrids separately so a single value is checked against every relevant group.
+```cpp
+class Solution {
+public:
+    int maxSubArray(vector<int>& nums) {
+        int run = nums[0];
+        int best = nums[0];
+        for (int i = 1; i < (int)nums.size(); i++) {
+            run = max(nums[i], run + nums[i]);
+            best = max(best, run);
+        }
+        return best;
+    }
+};
+```
 
-## Check the explanation before adding another problem
+```javascript
+function maxSubArray(nums) {
+  let run = nums[0];
+  let best = nums[0];
+  for (let i = 1; i < nums.length; i++) {
+    run = Math.max(nums[i], run + nums[i]);
+    best = Math.max(best, run);
+  }
+  return best;
+}
+```
 
-State what your indices and retained values mean after each processed prefix. Count total pointer moves rather than relying on indentation to identify complexity. When a failure occurs, use the first index where that state becomes false.
+</CodeTabs>
 
-Use the [30-day plan](/study-plans/30-day-coding-interview-plan) to revisit an array exercise after working on another topic. An independent retry with the edge case that first broke your solution is a more useful check than recognizing the previous code.
+It takes O(n) time and O(1) extra space, apart from the short copy that `nums[1:]` makes in Python. Start from the first number, not from 0. If every number is negative, the answer is the least negative one, and starting from 0 would hide it.
+
+## What order to do them in
+
+1. **One pass.** Best Time to Buy and Sell Stock, Contains Duplicate, Two Sum and Move Zeroes. Each one replaces a second loop with one remembered thing.
+2. **Remembering more.** Product of Array Except Self and Maximum Subarray. What you carry along takes some thought here.
+3. **Moving two indexes.** Two Sum II, 3Sum, Container With Most Water, then Minimum Size Subarray Sum. Say why each move is safe before you make it.
+4. **Combining ideas.** Merge Intervals, Subarray Sum Equals K and Search in Rotated Sorted Array.
+5. **Matrices.** Spiral Matrix and Valid Sudoku, then Rotate Image.
+6. **One hard one.** Trapping Rain Water, once the others feel routine.
+
+Once those are done, these are worth your time too: Rotate Array (189), Merge Sorted Array (88), Sort Colors (75), Majority Element (169), Maximum Product Subarray (152), Longest Consecutive Sequence (128) and First Missing Positive (41).
+
+## Common mistakes
+
+- **Going one step past the end.** The last index is `length - 1`. If your loop reads `nums[i + 1]`, it has to stop one earlier.
+- **Changing an array while you loop over it.** Removing an item shifts everything after it, so the loop skips the next one. Use a read index and a write index.
+- **Sorting when the question wants positions.** Sorting loses the original indexes. That is why sorting doesn't suit Two Sum unless you keep each number's index with it.
+- **Starting the best at 0.** It fails when every number is negative. Start from the first item.
+- **Forgetting that slices copy.** `nums[1:]` in Python and `slice()` in JavaScript take O(n) time. Inside a loop, that turns O(n) into O(n²).
+- **Building a grid from one shared row.** `[[0] * 3] * 3` in Python and `Array(3).fill([])` in JavaScript repeat the same row, so changing one row changes all of them.
+
+## Questions people ask
+
+These come up out loud, as a warm-up or while you explain your code.
+
+### Why is reading an array by index O(1)?
+
+The items sit next to each other in memory and each slot is the same size. The computer multiplies the index by the slot size, adds it to the start address, and goes straight there. It never walks through the items before it.
+
+### Why is adding to the end O(1) if the array sometimes has to grow?
+
+A dynamic array keeps spare room at the end. When it runs out, it copies everything to a bigger block, which takes O(n). The new block is larger by a fixed factor, so that copy is rare, and spread over all the cheap adds it comes to O(1) each. The name for this is **amortized** O(1). One unlucky add can still be slow.
+
+### What is the difference between an array and a linked list?
+
+An array gives you any item by index in O(1), but inserting or deleting at the front takes O(n) because everything after it moves. A linked list has to be walked to reach an item, but adding or removing a node you're already standing at only changes a link or two. Arrays are usually the faster choice in real programs, because neighbors in memory are quick to read. There's more in [linked list interview questions](/topics/linked-lists).
+
+### What is the difference between a subarray and a subsequence?
+
+A subarray is a run of neighbors. A subsequence keeps the order but can skip items. In `[1, 2, 3, 4]`, `[2, 3]` is both, while `[1, 3]` is only a subsequence. It matters because sliding windows and prefix sums work on subarrays, and subsequence questions are often [dynamic programming](/topics/dynamic-programming).
+
+### What does "in place" mean?
+
+You change the array you were given and use only a constant amount of extra memory. Ask before you do it, since the caller may still need the original. Sorting in place counts as changing it.
+
+## What to practice next
+
+- [Best Time to Buy and Sell Stock](/course/best-time-to-buy-and-sell-stock/walkthrough) is the best first problem, and [Product of Array Except Self](/course/product-array/walkthrough) is the best second one.
+- [The arrays lesson](/course/arrays) covers how arrays work in memory, and [Implement an Array](/course/implement-an-array) has you build one that grows.
+- [Two pointers](/patterns/two-pointers) and [sliding window](/patterns/sliding-window) have the templates for six of the questions above.
+- [Hash table questions](/topics/hashtables) and [string questions](/topics/strings) use the same techniques and make a good next topic.

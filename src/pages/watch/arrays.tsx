@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="arrays" answer={"An array keeps values in order behind numeric positions. Reading or changing a value at a known position takes O(1) time. Inserting or removing anywhere but the end shifts every later value by one place, which takes O(n) time. Adding to the end of a growable array takes O(1) time on average, because it only copies everything when it runs out of room."} />;
+  return <WatchPage slug="arrays" answer={"An array stores items in order, side by side in memory, and gives each one a number called an index. Because the items sit next to each other, the computer can jump straight to any index, so reading or changing `arr[i]` takes O(1) time. Inserting or deleting in the middle takes O(n), because every item after that spot has to move. Finding a value takes O(n) too, unless the array is sorted."} />;
 }

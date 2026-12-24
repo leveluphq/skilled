@@ -373,6 +373,38 @@ export function withGeneratedCases(slug: string, spec: LessonSpec): LessonSpec {
       add([[10, 5, 15, null, 12]], false);
     }
     if (slug === 'binary-tree-max-depth') add([[]], -1);
+  } else if (slug === 'target-two-sum') {
+    const check = (xs: number[], target: number) => {
+      const pairs: number[][] = [];
+      xs.forEach((x, i) =>
+        xs.forEach((y, j) => {
+          if (i < j && x + y === target) pairs.push([i, j]);
+        }),
+      );
+      add([xs, target], pairs);
+    };
+    for (const xs of arrays([-2, -1, 0, 1, 2], 4))
+      if (new Set(xs).size === xs.length) for (let target = -4; target <= 4; target++) check(xs, target);
+    check([-2147483648, 2147483647], -1);
+    check([2147483647, 1], -2147483648);
+  } else if (slug === 'valid-brackets') {
+    const characters = [...'()[]{}x'];
+    for (const indexes of arrays(Array.from(characters.keys()), 4)) {
+      const text = indexes.map((i) => characters[i]).join('');
+      // Matching pairs cancel until nothing is left.
+      let left = text.replace(/x/g, '');
+      for (let before = ''; before !== left; ) {
+        before = left;
+        left = left.replace('()', '').replace('[]', '').replace('{}', '');
+      }
+      add([text], !left);
+    }
+    add(['('.repeat(5000) + ')'.repeat(5000)], true);
+  } else if (slug === 'product-array') {
+    for (const xs of arrays([-2, -1, 0, 1, 3], 4))
+      // Adding zero turns JavaScript's -0 into 0.
+      add([xs], xs.map((_, i) => xs.reduce((product, x, j) => (i === j ? product : product * x), 1) + 0));
+    add([[3000000000, 2, 3]], [6, 9000000000, 6000000000]);
   } else throw new Error(`Missing independent oracle: ${slug}`);
   if (!tests.length) throw new Error(`No generated cases for ${slug}`);
   return { ...spec, tests: [...spec.tests, ...tests] };

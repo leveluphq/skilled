@@ -1,0 +1,18 @@
+Start all of them first, then wait for them together with `Promise.all`.
+
+```javascript
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// One after another: about 200ms
+await wait(100);
+await wait(100);
+
+// At the same time: about 100ms
+await Promise.all([wait(100), wait(100)]);
+```
+
+An `await` inside a `for` loop runs one at a time. That's what you want when each call needs the result of the one before it, and it's slow when they don't depend on each other.
+
+Don't use `forEach` with an `async` callback. `forEach` ignores the promises, so the code after it runs before the work is finished.
+
+If you have hundreds of calls, you don't want them all at once either. See [how to limit how many run at a time](/guides/javascript-concurrency-limit).

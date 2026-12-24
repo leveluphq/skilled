@@ -1,0 +1,182 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+## Stack code in 10 languages
+
+<LanguageTabs>
+
+<LanguagePanel language="python">
+
+```python
+def lifo_order(values: list[int]) -> list[int]:
+    stack = []
+    output = []
+    for value in values:
+        stack.append(value)
+    while stack:
+        output.append(stack.pop())
+    return output
+```
+
+A plain list is already a good stack. `append` pushes and `pop` pops, both at the end.
+
+</LanguagePanel>
+
+<LanguagePanel language="java">
+
+```java
+import java.util.*;
+
+class LifoOrderExample {
+static List<Integer> lifoOrder(List<Integer> values) {
+    Deque<Integer> stack = new ArrayDeque<>();
+    List<Integer> output = new ArrayList<>();
+    for (int value : values) stack.addLast(value);
+    while (!stack.isEmpty()) output.add(stack.removeLast());
+    return output;
+}
+}
+```
+
+`ArrayDeque` also has `push`, `pop` and `peek`, which read better for a stack. Java's documentation recommends it over the old `Stack` class.
+
+</LanguagePanel>
+
+<LanguagePanel language="cpp">
+
+```cpp
+#include <vector>
+
+std::vector<int> lifoOrder(const std::vector<int>& values) {
+    std::vector<int> stack, output;
+    for (int value : values) stack.push_back(value);
+    while (!stack.empty()) { output.push_back(stack.back()); stack.pop_back(); }
+    return output;
+}
+```
+
+`pop_back()` returns nothing, so read `back()` first. `std::stack` works the same way, with `top()` and `pop()`.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function lifoOrder(values) {
+    const stack = [];
+    const output = [];
+    for (const value of values)
+        stack.push(value);
+    while (stack.length > 0)
+        output.push(stack.pop());
+    return output;
+}
+```
+
+An array is all you need. `pop()` on an empty array returns `undefined`, so check the length first.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function lifoOrder(values: readonly number[]): number[] {
+  const stack: number[] = [];
+  const output: number[] = [];
+  for (const value of values) stack.push(value);
+  while (stack.length > 0) output.push(stack.pop()!);
+  return output;
+}
+```
+
+`pop()` can return `undefined`, so its type is `number | undefined`. The `!` is safe here because the loop has just checked that the stack isn't empty.
+
+</LanguagePanel>
+
+<LanguagePanel language="csharp">
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+public static class LifoOrderExample {
+public static List<int> LifoOrder(List<int> values) {
+    var stack = new Stack<int>();
+    var output = new List<int>();
+    foreach (int value in values) stack.Push(value);
+    while (stack.Count > 0) output.Add(stack.Pop());
+    return output;
+}
+}
+```
+
+`Pop()` throws an error on an empty stack. Check `Count` first, or use `TryPop`.
+
+</LanguagePanel>
+
+<LanguagePanel language="go">
+
+```go
+func LifoOrder(values []int) []int {
+    stack := append([]int{}, values...)
+    output := make([]int, 0, len(stack))
+    for len(stack) > 0 {
+        last := len(stack)-1
+        output = append(output, stack[last])
+        stack = stack[:last]
+    }
+    return output
+}
+```
+
+Go has no stack type, so a slice does the job. `stack[:last]` makes it one shorter without copying anything.
+
+</LanguagePanel>
+
+<LanguagePanel language="kotlin">
+
+```kotlin
+fun lifoOrder(values: List<Int>): List<Int> {
+    val stack = mutableListOf<Int>()
+    val output = mutableListOf<Int>()
+    for (value in values) stack.add(value)
+    while (stack.isNotEmpty()) output.add(stack.removeAt(stack.lastIndex))
+    return output
+}
+```
+
+`removeAt(stack.lastIndex)` takes the last item off a mutable list. Kotlin's `ArrayDeque` works too, with `addLast` and `removeLast`.
+
+</LanguagePanel>
+
+<LanguagePanel language="swift">
+
+```swift
+func lifoOrder(_ values: [Int]) -> [Int] {
+    var stack: [Int] = []
+    var output: [Int] = []
+    for value in values { stack.append(value) }
+    while let value = stack.popLast() { output.append(value) }
+    return output
+}
+```
+
+`popLast()` returns `nil` when the array is empty, so the loop stops by itself. `removeLast()` would crash.
+
+</LanguagePanel>
+
+<LanguagePanel language="rust">
+
+```rust
+fn lifo_order(values: &[i32]) -> Vec<i32> {
+    let mut stack = values.to_vec();
+    let mut output = Vec::new();
+    while let Some(value) = stack.pop() { output.push(value); }
+    output
+}
+```
+
+`pop()` on a `Vec` returns an `Option`, so the `while let` loop stops by itself when the stack is empty.
+
+</LanguagePanel>
+
+</LanguageTabs>

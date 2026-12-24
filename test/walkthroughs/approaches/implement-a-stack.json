@@ -1,0 +1,21 @@
+{
+  "design": true,
+  "operations": {
+    "push": { "params": ["int"], "returns": null },
+    "pop": { "params": [], "returns": "int" },
+    "top": { "params": [], "returns": "int" },
+    "empty": { "params": [], "returns": "bool" }
+  },
+  "cases": [
+    {
+      "ops": ["MyStack", "empty", "push", "push", "push", "top", "pop", "push", "pop", "pop", "top", "pop", "empty"],
+      "args": [[], [], [1], [2], [3], [], [], [4], [], [], [], [], []],
+      "expected": [null, true, null, null, null, 3, 3, null, 4, 2, 1, 1, true]
+    },
+    {
+      "ops": ["MyStack", "push", "top", "empty", "pop", "empty", "push", "push", "pop", "top", "empty"],
+      "args": [[], [0], [], [], [], [], [7], [7], [], [], []],
+      "expected": [null, null, 0, false, 0, true, null, null, 7, 7, false]
+    }
+  ]
+}

@@ -1,100 +1,950 @@
-Dynamic programming reuses answers to smaller problems. The difficult part is deciding what an answer represents and which facts determine it. Once the state and transitions are correct, a cache or table is usually a short implementation detail.
+Most dynamic programming questions are one of about ten patterns. Once you know which one you're looking at, you know what to store, which earlier answers to look back at, and what order to work in. This table matches each pattern to the clue in the question that gives it away. Below it, every pattern has a short solution you can reuse and LeetCode problems to try it on.
 
-Consider a row of package values. You may take any subset, but taking one package prevents taking either adjacent package. Return the greatest total value, allowing an empty selection worth zero. This is the non-adjacent-sum form of the [Steal Packages exercise](/course/steal-packages). The recurrence below follows from the two decisions available at each position.
+<table>
+  <thead><tr><th>Pattern</th><th>Clue in the question</th><th>What you look back at</th><th>Start with</th></tr></thead>
+  <tbody>
+    <tr><td>1. Take or skip</td><td>You can't pick two neighbors, or you move one or two steps at a time</td><td>`best[i-1]` and `best[i-2]`</td><td>House Robber</td></tr>
+    <tr><td>2. Unlimited choices</td><td>Reach a total, and every coin can be used again</td><td>`fewest[amount - coin]` for every coin</td><td>Coin Change</td></tr>
+    <tr><td>3. Use each item once</td><td>Fill a bag, split into groups or hit a sum, with each item used at most once</td><td>The same total, and the total without this item</td><td>Partition Equal Subset Sum</td></tr>
+    <tr><td>4. Grid paths</td><td>Cross a grid moving only right or down</td><td>The cell above and the cell to the left</td><td>Minimum Path Sum</td></tr>
+    <tr><td>5. Two strings</td><td>Compare two strings, or turn one into the other</td><td>`dp[i-1][j-1]`, `dp[i-1][j]` and `dp[i][j-1]`</td><td>Longest Common Subsequence</td></tr>
+    <tr><td>6. Longest chain</td><td>The longest increasing or linked sequence, with gaps allowed</td><td>Every earlier item that can come before this one</td><td>Longest Increasing Subsequence</td></tr>
+    <tr><td>7. Best run ending here</td><td>The best contiguous subarray</td><td>The best run that ended one spot back</td><td>Maximum Subarray</td></tr>
+    <tr><td>8. Ranges</td><td>A palindrome, or merging and removing items inside a range</td><td>Shorter ranges inside this one</td><td>Longest Palindromic Subsequence</td></tr>
+    <tr><td>9. Modes</td><td>You're always in one of a few situations, such as holding a stock or not</td><td>Yesterday's answer for each situation</td><td>Stock with Cooldown</td></tr>
+    <tr><td>10. Trees</td><td>A node's answer depends on its children</td><td>What each child returned</td><td>House Robber III</td></tr>
+  </tbody>
+</table>
 
-## Define a state with a complete meaning
+If dynamic programming itself is still new to you, start with [what dynamic programming is](/course/dynamic-programming) and come back for the patterns.
 
-Let best(i) mean the greatest total obtainable from the suffix starting at index i. This definition fixes what remains to be decided. Taking an entry before i has already been handled by the choice that led to this state.
+## How to tell that a problem is dynamic programming
 
-At i, either skip the entry and solve best(i + 1), or take its value and solve best(i + 2). The second move skips the adjacent entry. Choose the larger total.
+Look for two signs together:
 
-The base case is best(i) = 0 when i is past the array. That convention supports an empty selection and makes negative values straightforward: skipping them may be best. If a different exercise requires taking at least one value, the base case or state must express that requirement.
+- **It wants one value, not a list.** The most, the fewest, the longest, the number of ways, or a yes or no. If it wants every arrangement written out, that's [backtracking](/patterns/backtracking).
+- **Different choices lead to the same leftover problem.** Paying with a 3 and then a 5, or a 5 and then a 3, leaves you with the same amount still to pay.
 
-An index is a sufficient state here because future options depend only on the remaining suffix. In other problems, the future may also depend on remaining capacity, a previous choice, or another constraint. Omitting one of those facts from the cache key can combine states that have different answers.
+The second sign is what makes saving answers worth it. In a plain recursive Fibonacci, the same calls come up again and again. The blue nodes here are answers you had already worked out.
 
-## Write the recurrence before adding a cache
+<Picture src="/images/memofib.png" credit="VisuAlgo" alt="The calls made by fib(7), drawn as a tree. fib(5) appears twice, fib(4) three times and fib(3) five times." width={1804} height={1182} />
 
-A direct recursive solution has two branches at each unresolved index. It is useful for checking the reasoning on small inputs, but it solves the same suffix repeatedly. For example, best(2) can be reached by skipping twice or by taking index zero.
+If nothing repeats, there's nothing to save, and plain recursion is enough. If you can show that one choice is always safe to take, a [greedy algorithm](/patterns/greedy-algorithms) is simpler still.
 
-For `[2, 7, 9, 3, 1]`, choosing index zero leaves the suffix at index two. Choosing index one leaves the suffix at index three. The best total is 12 from values 2, 9, and 1. The input's largest single entry is not enough to decide the whole problem.
+## The template: four questions
 
-A greedy “take the largest remaining value” rule can fail. For `[4, 5, 4]`, taking 5 prevents both 4s, while taking the two outer entries totals 8. The recurrence evaluates choices with their consequences instead of making a locally largest choice.
+Every solution on this page answers the same four questions. Say the answers out loud before you write any code.
 
-## Memoize each suffix result
+1. **What does one entry mean?** Finish the sentence "`dp[i]` is ...". For Coin Change it's "the fewest coins that make amount `i`". People call this the state.
+2. **What could the last choice have been?** Each possible last choice points at an earlier entry. For Coin Change, the last coin was one of the coins you have.
+3. **What do you know without any work?** Amount 0 takes 0 coins. These are the base cases.
+4. **What order do you fill it in?** Anything you look back at has to be finished first. Smaller amounts come before larger ones.
 
-```javascript
-function maxNonAdjacentSum(values) {
-  const memo = new Map();
-  function best(index) {
-    if (index >= values.length) return 0;
-    if (memo.has(index)) return memo.get(index);
-    const skip = best(index + 1);
-    const take = values[index] + best(index + 2);
-    const result = Math.max(skip, take);
-    memo.set(index, result);
-    return result;
-  }
-  return best(0);
+Here it is on a case where being greedy fails. The coins are 1, 3 and 4, and you need to make 6. Always taking the largest coin gives 4 + 1 + 1, which is three coins.
+
+<Steps title="The fewest coins that make 6, with coins 1, 3 and 4" frames={[
+  { text: 'Each box is the fewest coins that make that amount. Amount 0 needs no coins, and we don\'t know the rest yet.', rows: [{ label: 'fewest', cells: [0, '?', '?', '?', '?', '?', '?'], indexes: true, done: [0] }] },
+  { text: 'Amount 1: only the 1 coin fits. It leaves 0, which takes 0 coins, so the answer is 0 + 1 = 1.', rows: [{ label: 'fewest', cells: [0, 1, '?', '?', '?', '?', '?'], indexes: true, on: [1], done: [0] }] },
+  { text: 'Amount 2: again only the 1 coin fits. It leaves 1, which takes 1 coin, so the answer is 2.', rows: [{ label: 'fewest', cells: [0, 1, 2, '?', '?', '?', '?'], indexes: true, on: [2], done: [1] }] },
+  { text: 'Amount 3: a last coin of 1 leaves 2 and costs 3 coins in all. A last coin of 3 leaves 0 and costs 1. Keep the 1.', rows: [{ label: 'fewest', cells: [0, 1, 2, 1, '?', '?', '?'], indexes: true, on: [3], done: [0, 2] }] },
+  { text: 'Amount 4: the coins leave 3, 1 and 0. The best is the 4 coin on its own, so the answer is 1.', rows: [{ label: 'fewest', cells: [0, 1, 2, 1, 1, '?', '?'], indexes: true, on: [4], done: [0, 1, 3] }] },
+  { text: 'Amount 5: the coins leave 4, 2 and 1, which take 1, 2 and 1 coins. The smallest is 1, so the answer is 2.', rows: [{ label: 'fewest', cells: [0, 1, 2, 1, 1, 2, '?'], indexes: true, on: [5], done: [1, 2, 4] }] },
+  { text: 'Amount 6: the coins leave 5, 3 and 2, which take 2, 1 and 2 coins. The smallest is 1, at amount 3, so the answer is 2 coins: 3 + 3.', rows: [{ label: 'fewest', cells: [0, 1, 2, 1, 1, 2, 2], indexes: true, on: [6], done: [2, 3, 5] }] }
+]} />
+
+Every amount looked at a few smaller amounts and nothing else. You never have to think about whole combinations of coins.
+
+## 1. Take or skip
+
+At each item you either skip it and keep the best so far, or take it and add the best from two spots back. That's House Robber (LeetCode 198): you can't rob two houses next to each other.
+
+<Picture src="/images/package-memo-array.png" alt="Houses worth 3, 11, 12, 2, 5 and 20 above a row of best totals: 3, 11, 15, 15, 20 and 35. Each total is either copied from one house back or adds this house to the total from two back." width={2576} height={864} />
+
+Each answer only needs the last two, so two variables replace the whole row.
+
+<CodeTabs name="take-or-skip">
+
+```python
+class Solution:
+    def rob(self, nums: List[int]) -> int:
+        two_back = one_back = 0
+        for num in nums:
+            best = max(one_back, two_back + num)
+            two_back, one_back = one_back, best
+        return one_back
+```
+
+```java
+class Solution {
+    public int rob(int[] nums) {
+        int twoBack = 0;
+        int oneBack = 0;
+        for (int num : nums) {
+            int best = Math.max(oneBack, twoBack + num);
+            twoBack = oneBack;
+            oneBack = best;
+        }
+        return oneBack;
+    }
 }
 ```
 
-Use `memo.has(index)` rather than a truthiness check on `memo.get(index)`. Zero can be a valid computed answer. Recomputing zero-valued states defeats the cache on an input where taking nothing is optimal.
-
-The memo belongs to one invocation of the function. A module-level cache keyed only by index would accidentally reuse answers from another input array. A complete cache key includes every input fact that affects the answer, or the cache lifetime must keep those other facts fixed.
-
-There are O(n) suffix indices. Each uncached state performs constant local work and makes calls whose results are reused. Under the usual map model, total time is O(n), with O(n) memo entries and up to O(n) recursion depth. Caching repeated work does not remove stack-depth limits.
-
-## Evaluate the same states from the bottom up
-
-Since best(i) depends on i + 1 and i + 2, compute those later suffixes before i. A table filled from right to left follows that dependency order.
+```cpp
+class Solution {
+public:
+    int rob(vector<int>& nums) {
+        int twoBack = 0;
+        int oneBack = 0;
+        for (int num : nums) {
+            int best = max(oneBack, twoBack + num);
+            twoBack = oneBack;
+            oneBack = best;
+        }
+        return oneBack;
+    }
+};
+```
 
 ```javascript
-function maxNonAdjacentSumTable(values) {
-  const dp = new Array(values.length + 2).fill(0);
-  for (let i = values.length - 1; i >= 0; i -= 1) {
-    dp[i] = Math.max(dp[i + 1], values[i] + dp[i + 2]);
+function rob(nums) {
+  let twoBack = 0;
+  let oneBack = 0;
+  for (const num of nums) {
+    const best = Math.max(oneBack, twoBack + num);
+    twoBack = oneBack;
+    oneBack = best;
   }
-  return dp[0];
+  return oneBack;
 }
 ```
 
-The extra two zero entries make both dependencies valid at the end of the array. They encode the same base case as the recursive version. Changing the traversal direction without changing the recurrence would read entries before they contain the intended results.
+</CodeTabs>
 
-Bottom-up evaluation removes the recursion stack. It still retains O(n) table entries, which can be useful if you later need to reconstruct the actual selected indices.
+Climbing Stairs is the same shape. It adds the two earlier answers together because it counts ways instead of choosing the better one. [The House Robber walkthrough](/course/steal-packages/walkthrough) builds this up from three houses.
 
-## Reduce storage only after understanding dependencies
+## 2. Unlimited choices
 
-The recurrence only needs the next two suffix results. Replace the table with two variables while preserving their meanings across the loop.
+You're building up to a total, and you can use each choice as often as you like. For every amount, try each coin as the last one. This is Coin Change (LeetCode 322), and you may see the pattern called the unbounded knapsack.
 
-```javascript
-function maxNonAdjacentSumCompact(values) {
-  let next = 0;
-  let afterNext = 0;
-  for (let i = values.length - 1; i >= 0; i -= 1) {
-    const current = Math.max(next, values[i] + afterNext);
-    afterNext = next;
-    next = current;
-  }
-  return next;
+<CodeTabs name="unlimited-choices">
+
+```python
+class Solution:
+    def coinChange(self, coins: List[int], amount: int) -> int:
+        too_many = amount + 1
+        fewest = [0] + [too_many] * amount
+        for total in range(1, amount + 1):
+            for coin in coins:
+                if coin <= total:
+                    fewest[total] = min(fewest[total], fewest[total - coin] + 1)
+        return fewest[amount] if fewest[amount] < too_many else -1
+```
+
+```java
+class Solution {
+    public int coinChange(int[] coins, int amount) {
+        int tooMany = amount + 1;
+        int[] fewest = new int[amount + 1];
+        Arrays.fill(fewest, tooMany);
+        fewest[0] = 0;
+        for (int total = 1; total <= amount; total++) {
+            for (int coin : coins) {
+                if (coin <= total) {
+                    fewest[total] = Math.min(fewest[total], fewest[total - coin] + 1);
+                }
+            }
+        }
+        return fewest[amount] < tooMany ? fewest[amount] : -1;
+    }
 }
 ```
 
-Before processing i, `next` represents best(i + 1), and `afterNext` represents best(i + 2). Compute the current result before shifting those meanings. Updating `next` too early can make the take branch use the wrong state.
+```cpp
+class Solution {
+public:
+    int coinChange(vector<int>& coins, int amount) {
+        int tooMany = amount + 1;
+        vector<int> fewest(amount + 1, tooMany);
+        fewest[0] = 0;
+        for (int total = 1; total <= amount; total++) {
+            for (int coin : coins) {
+                if (coin <= total) {
+                    fewest[total] = min(fewest[total], fewest[total - coin] + 1);
+                }
+            }
+        }
+        return fewest[amount] < tooMany ? fewest[amount] : -1;
+    }
+};
+```
 
-This version uses O(1) additional working storage and O(n) time under the fixed-size-number model. It returns only the total. Reconstructing the chosen subset needs more information, recomputation, or a different output strategy. Storage optimization can change which outputs are convenient to produce.
+```javascript
+function coinChange(coins, amount) {
+  const tooMany = amount + 1;
+  const fewest = new Array(amount + 1).fill(tooMany);
+  fewest[0] = 0;
+  for (let total = 1; total <= amount; total++) {
+    for (const coin of coins) {
+      if (coin <= total) {
+        fewest[total] = Math.min(fewest[total], fewest[total - coin] + 1);
+      }
+    }
+  }
+  return fewest[amount] < tooMany ? fewest[amount] : -1;
+}
+```
 
-## Count states and work per state separately
+</CodeTabs>
 
-A cache does not make every algorithm linear. If a state uses two indices over inputs of lengths n and m, there may be O(nm) states. If each state scans n possible transitions, that work multiplies the state count.
+Word Break is the same idea with words in place of coins: the last word has to fit the end of the string, and everything before it has to be breakable too. [The Coin Change walkthrough](/course/vending-machine/walkthrough) works through this one from the start.
 
-Creating slices or serialized keys can also add costs. A recurrence written with constant-size index state may have a different implementation cost from one that copies the remaining array at every call. Explain the data representation as well as the mathematical recurrence.
+## 3. Use each item once (0/1 knapsack)
 
-Top-down evaluation can avoid states that are never reached. Bottom-up evaluation often makes evaluation order and memory usage easier to inspect. The choice depends on the state graph, input sizes, and the language's recursion constraints. Neither direction repairs an incomplete state definition.
+You have a bag that holds a certain weight, and you want the most valuable items that fit. Each item goes in once or not at all, which is where the 0/1 in the name comes from.
 
-## Test choices, boundaries, and the reconstruction contract
+<Picture src="/images/knapsack.png" alt="A bag that holds weight 5 and four items: weight 5 worth 60, weight 3 worth 50, weight 4 worth 70 and weight 2 worth 30. The table has a row for each item and a column for each weight, and its last cell is 80, from the items weighing 3 and 2." width={2628} height={1378} />
 
-Check an empty array, a single positive value, a single negative value, all-negative values, repeated equal values, and the greedy counterexample `[4, 5, 4]`. Compare all three implementations on small randomly generated inputs.
+On LeetCode the bag is usually hidden inside another question. Partition Equal Subset Sum (LeetCode 416) asks whether you can split an array into two groups with the same sum. That's a bag that holds half the total: can some of the numbers fill it exactly?
 
-For a stronger check, enumerate every subset of a short input, reject subsets containing adjacent indices, and compare the maximum total with the DP result. That slow reference is useful precisely because it expresses the contract independently of the recurrence.
+<CodeTabs name="use-each-item-once">
 
-Then change the exercise to require at least one selected entry, or to return selected indices. Decide which parts of the state, base case, or retained table must change before editing the code. Practice the prerequisites in [subproblems](/course/subproblems-and-overlapping-subproblems), [memoization](/course/memoization), and [top-down versus bottom-up evaluation](/course/bottom-up-vs-top-down).
+```python
+class Solution:
+    def canPartition(self, nums: List[int]) -> bool:
+        total = sum(nums)
+        if total % 2:
+            return False
+        target = total // 2
+        reachable = [True] + [False] * target
+        for num in nums:
+            for amount in range(target, num - 1, -1):
+                if reachable[amount - num]:
+                    reachable[amount] = True
+        return reachable[target]
+```
+
+```java
+class Solution {
+    public boolean canPartition(int[] nums) {
+        int total = 0;
+        for (int num : nums) {
+            total += num;
+        }
+        if (total % 2 != 0) {
+            return false;
+        }
+        int target = total / 2;
+        boolean[] reachable = new boolean[target + 1];
+        reachable[0] = true;
+        for (int num : nums) {
+            for (int amount = target; amount >= num; amount--) {
+                if (reachable[amount - num]) {
+                    reachable[amount] = true;
+                }
+            }
+        }
+        return reachable[target];
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    bool canPartition(vector<int>& nums) {
+        int total = accumulate(nums.begin(), nums.end(), 0);
+        if (total % 2 != 0) {
+            return false;
+        }
+        int target = total / 2;
+        vector<bool> reachable(target + 1, false);
+        reachable[0] = true;
+        for (int num : nums) {
+            for (int amount = target; amount >= num; amount--) {
+                if (reachable[amount - num]) {
+                    reachable[amount] = true;
+                }
+            }
+        }
+        return reachable[target];
+    }
+};
+```
+
+```javascript
+function canPartition(nums) {
+  const total = nums.reduce((sum, num) => sum + num, 0);
+  if (total % 2 !== 0) return false;
+  const target = total / 2;
+  const reachable = new Array(target + 1).fill(false);
+  reachable[0] = true;
+  for (const num of nums) {
+    for (let amount = target; amount >= num; amount--) {
+      if (reachable[amount - num]) reachable[amount] = true;
+    }
+  }
+  return reachable[target];
+}
+```
+
+</CodeTabs>
+
+The amounts go from large to small, and that direction matters. Going up would let one number be used twice. Try it on `[1, 5, 2]`, which adds up to 8, so each half would need 4. No split exists.
+
+<Steps title="Why the loop runs from large to small" frames={[
+  { text: 'We want to know which sums up to 4 can be made from 1, 5 and 2. Before using any number, only 0 can be made.', rows: [{ label: 'can make', cells: ['yes', '', '', '', ''], indexes: true, done: [0] }] },
+  { text: 'First, the wrong way: go up from sum 1 using the number 1. Sum 1 looks back at sum 0, so it can be made.', rows: [{ label: 'can make', cells: ['yes', 'yes', '', '', ''], indexes: true, on: [1], done: [0] }], values: { number: 1, loop: 'going up' } },
+  { text: 'Still going up, sum 2 looks back at sum 1. That was filled a moment ago with this same number, so the 1 gets used twice.', rows: [{ label: 'can make', cells: ['yes', 'yes', 'yes', '', ''], indexes: true, on: [2], done: [1] }], values: { number: 1, loop: 'going up' } },
+  { text: 'Sums 3 and 4 follow the same way. It now says that 4 can be made from a single 1, which is wrong.', rows: [{ label: 'can make', cells: ['yes', 'yes', 'yes', 'yes', 'yes'], indexes: true, on: [3, 4] }], values: { number: 1, loop: 'going up' } },
+  { text: 'Now the right way: start at sum 4 and go down. Sums 4, 3 and 2 look back at boxes that are still empty. Only sum 1 finds a yes.', rows: [{ label: 'can make', cells: ['yes', 'yes', '', '', ''], indexes: true, on: [1], done: [0] }], values: { number: 1, loop: 'going down' } },
+  { text: 'The number 5 is larger than 4, so it changes nothing.', rows: [{ label: 'can make', cells: ['yes', 'yes', '', '', ''], indexes: true, done: [0, 1] }], values: { number: 5, loop: 'going down' } },
+  { text: 'With the number 2, sum 3 looks back at sum 1 and sum 2 looks back at sum 0. Sum 4 was never reached, so the answer is no.', rows: [{ label: 'can make', cells: ['yes', 'yes', 'yes', 'yes', ''], indexes: true, on: [2, 3], done: [0, 1] }], values: { number: 2, loop: 'going down' } }
+]} />
+
+That one detail separates this pattern from the last one. Go down when each item can be used once, and go up when it can be reused.
+
+## 4. Grid paths
+
+You start in the top left, move right or down, and want the cheapest path or the number of paths. You can only have come from above or from the left, so those are the two answers to look at. This is Minimum Path Sum (LeetCode 64).
+
+<CodeTabs name="grid-paths">
+
+```python
+class Solution:
+    def minPathSum(self, grid: List[List[int]]) -> int:
+        cheapest = [float("inf")] * len(grid[0])
+        cheapest[0] = 0
+        for row in grid:
+            cheapest[0] += row[0]
+            for col in range(1, len(row)):
+                above, left = cheapest[col], cheapest[col - 1]
+                cheapest[col] = row[col] + min(above, left)
+        return cheapest[-1]
+```
+
+```java
+class Solution {
+    public int minPathSum(int[][] grid) {
+        int[] cheapest = new int[grid[0].length];
+        Arrays.fill(cheapest, Integer.MAX_VALUE);
+        cheapest[0] = 0;
+        for (int[] row : grid) {
+            cheapest[0] += row[0];
+            for (int col = 1; col < row.length; col++) {
+                int above = cheapest[col];
+                int left = cheapest[col - 1];
+                cheapest[col] = row[col] + Math.min(above, left);
+            }
+        }
+        return cheapest[cheapest.length - 1];
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    int minPathSum(vector<vector<int>>& grid) {
+        vector<int> cheapest(grid[0].size(), INT_MAX);
+        cheapest[0] = 0;
+        for (auto& row : grid) {
+            cheapest[0] += row[0];
+            for (size_t col = 1; col < row.size(); col++) {
+                int above = cheapest[col];
+                int left = cheapest[col - 1];
+                cheapest[col] = row[col] + min(above, left);
+            }
+        }
+        return cheapest.back();
+    }
+};
+```
+
+```javascript
+function minPathSum(grid) {
+  const cheapest = new Array(grid[0].length).fill(Infinity);
+  cheapest[0] = 0;
+  for (const row of grid) {
+    cheapest[0] += row[0];
+    for (let col = 1; col < row.length; col++) {
+      const above = cheapest[col];
+      const left = cheapest[col - 1];
+      cheapest[col] = row[col] + Math.min(above, left);
+    }
+  }
+  return cheapest[cheapest.length - 1];
+}
+```
+
+</CodeTabs>
+
+One row is enough. Before you update a column it still holds the answer from the row above, and the column to its left already holds this row's answer.
+
+If you could also move up or left, there would be no order to fill the grid in, and it would be a shortest path problem. Use [BFS](/course/breadth-first-search) when every step costs the same and Dijkstra's algorithm when costs differ and none are negative.
+
+## 5. Two strings
+
+Make a table with one string down the side and the other along the top. Entry `(i, j)` answers the question for the first `i` letters of one and the first `j` letters of the other. Then look at the last letter of each:
+
+- If they match, use both. Take the diagonal entry and add 1.
+- If they don't, drop one letter or the other. Take the better of the entry above and the entry to the left.
+
+<Steps title="The longest common subsequence of 'cat' and 'crate'" frames={[
+  { text: 'Each box is the longest shared sequence of letters for the start of \'cat\' and the start of \'crate\'. With no letters from one of them, the answer is 0.', grid: { cells: [['', '', 'c', 'r', 'a', 't', 'e'], ['', 0, 0, 0, 0, 0, 0], ['c', 0, '', '', '', '', ''], ['a', 0, '', '', '', '', ''], ['t', 0, '', '', '', '', '']], done: [[1,1],[1,2],[1,3],[1,4],[1,5],[1,6],[2,1],[3,1],[4,1]] } },
+  { text: 'Row c: the c matches c, so take the diagonal 0 and add 1. The other letters don\'t match, so the 1 carries across from the left.', grid: { cells: [['', '', 'c', 'r', 'a', 't', 'e'], ['', 0, 0, 0, 0, 0, 0], ['c', 0, 1, 1, 1, 1, 1], ['a', 0, '', '', '', '', ''], ['t', 0, '', '', '', '', '']], on: [[2,2]], done: [[1,1]] } },
+  { text: 'Row a: nothing matches until the a in \'crate\'. The diagonal is 1, so this box is 2, for \'ca\'. The 2 carries across.', grid: { cells: [['', '', 'c', 'r', 'a', 't', 'e'], ['', 0, 0, 0, 0, 0, 0], ['c', 0, 1, 1, 1, 1, 1], ['a', 0, 1, 1, 2, 2, 2], ['t', 0, '', '', '', '', '']], on: [[3,4]], done: [[2,3]] } },
+  { text: 'Row t: the t matches t, and the diagonal is 2, so this box is 3, for \'cat\'.', grid: { cells: [['', '', 'c', 'r', 'a', 't', 'e'], ['', 0, 0, 0, 0, 0, 0], ['c', 0, 1, 1, 1, 1, 1], ['a', 0, 1, 1, 2, 2, 2], ['t', 0, 1, 1, 2, 3, 3]], on: [[4,5]], done: [[3,4]] } },
+  { text: 'The bottom right box covers both whole words. The answer is 3.', grid: { cells: [['', '', 'c', 'r', 'a', 't', 'e'], ['', 0, 0, 0, 0, 0, 0], ['c', 0, 1, 1, 1, 1, 1], ['a', 0, 1, 1, 2, 2, 2], ['t', 0, 1, 1, 2, 3, 3]], on: [[4,6]] } }
+]} />
+
+<CodeTabs name="two-strings">
+
+```python
+class Solution:
+    def longestCommonSubsequence(self, text1: str, text2: str) -> int:
+        longest = [[0] * (len(text2) + 1) for _ in range(len(text1) + 1)]
+        for i in range(1, len(text1) + 1):
+            for j in range(1, len(text2) + 1):
+                if text1[i - 1] == text2[j - 1]:
+                    longest[i][j] = longest[i - 1][j - 1] + 1
+                else:
+                    longest[i][j] = max(longest[i - 1][j], longest[i][j - 1])
+        return longest[-1][-1]
+```
+
+```java
+class Solution {
+    public int longestCommonSubsequence(String text1, String text2) {
+        int[][] longest = new int[text1.length() + 1][text2.length() + 1];
+        for (int i = 1; i <= text1.length(); i++) {
+            for (int j = 1; j <= text2.length(); j++) {
+                if (text1.charAt(i - 1) == text2.charAt(j - 1)) {
+                    longest[i][j] = longest[i - 1][j - 1] + 1;
+                } else {
+                    longest[i][j] = Math.max(longest[i - 1][j], longest[i][j - 1]);
+                }
+            }
+        }
+        return longest[text1.length()][text2.length()];
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    int longestCommonSubsequence(string text1, string text2) {
+        int rows = text1.size();
+        int cols = text2.size();
+        vector<vector<int>> longest(rows + 1, vector<int>(cols + 1, 0));
+        for (int i = 1; i <= rows; i++) {
+            for (int j = 1; j <= cols; j++) {
+                if (text1[i - 1] == text2[j - 1]) {
+                    longest[i][j] = longest[i - 1][j - 1] + 1;
+                } else {
+                    longest[i][j] = max(longest[i - 1][j], longest[i][j - 1]);
+                }
+            }
+        }
+        return longest[rows][cols];
+    }
+};
+```
+
+```javascript
+function longestCommonSubsequence(text1, text2) {
+  const longest = Array.from({ length: text1.length + 1 }, () =>
+    new Array(text2.length + 1).fill(0),
+  );
+  for (let i = 1; i <= text1.length; i++) {
+    for (let j = 1; j <= text2.length; j++) {
+      if (text1[i - 1] === text2[j - 1]) {
+        longest[i][j] = longest[i - 1][j - 1] + 1;
+      } else {
+        longest[i][j] = Math.max(longest[i - 1][j], longest[i][j - 1]);
+      }
+    }
+  }
+  return longest[text1.length][text2.length];
+}
+```
+
+</CodeTabs>
+
+Edit Distance uses the same table with different costs. A match copies the diagonal for free. Otherwise you add 1 to the smallest of the three neighbors, one each for replacing, deleting and inserting a letter.
+
+## 6. Longest chain
+
+You pick items in order, with gaps allowed, and each one has to follow from the one before it. Let `length[i]` be the longest chain that ends at item `i`. Look back at every earlier item that could come right before it and extend the best one. This is Longest Increasing Subsequence (LeetCode 300).
+
+<CodeTabs name="longest-chain">
+
+```python
+class Solution:
+    def lengthOfLIS(self, nums: List[int]) -> int:
+        length = [1] * len(nums)
+        for i in range(len(nums)):
+            for j in range(i):
+                if nums[j] < nums[i]:
+                    length[i] = max(length[i], length[j] + 1)
+        return max(length)
+```
+
+```java
+class Solution {
+    public int lengthOfLIS(int[] nums) {
+        int[] length = new int[nums.length];
+        int longest = 0;
+        for (int i = 0; i < nums.length; i++) {
+            length[i] = 1;
+            for (int j = 0; j < i; j++) {
+                if (nums[j] < nums[i]) {
+                    length[i] = Math.max(length[i], length[j] + 1);
+                }
+            }
+            longest = Math.max(longest, length[i]);
+        }
+        return longest;
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    int lengthOfLIS(vector<int>& nums) {
+        vector<int> length(nums.size(), 1);
+        for (size_t i = 0; i < nums.size(); i++) {
+            for (size_t j = 0; j < i; j++) {
+                if (nums[j] < nums[i]) {
+                    length[i] = max(length[i], length[j] + 1);
+                }
+            }
+        }
+        return *max_element(length.begin(), length.end());
+    }
+};
+```
+
+```javascript
+function lengthOfLIS(nums) {
+  const length = new Array(nums.length).fill(1);
+  for (let i = 0; i < nums.length; i++) {
+    for (let j = 0; j < i; j++) {
+      if (nums[j] < nums[i]) {
+        length[i] = Math.max(length[i], length[j] + 1);
+      }
+    }
+  }
+  return Math.max(...length);
+}
+```
+
+</CodeTabs>
+
+The answer is the largest entry, not the last one, because the best chain can end anywhere. This takes O(n²) time. For this problem there's an O(n log n) version that keeps the smallest number each chain length can end with and finds its place with [binary search](/patterns/binary-search). Learn this one first, since the same loop also solves problems where "comes before" isn't a simple comparison.
+
+## 7. Best run ending here (Kadane's algorithm)
+
+For a contiguous subarray there's only one place to look back: the best run ending one spot earlier. Either extend it or start over at this number. Start over when the run so far adds up to less than 0, since it would only drag the total down. This is Maximum Subarray (LeetCode 53).
+
+<CodeTabs name="best-run-ending-here">
+
+```python
+class Solution:
+    def maxSubArray(self, nums: List[int]) -> int:
+        ending_here = best = nums[0]
+        for num in nums[1:]:
+            ending_here = max(num, ending_here + num)
+            best = max(best, ending_here)
+        return best
+```
+
+```java
+class Solution {
+    public int maxSubArray(int[] nums) {
+        int endingHere = nums[0];
+        int best = nums[0];
+        for (int i = 1; i < nums.length; i++) {
+            endingHere = Math.max(nums[i], endingHere + nums[i]);
+            best = Math.max(best, endingHere);
+        }
+        return best;
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    int maxSubArray(vector<int>& nums) {
+        int endingHere = nums[0];
+        int best = nums[0];
+        for (size_t i = 1; i < nums.size(); i++) {
+            endingHere = max(nums[i], endingHere + nums[i]);
+            best = max(best, endingHere);
+        }
+        return best;
+    }
+};
+```
+
+```javascript
+function maxSubArray(nums) {
+  let endingHere = nums[0];
+  let best = nums[0];
+  for (let i = 1; i < nums.length; i++) {
+    endingHere = Math.max(nums[i], endingHere + nums[i]);
+    best = Math.max(best, endingHere);
+  }
+  return best;
+}
+```
+
+</CodeTabs>
+
+[Best Time to Buy and Sell Stock](/course/best-time-to-buy-and-sell-stock/walkthrough) is this problem in disguise: the profit is the best run of daily price changes. For Maximum Product Subarray, keep the smallest product as well as the largest, because a negative number swaps them.
+
+## 8. Ranges
+
+The answer for a stretch of the array comes from shorter stretches inside it, so you store one entry for every left and right end. This is Longest Palindromic Subsequence (LeetCode 516). If the two end letters match, they wrap around the best answer between them. If not, drop one end or the other.
+
+<CodeTabs name="ranges">
+
+```python
+class Solution:
+    def longestPalindromeSubseq(self, s: str) -> int:
+        n = len(s)
+        longest = [[0] * n for _ in range(n)]
+        for left in range(n - 1, -1, -1):
+            longest[left][left] = 1
+            for right in range(left + 1, n):
+                if s[left] == s[right]:
+                    longest[left][right] = longest[left + 1][right - 1] + 2
+                else:
+                    longest[left][right] = max(
+                        longest[left + 1][right], longest[left][right - 1]
+                    )
+        return longest[0][n - 1]
+```
+
+```java
+class Solution {
+    public int longestPalindromeSubseq(String s) {
+        int n = s.length();
+        int[][] longest = new int[n][n];
+        for (int left = n - 1; left >= 0; left--) {
+            longest[left][left] = 1;
+            for (int right = left + 1; right < n; right++) {
+                if (s.charAt(left) == s.charAt(right)) {
+                    longest[left][right] = longest[left + 1][right - 1] + 2;
+                } else {
+                    longest[left][right] =
+                        Math.max(longest[left + 1][right], longest[left][right - 1]);
+                }
+            }
+        }
+        return longest[0][n - 1];
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    int longestPalindromeSubseq(string s) {
+        int n = s.size();
+        vector<vector<int>> longest(n, vector<int>(n, 0));
+        for (int left = n - 1; left >= 0; left--) {
+            longest[left][left] = 1;
+            for (int right = left + 1; right < n; right++) {
+                if (s[left] == s[right]) {
+                    longest[left][right] = longest[left + 1][right - 1] + 2;
+                } else {
+                    longest[left][right] = max(longest[left + 1][right], longest[left][right - 1]);
+                }
+            }
+        }
+        return longest[0][n - 1];
+    }
+};
+```
+
+```javascript
+function longestPalindromeSubseq(s) {
+  const n = s.length;
+  const longest = Array.from({ length: n }, () => new Array(n).fill(0));
+  for (let left = n - 1; left >= 0; left--) {
+    longest[left][left] = 1;
+    for (let right = left + 1; right < n; right++) {
+      if (s[left] === s[right]) {
+        longest[left][right] = longest[left + 1][right - 1] + 2;
+      } else {
+        longest[left][right] = Math.max(longest[left + 1][right], longest[left][right - 1]);
+      }
+    }
+  }
+  return longest[0][n - 1];
+}
+```
+
+</CodeTabs>
+
+The left end moves backward so that every shorter range is ready when you need it. In harder versions, such as Burst Balloons, you also try every split point inside the range. That adds a third loop and makes it O(n³).
+
+## 9. Modes (state machine)
+
+Some problems put you in one of a few situations, and what you can do next depends on which one. Draw a box for each situation and an arrow for each move. Then keep one best value per box and update them all once a day.
+
+In Best Time to Buy and Sell Stock with Cooldown (LeetCode 309), you're holding a stock, you sold today, or you're free to buy. After selling you must wait a day.
+
+<CodeTabs name="modes">
+
+```python
+class Solution:
+    def maxProfit(self, prices: List[int]) -> int:
+        holding, just_sold, free = -prices[0], 0, 0
+        for price in prices[1:]:
+            holding, just_sold, free = (
+                max(holding, free - price),
+                holding + price,
+                max(free, just_sold),
+            )
+        return max(just_sold, free)
+```
+
+```java
+class Solution {
+    public int maxProfit(int[] prices) {
+        int holding = -prices[0];
+        int justSold = 0;
+        int free = 0;
+        for (int i = 1; i < prices.length; i++) {
+            int soldYesterday = justSold;
+            justSold = holding + prices[i];
+            holding = Math.max(holding, free - prices[i]);
+            free = Math.max(free, soldYesterday);
+        }
+        return Math.max(justSold, free);
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    int maxProfit(vector<int>& prices) {
+        int holding = -prices[0];
+        int justSold = 0;
+        int free = 0;
+        for (size_t i = 1; i < prices.size(); i++) {
+            int soldYesterday = justSold;
+            justSold = holding + prices[i];
+            holding = max(holding, free - prices[i]);
+            free = max(free, soldYesterday);
+        }
+        return max(justSold, free);
+    }
+};
+```
+
+```javascript
+function maxProfit(prices) {
+  let holding = -prices[0];
+  let justSold = 0;
+  let free = 0;
+  for (let i = 1; i < prices.length; i++) {
+    const soldYesterday = justSold;
+    justSold = holding + prices[i];
+    holding = Math.max(holding, free - prices[i]);
+    free = Math.max(free, soldYesterday);
+  }
+  return Math.max(justSold, free);
+}
+```
+
+</CodeTabs>
+
+All three new values have to be worked out from yesterday's. That's why the code saves yesterday's sale before it changes anything. Python does it by updating all three in one statement.
+
+## 10. Trees
+
+A tree already splits into smaller problems. Each call returns what its parent needs to choose, which is often more than one number. In House Robber III (LeetCode 337) the houses form a tree, and you can't rob a house and its parent. So each node returns two totals: the best without robbing it, and the best with.
+
+<CodeTabs name="trees">
+
+```python
+class Solution:
+    def rob(self, root: Optional[TreeNode]) -> int:
+        def best(node):
+            if not node:
+                return 0, 0
+            left_skip, left_take = best(node.left)
+            right_skip, right_take = best(node.right)
+            skip = max(left_skip, left_take) + max(right_skip, right_take)
+            take = node.val + left_skip + right_skip
+            return skip, take
+
+        return max(best(root))
+```
+
+```java
+class Solution {
+    public int rob(TreeNode root) {
+        int[] best = best(root);
+        return Math.max(best[0], best[1]);
+    }
+
+    // Returns the best total without robbing this node, then with it.
+    private int[] best(TreeNode node) {
+        if (node == null) {
+            return new int[] {0, 0};
+        }
+        int[] left = best(node.left);
+        int[] right = best(node.right);
+        int skip = Math.max(left[0], left[1]) + Math.max(right[0], right[1]);
+        int take = node.val + left[0] + right[0];
+        return new int[] {skip, take};
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    int rob(TreeNode* root) {
+        auto [skip, take] = best(root);
+        return max(skip, take);
+    }
+
+private:
+    // Returns the best total without robbing this node, then with it.
+    pair<int, int> best(TreeNode* node) {
+        if (!node) {
+            return {0, 0};
+        }
+        auto [leftSkip, leftTake] = best(node->left);
+        auto [rightSkip, rightTake] = best(node->right);
+        int skip = max(leftSkip, leftTake) + max(rightSkip, rightTake);
+        int take = node->val + leftSkip + rightSkip;
+        return {skip, take};
+    }
+};
+```
+
+```javascript
+function rob(root) {
+  // Returns the best total without robbing this node, then with it.
+  function best(node) {
+    if (!node) return [0, 0];
+    const [leftSkip, leftTake] = best(node.left);
+    const [rightSkip, rightTake] = best(node.right);
+    const skip = Math.max(leftSkip, leftTake) + Math.max(rightSkip, rightTake);
+    const take = node.val + leftSkip + rightSkip;
+    return [skip, take];
+  }
+
+  return Math.max(...best(root));
+}
+```
+
+</CodeTabs>
+
+There's no table here. Each node is visited once, and the return value carries the answer up.
+
+## Two rarer patterns
+
+- **Subsets as a bitmask.** When there are about 20 items or fewer and the answer depends on exactly which ones you've used, store the used set as the bits of one number. Try Partition to K Equal Sum Subsets (698) and Shortest Path Visiting All Nodes (847).
+- **Digits.** When a question counts numbers up to a huge limit that follow some rule, build the number one digit at a time and remember whether you're still tied with the limit. Try Numbers At Most N Given Digit Set (902).
+
+Both build on the ten above, so leave them for last.
+
+## Time and space complexity
+
+Count the entries, then multiply by the work each entry takes. That works for every pattern here, whether you use a table or a cache.
+
+<table>
+  <thead><tr><th>Pattern</th><th>Entries</th><th>Work per entry</th><th>Time</th><th>Extra space in the code above</th></tr></thead>
+  <tbody>
+    <tr><td>Take or skip</td><td>n</td><td>O(1)</td><td>O(n)</td><td>O(1)</td></tr>
+    <tr><td>Unlimited choices</td><td>amount</td><td>One look per coin</td><td>O(amount × coins)</td><td>O(amount)</td></tr>
+    <tr><td>Use each item once</td><td>items × target</td><td>O(1)</td><td>O(items × target)</td><td>O(target)</td></tr>
+    <tr><td>Grid paths</td><td>m × n</td><td>O(1)</td><td>O(m × n)</td><td>O(n), one row</td></tr>
+    <tr><td>Two strings</td><td>m × n</td><td>O(1)</td><td>O(m × n)</td><td>O(m × n)</td></tr>
+    <tr><td>Longest chain</td><td>n</td><td>Up to n looks back</td><td>O(n²)</td><td>O(n)</td></tr>
+    <tr><td>Best run ending here</td><td>n</td><td>O(1)</td><td>O(n)</td><td>O(1)</td></tr>
+    <tr><td>Ranges</td><td>About n² / 2</td><td>O(1), or O(n) with split points</td><td>O(n²), or O(n³)</td><td>O(n²)</td></tr>
+    <tr><td>Modes</td><td>n × modes</td><td>O(1)</td><td>O(n) with a fixed number of modes</td><td>O(1)</td></tr>
+    <tr><td>Trees</td><td>n nodes</td><td>O(1)</td><td>O(n)</td><td>Call stack, as deep as the tree</td></tr>
+  </tbody>
+</table>
+
+The bag patterns depend on the size of the target number as well as the length of the list. A target of a billion is too many entries, even with three coins.
+
+## Common mistakes
+
+- **Coding before you can say what an entry means.** If you can't finish the sentence "`dp[i]` is ...", the formula won't come. Work out three or four small answers by hand first.
+- **Mixing up combinations and orderings.** To count ways to make change, put the coins in the outer loop. 1 + 2 and 2 + 1 then count once, which is what Coin Change II wants. With the amounts in the outer loop they count twice, which is what Combination Sum IV wants.
+- **Marking "impossible" with a number that breaks the comparison.** If you use -1 and take the minimum, -1 always wins. Use something larger than any real answer. In Java, `Integer.MAX_VALUE + 1` wraps around to a negative number, so `amount + 1` is safer.
+- **Returning the wrong entry.** For chains and runs, the answer is the best entry anywhere, so the last one is often wrong.
+- **Treating a saved 0 as missing.** In a memoized version, check whether the key exists. `if (memo[i])` is false when the saved answer is 0, and that answer gets worked out again every time.
+
+## LeetCode problems by pattern
+
+<table>
+  <thead><tr><th>Pattern</th><th>Problem</th><th>Difficulty</th><th>What it adds</th></tr></thead>
+  <tbody>
+    <tr><td>Take or skip</td><td>70. Climbing Stairs ([our version, with three moves](/course/three-moves/walkthrough))</td><td>Easy</td><td>Counting ways instead of choosing the best</td></tr>
+    <tr><td>Take or skip</td><td>198. [House Robber](/course/steal-packages/walkthrough)</td><td>Medium</td><td>The basic choice</td></tr>
+    <tr><td>Take or skip</td><td>213. House Robber II</td><td>Medium</td><td>A circle: solve it twice, without the first house and without the last</td></tr>
+    <tr><td>Unlimited choices</td><td>322. [Coin Change](/course/vending-machine/walkthrough)</td><td>Medium</td><td>Amounts that can't be made</td></tr>
+    <tr><td>Unlimited choices</td><td>518. Coin Change II</td><td>Medium</td><td>Counting combinations, where loop order matters</td></tr>
+    <tr><td>Unlimited choices</td><td>139. Word Break</td><td>Medium</td><td>The choices are words</td></tr>
+    <tr><td>Use each item once</td><td>416. Partition Equal Subset Sum</td><td>Medium</td><td>Finding the hidden bag</td></tr>
+    <tr><td>Use each item once</td><td>494. Target Sum</td><td>Medium</td><td>Counting, with plus and minus signs</td></tr>
+    <tr><td>Grid paths</td><td>62. Unique Paths</td><td>Medium</td><td>Counting paths</td></tr>
+    <tr><td>Grid paths</td><td>64. Minimum Path Sum</td><td>Medium</td><td>Choosing the cheaper way in</td></tr>
+    <tr><td>Grid paths</td><td>221. Maximal Square</td><td>Medium</td><td>Looks at three neighbors</td></tr>
+    <tr><td>Two strings</td><td>1143. Longest Common Subsequence</td><td>Medium</td><td>The basic table</td></tr>
+    <tr><td>Two strings</td><td>72. Edit Distance</td><td>Medium</td><td>Three kinds of edit</td></tr>
+    <tr><td>Longest chain</td><td>300. Longest Increasing Subsequence</td><td>Medium</td><td>Looking back at everything</td></tr>
+    <tr><td>Longest chain</td><td>354. Russian Doll Envelopes</td><td>Hard</td><td>Sort first, and use the O(n log n) version</td></tr>
+    <tr><td>Best run ending here</td><td>53. Maximum Subarray</td><td>Medium</td><td>Extend or start over</td></tr>
+    <tr><td>Best run ending here</td><td>152. Maximum Product Subarray</td><td>Medium</td><td>Tracks a minimum and a maximum</td></tr>
+    <tr><td>Ranges</td><td>516. Longest Palindromic Subsequence</td><td>Medium</td><td>The basic range</td></tr>
+    <tr><td>Ranges</td><td>312. Burst Balloons</td><td>Hard</td><td>Choose what happens last</td></tr>
+    <tr><td>Modes</td><td>714. Best Time to Buy and Sell Stock with Transaction Fee</td><td>Medium</td><td>Two modes, so do it before the cooldown</td></tr>
+    <tr><td>Modes</td><td>309. Best Time to Buy and Sell Stock with Cooldown</td><td>Medium</td><td>Three modes</td></tr>
+    <tr><td>Trees</td><td>337. House Robber III</td><td>Medium</td><td>Returning two answers</td></tr>
+    <tr><td>Trees</td><td>124. Binary Tree Maximum Path Sum</td><td>Hard</td><td>What you return differs from what you record</td></tr>
+  </tbody>
+</table>
+
+## Questions people ask
+
+### How many dynamic programming patterns are there?
+
+There's no official number. Longer lists of 15 or 20 mostly split these ten further. Subset sum and 0/1 knapsack are the same loop, for example, and edit distance is the two-string table with other costs.
+
+### Should I use memoization or a table?
+
+Use whichever you can get right first. Memoization is a recursive function plus a cache, so it's the easier way to start when you aren't sure what order to fill things in. A table avoids deep recursion and makes it easier to save memory. Both have the same time complexity. [Top-down vs. bottom-up](/course/bottom-up-vs-top-down) shows one problem written both ways.
+
+### What order should I learn the patterns in?
+
+Follow the numbers on this page. The first three teach looking back along one row, and the next two move to a table. Do two or three problems from a pattern in a row so you notice what stays the same, then mix them.
+
+### How do I return the choices, not only the best value?
+
+Keep the full table and walk backward from the answer. At each entry, check which earlier entry it came from, write that choice down and move there. You can't do this if you've squeezed the table down to one row or two variables, so save memory only when the question asks for the value alone.
+
+### What's the difference between dynamic programming and divide and conquer?
+
+Both split a problem into smaller ones. In divide and conquer, such as merge sort, the pieces are separate, so each is solved once anyway. In dynamic programming the pieces overlap, so you save each answer to avoid solving it again.
+
+## What to practice next
+
+- [House Robber](/course/steal-packages/walkthrough), [Coin Change](/course/vending-machine/walkthrough) and [Climbing Stairs with three moves](/course/three-moves/walkthrough) cover the first two patterns, with solutions in ten languages.
+- [Robot in a Grid](/course/robot-maze/walkthrough) is a grid path that asks for a yes or no.
+- [The dynamic programming visualizer](/tools/dynamic-programming-visualizer) fills in the table for eight of these problems, with the formula for every cell.
+- [The dynamic programming problem list](/topics/dynamic-programming) puts our lessons and problems in order.

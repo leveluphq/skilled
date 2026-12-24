@@ -19,6 +19,6 @@ Ways to speed up your application include:
 7. **Progressive rendering:** Instead of waiting for the entire data of the page to load, treat it as separate parts, and display each piece as their data is received. This can require the server to expose better API endpoints or the client to call them correctly.
 8. **Reduce API payload size:** The less data that is sent through the wire, the faster the page can load.
 9. **Use SSR or SSG:** Using server rendering or static page generation allows you to send content that a user can view without needing the entire JS bundle to download first.
-10. **Minimize time to first bite:** Fix any network issues and use `dns-prefetch`.
+10. **Minimize time to first byte:** Fix any network issues and use `dns-prefetch`.
 11. **Minimize slow operations:** This can be either on the server or the client. For slow server calculations or database queries, you can cache the result in an in-memory storage like Redis.
 12. **Handle browser events effectively:** Poor event handling can grind an app to a halt. For example, if you have an `onscroll` listener, use a <a href="/course/throttle" target="_blank">throttle</a> to minimize the number of callbacks that are executed.

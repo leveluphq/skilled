@@ -1,6 +1,5 @@
 import SubsectionHeader from 'content/blocks/SubsectionHeader';
 import { Container } from 'style/elements';
-import IsPalindrome from './code/IsPalindrome';
 
 <SubsectionHeader>Palindromes</SubsectionHeader>
 
@@ -22,6 +21,6 @@ Never odd or even // ignore white space and case
 
 </Container>
 
-To check for a palindrome, we can do the following:
-
-<IsPalindrome />
+To check for a palindrome, compare the first character with the last one, then the second with the second to last, and keep moving inward until the two sides meet.
+If a pair is ever different, it isn't a palindrome.
+The [code in ten languages](#palindrome-check-in-10-languages) is below.

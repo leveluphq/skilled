@@ -1,0 +1,84 @@
+{
+  "solutions": {
+    "duplicate-loops": {
+      "method": "containsDuplicate",
+      "params": ["int[]"],
+      "returns": "bool",
+      "pythonNames": {"containsDuplicate": "contains_duplicate"},
+      "cases": [
+        {"args": [[]], "expected": false},
+        {"args": [[1]], "expected": false},
+        {"args": [[1, 2, 3, 1]], "expected": true},
+        {"args": [[1, 2, 3, 4]], "expected": false},
+        {"args": [[1, 1, 1, 3, 3, 4, 3, 2, 4, 2]], "expected": true},
+        {"args": [[3, 8, 5, 1]], "expected": false},
+        {"args": [[0, -1, 0]], "expected": true},
+        {"args": [[2147483647, -2147483648, 2147483647]], "expected": true},
+        {"args": [[5, 4, 3, 2, 2]], "expected": true}
+      ]
+    },
+    "duplicate-set": {
+      "method": "containsDuplicate",
+      "params": ["int[]"],
+      "returns": "bool",
+      "pythonNames": {"containsDuplicate": "contains_duplicate"},
+      "cases": [
+        {"args": [[]], "expected": false},
+        {"args": [[1]], "expected": false},
+        {"args": [[1, 2, 3, 1]], "expected": true},
+        {"args": [[1, 2, 3, 4]], "expected": false},
+        {"args": [[1, 1, 1, 3, 3, 4, 3, 2, 4, 2]], "expected": true},
+        {"args": [[3, 8, 5, 1]], "expected": false},
+        {"args": [[0, -1, 0]], "expected": true},
+        {"args": [[2147483647, -2147483648, 2147483647]], "expected": true},
+        {"args": [[5, 4, 3, 2, 2]], "expected": true}
+      ]
+    },
+    "binary-search": {
+      "method": "search",
+      "params": ["int[]", "int"],
+      "returns": "int",
+      "cases": [
+        {"args": [[-1, 0, 3, 5, 9, 12], 9], "expected": 4},
+        {"args": [[-1, 0, 3, 5, 9, 12], 2], "expected": -1},
+        {"args": [[5], 5], "expected": 0},
+        {"args": [[5], -5], "expected": -1},
+        {"args": [[], 3], "expected": -1},
+        {"args": [[1, 2], 2], "expected": 1},
+        {"args": [[1, 2], 1], "expected": 0},
+        {"args": [[1, 2, 3, 4, 5, 6, 7], 7], "expected": 6},
+        {"args": [[1, 2, 3, 4, 5, 6, 7], 0], "expected": -1},
+        {"args": [[1, 2, 3, 4, 5, 6, 7], 8], "expected": -1}
+      ]
+    },
+    "fibonacci": {
+      "method": "fib",
+      "params": ["int"],
+      "returns": "int",
+      "cases": [
+        {"args": [0], "expected": 0},
+        {"args": [1], "expected": 1},
+        {"args": [2], "expected": 1},
+        {"args": [3], "expected": 2},
+        {"args": [4], "expected": 3},
+        {"args": [10], "expected": 55},
+        {"args": [20], "expected": 6765}
+      ]
+    },
+    "fibonacci-memo": {
+      "method": "fib",
+      "params": ["int"],
+      "returns": "int",
+      "cases": [
+        {"args": [0], "expected": 0},
+        {"args": [1], "expected": 1},
+        {"args": [2], "expected": 1},
+        {"args": [3], "expected": 2},
+        {"args": [4], "expected": 3},
+        {"args": [10], "expected": 55},
+        {"args": [30], "expected": 832040},
+        {"args": [46], "expected": 1836311903}
+      ]
+    }
+  }
+}

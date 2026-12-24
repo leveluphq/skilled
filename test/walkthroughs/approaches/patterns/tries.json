@@ -1,0 +1,92 @@
+{
+  "solutions": {
+    "trie": {
+      "design": true,
+      "operations": {
+        "insert": { "params": ["string"], "returns": null },
+        "search": { "params": ["string"], "returns": "bool" },
+        "startsWith": { "params": ["string"], "returns": "bool" }
+      },
+      "cases": [
+        {
+          "ops": ["Trie", "insert", "insert", "insert", "search", "search", "startsWith", "search", "startsWith", "search", "search", "startsWith"],
+          "args": [[], ["car"], ["cart"], ["cat"], ["cat"], ["ca"], ["ca"], ["cab"], ["cab"], ["car"], ["cart"], ["carts"]],
+          "expected": [null, null, null, null, true, false, true, false, false, true, true, false]
+        },
+        {
+          "ops": ["Trie", "search", "startsWith", "insert", "search", "search", "startsWith", "insert", "search"],
+          "args": [[], ["a"], ["a"], ["apple"], ["apple"], ["app"], ["app"], ["app"], ["app"]],
+          "expected": [null, false, false, null, true, false, true, null, true]
+        }
+      ]
+    },
+    "autocomplete": {
+      "design": true,
+      "operations": {
+        "Autocomplete": { "params": ["string[]"] },
+        "suggest": { "params": ["string", "int"], "returns": "string[]" }
+      },
+      "cases": [
+        {
+          "ops": ["Autocomplete", "suggest", "suggest", "suggest", "suggest", "suggest", "suggest"],
+          "args": [[["cat", "cart", "car", "dog", "care", "end"]], ["ca", 3], ["ca", 10], ["dog", 5], ["z", 5], ["", 2], ["e", 5]],
+          "expected": [null, ["car", "care", "cart"], ["car", "care", "cart", "cat"], ["dog"], [], ["car", "care"], ["end"]]
+        }
+      ]
+    },
+    "wildcard-search": {
+      "design": true,
+      "operations": {
+        "addWord": { "params": ["string"], "returns": null },
+        "search": { "params": ["string"], "returns": "bool" }
+      },
+      "cases": [
+        {
+          "ops": ["WordDictionary", "addWord", "addWord", "addWord", "search", "search", "search", "search", "search", "search", "search"],
+          "args": [[], ["bad"], ["dad"], ["mad"], ["pad"], ["bad"], [".ad"], ["b.."], ["...."], [".."], ["b.x"]],
+          "expected": [null, null, null, null, false, true, true, true, false, false, false]
+        },
+        {
+          "ops": ["WordDictionary", "search", "addWord", "search", "search", "addWord", "search"],
+          "args": [[], ["."], ["a"], ["."], [".a"], ["end"], ["e.d"]],
+          "expected": [null, false, null, true, false, null, true]
+        }
+      ]
+    },
+    "word-search-ii": {
+      "method": "findWords",
+      "params": ["char[][]", "string[]"],
+      "returns": "string[]",
+      "compare": "unordered",
+      "cases": [
+        { "args": [[["o", "a", "a", "n"], ["e", "t", "a", "e"], ["i", "h", "k", "r"], ["i", "f", "l", "v"]], ["oath", "pea", "eat", "rain"]], "expected": ["oath", "eat"] },
+        { "args": [[["a", "b"], ["c", "d"]], ["abcb"]], "expected": [] },
+        { "args": [[["a"]], ["a"]], "expected": ["a"] },
+        { "args": [[["a", "a"]], ["aaa", "aa", "a"]], "expected": ["aa", "a"] },
+        { "args": [[["c", "a", "r"], ["x", "t", "t"]], ["car", "cart", "cat", "tax"]], "expected": ["car", "cart", "cat"] },
+        { "args": [[["a", "b"], ["a", "a"]], ["aba", "baa", "bab", "aaab", "aaa", "aaaa", "aaba"]], "expected": ["aba", "aaa", "aaab", "baa", "aaba"] }
+      ]
+    },
+    "count-and-delete": {
+      "design": true,
+      "operations": {
+        "insert": { "params": ["string"], "returns": null },
+        "countWordsEqualTo": { "params": ["string"], "returns": "int" },
+        "countWordsStartingWith": { "params": ["string"], "returns": "int" },
+        "erase": { "params": ["string"], "returns": null }
+      },
+      "cases": [
+        {
+          "ops": ["Trie", "insert", "insert", "countWordsEqualTo", "countWordsStartingWith", "erase", "countWordsEqualTo", "countWordsStartingWith", "erase", "countWordsStartingWith"],
+          "args": [[], ["apple"], ["apple"], ["apple"], ["app"], ["apple"], ["apple"], ["app"], ["apple"], ["app"]],
+          "expected": [null, null, null, 2, 2, null, 1, 1, null, 0]
+        },
+        {
+          "ops": ["Trie", "insert", "insert", "erase", "countWordsEqualTo", "countWordsEqualTo", "countWordsStartingWith", "erase", "countWordsStartingWith", "erase", "insert", "countWordsStartingWith"],
+          "args": [[], ["car"], ["cart"], ["car"], ["car"], ["cart"], ["car"], ["cart"], ["c"], ["dog"], ["cat"], ["ca"]],
+          "expected": [null, null, null, null, 0, 1, 1, null, 0, null, null, 1]
+        }
+      ]
+    }
+  }
+}

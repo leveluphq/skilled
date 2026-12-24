@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="pilot-a-rocket" answer={"Run a breadth-first search from the start, and record which vertex you came from the first time you reach each one. BFS explores all routes with one edge, then two edges, and so on, so the first time it reaches the target it has used the fewest edges. Follow the recorded vertices back from the target and reverse them to get the path. If the target is never reached, there is no path. It takes O(V + E) time."} />;
+  return <WatchPage slug="pilot-a-rocket" answer={"Run a breadth-first search (BFS) from the start, and the first time you reach each node, note which node you came from. BFS looks at everything one edge away, then two edges away, and so on, so it first reaches the target by a shortest path. Follow the notes back from the target and reverse them to get that path. If the search ends without reaching the target, there is no path. It takes O(V + E) time and O(V) space for V nodes and E edges."} />;
 }

@@ -1,100 +1,863 @@
-Backtracking explores a sequence of choices while keeping enough state to undo the most recent choice. It is useful when a problem asks for combinations, permutations, valid arrangements, or one arrangement satisfying constraints. The search can reject a partial candidate before constructing a complete one.
+Backtracking builds an answer one choice at a time. When a choice leads nowhere, or once you've finished exploring it, you undo it and try the next one. Use it when a question asks for every subset, permutation or combination, or for an arrangement that follows a set of rules, and the input is small. Almost every solution is the same three steps inside a loop: choose, explore, undo.
 
-Start by defining what one recursive call represents. A call might mean “decide whether to include input position i” or “choose the next unused value.” Those are different search trees. A correct template depends on which choices create a result, which state is shared, and when that state is restored.
+```text
+search(path)
+    if path is a complete answer
+        save a copy of path
+        return
+    for each choice that is allowed next
+        add the choice to path         choose
+        search(path)                   explore
+        remove the choice from path    undo
+```
 
-## Define a node in the decision tree
+What changes from problem to problem is small: when you save the path, and which choices are allowed next. The sections below fill in those two blanks for the problems you're most likely to meet.
 
-For subsets of distinct input values, each position has two choices: skip it or include it. A call with index i has already made decisions for positions before i. The current path contains exactly the included values from that prefix. When i reaches the input length, all decisions are complete.
+## How to tell that a problem needs backtracking
 
-```javascript
-function subsets(values) {
-  const results = [];
-  const path = [];
+- **It asks for all of them.** "Return all possible subsets", "every valid combination", "all the ways to place the queens".
+- **Or it asks for one arrangement that obeys rules**, such as filling in a Sudoku or finding a word in a grid without using a cell twice.
+- **The input is tiny.** 20 items have 2²⁰ subsets, about a million. 10 items have 10!, about 3.6 million, orderings. If a problem limits the input to 10, 15 or 20 items, it's hinting that trying everything is fine.
 
-  function visit(index) {
-    if (index === values.length) {
-      results.push([...path]);
-      return;
+If the question only wants a count, a yes or no, or the best value, and the input is large, look at [dynamic programming](/patterns/dynamic-programming) first.
+
+## How the backtracking algorithm works
+
+Think about how you'd list every subset of `[1, 2, 3]` by hand. The empty set comes first. Then write down 1, and list everything that begins with 1. When you've run out, cross off the 1 and list everything that begins with 2, then 3. To avoid writing both `[1, 2]` and `[2, 1]`, you only ever add numbers further to the right.
+
+Those lists form a tree. Going down adds a number to the path. Going back up removes it. In the drawing, 12 stands for the path `[1, 2]`.
+
+<Steps title="Every subset of [1, 2, 3]" frames={[
+  { text: 'Start with an empty path. The empty set is a subset, so save [ ].', graph: { nodes: { '[ ]': [50,4], '1': [20,22], '2': [58,22], '3': [88,22], '12': [8,40], '13': [34,40], '23': [58,40], '123': [8,58] }, edges: [['[ ]','1'],['[ ]','2'],['[ ]','3'],['1','12'],['1','13'],['2','23'],['12','123']], on: ['[ ]'], off: ['1','2','3','12','13','23','123'] }, values: { path: '[ ]', saved: 1 } },
+  { text: 'Choose 1. Every path is an answer here, so save [1].', graph: { nodes: { '[ ]': [50,4], '1': [20,22], '2': [58,22], '3': [88,22], '12': [8,40], '13': [34,40], '23': [58,40], '123': [8,58] }, edges: [['[ ]','1'],['[ ]','2'],['[ ]','3'],['1','12'],['1','13'],['2','23'],['12','123']], on: ['1'], done: ['[ ]'], off: ['2','3','12','13','23','123'] }, values: { path: '[1]', saved: 2 } },
+  { text: 'Only numbers to the right of 1 are allowed next. Choose 2 and save [1, 2].', graph: { nodes: { '[ ]': [50,4], '1': [20,22], '2': [58,22], '3': [88,22], '12': [8,40], '13': [34,40], '23': [58,40], '123': [8,58] }, edges: [['[ ]','1'],['[ ]','2'],['[ ]','3'],['1','12'],['1','13'],['2','23'],['12','123']], on: ['12'], done: ['[ ]','1'], off: ['2','3','13','23','123'] }, values: { path: '[1, 2]', saved: 3 } },
+  { text: 'Choose 3 and save [1, 2, 3]. Nothing is left to the right, so this branch is finished.', graph: { nodes: { '[ ]': [50,4], '1': [20,22], '2': [58,22], '3': [88,22], '12': [8,40], '13': [34,40], '23': [58,40], '123': [8,58] }, edges: [['[ ]','1'],['[ ]','2'],['[ ]','3'],['1','12'],['1','13'],['2','23'],['12','123']], on: ['123'], done: ['[ ]','1','12'], off: ['2','3','13','23'] }, values: { path: '[1, 2, 3]', saved: 4 } },
+  { text: 'Backtrack: remove the 3, then remove the 2. The path is [1] again, exactly as it was before we chose 2.', graph: { nodes: { '[ ]': [50,4], '1': [20,22], '2': [58,22], '3': [88,22], '12': [8,40], '13': [34,40], '23': [58,40], '123': [8,58] }, edges: [['[ ]','1'],['[ ]','2'],['[ ]','3'],['1','12'],['1','13'],['2','23'],['12','123']], on: ['1'], done: ['[ ]','12','123'], off: ['2','3','13','23'] }, values: { path: '[1]', saved: 4 } },
+  { text: 'The next choice after 2 is 3. Save [1, 3]. That was the last choice, so remove the 3 and then the 1.', graph: { nodes: { '[ ]': [50,4], '1': [20,22], '2': [58,22], '3': [88,22], '12': [8,40], '13': [34,40], '23': [58,40], '123': [8,58] }, edges: [['[ ]','1'],['[ ]','2'],['[ ]','3'],['1','12'],['1','13'],['2','23'],['12','123']], on: ['13'], done: ['[ ]','1','12','123'], off: ['2','3','23'] }, values: { path: '[1, 3]', saved: 5 } },
+  { text: 'Start again from the empty path with 2. Save [2], then choose 3 and save [2, 3].', graph: { nodes: { '[ ]': [50,4], '1': [20,22], '2': [58,22], '3': [88,22], '12': [8,40], '13': [34,40], '23': [58,40], '123': [8,58] }, edges: [['[ ]','1'],['[ ]','2'],['[ ]','3'],['1','12'],['1','13'],['2','23'],['12','123']], on: ['23'], done: ['[ ]','1','12','123','13','2'], off: ['3'] }, values: { path: '[2, 3]', saved: 7 } },
+  { text: 'Undo both, choose 3 and save [3]. Every branch is finished, and we have all 8 subsets.', graph: { nodes: { '[ ]': [50,4], '1': [20,22], '2': [58,22], '3': [88,22], '12': [8,40], '13': [34,40], '23': [58,40], '123': [8,58] }, edges: [['[ ]','1'],['[ ]','2'],['[ ]','3'],['1','12'],['1','13'],['2','23'],['12','123']], on: ['3'], done: ['[ ]','1','12','123','13','2','23'] }, values: { path: '[3]', saved: 8 } }
+]} />
+
+## Subsets template (LeetCode 78)
+
+Save the path every time, and let `start` keep you moving to the right.
+
+<CodeTabs name="subsets">
+
+```python
+class Solution:
+    def subsets(self, nums: List[int]) -> List[List[int]]:
+        result = []
+        path = []
+
+        def search(start):
+            result.append(path[:])  # A copy, because path keeps changing.
+            for i in range(start, len(nums)):
+                path.append(nums[i])
+                search(i + 1)
+                path.pop()
+
+        search(0)
+        return result
+```
+
+```java
+class Solution {
+    private final List<List<Integer>> result = new ArrayList<>();
+    private final List<Integer> path = new ArrayList<>();
+
+    public List<List<Integer>> subsets(int[] nums) {
+        search(nums, 0);
+        return result;
     }
-    visit(index + 1);
-    path.push(values[index]);
-    visit(index + 1);
-    path.pop();
-  }
 
-  visit(0);
-  return results;
+    private void search(int[] nums, int start) {
+        result.add(new ArrayList<>(path)); // A copy, because path keeps changing.
+        for (int i = start; i < nums.length; i++) {
+            path.add(nums[i]);
+            search(nums, i + 1);
+            path.remove(path.size() - 1);
+        }
+    }
 }
 ```
 
-With `["a", "b"]`, the output order is `[]`, `["b"]`, `["a"]`, `["a", "b"]`. Skipping first produces this order; choosing first would produce a different valid order. Unless the task specifies ordering, correctness concerns the result set and the independence of each result, not which leaf appears first.
+```cpp
+class Solution {
+public:
+    vector<vector<int>> subsets(vector<int>& nums) {
+        search(nums, 0);
+        return result;
+    }
 
-The empty input produces one subset: the empty subset. It has one complete sequence of zero decisions. Returning no results would omit that valid choice and can break callers that combine subsets from smaller inputs.
+private:
+    vector<vector<int>> result;
+    vector<int> path;
 
-## Copy results and restore shared state
-
-The path is one mutable array reused across branches. Saving `path` directly would put multiple references to that same object into the result. Subsequent pushes and pops would change earlier outputs. Copy it at a completed result, then continue searching with the shared working array.
-
-A push must have a matching pop after the recursive call. The invariant is that each call returns with the shared path exactly as it found it. Trace the included-a branch: after both choices for b finish, the path must contain only a. After returning to the root, it must be empty again.
-
-This is a shallow copy. It gives independent output arrays, while object values inside those arrays remain the original objects. If the contract requires independent copies of mutable objects too, specify and implement that separately. Avoid silently deep-copying arbitrary inputs, which raises questions about identity, cycles, and unsupported value types.
-
-## Permutations need a different state
-
-A permutation chooses one remaining input position for every output position. Unlike a subset search, it can choose input positions in any order. Track used indexes so the same position cannot appear twice in a path.
+    void search(vector<int>& nums, int start) {
+        result.push_back(path); // push_back stores a copy.
+        for (int i = start; i < (int)nums.size(); i++) {
+            path.push_back(nums[i]);
+            search(nums, i + 1);
+            path.pop_back();
+        }
+    }
+};
+```
 
 ```javascript
-function permutations(values) {
-  const results = [];
+function subsets(nums) {
+  const result = [];
   const path = [];
-  const used = Array(values.length).fill(false);
 
-  function visit() {
-    if (path.length === values.length) {
-      results.push([...path]);
-      return;
-    }
-    for (let index = 0; index < values.length; index += 1) {
-      if (used[index]) continue;
-      used[index] = true;
-      path.push(values[index]);
-      visit();
+  function search(start) {
+    result.push([...path]); // A copy, because path keeps changing.
+    for (let i = start; i < nums.length; i++) {
+      path.push(nums[i]);
+      search(i + 1);
       path.pop();
-      used[index] = false;
     }
   }
 
-  visit();
-  return results;
+  search(0);
+  return result;
 }
 ```
 
-This implementation treats input positions as distinct. With equal values at different positions, equal output arrays can occur. If the contract asks for unique value permutations, sort a copy and skip an equal value when the previous equal position has not been used in the current branch. Explain why that rule selects one ordering among equivalent choices. A result set can deduplicate after the search, but still pays for exploring duplicate branches.
+</CodeTabs>
 
-For `[1, 2, 3]`, each first choice has two possible second choices and one remaining final choice, producing six results. Compare the state with [Generate All Permutations](/course/generate-all-permutations). State whether you are distinguishing positions or values before describing the expected count.
+For Combinations (LeetCode 77), where every answer must have exactly `k` numbers, save the path only when its length is `k`, and return right after.
 
-## Prune only with a valid impossibility argument
+## Permutations template (LeetCode 46)
 
-Constraint search can stop as soon as a partial candidate cannot lead to a valid completion. In a bracket-generation problem, a prefix with more closing than opening brackets can never be repaired by appending characters. A candidate that already uses too many opening brackets is also invalid. These facts let the search avoid entire subtrees.
+Order matters now, so `[1, 2]` and `[2, 1]` are both answers. There's no `start`. Each spot can take any number that isn't already in the path, so keep track of which ones are used. Save the path only when it's full.
 
-In a target-sum combination search with strictly positive choices, a partial sum above the target cannot be reduced by adding more choices. With negative choices, that pruning rule is invalid: a later negative value may bring the sum back down. The same signed-value issue appears in the [prefix-sum guide](/patterns/prefix-sums).
+<CodeTabs name="permutations">
 
-Pruning changes the explored tree only when you can prove no valid answer is removed. “This branch looks unlikely” is insufficient for an exact algorithm. An interviewer may accept a heuristic for an explicitly approximate task, but it needs a different correctness claim.
+```python
+class Solution:
+    def permute(self, nums: List[int]) -> List[List[int]]:
+        result = []
+        path = []
+        used = [False] * len(nums)
 
-If choices can repeat without a bound, also establish that recursion terminates. A zero-valued reusable choice can keep the state unchanged forever. A decreasing remaining count or an advancing index is a concrete progress measure; a hopeful target comparison is not.
+        def search():
+            if len(path) == len(nums):
+                result.append(path[:])
+                return
+            for i in range(len(nums)):
+                if used[i]:
+                    continue
+                used[i] = True
+                path.append(nums[i])
+                search()
+                path.pop()
+                used[i] = False
 
-## Account for the output you construct
+        search()
+        return result
+```
 
-Distinct n-element input has 2ⁿ subsets. Copying each output path takes time proportional to that path's length. Across all subsets, the total number of copied element references is n·2ⁿ⁻¹ for n at least one. The resulting time and output space are Θ(n·2ⁿ); the recursion and working path use O(n) additional space excluding output.
+```java
+class Solution {
+    private final List<List<Integer>> result = new ArrayList<>();
+    private final List<Integer> path = new ArrayList<>();
+    private boolean[] used;
 
-Permutations have n! results, each containing n elements. Materializing them requires Θ(n·n!) output work and space for n at least one. The shown search also scans candidate positions at internal calls. Its work remains O(n·n!), and its path, used array, and recursive depth use O(n) auxiliary space excluding results.
+    public List<List<Integer>> permute(int[] nums) {
+        used = new boolean[nums.length];
+        search(nums);
+        return result;
+    }
 
-An algorithm returning every arrangement cannot promise polynomial time when the output itself is exponential or factorial. If the task requests only a count, an existence answer, or the first valid solution, consider whether memoization, a formula, or early termination can avoid constructing every output. [Dynamic programming](/patterns/dynamic-programming) helps when different branches reach equivalent future states; a memo key must include everything that affects those futures.
+    private void search(int[] nums) {
+        if (path.size() == nums.length) {
+            result.add(new ArrayList<>(path));
+            return;
+        }
+        for (int i = 0; i < nums.length; i++) {
+            if (used[i]) {
+                continue;
+            }
+            used[i] = true;
+            path.add(nums[i]);
+            search(nums);
+            path.remove(path.size() - 1);
+            used[i] = false;
+        }
+    }
+}
+```
 
-## Check branch independence
+```cpp
+class Solution {
+public:
+    vector<vector<int>> permute(vector<int>& nums) {
+        used.assign(nums.size(), false);
+        search(nums);
+        return result;
+    }
 
-For subsets, compare output masks with all bit masks on small distinct arrays. Check that there are 2ⁿ results, that each input position appears at most once per result, and that changing one returned array does not change another. For permutations, check n! results, each with exactly the input values, and no repeated value sequences when the input is distinct.
+private:
+    vector<vector<int>> result;
+    vector<int> path;
+    vector<bool> used;
 
-Test empty and one-element inputs separately. Then introduce duplicate input values and explain the positional behavior before writing a deduplicated variant. Check that neither function mutates the input array.
+    void search(vector<int>& nums) {
+        if (path.size() == nums.size()) {
+            result.push_back(path);
+            return;
+        }
+        for (size_t i = 0; i < nums.size(); i++) {
+            if (used[i]) {
+                continue;
+            }
+            used[i] = true;
+            path.push_back(nums[i]);
+            search(nums);
+            path.pop_back();
+            used[i] = false;
+        }
+    }
+};
+```
 
-Finally, trace one chosen branch and its sibling on paper, including every push, pop, used flag, and result copy. The [recursion topic](/topics/recursion) develops call contracts; the [pattern quiz](/tools/pattern-quiz) asks when include-or-skip branching matches the requested output.
+```javascript
+function permute(nums) {
+  const result = [];
+  const path = [];
+  const used = new Array(nums.length).fill(false);
+
+  function search() {
+    if (path.length === nums.length) {
+      result.push([...path]);
+      return;
+    }
+    for (let i = 0; i < nums.length; i++) {
+      if (used[i]) continue;
+      used[i] = true;
+      path.push(nums[i]);
+      search();
+      path.pop();
+      used[i] = false;
+    }
+  }
+
+  search();
+  return result;
+}
+```
+
+</CodeTabs>
+
+Two things changed on the way in, so two things have to be undone on the way out. [The Permutations walkthrough](/course/generate-all-permutations/walkthrough) builds this up from two letters to four.
+
+## Combinations that reach a target (LeetCode 39)
+
+In Combination Sum you can use a number as often as you like, and you want every combination that adds up to the target. Pass `i` instead of `i + 1`, so the same number can be chosen again.
+
+This is also the first problem here where you can stop early. Sort the numbers first. As soon as one is larger than what's left, so is everything after it, and the whole rest of the loop can be skipped. Cutting off branches that can't work is called pruning.
+
+<CodeTabs name="combination-sum">
+
+```python
+class Solution:
+    def combinationSum(self, candidates: List[int], target: int) -> List[List[int]]:
+        candidates.sort()
+        result = []
+        path = []
+
+        def search(start, left):
+            if left == 0:
+                result.append(path[:])
+                return
+            for i in range(start, len(candidates)):
+                if candidates[i] > left:
+                    break
+                path.append(candidates[i])
+                search(i, left - candidates[i])
+                path.pop()
+
+        search(0, target)
+        return result
+```
+
+```java
+class Solution {
+    private final List<List<Integer>> result = new ArrayList<>();
+    private final List<Integer> path = new ArrayList<>();
+
+    public List<List<Integer>> combinationSum(int[] candidates, int target) {
+        Arrays.sort(candidates);
+        search(candidates, 0, target);
+        return result;
+    }
+
+    private void search(int[] candidates, int start, int left) {
+        if (left == 0) {
+            result.add(new ArrayList<>(path));
+            return;
+        }
+        for (int i = start; i < candidates.length; i++) {
+            if (candidates[i] > left) {
+                break;
+            }
+            path.add(candidates[i]);
+            search(candidates, i, left - candidates[i]);
+            path.remove(path.size() - 1);
+        }
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    vector<vector<int>> combinationSum(vector<int>& candidates, int target) {
+        sort(candidates.begin(), candidates.end());
+        search(candidates, 0, target);
+        return result;
+    }
+
+private:
+    vector<vector<int>> result;
+    vector<int> path;
+
+    void search(vector<int>& candidates, int start, int left) {
+        if (left == 0) {
+            result.push_back(path);
+            return;
+        }
+        for (int i = start; i < (int)candidates.size(); i++) {
+            if (candidates[i] > left) {
+                break;
+            }
+            path.push_back(candidates[i]);
+            search(candidates, i, left - candidates[i]);
+            path.pop_back();
+        }
+    }
+};
+```
+
+```javascript
+function combinationSum(candidates, target) {
+  candidates.sort((a, b) => a - b);
+  const result = [];
+  const path = [];
+
+  function search(start, left) {
+    if (left === 0) {
+      result.push([...path]);
+      return;
+    }
+    for (let i = start; i < candidates.length; i++) {
+      if (candidates[i] > left) break;
+      path.push(candidates[i]);
+      search(i, left - candidates[i]);
+      path.pop();
+    }
+  }
+
+  search(0, target);
+  return result;
+}
+```
+
+</CodeTabs>
+
+Only prune when you're sure nothing below can work. This shortcut relies on every number being positive, which LeetCode guarantees. With a negative number in the list, a total that's too large could still come back down.
+
+## Skip duplicates (LeetCode 90)
+
+If the input is `[1, 2, 2]`, the plain subsets code returns `[1, 2]` twice, once for each 2. Sort the input so equal numbers sit next to each other. Then, in each loop, use only the first of a group of equal numbers and skip the rest.
+
+<CodeTabs name="subsets-with-duplicates">
+
+```python
+class Solution:
+    def subsetsWithDup(self, nums: List[int]) -> List[List[int]]:
+        nums.sort()
+        result = []
+        path = []
+
+        def search(start):
+            result.append(path[:])
+            for i in range(start, len(nums)):
+                if i > start and nums[i] == nums[i - 1]:
+                    continue
+                path.append(nums[i])
+                search(i + 1)
+                path.pop()
+
+        search(0)
+        return result
+```
+
+```java
+class Solution {
+    private final List<List<Integer>> result = new ArrayList<>();
+    private final List<Integer> path = new ArrayList<>();
+
+    public List<List<Integer>> subsetsWithDup(int[] nums) {
+        Arrays.sort(nums);
+        search(nums, 0);
+        return result;
+    }
+
+    private void search(int[] nums, int start) {
+        result.add(new ArrayList<>(path));
+        for (int i = start; i < nums.length; i++) {
+            if (i > start && nums[i] == nums[i - 1]) {
+                continue;
+            }
+            path.add(nums[i]);
+            search(nums, i + 1);
+            path.remove(path.size() - 1);
+        }
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    vector<vector<int>> subsetsWithDup(vector<int>& nums) {
+        sort(nums.begin(), nums.end());
+        search(nums, 0);
+        return result;
+    }
+
+private:
+    vector<vector<int>> result;
+    vector<int> path;
+
+    void search(vector<int>& nums, int start) {
+        result.push_back(path);
+        for (int i = start; i < (int)nums.size(); i++) {
+            if (i > start && nums[i] == nums[i - 1]) {
+                continue;
+            }
+            path.push_back(nums[i]);
+            search(nums, i + 1);
+            path.pop_back();
+        }
+    }
+};
+```
+
+```javascript
+function subsetsWithDup(nums) {
+  nums.sort((a, b) => a - b);
+  const result = [];
+  const path = [];
+
+  function search(start) {
+    result.push([...path]);
+    for (let i = start; i < nums.length; i++) {
+      if (i > start && nums[i] === nums[i - 1]) continue;
+      path.push(nums[i]);
+      search(i + 1);
+      path.pop();
+    }
+  }
+
+  search(0);
+  return result;
+}
+```
+
+</CodeTabs>
+
+The check is `i > start`, not `i > 0`. A second 2 is fine when it goes deeper, as in `[2, 2]`. It's only a repeat when it would take the same spot in the path as the first 2.
+
+The same line solves Combination Sum II (LeetCode 40), along with `i + 1`, because each number there can be used only once. For permutations with duplicates (LeetCode 47), sort first and skip `nums[i]` when it equals `nums[i - 1]` and `used[i - 1]` is false.
+
+## N-Queens: check the rules as you go (LeetCode 51)
+
+Place one queen in each row of an n by n board so that no two share a column or a diagonal. The choice is which column to use in this row. A queen that's already attacked is never placed, so you find out early that a branch is dead.
+
+<Steps title="Four queens on a 4 by 4 board" frames={[
+  { text: 'Row 0: put a queen in the first column.', grid: { cells: ['Q...', '....', '....', '....'], on: [[0,0]] } },
+  { text: 'Row 1: columns 0 and 1 are attacked. Column 2 is safe.', grid: { cells: ['Q...', '..Q.', '....', '....'], done: [[0,0]], on: [[1,2]] } },
+  { text: 'Row 2: every column is attacked by one of the two queens. This is a dead end, so we never look at row 3.', grid: { cells: ['Q...', '..Q.', '....', '....'], done: [[0,0],[1,2]], off: [[2,0],[2,1],[2,2],[2,3]] } },
+  { text: 'Backtrack. Pick up the queen in row 1 and move it to the next safe column, 3.', grid: { cells: ['Q...', '...Q', '....', '....'], done: [[0,0]], on: [[1,3]] } },
+  { text: 'Row 2: column 1 is safe, so put a queen there.', grid: { cells: ['Q...', '...Q', '.Q..', '....'], done: [[0,0],[1,3]], on: [[2,1]] } },
+  { text: 'Row 3: every column is attacked. Rows 2 and 1 have no other safe column either, so undo all the way back to row 0.', grid: { cells: ['Q...', '...Q', '.Q..', '....'], done: [[0,0],[1,3],[2,1]], off: [[3,0],[3,1],[3,2],[3,3]] } },
+  { text: 'Row 0: try column 1. In row 1, only column 3 is safe.', grid: { cells: ['.Q..', '...Q', '....', '....'], on: [[0,1],[1,3]] } },
+  { text: 'Row 2: column 0 is safe.', grid: { cells: ['.Q..', '...Q', 'Q...', '....'], done: [[0,1],[1,3]], on: [[2,0]] } },
+  { text: 'Row 3: column 2 is safe. All four queens are placed, so save the board. The search then carries on to find the other answer.', grid: { cells: ['.Q..', '...Q', 'Q...', '..Q.'], done: [[0,1],[1,3],[2,0],[3,2]] } }
+]} />
+
+To check a square quickly, remember which columns and diagonals are taken. Along one kind of diagonal, `row - col` is always the same. Along the other, `row + col` is.
+
+<CodeTabs name="n-queens">
+
+```python
+class Solution:
+    def solveNQueens(self, n: int) -> List[List[str]]:
+        result = []
+        queens = []  # queens[row] is the column of that row's queen.
+        cols, down, up = set(), set(), set()
+
+        def search(row):
+            if row == n:
+                result.append(["." * col + "Q" + "." * (n - col - 1) for col in queens])
+                return
+            for col in range(n):
+                if col in cols or row - col in down or row + col in up:
+                    continue
+                queens.append(col)
+                cols.add(col)
+                down.add(row - col)
+                up.add(row + col)
+                search(row + 1)
+                queens.pop()
+                cols.remove(col)
+                down.remove(row - col)
+                up.remove(row + col)
+
+        search(0)
+        return result
+```
+
+```java
+class Solution {
+    private final List<List<String>> result = new ArrayList<>();
+    private int n;
+    private int[] queens; // queens[row] is the column of that row's queen.
+    private boolean[] cols;
+    private boolean[] down;
+    private boolean[] up;
+
+    public List<List<String>> solveNQueens(int n) {
+        this.n = n;
+        queens = new int[n];
+        cols = new boolean[n];
+        down = new boolean[2 * n];
+        up = new boolean[2 * n];
+        search(0);
+        return result;
+    }
+
+    private void search(int row) {
+        if (row == n) {
+            result.add(draw());
+            return;
+        }
+        for (int col = 0; col < n; col++) {
+            // Adding n keeps the index from going below 0.
+            if (cols[col] || down[row - col + n] || up[row + col]) {
+                continue;
+            }
+            queens[row] = col;
+            cols[col] = down[row - col + n] = up[row + col] = true;
+            search(row + 1);
+            cols[col] = down[row - col + n] = up[row + col] = false;
+        }
+    }
+
+    private List<String> draw() {
+        List<String> board = new ArrayList<>();
+        for (int col : queens) {
+            char[] line = new char[n];
+            Arrays.fill(line, '.');
+            line[col] = 'Q';
+            board.add(new String(line));
+        }
+        return board;
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    vector<vector<string>> solveNQueens(int n) {
+        board.assign(n, string(n, '.'));
+        cols.assign(n, false);
+        down.assign(2 * n, false);
+        up.assign(2 * n, false);
+        search(0, n);
+        return result;
+    }
+
+private:
+    vector<vector<string>> result;
+    vector<string> board;
+    vector<bool> cols, down, up;
+
+    void search(int row, int n) {
+        if (row == n) {
+            result.push_back(board);
+            return;
+        }
+        for (int col = 0; col < n; col++) {
+            // Adding n keeps the index from going below 0.
+            if (cols[col] || down[row - col + n] || up[row + col]) {
+                continue;
+            }
+            board[row][col] = 'Q';
+            cols[col] = down[row - col + n] = up[row + col] = true;
+            search(row + 1, n);
+            board[row][col] = '.';
+            cols[col] = down[row - col + n] = up[row + col] = false;
+        }
+    }
+};
+```
+
+```javascript
+function solveNQueens(n) {
+  const result = [];
+  const queens = []; // queens[row] is the column of that row's queen.
+  const cols = new Set();
+  const down = new Set();
+  const up = new Set();
+
+  function search(row) {
+    if (row === n) {
+      result.push(queens.map((col) => '.'.repeat(col) + 'Q' + '.'.repeat(n - col - 1)));
+      return;
+    }
+    for (let col = 0; col < n; col++) {
+      if (cols.has(col) || down.has(row - col) || up.has(row + col)) continue;
+      queens.push(col);
+      cols.add(col);
+      down.add(row - col);
+      up.add(row + col);
+      search(row + 1);
+      queens.pop();
+      cols.delete(col);
+      down.delete(row - col);
+      up.delete(row + col);
+    }
+  }
+
+  search(0);
+  return result;
+}
+```
+
+</CodeTabs>
+
+Sudoku Solver (LeetCode 37) works the same way: fill the next empty cell with a digit that breaks no rule, and undo it if the rest can't be finished. The rules it checks are the ones in [Valid Sudoku](/course/valid-sudoku-board/walkthrough).
+
+## Backtracking in a grid: Word Search (LeetCode 79)
+
+Find a word by moving between neighboring cells, without using a cell twice. The board itself remembers the path. Blank out a cell when you step on it, and put the letter back when you leave. That's the undo.
+
+<CodeTabs name="word-search">
+
+```python
+class Solution:
+    def exist(self, board: List[List[str]], word: str) -> bool:
+        rows, cols = len(board), len(board[0])
+
+        def search(row, col, i):
+            if i == len(word):
+                return True
+            if row < 0 or col < 0 or row == rows or col == cols:
+                return False
+            if board[row][col] != word[i]:
+                return False
+            board[row][col] = "#"
+            found = (
+                search(row - 1, col, i + 1)
+                or search(row + 1, col, i + 1)
+                or search(row, col - 1, i + 1)
+                or search(row, col + 1, i + 1)
+            )
+            board[row][col] = word[i]
+            return found
+
+        return any(search(row, col, 0) for row in range(rows) for col in range(cols))
+```
+
+```java
+class Solution {
+    public boolean exist(char[][] board, String word) {
+        for (int row = 0; row < board.length; row++) {
+            for (int col = 0; col < board[0].length; col++) {
+                if (search(board, word, row, col, 0)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private boolean search(char[][] board, String word, int row, int col, int i) {
+        if (i == word.length()) {
+            return true;
+        }
+        if (row < 0 || col < 0 || row == board.length || col == board[0].length) {
+            return false;
+        }
+        if (board[row][col] != word.charAt(i)) {
+            return false;
+        }
+        board[row][col] = '#';
+        boolean found = search(board, word, row - 1, col, i + 1)
+            || search(board, word, row + 1, col, i + 1)
+            || search(board, word, row, col - 1, i + 1)
+            || search(board, word, row, col + 1, i + 1);
+        board[row][col] = word.charAt(i);
+        return found;
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    bool exist(vector<vector<char>>& board, string word) {
+        for (int row = 0; row < (int)board.size(); row++) {
+            for (int col = 0; col < (int)board[0].size(); col++) {
+                if (search(board, word, row, col, 0)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+private:
+    bool search(vector<vector<char>>& board, string& word, int row, int col, int i) {
+        if (i == (int)word.size()) {
+            return true;
+        }
+        if (row < 0 || col < 0 || row == (int)board.size() || col == (int)board[0].size()) {
+            return false;
+        }
+        if (board[row][col] != word[i]) {
+            return false;
+        }
+        board[row][col] = '#';
+        bool found = search(board, word, row - 1, col, i + 1)
+            || search(board, word, row + 1, col, i + 1)
+            || search(board, word, row, col - 1, i + 1)
+            || search(board, word, row, col + 1, i + 1);
+        board[row][col] = word[i];
+        return found;
+    }
+};
+```
+
+```javascript
+function exist(board, word) {
+  function search(row, col, i) {
+    if (i === word.length) return true;
+    if (board[row]?.[col] !== word[i]) return false;
+    board[row][col] = '#';
+    const found =
+      search(row - 1, col, i + 1) ||
+      search(row + 1, col, i + 1) ||
+      search(row, col - 1, i + 1) ||
+      search(row, col + 1, i + 1);
+    board[row][col] = word[i];
+    return found;
+  }
+
+  for (let row = 0; row < board.length; row++) {
+    for (let col = 0; col < board[0].length; col++) {
+      if (search(row, col, 0)) return true;
+    }
+  }
+  return false;
+}
+```
+
+</CodeTabs>
+
+Compare that with [Number of Islands](/course/count-islands/walkthrough), which crosses off land and never puts it back. There, a cell belongs to one island for good. Here, a cell that didn't work for one path may be exactly what another path needs, so it has to be restored.
+
+## Backtracking time complexity
+
+Count the answers, or the most paths you could try, and multiply by the cost of saving one. These are the worst cases for the code above.
+
+<table>
+  <thead><tr><th>Problem</th><th>Paths</th><th>Time</th><th>Extra space, not counting the answers</th></tr></thead>
+  <tbody>
+    <tr><td>Subsets of n items</td><td>2ⁿ</td><td>O(n × 2ⁿ)</td><td>O(n)</td></tr>
+    <tr><td>Permutations of n items</td><td>n!</td><td>O(n × n!)</td><td>O(n)</td></tr>
+    <tr><td>Combination Sum with target t and smallest number m</td><td>Up to about n^(t/m)</td><td>Exponential in t/m</td><td>O(t/m)</td></tr>
+    <tr><td>N-Queens</td><td>At most n! full placements</td><td>At most O(n × n!)</td><td>O(n)</td></tr>
+    <tr><td>Word Search for a word of length k</td><td>m × n starts, then at most 3 ways on after the first step</td><td>O(m × n × 3ᵏ)</td><td>O(k)</td></tr>
+  </tbody>
+</table>
+
+The extra n in the first two is the copy you make of each answer. The space is the path plus the call stack, which is never deeper than the longest path.
+
+Pruning can save a huge amount of time in practice, but it usually doesn't change the worst case. Say both in an interview.
+
+## Backtracking vs. dynamic programming
+
+<table>
+  <thead><tr><th></th><th>Backtracking</th><th>Dynamic programming</th></tr></thead>
+  <tbody>
+    <tr><td>Gives you</td><td>The arrangements themselves</td><td>One value: a count, a best, or a yes or no</td></tr>
+    <tr><td>Saves</td><td>Only the current path</td><td>The answer to every smaller problem</td></tr>
+    <tr><td>Works when</td><td>The input is small</td><td>Different choices lead to the same smaller problem</td></tr>
+    <tr><td>Typical time</td><td>Exponential or factorial</td><td>Entries × work per entry</td></tr>
+    <tr><td>Example</td><td>List every combination of coins that makes 10</td><td>Count the combinations of coins that make 10</td></tr>
+  </tbody>
+</table>
+
+They start the same way, with a recursive function that tries each choice. If you only need a value and the same calls keep coming back, add a cache, and you have dynamic programming. [The dynamic programming patterns](/patterns/dynamic-programming) show what to store.
+
+## Common mistakes
+
+- **Saving the path without copying it.** `result.append(path)` stores the same list every time. By the end the path is empty again, so you return a list of empty lists.
+- **Undoing only part of a choice.** Everything you change before the recursive call has to be changed back after it: the path, the used flags and any running total.
+- **Mixing up `i + 1` and `i`.** Use `i + 1` when each item can be used once and `i` when it can be reused. Passing `start + 1` by mistake lets earlier numbers come back and gives wrong combinations.
+- **Checking the rules only at the end.** Building every full board and then testing it does all the work pruning would have saved. Test each choice before you make it.
+- **Removing duplicates with a set at the end.** It can work, but you still explore every repeated branch. Sort and skip instead.
+
+## Backtracking problems on LeetCode
+
+<table>
+  <thead><tr><th>Problem</th><th>Difficulty</th><th>What it teaches</th></tr></thead>
+  <tbody>
+    <tr><td>78. Subsets</td><td>Medium</td><td>The basic template</td></tr>
+    <tr><td>77. Combinations</td><td>Medium</td><td>Answers with a fixed length</td></tr>
+    <tr><td>46. Permutations ([our version, with letters](/course/generate-all-permutations/walkthrough))</td><td>Medium</td><td>Tracking what's used</td></tr>
+    <tr><td>17. Letter Combinations of a Phone Number</td><td>Medium</td><td>Different choices at each level</td></tr>
+    <tr><td>39. Combination Sum</td><td>Medium</td><td>Reusing an item, and stopping early</td></tr>
+    <tr><td>90. Subsets II</td><td>Medium</td><td>Skipping duplicates</td></tr>
+    <tr><td>40. Combination Sum II</td><td>Medium</td><td>Duplicates and a target together</td></tr>
+    <tr><td>22. Generate Parentheses</td><td>Medium</td><td>Two simple rules that remove every bad path</td></tr>
+    <tr><td>131. Palindrome Partitioning</td><td>Medium</td><td>Choosing where to cut a string</td></tr>
+    <tr><td>79. Word Search</td><td>Medium</td><td>Marking and restoring cells in a grid</td></tr>
+    <tr><td>51. N-Queens</td><td>Hard</td><td>Checking rules quickly with sets</td></tr>
+    <tr><td>37. Sudoku Solver</td><td>Hard</td><td>Stopping at the first answer</td></tr>
+    <tr><td>212. Word Search II</td><td>Hard</td><td>Backtracking with a [trie](/patterns/tries) to search for many words at once</td></tr>
+  </tbody>
+</table>
+
+Do them in this order. Down to Combination Sum II, each one is a small change to a template on this page. From Generate Parentheses on, you work out the rules yourself.
+
+## Questions people ask
+
+### Is backtracking the same as DFS?
+
+Backtracking is a depth-first search of the choices you could make. The usual difference is what gets restored. A DFS on a graph marks a node as visited and leaves it marked. Backtracking undoes its mark so that other paths can use the same item.
+
+### Is backtracking just brute force?
+
+It's brute force that quits early. Both try the possibilities one after another, but backtracking checks a partial answer and drops everything that would have followed from a bad start. On problems with no rules to check, such as listing all subsets, there's nothing to cut and it does the same work.
+
+### Does backtracking always need recursion?
+
+No, but recursion is the simplest way to write it, because the call stack remembers where to go back to. You can keep your own stack of choices instead. For subsets you can also count from 0 to 2ⁿ - 1 and read each number's bits as "in" or "out".
+
+### How do I stop after the first answer?
+
+Have the search return true when it finds one, and return straight away when a deeper call returns true. Word Search does this above. To keep what you've built, as in Sudoku Solver, return before the line that undoes the choice.
+
+## What to practice next
+
+- [Permutations](/course/generate-all-permutations/walkthrough) has the full explanation, with solutions in ten languages.
+- [Robot in a Grid](/course/robot-maze/walkthrough) tries paths through a maze, then remembers dead ends so it never repeats one.
+- [Recursion](/course/recursion) is the lesson to read first if the calls are hard to follow.
+- [The recursion visualizer](/tools/recursion-visualizer) shows the call stack growing and shrinking as you step through.

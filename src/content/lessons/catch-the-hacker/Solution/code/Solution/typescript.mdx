@@ -1,6 +1,6 @@
 ```javascript
 const findHackerEmail = (emails: string[]): string => {
-  const emailCountTable = {};
+  const emailCountTable: Record<string, number> = {};
   let maxCount = 0;
   let hackerEmail = '';
 

@@ -18,8 +18,8 @@ Here, we'll start from the most basic ideas stated in simple English and build u
 
 Dynamic programming takes time and practice, so work through this lesson, answer the interview questions, and it will eventually click.
 
-> As we work through this article, we'll integreate some of the common terminology like <Link href={`/${PageRoot.Course}/subproblems-and-overlapping-subproblems`} passHref><a>subproblem</a></Link>, <Link href={`/${PageRoot.Course}/memoization`} passHref><a>memoization</a></Link>, and <Link href={`/${PageRoot.Course}/bottom-up-vs-top-down`} passHref><a>top-down vs. bottom-up</a></Link>,
-> so make sure you have completed those sections first so that this lesson is more clear.
+> This article uses some common terms: <Link href={`/${PageRoot.Course}/subproblems-and-overlapping-subproblems`} passHref><a>subproblem</a></Link>, <Link href={`/${PageRoot.Course}/memoization`} passHref><a>memoization</a></Link>, and <Link href={`/${PageRoot.Course}/bottom-up-vs-top-down`} passHref><a>top-down vs. bottom-up</a></Link>.
+> Each one has its own lesson, so start there if any of them are new to you.
 > You may notice this article looks similar to those previous lessons, and that's because it is.
 > We've already learned all the core concepts for dynamic programming, and this article just ties them together to provide the complete picture.
 
@@ -84,7 +84,7 @@ The bottom-up approach uses previously calculated values stored in the hash tabl
 This repeats until you reach the solution.
 
 > Dynamic programming is only an optimization when you have overlapping subproblems and storing the value for each step removes duplicate work.
-> If there are no overlapping subproblems, then storing the result for each step is likely unnecessary (and could incur unneeded space complexity) because you will only be required to calcualte that step once to find the solution.
+> If there are no overlapping subproblems, then storing the result for each step is likely unnecessary (and could incur unneeded space complexity) because you will only be required to calculate that step once to find the solution.
 > You can use a standard recursive or iterative solution without dynamic programming to solve the question.
 
 Let's consider Fibonacci with a top-down and bottom-up dynamic programming solution.
@@ -179,11 +179,11 @@ Let's take a look at some common examples of dynamic programming and classic DP 
 
 The knapsack problem is a classic dynamic programming interview question.
 We have a list of items, and each item has a weight and value.
-You want to find the largest value from any combination of items while keeping the weight below a certain threshold.
+You want to find the largest value from any combination of items while keeping the total weight at or below a limit.
 
 You iterate through all the items.
 Then go from 0 to the max weight for each item and determine which item is best to keep at each point.
-So we have subproblems where try each item at each weight.
+So we have subproblems where we try each item at each weight.
 We memoize the solution to each subproblem, and then as we try the new item combinations, we use the previously calculated optimal solutions and test it against the current item and keep the combination that provides maximum value while staying under the allowed weight.
 
 With dynamic programming, each point is a decision.
@@ -211,7 +211,7 @@ By finding the minimum coins to reach each value from 0 up to the `target` local
 ### What Do They Have in Common?
 
 Both of these examples follow the same pattern we see in dynamic programming.
-They solve subproblems, which means at each point, we solve the problem locally for a given input and look at back previously calculated optimal subproblem solutions to make the best choice at the current step.
+They solve subproblems, which means at each point, we solve the problem locally for a given input and look back at previously calculated optimal subproblem solutions to make the best choice at the current step.
 We use memoization to build up the answers to the subproblems.
 Once we reach the end, we will have solved the problem globally and have the answer.
 
@@ -222,7 +222,7 @@ Once we reach the end, we will have solved the problem globally and have the ans
 <SubsectionHeader>Summary</SubsectionHeader>
 
 Dynamic programming is an optimization, and we use it when we have overlapping subproblems.
-We use a data structure (often a hash table or array) to memoize the result of subproblems so we only perform the calculation for each input value only once.
+We use a data structure (often a hash table or array) to memoize the result of subproblems so we only perform the calculation for each input value once.
 
 Each subproblem is just its own problem.
 We find the best solution for this step based on the available information we have.

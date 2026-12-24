@@ -1,0 +1,3 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+To implement a graph with an adjacency list, use a hash table where each key is a node and its value is a list of that node's neighbors. Adding a node adds an empty list. Adding an edge puts each node in the other one's list, or in only one of the lists if the graph is directed. It takes O(V + E) space for V nodes and E edges, and it's the version to use for most interview questions.

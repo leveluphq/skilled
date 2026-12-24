@@ -1,0 +1,252 @@
+An online judge like LeetCode saves your code, puts it in a queue, runs it in a sealed box against hidden tests, and compares what it printed with the right answers. The website around it is ordinary. The hard part is running code written by strangers, because any submission could loop forever, eat all the memory, or try to break out. Most of a good answer is about that box, and about keeping up when thousands of people submit at once.
+
+Real numbers in this guide come from Isobox, the open-source runner we built to run the code on this site. Its [README and docs](https://github.com/treyhuffine/isobox) are public, so you can check them.
+
+## How an online judge works
+
+Here is one submission from start to finish. `Work` is the worker that picks up jobs, and `Box` is the sealed container where the code runs.
+
+<Steps title="One submission, from Submit to Accepted" frames={[
+  { text: 'You press Submit. Your browser sends the problem, the language and your code to the API.', graph: { nodes: { User: [5, 12], API: [32, 12], Queue: [62, 12], Work: [92, 12], DB: [47, 50], Box: [92, 50] }, edges: [['User', 'API'], ['API', 'DB'], ['API', 'Queue'], ['Queue', 'Work'], ['Work', 'DB'], ['Work', 'Box']], directed: true, on: ['User', 'API'], off: ['Queue', 'Work', 'DB', 'Box'] }, values: { request: 'POST /submissions' } },
+  { text: 'The API saves the submission as waiting, and gives it the id 81. Your code is safe now, even if everything after this step crashes.', graph: { nodes: { User: [5, 12], API: [32, 12], Queue: [62, 12], Work: [92, 12], DB: [47, 50], Box: [92, 50] }, edges: [['User', 'API'], ['API', 'DB'], ['API', 'Queue'], ['Queue', 'Work'], ['Work', 'DB'], ['Work', 'Box']], directed: true, on: ['API', 'DB'], off: ['Queue', 'Work', 'Box'] }, values: { id: 81, status: 'waiting' } },
+  { text: 'The API puts 81 in the queue and answers right away. It does not wait for your code to run.', graph: { nodes: { User: [5, 12], API: [32, 12], Queue: [62, 12], Work: [92, 12], DB: [47, 50], Box: [92, 50] }, edges: [['User', 'API'], ['API', 'DB'], ['API', 'Queue'], ['Queue', 'Work'], ['Work', 'DB'], ['Work', 'Box']], directed: true, on: ['API', 'Queue'], done: ['DB'], off: ['Work', 'Box'] }, values: { reply: '202, id 81' } },
+  { text: 'A free worker takes 81 from the queue. It loads your code, the test inputs and the right answers from the database.', graph: { nodes: { User: [5, 12], API: [32, 12], Queue: [62, 12], Work: [92, 12], DB: [47, 50], Box: [92, 50] }, edges: [['User', 'API'], ['API', 'DB'], ['API', 'Queue'], ['Queue', 'Work'], ['Work', 'DB'], ['Work', 'Box']], directed: true, on: ['Queue', 'Work'], done: ['DB'], off: ['Box'] }, values: { id: 81, status: 'running' } },
+  { text: 'The worker starts a new, empty box and sends in your code and the inputs. The right answers stay outside, where your code cannot read them.', graph: { nodes: { User: [5, 12], API: [32, 12], Queue: [62, 12], Work: [92, 12], DB: [47, 50], Box: [92, 50] }, edges: [['User', 'API'], ['API', 'DB'], ['API', 'Queue'], ['Queue', 'Work'], ['Work', 'DB'], ['Work', 'Box']], directed: true, on: ['Work', 'Box'], done: ['DB'], off: ['Queue'] }, values: { sent: 'code, inputs' } },
+  { text: 'The box compiles and runs your code under strict limits, and hands back what it printed. Then the box is thrown away.', graph: { nodes: { User: [5, 12], API: [32, 12], Queue: [62, 12], Work: [92, 12], DB: [47, 50], Box: [92, 50] }, edges: [['User', 'API'], ['API', 'DB'], ['API', 'Queue'], ['Queue', 'Work'], ['Work', 'DB'], ['Work', 'Box']], directed: true, on: ['Box'], done: ['DB'], off: ['Queue'] }, values: { output: '[0, 1]' } },
+  { text: 'The worker compares the output with the right answer and saves the result.', graph: { nodes: { User: [5, 12], API: [32, 12], Queue: [62, 12], Work: [92, 12], DB: [47, 50], Box: [92, 50] }, edges: [['User', 'API'], ['API', 'DB'], ['API', 'Queue'], ['Queue', 'Work'], ['Work', 'DB'], ['Work', 'Box']], directed: true, on: ['Work', 'DB'], off: ['Queue', 'Box'] }, values: { id: 81, status: 'Accepted' } },
+  { text: 'Your browser has been asking the API about 81 every second or so. This time it gets the result.', graph: { nodes: { User: [5, 12], API: [32, 12], Queue: [62, 12], Work: [92, 12], DB: [47, 50], Box: [92, 50] }, edges: [['User', 'API'], ['API', 'DB'], ['API', 'Queue'], ['Queue', 'Work'], ['Work', 'DB'], ['Work', 'Box']], directed: true, on: ['User', 'API'], done: ['DB'], off: ['Queue', 'Work', 'Box'] }, values: { reply: 'Accepted' } }
+]} />
+
+## The smallest judge that works
+
+It helps to see the core idea in code. This Python program runs a solution on each test, stops it after two seconds, and compares the output.
+
+```python
+import subprocess
+import sys
+
+def judge(source, tests, seconds=2):
+    for number, (given, expected) in enumerate(tests, start=1):
+        try:
+            run = subprocess.run([sys.executable, "-c", source], input=given,
+                                 capture_output=True, text=True, timeout=seconds)
+        except subprocess.TimeoutExpired:
+            return f"Time Limit Exceeded on test {number}"
+        if run.returncode != 0:
+            return f"Runtime Error on test {number}"
+        if run.stdout.split() != expected.split():
+            return f"Wrong Answer on test {number}"
+    return "Accepted"
+
+# Read two numbers and print their sum.
+tests = [("2 3", "5"), ("10 -4", "6")]
+
+print(judge("a, b = map(int, input().split())\nprint(a + b)", tests))
+print(judge("print(5)", tests))
+print(judge("while True: pass", tests))
+print(judge("print(1 / 0)", tests))
+```
+
+It prints:
+
+```text
+Accepted
+Wrong Answer on test 2
+Time Limit Exceeded on test 1
+Runtime Error on test 1
+```
+
+Never put this on a public website. The submitted code runs as you, on your machine, so it can read your files and use your network. The system design question is about closing that gap, and doing it for many people at once.
+
+## Requirements
+
+**What it does:**
+
+- Show problems, and let people write code in several languages.
+- Run the code against hidden tests and say what happened.
+- Keep past submissions.
+- Optional: contests with a live leaderboard.
+
+**How well it does it:**
+
+- Submitted code can't harm the system, or see anyone else's code or the answers.
+- Results come back in a few seconds.
+- Two people who send the same code get the same result.
+- A saved submission is never lost, even if a server dies.
+
+Ask how many people submit at the busiest time, which languages are needed, and whether there are contests. Contests change the design most, because everyone submits in the same few minutes.
+
+## Estimates
+
+Assume 1 million submissions a day, and a contest that is 10 times busier than normal. Isobox's hosting guide says a run keeps its container for about 5 seconds, so we'll use that.
+
+<table>
+  <thead><tr><th>What</th><th>The arithmetic</th><th>Answer</th></tr></thead>
+  <tbody>
+    <tr><td>Runs a second, on average</td><td>1,000,000 ÷ 86,400</td><td>About 12</td></tr>
+    <tr><td>Runs a second in a contest</td><td>12 × 10</td><td>About 120</td></tr>
+    <tr><td>Boxes busy at once, on average</td><td>12 a second × 5 seconds</td><td>60</td></tr>
+    <tr><td>Boxes busy at once in a contest</td><td>120 a second × 5 seconds</td><td>600</td></tr>
+    <tr><td>Memory for 600 boxes</td><td>600 × 512 MB</td><td>About 300 GB</td></tr>
+    <tr><td>New data in a day</td><td>1 million × 3 KB of code and results</td><td>3 GB, or about 1.1 TB a year</td></tr>
+  </tbody>
+</table>
+
+The website is small: 120 requests a second is nothing special. Running the code is what costs you. The number to design around is 600 boxes at once, and you only need that many during a contest.
+
+It's also what costs money. Isobox's guide puts it at about $0.08 for 1,000 runs on Cloudflare. A million runs a day would be about $80 a day.
+
+## API and data
+
+```text
+POST /submissions
+{ "problem_id": 1, "language": "python", "code": "class Solution: ..." }
+
+202 Accepted
+{ "id": 81, "status": "waiting" }
+```
+
+```text
+GET /submissions/81
+
+200 OK
+{ "id": 81, "status": "wrong_answer", "failed_test": 2, "seconds": 0.04 }
+```
+
+The first answer is 202, which means "I've got it, and I'm not done yet". The browser then asks for the result every second or so. You could push the result over a WebSocket instead, but asking is simpler, and fine for a result that arrives in seconds.
+
+<table>
+  <thead><tr><th>Table</th><th>What it holds</th></tr></thead>
+  <tbody>
+    <tr><td>problems</td><td>Title, text, starting code for each language, time and memory limits</td></tr>
+    <tr><td>tests</td><td>Problem, input, right answer, and whether people may see it. Large files go in object storage</td></tr>
+    <tr><td>submissions</td><td>User, problem, language, code, status, time and memory used, created at</td></tr>
+  </tbody>
+</table>
+
+## How to run strangers' code safely
+
+Go through what a bad program could try, and say what stops it. The right column is what Isobox does.
+
+<table>
+  <thead><tr><th>The program tries to</th><th>What stops it in Isobox</th></tr></thead>
+  <tbody>
+    <tr><td>Loop forever</td><td>5 seconds of processor time and 10 seconds by the clock, unless you change them</td></tr>
+    <tr><td>Use all the memory</td><td>256 or 512 MB, depending on the language</td></tr>
+    <tr><td>Print without end</td><td>1 MB of output</td></tr>
+    <tr><td>Start thousands of processes</td><td>At most 256 processes and threads</td></tr>
+    <tr><td>Call other servers or steal cloud passwords</td><td>No network at all</td></tr>
+    <tr><td>Change the system</td><td>It runs as a user with no rights, and the system's files are read-only</td></tr>
+    <tr><td>Leave something behind for the next person</td><td>A new container for every run, thrown away afterward</td></tr>
+    <tr><td>Break out through a bug in the operating system</td><td>A virtual machine for each run on Cloudflare, or gVisor on your own server</td></tr>
+  </tbody>
+</table>
+
+You need both time limits. A program that sleeps uses no processor time, so only the clock catches it. And a slow, busy server can make a good program take longer by the clock, so processor time is the fairer measure.
+
+### Is Docker enough?
+
+Not on its own, for code from strangers. Every container on a machine shares that machine's kernel, the core of the operating system. A bug in the kernel can let a program out of its container. For public use, add another wall: a small virtual machine for each run, or [gVisor](https://gvisor.dev), which puts its own kernel in between. For code you wrote yourself, plain Docker is fine.
+
+## How the judge decides the result
+
+The box only reports what happened to the program. It doesn't know what the right answer was. The judge turns that report into the words you know:
+
+<table>
+  <thead><tr><th>Isobox says</th><th>The judge shows</th></tr></thead>
+  <tbody>
+    <tr><td><code>compile_error</code></td><td>Compile Error, with the compiler's message</td></tr>
+    <tr><td><code>timed_out</code></td><td>Time Limit Exceeded</td></tr>
+    <tr><td><code>out_of_memory</code></td><td>Memory Limit Exceeded</td></tr>
+    <tr><td><code>output_limit</code></td><td>Output Limit Exceeded</td></tr>
+    <tr><td><code>failed</code></td><td>Runtime Error</td></tr>
+    <tr><td><code>ok</code>, and the output matches</td><td>Accepted</td></tr>
+    <tr><td><code>ok</code>, and it doesn't match</td><td>Wrong Answer</td></tr>
+  </tbody>
+</table>
+
+"Matches" needs a rule for each problem. Most need the exact answer. Some accept any order, such as "return all the permutations". Decimals need a small allowed difference. A few need their own checker, for instance when any valid path is correct.
+
+### Keep the answers out of the box
+
+If the right answers are in the box, a program can find them and print them. So send only the inputs, and compare outside. A program can also print lines that look like results. This site puts a random code, new for every run, in front of each real result line, so that ordinary printed text can't be mistaken for one:
+
+```text
+<random code>{"t":"result","i":0,"ok":true,"out":[0,1],"ms":0.42}
+```
+
+The program could still read that code from its own input, so this doesn't stop someone determined to cheat. It doesn't have to. They still don't know the right answers, so a faked result is only right if they work it out like everyone else.
+
+## How to support many languages
+
+Don't write each test ten times. Describe the problem once, in a form that belongs to no language: the function's name, the types of its inputs and output, and the tests. Then generate the rest.
+
+On this site, each problem has one such description. When you run your code, the server builds a single program from three parts: your code, a small helper that reads and writes JSON in your language, and a few generated lines that call your function once for each test. That's how the same Two Sum tests run in ten languages.
+
+Every language also needs its own image with the compiler inside, and its own limits. Java uses more memory than C++ before your code even starts. If you give both the same limit, you're testing the language and not the solution.
+
+To know that a language really works, run a correct solution and an unfinished one for every problem. The first must pass and the second must fail. If the unfinished one passes, your tests aren't checking anything.
+
+## When you need a queue
+
+A queue lets submissions wait their turn when there are more of them than boxes. Say you have 60 boxes, which finish 12 runs a second, and a contest sends 120 a second for one minute. That's 7,200 runs, and you finish 720 of them in that minute. The other 6,480 take 9 more minutes. Nothing is lost, but people are unhappy.
+
+So you also need to:
+
+- **Add workers when the line gets long.** Watch how long the oldest job has waited. It tells you more than how many jobs there are.
+- **Start boxes before a contest.** You know when it begins. New machines take time to start.
+- **Keep two lines.** "Run" on the sample tests and practice submissions can wait behind contest submissions.
+- **Limit each person.** One person's script shouldn't fill the line.
+
+A small site can skip the queue. This one does. The request waits while your code runs, and if every box is busy, Isobox says so and tells the caller when to try again. That's less to build and run, and it works because we don't hold contests. In an interview, say when you'd add the queue, and why.
+
+## What happens when something fails
+
+<table>
+  <thead><tr><th>What breaks</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td>A worker dies in the middle of a run</td><td>The queue gives the job to another worker if it isn't marked done in time. Running it twice is safe, because a run changes nothing outside its box</td></tr>
+    <tr><td>One submission keeps crashing workers</td><td>After three tries, stop, show "Judge Error", and have a person look at it</td></tr>
+    <tr><td>The queue is down</td><td>The submission is already saved as waiting. Put waiting ones back in the queue when it returns</td></tr>
+    <tr><td>A test turns out to be wrong</td><td>Fix it and run the affected submissions again. This is why you keep the code</td></tr>
+  </tbody>
+</table>
+
+Tell people when it's the judge's fault. "Runtime Error" for a broken server sends someone looking for a bug that isn't there.
+
+## Follow-up: a live contest leaderboard
+
+Keep the scores in a sorted set, for example in Redis, and update it when a result is saved. Reading the top 100 is then quick. Have browsers ask for it every few seconds. The submissions table still holds the truth, so you can rebuild the leaderboard from it at any time.
+
+## Common mistakes
+
+- **Running code on the API server.** One bad submission can then take down the website.
+- **Saying "I'll use Docker" and moving on.** Name the limits, turn off the network, and say what happens if a program gets out of the container.
+- **Sending the right answers into the box.**
+- **Using one container for many people.** Files and running processes can stay behind.
+- **Spending all your time on the problem list.** It's a normal website with a cache. Say so, and get to the hard part.
+
+## Questions people ask
+
+### How does an online judge stop an infinite loop?
+
+It doesn't try to spot one, because no program can do that for every possible case. It sets a time limit and stops the program when the time is up.
+
+### Why does the same code sometimes take a different time?
+
+Other programs share the machine, and languages like Java warm up as they run. Judges make up for it with generous limits, and by giving each run a fixed share of the processor.
+
+### Can I use an existing runner instead of building one?
+
+Yes, and for a real project you probably should. Isobox and [Judge0](https://github.com/judge0/judge0) are both open source, and you can host them yourself. In an interview, say you'd consider it, then explain how one works inside.
+
+### Could the code run in the browser?
+
+For practice, yes. JavaScript runs there already, and Python can with WebAssembly. You can't trust the result, though, because people control their own browser. A contest has to run the code on your servers.
+
+## What to practice next
+
+- [Design a URL shortener](/guides/url-shortener-system-design) is the usual first system design question, and it's all about fast reads.
+- [Queues](/course/queues) explains the data structure behind the waiting line.
+- [Edge cases by input type](/guides/coding-interview-edge-cases) shows what a good set of hidden tests should cover.
+- Run something on the real thing: [Spiral Matrix](/course/walk-a-matrix) works without an account.

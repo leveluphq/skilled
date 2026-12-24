@@ -1,6 +1,6 @@
 ```javascript
 function groupPermutationsOfPalindromes(strings: string[]): string[][] {
-  const permutationsOfPalindromes = {};
+  const permutationsOfPalindromes: Record<string, string[]> = {};
 
   // Iterate through all O(n) strings in our array
   strings.forEach((string) => {
@@ -34,9 +34,9 @@ const isOdd = (num: number): boolean => num % 2 !== 0;
 
 // All O(c) operations
 function isPermutationOfPalindrome(string: string): boolean {
-  // Use a hash table to count the occurence of each character in a string
+  // Use a hash table to count the occurrence of each character in a string
   // These are sequential O(c) operations
-  const characterCountTable = {};
+  const characterCountTable: Record<string, number> = {};
 
   for (let char of string) {
     if (!characterCountTable[char]) {

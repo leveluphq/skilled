@@ -1,6 +1,6 @@
 ```javascript
 setUserSeats(users) {
-  // Use let instead of var which is block scoped
+  // Use let, which is block scoped, instead of var
   for (let i = 0; i < users.length; i++) {
     users[i].printSeatNumber = () => {
       console.log(i);

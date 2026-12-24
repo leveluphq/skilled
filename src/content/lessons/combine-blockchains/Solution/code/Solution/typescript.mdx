@@ -4,14 +4,14 @@ const combineBlockchains = (chainHead1: ListNode, chainHead2: ListNode): ListNod
   const resultHead = chainHead1.data < chainHead2.data ? chainHead1 : chainHead2;
   // Init the combined list with the first item
   let combinedTail = resultHead;
-  let currentNode1 = chainHead1;
-  let currentNode2 = chainHead2;
+  let currentNode1: ListNode | null = chainHead1;
+  let currentNode2: ListNode | null = chainHead2;
 
   // Move the node forward that was already added to our resultHead
   if (chainHead1.data < chainHead2.data) {
-    currentNode1 = currentNode1.next;
+    currentNode1 = chainHead1.next;
   } else {
-    currentNode2 = currentNode2.next;
+    currentNode2 = chainHead2.next;
   }
 
   // We iterate through until one of the linked lists has been depleted
@@ -32,12 +32,12 @@ const combineBlockchains = (chainHead1: ListNode, chainHead2: ListNode): ListNod
   }
 
   // One of the chains has been depleted (reached null)
-  // The other has it's remaining items in sorted order,
+  // The other has its remaining items in sorted order,
   // so we can just set the next value of our
   // combined list to the non-null node
   combinedTail.next = currentNode1 || currentNode2;
 
-  // ^ NOTE: We use || above which is a short circuit evalution.
+  // ^ NOTE: We use || above which is a short circuit evaluation.
   // If currentNode1 has a value, it will be the `next`,
   // otherwise it will yield to currentNode2
 

@@ -1,0 +1,12 @@
+JavaScript frees an object once your program has no way to reach it.
+The engine starts from what's in use right now (global variables and the functions that are running), follows every reference it finds, and cleans up whatever it never got to.
+Two objects that only point to each other still get cleaned up.
+
+A memory leak is something you're finished with that your program can still reach. The usual causes are:
+
+- An event listener or a `setInterval` that's never removed
+- A cache or a global array that only ever grows
+- A closure that keeps a large object it doesn't need
+- A variable that still points to a DOM node you took off the page
+
+To find one, take two heap snapshots in the browser's memory tools, before and after doing the same thing several times, and see what keeps growing.

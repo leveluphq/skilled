@@ -22,7 +22,7 @@ const generateCodeBlock = (codeMap: CodeMap, allowedLanguages?: EnforceLanguage)
   const getCode = (language: CodingLanguage) => codeMap[getLanguageUsed(language)];
 
   return () => {
-    return <CodeBlock code={getCode} getLanguageUsed={getLanguageUsed} />;
+    return <CodeBlock code={getCode} />;
   };
 };
 

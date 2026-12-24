@@ -1,0 +1,14 @@
+`map` returns a new array with the result of calling your function on each item.
+`forEach` calls your function on each item and returns `undefined`.
+
+```javascript
+const nums = [1, 2, 3];
+
+nums.map((num) => num * 2); // [2, 4, 6]
+nums.forEach((num) => num * 2); // undefined
+```
+
+Use `map` when you want the new array, and `forEach` when you only want something to happen, such as logging or saving.
+You can't `break` out of either one. Use a `for...of` loop when you need to stop early.
+
+A common follow-up is to [write `map`, `filter`, and `reduce` yourself](/course/array-methods).

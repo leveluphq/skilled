@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="tree-traversal-in-order-pre-order-post-order" answer={"All three visit every node and always go left before right. They differ in when they handle the node itself. Pre-order handles it before both children, in-order between them, and post-order after both. In-order gives sorted values on a binary search tree. Post-order suits work that needs the children's results first, such as height. Each takes O(n) time and O(h) stack space for a tree of height h."} />;
+  return <WatchPage slug="tree-traversal-in-order-pre-order-post-order" answer={"Tree traversal means visiting every node in a tree once. **Preorder** visits a node, then its left side, then its right side. **Inorder** goes left, node, right, and on a binary search tree that gives you the values in sorted order. **Postorder** goes left, right, node. Those three are depth-first. **Level order** is breadth-first: it goes row by row from the top."} />;
 }

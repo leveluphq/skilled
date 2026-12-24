@@ -1,0 +1,159 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+## Insert into an array in 10 languages
+
+<LanguageTabs>
+
+<LanguagePanel language="python">
+
+```python
+def arrays_insert(values: list[int], index: int, item: int) -> list[int]:
+    copy = values.copy()
+    copy.insert(index, item)
+    return copy
+```
+
+`copy()` leaves your original list alone. `list.insert` doesn't complain about an index that's too big. It just adds the item at the end.
+
+</LanguagePanel>
+
+<LanguagePanel language="java">
+
+```java
+import java.util.*;
+
+class ArraysInsertExample {
+static List<Integer> arraysInsert(List<Integer> values, int index, int item) {
+    List<Integer> copy = new ArrayList<>(values);
+    copy.add(index, item);
+    return copy;
+}
+}
+```
+
+`new ArrayList<>(values)` makes a copy, so this works even on a list that can't be changed, such as `List.of(1, 2)`. `add(index, item)` throws an exception if the index is past the end.
+
+</LanguagePanel>
+
+<LanguagePanel language="cpp">
+
+```cpp
+#include <vector>
+
+std::vector<int> arraysInsert(const std::vector<int>& values, int index, int item) {
+    auto copy = values;
+    copy.insert(copy.begin() + index, item);
+    return copy;
+}
+```
+
+`const&` avoids copying the argument, and `auto copy = values` makes the one copy we want. Don't use an iterator you saved before the `insert`, because the vector may have moved in memory.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function arraysInsert(values, index, item) {
+    const copy = [...values];
+    copy.splice(index, 0, item);
+    return copy;
+}
+```
+
+`splice(index, 0, item)` means go to `index`, remove nothing, and add `item`. It changes the array it's called on, which is why we copy it with `[...values]` first.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function arraysInsert(values: readonly number[], index: number, item: number): number[] {
+  const copy = [...values];
+  copy.splice(index, 0, item);
+  return copy;
+}
+```
+
+`readonly number[]` stops you from changing the caller's array by accident. The copy isn't `readonly`, so `splice` is allowed on it.
+
+</LanguagePanel>
+
+<LanguagePanel language="csharp">
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+public static class ArraysInsertExample {
+public static List<int> ArraysInsert(List<int> values, int index, int item) {
+    var copy = new List<int>(values);
+    copy.Insert(index, item);
+    return copy;
+}
+}
+```
+
+`new List<int>(values)` makes a separate copy. `var copy = values` would only give you a second name for the same list, and the insert would show up in both.
+
+</LanguagePanel>
+
+<LanguagePanel language="go">
+
+```go
+func ArraysInsert(values []int, index int, item int) []int {
+    result := make([]int, len(values)+1)
+    copy(result, values[:index])
+    result[index] = item
+    copy(result[index+1:], values[index:])
+    return result
+}
+```
+
+Slices can share memory, so `append(values[:index], item)` could overwrite the caller's data. Making a new slice and copying both halves avoids that.
+
+</LanguagePanel>
+
+<LanguagePanel language="kotlin">
+
+```kotlin
+fun arraysInsert(values: List<Int>, index: Int, item: Int): List<Int> {
+    val copy = values.toMutableList()
+    copy.add(index, item)
+    return copy
+}
+```
+
+A `List` is read-only, so `toMutableList()` gives you a copy you can change. `add(index, item)` shifts everything after the index.
+
+</LanguagePanel>
+
+<LanguagePanel language="swift">
+
+```swift
+func arraysInsert(_ values: [Int], _ index: Int, _ item: Int) -> [Int] {
+    var copy = values
+    copy.insert(item, at: index)
+    return copy
+}
+```
+
+Swift arrays are values, so `var copy = values` gives you a separate array. Swift waits until you change it to actually copy the items.
+
+</LanguagePanel>
+
+<LanguagePanel language="rust">
+
+```rust
+fn arrays_insert(values: &[i32], index: i32, item: i32) -> Vec<i32> {
+    let mut copy = values.to_vec();
+    copy.insert(index as usize, item);
+    copy
+}
+```
+
+`to_vec()` copies the borrowed slice into a `Vec` you own. `insert` takes a `usize` index and panics if it's past the end.
+
+</LanguagePanel>
+
+</LanguageTabs>

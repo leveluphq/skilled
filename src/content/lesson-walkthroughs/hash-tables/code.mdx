@@ -1,0 +1,173 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+## Counting with a hash table in 10 languages
+
+<LanguageTabs>
+
+<LanguagePanel language="python">
+
+```python
+def frequency_counts(values: list[int]) -> list[int]:
+    counts = {}
+    for value in values:
+        counts[value] = counts.get(value, 0) + 1
+    return [counts[value] for value in values]
+```
+
+`counts.get(value, 0)` gives you 0 when the key isn't there yet. `Counter(values)` from `collections` does the counting in one line.
+
+</LanguagePanel>
+
+<LanguagePanel language="java">
+
+```java
+import java.util.*;
+
+class FrequencyCountsExample {
+static List<Integer> frequencyCounts(List<Integer> values) {
+    Map<Integer, Integer> counts = new HashMap<>();
+    for (int value : values) counts.put(value, counts.getOrDefault(value, 0) + 1);
+    List<Integer> output = new ArrayList<>();
+    for (int value : values) output.add(counts.get(value));
+    return output;
+}
+}
+```
+
+`getOrDefault` gives you 0 when the key isn't there yet. `counts.merge(value, 1, Integer::sum)` does the whole update in one call.
+
+</LanguagePanel>
+
+<LanguagePanel language="cpp">
+
+```cpp
+#include <vector>
+#include <unordered_map>
+
+std::vector<int> frequencyCounts(const std::vector<int>& values) {
+    std::unordered_map<int, int> counts;
+    for (int value : values) ++counts[value];
+    std::vector<int> output;
+    for (int value : values) output.push_back(counts.at(value));
+    return output;
+}
+```
+
+`++counts[value]` works on a new key, because `[]` adds it with a value of 0. `at` never adds a key, so it's the safer way to read.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function frequencyCounts(values) {
+    const counts = new Map();
+    for (const value of values)
+        counts.set(value, (counts.get(value) ?? 0) + 1);
+    return values.map(value => counts.get(value));
+}
+```
+
+`?? 0` fills in when the key isn't there yet. A `Map` keeps your numbers as numbers, while a plain object would turn the keys into strings.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function frequencyCounts(values: readonly number[]): number[] {
+  const counts = new Map<number, number>();
+  for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1);
+  return values.map(value => counts.get(value)!);
+}
+```
+
+The `!` tells TypeScript the count can't be missing. That's true here, because the first loop added every value.
+
+</LanguagePanel>
+
+<LanguagePanel language="csharp">
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+public static class FrequencyCountsExample {
+public static List<int> FrequencyCounts(List<int> values) {
+    var counts = new Dictionary<int, int>();
+    foreach (int value in values) {
+        counts.TryGetValue(value, out int count);
+        counts[value] = count + 1;
+    }
+    var output = new List<int>();
+    foreach (int value in values) output.Add(counts[value]);
+    return output;
+}
+}
+```
+
+`TryGetValue` sets `count` to 0 when the key isn't there. Reading a missing key with `counts[value]` would throw an exception.
+
+</LanguagePanel>
+
+<LanguagePanel language="go">
+
+```go
+func FrequencyCounts(values []int) []int {
+    counts := make(map[int]int)
+    for _, value := range values { counts[value]++ }
+    output := make([]int, len(values))
+    for index, value := range values { output[index] = counts[value] }
+    return output
+}
+```
+
+Reading a missing key from a Go map gives you 0, so `counts[value]++` works the first time. Write `count, ok := counts[value]` when you need to know whether the key is there.
+
+</LanguagePanel>
+
+<LanguagePanel language="kotlin">
+
+```kotlin
+fun frequencyCounts(values: List<Int>): List<Int> {
+    val counts = mutableMapOf<Int, Int>()
+    for (value in values) counts[value] = (counts[value] ?: 0) + 1
+    return values.map { counts.getValue(it) }
+}
+```
+
+`?: 0` fills in when the key isn't there yet. `getValue` throws on a missing key, which can't happen here because the first loop added every value.
+
+</LanguagePanel>
+
+<LanguagePanel language="swift">
+
+```swift
+func frequencyCounts(_ values: [Int]) -> [Int] {
+    var counts: [Int: Int] = [:]
+    for value in values { counts[value, default: 0] += 1 }
+    return values.map { counts[$0]! }
+}
+```
+
+`counts[value, default: 0] += 1` takes care of a new key for you. The `!` is safe because the first loop added every value.
+
+</LanguagePanel>
+
+<LanguagePanel language="rust">
+
+```rust
+use std::collections::HashMap;
+
+fn frequency_counts(values: &[i32]) -> Vec<i32> {
+    let mut counts: HashMap<i32, i32> = HashMap::new();
+    for &value in values { *counts.entry(value).or_default() += 1; }
+    values.iter().map(|value| counts[value]).collect()
+}
+```
+
+`entry(value).or_default()` finds the count, or adds a 0 if there isn't one. The `*` lets you change the number it points to.
+
+</LanguagePanel>
+
+</LanguageTabs>

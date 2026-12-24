@@ -10,7 +10,8 @@ The most common example of this in JavaScript is a callback function where we pa
 <CallbackFunction />
 
 If a variable is declared in the global scope, it is available to all the code in an app, which can cause collisions and difficult bugs.
-JavaScript is a function-scoped language which means that variables declared in a function will only exist in that function.
+Variables declared in a function only exist in that function.
 Anonymous functions declared as <a href="https://developer.mozilla.org/en-US/docs/Glossary/IIFE" target="_blank" rel="noopener noreferrer">IIFEs</a> would allow us to run code without polluting the global scope.
+Modules, `let`, and `const` have mostly replaced this pattern, but you'll still see it in older code.
 
 <IIFE />

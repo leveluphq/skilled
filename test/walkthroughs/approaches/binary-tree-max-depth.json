@@ -1,0 +1,18 @@
+{
+  "method": "maxDepth",
+  "params": ["TreeNode"],
+  "returns": "int",
+  "cases": [
+    { "args": [[3, 9, 20, null, null, 15, 7]], "expected": 3 },
+    { "args": [[1, null, 2]], "expected": 2 },
+    { "args": [[]], "expected": 0 },
+    { "args": [[42]], "expected": 1 },
+    { "args": [[9, 5, 22, 1, 7, null, 30, null, null, null, null, 25]], "expected": 4 },
+    { "args": [[42, 20, 50, 20, null, 70, null, null, 17]], "expected": 4 },
+    { "args": [[42, null, 50, null, 55, null, 65, null, 75, null, 85]], "expected": 6 },
+    { "args": [[6, 5, null, 4, null, 3, null, 2]], "expected": 5 },
+    { "args": [[42, 20, 50, 17, 25, null, 70, 12, 18, 24, 27, null, 80]], "expected": 4 },
+    { "args": [[1, 2, 3, 4, 5, 6, 7]], "expected": 3 },
+    { "args": [[0, 0, 0, 0]], "expected": 3 }
+  ]
+}

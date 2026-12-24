@@ -1,104 +1,562 @@
-Two pointers track positions whose movement reduces the remaining work. One may scan from each end of a sorted array, both may move forward at different speeds, or one may mark where the next retained value belongs. The useful part of the pattern is the reason a move can discard candidates safely.
+The two pointers technique walks through an array, string or linked list with two positions instead of one. At each step you look at what the two pointers point at and use it to decide which one moves. One pass like that can replace the nested loops that check every pair, so O(n²) becomes O(n), usually with O(1) extra memory.
 
-Before writing the loop, state what each pointer means and which candidates remain possible. Then explain why moving a pointer preserves every answer that has not already been ruled out. Without that argument, an implementation may look linear while skipping a valid result.
+## The four kinds of two pointers
 
-## Sorted Two Sum from opposite ends
+Nearly every two pointers problem is one of these. Work out which one you have, and most of the code follows.
 
-Given an ascending array and a target, return two distinct positions whose values add to that target. Start at the smallest and largest remaining values.
+<table>
+  <thead><tr><th>Kind</th><th>How they move</th><th>Use it for</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td>Both ends</td><td>Toward each other</td><td>Pairs in a sorted array, palindromes, reversing</td><td>167. Two Sum II</td></tr>
+    <tr><td>Read and write</td><td>Both right. Read moves every step, and write moves only when you keep a value</td><td>Removing or moving values in place</td><td>283. Move Zeroes</td></tr>
+    <tr><td>Slow and fast</td><td>Both forward, at different speeds or with a gap between them</td><td>The middle, a loop, or the nth node from the end of a linked list</td><td>876. Middle of the Linked List</td></tr>
+    <tr><td>One per input</td><td>Each moves along its own list</td><td>Merging or comparing two sorted lists</td><td>88. Merge Sorted Array</td></tr>
+  </tbody>
+</table>
 
-```javascript
-function twoSumSorted(values, target) {
-  let left = 0;
-  let right = values.length - 1;
-  while (left < right) {
-    const sum = values[left] + values[right];
-    if (sum === target) return [left, right];
-    if (sum < target) left += 1;
-    else right -= 1;
-  }
-  return null;
+A [sliding window](/patterns/sliding-window) also uses two positions. It has its own page, because there you track everything between them.
+
+## How to tell a problem needs two pointers
+
+These are the clues to look for:
+
+- The input is **sorted**, or sorting it wouldn't change the answer, and you need a pair or a triplet.
+- You have to compare the start with the end, as in a **palindrome**.
+- You must change an array **in place**, or use O(1) extra memory.
+- You have **two sorted lists** to combine.
+- You have a **linked list** and need its middle, a loop, or a node near the end.
+
+One clue points the other way. If the array isn't sorted and the answer is a pair of original positions, use a hash map. That's the usual solution to [Two Sum](/course/target-two-sum).
+
+## Pointers from both ends
+
+Take the sorted array `[1, 3, 4, 6, 8]` and find two numbers that add up to 10. Checking every pair works, but the order tells you more than that.
+
+Start with the smallest and the largest, 1 and 8. They add up to 9, which is too small. The 8 is the biggest partner that 1 could have, so 1 can't be part of any answer. Cross it off and move the left pointer.
+
+<Steps title="Find two numbers that add up to 10" frames={[
+  { text: 'Start at both ends. 1 + 8 = 9, which is too small. No partner is bigger than 8, so the 1 is finished. Move left up.', rows: [{ cells: [1, 3, 4, 6, 8], pointers: { left: 0, right: 4 }, on: [0, 4] }], values: { sum: 9, target: 10 } },
+  { text: '3 + 8 = 11, which is too big. The smallest number left is 3, so the 8 has no partner. Move right down.', rows: [{ cells: [1, 3, 4, 6, 8], pointers: { left: 1, right: 4 }, on: [1, 4], off: [0] }], values: { sum: 11, target: 10 } },
+  { text: '3 + 6 = 9, which is too small. The biggest partner left is 6, so the 3 is finished. Move left up.', rows: [{ cells: [1, 3, 4, 6, 8], pointers: { left: 1, right: 3 }, on: [1, 3], off: [0, 4] }], values: { sum: 9, target: 10 } },
+  { text: '4 + 6 = 10. That is the pair. It took 4 checks, and the array has 10 possible pairs.', rows: [{ cells: [1, 3, 4, 6, 8], pointers: { left: 2, right: 3 }, done: [2, 3], off: [0, 1, 4] }], values: { sum: 10, target: 10 } }
+]} />
+
+This is LeetCode 167, Two Sum II. It counts positions from 1, so add 1 to each index at the end.
+
+<CodeTabs name="both-ends">
+
+```python
+class Solution:
+    def twoSum(self, numbers: List[int], target: int) -> List[int]:
+        left, right = 0, len(numbers) - 1
+        while left < right:
+            total = numbers[left] + numbers[right]
+            if total == target:
+                return [left + 1, right + 1]
+            if total < target:
+                left += 1
+            else:
+                right -= 1
+        return []
+```
+
+```java
+class Solution {
+    public int[] twoSum(int[] numbers, int target) {
+        int left = 0;
+        int right = numbers.length - 1;
+        while (left < right) {
+            int total = numbers[left] + numbers[right];
+            if (total == target) {
+                return new int[] {left + 1, right + 1};
+            }
+            if (total < target) {
+                left++;
+            } else {
+                right--;
+            }
+        }
+        return new int[] {};
+    }
 }
 ```
 
-If the sum is too small, the current left value cannot form a solution with any remaining right value: the current right value is already the largest available. Discarding that left position is safe. If the sum is too large, the current right value cannot pair with any remaining left value because the current left value is already the smallest.
-
-That proof depends on sorted order. Moving the left pointer through an unsorted array does not necessarily increase the available sums. Sort first only if the problem permits it, and include the sort's time, mutation, and index-preservation costs in your answer.
-
-On `[1, 3, 4, 6, 8]` with target 10, the initial sum is 9, so move left. The next sum is 11, so move right. The next sum is 9, so move left again. The pair 4 and 6 reaches the target. Every move removed a candidate endpoint for a stated reason.
-
-## What happens to original indices
-
-A sorted-input contract returns positions in the provided sorted array. If the original task gives unsorted values and asks for original indices, sorting the values alone destroys that mapping.
-
-One approach sorts value/index pairs. Another uses a map of earlier values and their original indices. The map approach takes expected linear time with additional storage; the sorting approach may be appropriate when ordered data is already needed for other work.
-
-Returning values instead of indices is a different contract. A function can produce the right numbers and still fail an index-based exercise. Clarify that before comparing algorithms. The [worked interview explanation](/guides/explain-your-interview-solution) covers the map version and duplicate-value cases.
-
-## A palindrome check
-
-For a basic palindrome check, compare the outermost characters, then move both boundaries inward. After each successful comparison, the removed outer pair is known to match.
+```cpp
+class Solution {
+public:
+    vector<int> twoSum(vector<int>& numbers, int target) {
+        int left = 0;
+        int right = (int)numbers.size() - 1;
+        while (left < right) {
+            int total = numbers[left] + numbers[right];
+            if (total == target) {
+                return {left + 1, right + 1};
+            }
+            if (total < target) {
+                left++;
+            } else {
+                right--;
+            }
+        }
+        return {};
+    }
+};
+```
 
 ```javascript
-function isPalindrome(text) {
-  const characters = [...text];
+function twoSum(numbers, target) {
   let left = 0;
-  let right = characters.length - 1;
+  let right = numbers.length - 1;
   while (left < right) {
-    if (characters[left] !== characters[right]) return false;
-    left += 1;
-    right -= 1;
+    const total = numbers[left] + numbers[right];
+    if (total === target) return [left + 1, right + 1];
+    if (total < target) left++;
+    else right--;
   }
-  return true;
+  return [];
 }
 ```
 
-Under this contract, punctuation and case are significant. `Racecar` is not the same as `racecar`. Normalizing case and removing punctuation would change the accepted input model and require decisions about Unicode and locale behavior.
+</CodeTabs>
 
-The code compares code points after creating an array. It runs in O(n) time and uses O(n) extra storage for that conversion. For a fixed ASCII alphabet, direct indexed access can avoid the copy. A grapheme-aware problem needs a suitable segmentation step; code points and displayed characters are not always equivalent.
+### How do you know which pointer to move?
 
-The empty string and a single character return true because no unmatched pair exists. That is a deliberate convention, not an accidental side effect to ignore in the explanation.
+Move the one that can't do any better. Before you write the loop, finish this sentence: "I can drop this item because every pair I haven't checked with it would be..."
+
+In the example above, every unchecked pair with 1 would be too small. Here is the same reasoning in a problem that isn't sorted. In Container With Most Water (LeetCode 11), you pick two walls, and the water between them can only be as high as the shorter wall. Start with the outermost walls. Any other container that uses the shorter wall is narrower, and it still can't be filled any higher. So you've already seen the best that wall can do. Move past it.
+
+If you can't finish the sentence, two pointers may skip the right answer.
+
+## 3Sum: sort, then use two pointers
+
+LeetCode 15 asks for every group of three numbers that adds up to 0, with no repeated groups. Three nested loops take O(n³).
+
+Fix one number, and the problem becomes one you've already solved: find two numbers that add up to its opposite. Sort the array first so the two pointers work. Sorting also puts equal numbers side by side, which makes repeats easy to skip.
+
+<CodeTabs name="three-sum">
+
+```python
+class Solution:
+    def threeSum(self, nums: List[int]) -> List[List[int]]:
+        nums.sort()
+        answer = []
+        for i in range(len(nums) - 2):
+            if nums[i] > 0:
+                break
+            if i > 0 and nums[i] == nums[i - 1]:
+                continue
+            left, right = i + 1, len(nums) - 1
+            while left < right:
+                total = nums[i] + nums[left] + nums[right]
+                if total < 0:
+                    left += 1
+                elif total > 0:
+                    right -= 1
+                else:
+                    answer.append([nums[i], nums[left], nums[right]])
+                    left += 1
+                    right -= 1
+                    while left < right and nums[left] == nums[left - 1]:
+                        left += 1
+        return answer
+```
+
+```java
+class Solution {
+    public List<List<Integer>> threeSum(int[] nums) {
+        Arrays.sort(nums);
+        List<List<Integer>> answer = new ArrayList<>();
+        for (int i = 0; i < nums.length - 2 && nums[i] <= 0; i++) {
+            if (i > 0 && nums[i] == nums[i - 1]) {
+                continue;
+            }
+            int left = i + 1;
+            int right = nums.length - 1;
+            while (left < right) {
+                int total = nums[i] + nums[left] + nums[right];
+                if (total < 0) {
+                    left++;
+                } else if (total > 0) {
+                    right--;
+                } else {
+                    answer.add(Arrays.asList(nums[i], nums[left], nums[right]));
+                    left++;
+                    right--;
+                    while (left < right && nums[left] == nums[left - 1]) {
+                        left++;
+                    }
+                }
+            }
+        }
+        return answer;
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    vector<vector<int>> threeSum(vector<int>& nums) {
+        sort(nums.begin(), nums.end());
+        vector<vector<int>> answer;
+        int n = nums.size();
+        for (int i = 0; i < n - 2 && nums[i] <= 0; i++) {
+            if (i > 0 && nums[i] == nums[i - 1]) {
+                continue;
+            }
+            int left = i + 1;
+            int right = n - 1;
+            while (left < right) {
+                int total = nums[i] + nums[left] + nums[right];
+                if (total < 0) {
+                    left++;
+                } else if (total > 0) {
+                    right--;
+                } else {
+                    answer.push_back({nums[i], nums[left], nums[right]});
+                    left++;
+                    right--;
+                    while (left < right && nums[left] == nums[left - 1]) {
+                        left++;
+                    }
+                }
+            }
+        }
+        return answer;
+    }
+};
+```
+
+```javascript
+function threeSum(nums) {
+  nums.sort((a, b) => a - b);
+  const answer = [];
+  for (let i = 0; i < nums.length - 2 && nums[i] <= 0; i++) {
+    if (i > 0 && nums[i] === nums[i - 1]) continue;
+    let left = i + 1;
+    let right = nums.length - 1;
+    while (left < right) {
+      const total = nums[i] + nums[left] + nums[right];
+      if (total < 0) {
+        left++;
+      } else if (total > 0) {
+        right--;
+      } else {
+        answer.push([nums[i], nums[left], nums[right]]);
+        left++;
+        right--;
+        while (left < right && nums[left] === nums[left - 1]) left++;
+      }
+    }
+  }
+  return answer;
+}
+```
+
+</CodeTabs>
+
+Once the smallest of the three is above 0, no group can add up to 0, so the loop stops there. The whole thing takes O(n²) time: one two-pointer pass for each number you fix.
 
 ## Read and write pointers
 
-Two pointers can also travel in the same direction. In an in-place filtering problem, a read pointer examines each entry while a write pointer marks the next output position. The prefix before write contains exactly the values retained so far.
+Move Zeroes (LeetCode 283) asks you to push every 0 to the end of an array without changing the order of the other numbers. A second array would make it easy, but you have to do it in place.
 
-```javascript
-function removeSortedDuplicates(values) {
-  if (values.length === 0) return 0;
-  let write = 1;
-  for (let read = 1; read < values.length; read += 1) {
-    if (values[read] !== values[write - 1]) {
-      values[write++] = values[read];
+Let `read` look at every number. Let `write` mark the next spot to fill. Whenever `read` finds a number that isn't 0, swap it into the `write` spot and move `write` up.
+
+<Steps title="Move the zeros to the end of the array" frames={[
+  { text: 'read looks at 0. There is nothing to keep, so write stays on index 0.', rows: [{ cells: [0, 1, 0, 3, 12], pointers: { write: 0, read: 0 }, on: [0] }] },
+  { text: 'read finds 1. Swap it into index 0, then move write to index 1.', rows: [{ cells: [1, 0, 0, 3, 12], pointers: { write: 1, read: 1 }, done: [0] }] },
+  { text: 'read finds another 0, so only read moves on.', rows: [{ cells: [1, 0, 0, 3, 12], pointers: { write: 1, read: 2 }, done: [0], on: [2] }] },
+  { text: 'read finds 3. Swap it into index 1, then move write to index 2.', rows: [{ cells: [1, 3, 0, 0, 12], pointers: { write: 2, read: 3 }, done: [0, 1] }] },
+  { text: 'read finds 12. Swap it into index 2, then move write to index 3. Everything before write is a number we kept, in its original order, and everything from write on is 0.', rows: [{ cells: [1, 3, 12, 0, 0], pointers: { write: 3, read: 4 }, done: [0, 1, 2] }] }
+]} />
+
+<CodeTabs name="read-write">
+
+```python
+class Solution:
+    def moveZeroes(self, nums: List[int]) -> None:
+        write = 0
+        for read in range(len(nums)):
+            if nums[read] != 0:
+                nums[write], nums[read] = nums[read], nums[write]
+                write += 1
+```
+
+```java
+class Solution {
+    public void moveZeroes(int[] nums) {
+        int write = 0;
+        for (int read = 0; read < nums.length; read++) {
+            if (nums[read] != 0) {
+                int kept = nums[read];
+                nums[read] = nums[write];
+                nums[write] = kept;
+                write++;
+            }
+        }
     }
-  }
-  return write;
 }
 ```
 
-The function returns the valid prefix length and mutates the input. Entries beyond that prefix are unspecified by this contract. A caller should not assume the array's physical length shrinks unless the function explicitly truncates it.
+```cpp
+class Solution {
+public:
+    void moveZeroes(vector<int>& nums) {
+        int write = 0;
+        for (int read = 0; read < (int)nums.size(); read++) {
+            if (nums[read] != 0) {
+                swap(nums[write], nums[read]);
+                write++;
+            }
+        }
+    }
+};
+```
 
-Sorted order makes equal values adjacent. Comparing with the last retained value therefore removes duplicates correctly. On an unsorted input, this method only collapses adjacent runs; it does not remove every repeated value. Again, the precondition belongs in the algorithm's explanation.
+```javascript
+function moveZeroes(nums) {
+  let write = 0;
+  for (let read = 0; read < nums.length; read++) {
+    if (nums[read] !== 0) {
+      [nums[write], nums[read]] = [nums[read], nums[write]];
+      write++;
+    }
+  }
+}
+```
 
-The read pointer advances once per entry and the write pointer never exceeds the read pointer. That relationship ensures an output write does not overwrite an unread future entry.
+</CodeTabs>
 
-## Slow and fast movement on linked structures
+`write` can never get ahead of `read`, so you never lose a number you haven't looked at. Remove Element (27) and Remove Duplicates from Sorted Array (26) are the same loop with a different test for what to keep. There you copy the value instead of swapping, and return `write` as the new length.
 
-In a linked list, pointers follow references rather than numeric array indices. Different traversal speeds can reveal properties such as a midpoint or a cycle. A cycle-detection argument analyzes the relative movement after both references enter the cycle.
+## Slow and fast pointers
 
-Do not transfer array bounds directly to a list. Validate that a reference exists before following its next link, and decide what an empty list means for the task. Comparing node values is also different from comparing node identity: repeated values do not establish a cycle.
+You can't jump to the middle of a linked list, because you don't know how long it is. You could count the nodes and then walk halfway. Or send two pointers from the head: `fast` takes two steps every time `slow` takes one. When `fast` runs out of list, `slow` is halfway.
 
-Reversal uses another small group of references. Save the next node before redirecting the current node's link, then advance. The [linked-list topic](/topics/linked-lists) and [reversal exercise](/course/reverse-a-linked-list) provide practice with reachability and reference updates.
+<Steps title="Find the middle of a linked list" frames={[
+  { text: 'Both pointers start at the head.', list: { nodes: [1, 2, 3, 4, 5], pointers: { slow: 0, fast: 0 }, on: [0] } },
+  { text: 'slow takes one step to 2 and fast takes two steps to 3.', list: { nodes: [1, 2, 3, 4, 5], pointers: { slow: 1, fast: 2 }, on: [1, 2] } },
+  { text: 'slow moves to 3 and fast moves to 5. There is nothing after 5, so stop. slow is on the middle node.', list: { nodes: [1, 2, 3, 4, 5], pointers: { slow: 2, fast: 4 }, done: [2], on: [4] } }
+]} />
 
-## Distinguish two pointers from a sliding window
+<CodeTabs name="slow-fast">
 
-A sliding window usually maintains a contiguous interval and state about its contents as boundaries move. Opposite-end pair search can discard endpoints without maintaining the sum of everything between them. Read/write filtering maintains a valid output prefix rather than an interval awaiting repair.
+```python
+class Solution:
+    def middleNode(self, head: Optional[ListNode]) -> Optional[ListNode]:
+        slow = fast = head
+        while fast and fast.next:
+            slow = slow.next
+            fast = fast.next.next
+        return slow
+```
 
-The techniques can share linear movement, but their correctness arguments differ. Choose an invariant that describes the actual problem instead of giving every pair of indices the same template.
+```java
+class Solution {
+    public ListNode middleNode(ListNode head) {
+        ListNode slow = head;
+        ListNode fast = head;
+        while (fast != null && fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+        return slow;
+    }
+}
+```
 
-For a window example, see [sliding window](/patterns/sliding-window). Its counterexample with negative values shows how a plausible pointer movement can become invalid when the input assumptions change.
+```cpp
+class Solution {
+public:
+    ListNode* middleNode(ListNode* head) {
+        ListNode* slow = head;
+        ListNode* fast = head;
+        while (fast && fast->next) {
+            slow = slow->next;
+            fast = fast->next->next;
+        }
+        return slow;
+    }
+};
+```
 
-## Check progress and boundary behavior
+```javascript
+function middleNode(head) {
+  let slow = head;
+  let fast = head;
+  while (fast && fast.next) {
+    slow = slow.next;
+    fast = fast.next.next;
+  }
+  return slow;
+}
+```
 
-Every loop iteration must either return or move a pointer toward termination. Test empty and single-item inputs, all-equal values, an absent answer, and an answer at the outermost positions. For pair problems, use a strict `left < right` condition when positions must differ.
+</CodeTabs>
 
-For in-place output, inspect the valid prefix after every step. For sorted search, name the candidates excluded by each move. If you cannot justify an exclusion, keep the baseline solution until you have a reason the faster one preserves the answer.
+With an even number of nodes, this returns the second of the two middle nodes, which is what LeetCode 876 wants.
+
+The same two speeds find a loop (LeetCode 141). If the list ends, `fast` reaches the end. If it loops, both pointers end up going around the loop, and `fast` gains one node on `slow` with every step until they meet.
+
+You can also keep a fixed gap between the pointers. Start one `n` nodes ahead and move both at the same speed. When the first one reaches the end, the second is `n` nodes from it. That's how you [remove a node counted from the end of a list](/course/mirror-delete/walkthrough) in one pass.
+
+## One pointer per input
+
+When you have two sorted lists, put a pointer on each. Compare the two values, take the smaller one, and move only that pointer. Our [Merge Two Sorted Lists solution](/course/combine-blockchains/walkthrough) does this with linked lists.
+
+LeetCode 88, Merge Sorted Array, adds a catch: the answer has to go into the first array, which has empty space at its **end**. If you fill it from the front, you overwrite numbers you still need. Fill it from the back instead, largest first.
+
+<CodeTabs name="two-inputs">
+
+```python
+class Solution:
+    def merge(self, nums1: List[int], m: int, nums2: List[int], n: int) -> None:
+        first, second = m - 1, n - 1
+        write = m + n - 1
+        while second >= 0:
+            if first >= 0 and nums1[first] > nums2[second]:
+                nums1[write] = nums1[first]
+                first -= 1
+            else:
+                nums1[write] = nums2[second]
+                second -= 1
+            write -= 1
+```
+
+```java
+class Solution {
+    public void merge(int[] nums1, int m, int[] nums2, int n) {
+        int first = m - 1;
+        int second = n - 1;
+        int write = m + n - 1;
+        while (second >= 0) {
+            if (first >= 0 && nums1[first] > nums2[second]) {
+                nums1[write] = nums1[first];
+                first--;
+            } else {
+                nums1[write] = nums2[second];
+                second--;
+            }
+            write--;
+        }
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    void merge(vector<int>& nums1, int m, vector<int>& nums2, int n) {
+        int first = m - 1;
+        int second = n - 1;
+        int write = m + n - 1;
+        while (second >= 0) {
+            if (first >= 0 && nums1[first] > nums2[second]) {
+                nums1[write] = nums1[first];
+                first--;
+            } else {
+                nums1[write] = nums2[second];
+                second--;
+            }
+            write--;
+        }
+    }
+};
+```
+
+```javascript
+function merge(nums1, m, nums2, n) {
+  let first = m - 1;
+  let second = n - 1;
+  let write = m + n - 1;
+  while (second >= 0) {
+    if (first >= 0 && nums1[first] > nums2[second]) {
+      nums1[write] = nums1[first];
+      first--;
+    } else {
+      nums1[write] = nums2[second];
+      second--;
+    }
+    write--;
+  }
+}
+```
+
+</CodeTabs>
+
+The loop can stop as soon as the second list is empty. Whatever is left of the first list is already in the right place.
+
+## Time and space complexity
+
+A two-pointer pass takes O(n) time, because every step moves a pointer and neither one ever goes back. Merging lists of length m and n takes O(m + n).
+
+If you have to sort first, the sort costs O(n log n), which is more than the pass itself. For 3Sum, the O(n²) search costs more than the sort.
+
+The pointers themselves need O(1) memory. Sorting may use more, depending on the language.
+
+## Two pointers vs. sliding window
+
+Both use two positions in one pass. The difference is what you care about.
+
+- With **two pointers from both ends**, only the two items they point at matter. They move toward each other, and the array is usually sorted.
+- With a **sliding window**, everything between the positions matters. Both move right, and you keep a running sum or count of what's inside.
+
+"Two numbers that add up to a target" is two pointers. "The longest stretch with no repeats" is a [sliding window](/patterns/sliding-window).
+
+## Common mistakes
+
+- **Using it on an unsorted array.** Moving the left pointer only makes the sum bigger if the values go up from left to right.
+- **Sorting when the answer is a list of positions.** Sorting moves everything, so the original indexes are lost. Sort pairs of value and index, or use a hash map.
+- **Writing `left <= right` for pairs.** When the pointers meet, you would be using the same item twice. Use `left < right`.
+- **Forgetting to move after a match.** In 3Sum, move both pointers when you find a group, or the loop never ends.
+- **Returning the same group twice.** Skip equal values for the number you fix, and again for `left` after a match.
+- **Following a missing link.** Check `fast` and then `fast.next` before you take two steps.
+
+## Two pointers problems to practice
+
+<table>
+  <thead><tr><th>LeetCode problem</th><th>Level</th><th>Kind</th><th>What it teaches</th></tr></thead>
+  <tbody>
+    <tr><td>125. Valid Palindrome</td><td>Easy</td><td>Both ends</td><td>Moving inward, and skipping characters that don't count</td></tr>
+    <tr><td>167. Two Sum II - Input Array Is Sorted</td><td>Medium</td><td>Both ends</td><td>Ruling out one number at a time</td></tr>
+    <tr><td>977. Squares of a Sorted Array</td><td>Easy</td><td>Both ends</td><td>The biggest square is always at one of the ends</td></tr>
+    <tr><td>15. 3Sum</td><td>Medium</td><td>Both ends</td><td>Fixing one number, and skipping repeats</td></tr>
+    <tr><td>11. Container With Most Water</td><td>Medium</td><td>Both ends</td><td>Explaining why a move is safe</td></tr>
+    <tr><td>42. Trapping Rain Water</td><td>Hard</td><td>Both ends</td><td>Tracking the tallest wall on each side</td></tr>
+    <tr><td>283. Move Zeroes</td><td>Easy</td><td>Read and write</td><td>Changing an array in place</td></tr>
+    <tr><td>26. Remove Duplicates from Sorted Array</td><td>Easy</td><td>Read and write</td><td>Comparing with the last value you kept</td></tr>
+    <tr><td>75. Sort Colors</td><td>Medium</td><td>Three pointers</td><td>Building a group at each end of the array</td></tr>
+    <tr><td>876. Middle of the Linked List</td><td>Easy</td><td>Slow and fast</td><td>Two speeds</td></tr>
+    <tr><td>141. Linked List Cycle</td><td>Easy</td><td>Slow and fast</td><td>Why the fast pointer catches the slow one</td></tr>
+    <tr><td>[19. Remove Nth Node From End of List](/course/mirror-delete/walkthrough)</td><td>Medium</td><td>Fixed gap</td><td>Counting from the end in one pass</td></tr>
+    <tr><td>88. Merge Sorted Array</td><td>Easy</td><td>One per input</td><td>Filling from the back</td></tr>
+    <tr><td>[21. Merge Two Sorted Lists](/course/combine-blockchains/walkthrough)</td><td>Easy</td><td>One per input</td><td>Taking the smaller head each time</td></tr>
+  </tbody>
+</table>
+
+## Questions people ask
+
+### Does the array have to be sorted for two pointers?
+
+Only when a sum or a comparison decides which pointer moves, as in Two Sum II and 3Sum. Read and write pointers, palindromes, Container With Most Water and linked lists don't need sorted data.
+
+### When should I use a hash map instead of two pointers?
+
+Use a hash map when the array isn't sorted and you need the original positions. It finds a pair in O(n) time but takes O(n) memory. If the array is already sorted, two pointers find it in O(n) time with O(1) memory.
+
+### Is binary search a two pointers algorithm?
+
+It keeps two positions, but it works differently. [Binary search](/patterns/binary-search) throws away half of what's left on every step, so it takes O(log n). Two pointers usually rule out one item per step, so they take O(n).
+
+### Can I use more than two pointers?
+
+Yes. 3Sum is one fixed position plus two pointers. Sort Colors uses three: one for the end of the 0s, one for the start of the 2s, and one that reads between them.
+
+## What to practice next
+
+- [Remove a node from the end of a linked list](/course/mirror-delete/walkthrough) with two pointers and a fixed gap.
+- [Merge Two Sorted Lists](/course/combine-blockchains/walkthrough) with one pointer on each list.
+- [Reverse Linked List](/course/reverse-a-linked-list/walkthrough) moves a few pointers along a list and changes each link on the way.
+- [The linked list pointer tool](/tools/linked-list-visualizer) steps through a reversal and a loop search one link at a time.
+- [The sliding window visualizer](/tools/sliding-window-visualizer#pair-sum) also steps through pointers from both ends of a sorted array.

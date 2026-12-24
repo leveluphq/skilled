@@ -1,0 +1,39 @@
+{
+  "design": true,
+  "operations": {
+    "prepend": { "params": ["int"], "returns": null },
+    "append": { "params": ["int"], "returns": null },
+    "get": { "params": ["int"], "returns": "int" },
+    "insert": { "params": ["int", "int"], "returns": "bool" },
+    "remove": { "params": ["int"], "returns": "bool" },
+    "values": { "params": [], "returns": "int[]" },
+    "reversed": { "params": [], "returns": "int[]" }
+  },
+  "cases": [
+    {
+      "ops": ["DoublyLinkedList", "values", "reversed", "get", "remove", "insert", "values"],
+      "args": [[], [], [], [0], [0], [1, 5], []],
+      "expected": [null, [], [], -1, false, false, []]
+    },
+    {
+      "ops": ["DoublyLinkedList", "append", "prepend", "append", "values", "reversed", "insert", "values", "reversed", "remove", "values", "reversed"],
+      "args": [[], [5], [2], [9], [], [], [2, 7], [], [], [1], [], []],
+      "expected": [null, null, null, null, [2, 5, 9], [9, 5, 2], true, [2, 5, 7, 9], [9, 7, 5, 2], true, [2, 7, 9], [9, 7, 2]]
+    },
+    {
+      "ops": ["DoublyLinkedList", "insert", "insert", "insert", "insert", "values", "reversed", "remove", "remove", "values", "reversed", "remove", "values", "append", "values", "reversed"],
+      "args": [[], [0, 3], [1, 4], [0, 1], [4, 8], [], [], [2], [0], [], [], [0], [], [6], [], []],
+      "expected": [null, true, true, true, false, [1, 3, 4], [4, 3, 1], true, true, [3], [3], true, [], null, [6], [6]]
+    },
+    {
+      "ops": ["DoublyLinkedList", "append", "append", "append", "append", "append", "get", "get", "get", "get", "get", "get", "get"],
+      "args": [[], [10], [20], [30], [40], [50], [0], [1], [2], [3], [4], [5], [-1]],
+      "expected": [null, null, null, null, null, null, 10, 20, 30, 40, 50, -1, -1]
+    },
+    {
+      "ops": ["DoublyLinkedList", "append", "append", "insert", "insert", "remove", "remove", "values", "reversed", "insert", "values"],
+      "args": [[], [1], [1], [-1, 9], [1, 0], [3], [-1], [], [], [3, 0], []],
+      "expected": [null, null, null, false, true, false, false, [1, 0, 1], [1, 0, 1], true, [1, 0, 1, 0]]
+    }
+  ]
+}

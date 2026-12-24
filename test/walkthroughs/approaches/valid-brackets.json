@@ -1,0 +1,24 @@
+{
+  "method": "isValid",
+  "params": ["string"],
+  "returns": "bool",
+  "cases": [
+    { "args": ["()"], "expected": true },
+    { "args": ["()[]{}"], "expected": true },
+    { "args": ["([]{})"], "expected": true },
+    { "args": ["([()]{[]})"], "expected": true },
+    { "args": ["((((()))))"], "expected": true },
+    { "args": ["{[{[([])]}][{}]()}"], "expected": true },
+    { "args": [""], "expected": true },
+    { "args": ["(]"], "expected": false },
+    { "args": ["([)]"], "expected": false },
+    { "args": ["([]"], "expected": false },
+    { "args": ["(("], "expected": false },
+    { "args": [")"], "expected": false },
+    { "args": ["())"], "expected": false },
+    { "args": ["}{"], "expected": false },
+    { "args": ["(a)"], "expected": true, "skip": ["remove-pairs"] },
+    { "args": ["(abc123[321]{1}42)"], "expected": true, "skip": ["remove-pairs"] },
+    { "args": ["a(b]c"], "expected": false, "skip": ["remove-pairs"] }
+  ]
+}

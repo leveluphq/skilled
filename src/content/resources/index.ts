@@ -18,10 +18,10 @@ export type PublicLesson = (typeof course.lessons)[number];
 export const resources: Resource[] = catalog;
 export const lessons: PublicLesson[] = course.lessons;
 export const sectionNames: Record<string, string> = {
-  guides: 'Guides',
-  topics: 'Topics',
-  patterns: 'Patterns',
   tools: 'Interactive tools',
+  patterns: 'Patterns',
+  topics: 'Topics',
+  guides: 'Guides',
   'interview-prep': 'Language preparation',
   'study-plans': 'Study plans',
   reference: 'Reference',

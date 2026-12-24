@@ -1,0 +1,15 @@
+{
+  "method": "twoSum",
+  "params": ["int[]", "int"],
+  "returns": "int[]",
+  "compare": "unordered",
+  "cases": [
+    { "args": [[2, 7, 11], 9], "expected": [0, 1] },
+    { "args": [[3, 8, 5, 3], 6], "expected": [0, 3] },
+    { "args": [[3, 3], 6], "expected": [0, 1] },
+    { "args": [[3, 2, 4], 6], "expected": [1, 2] },
+    { "args": [[-3, 4, 3, 90], 0], "expected": [0, 2] },
+    { "args": [[0, 4, 3, 0], 0], "expected": [0, 3] },
+    { "args": [[1, 5, 9, 14], 23], "expected": [2, 3] }
+  ]
+}

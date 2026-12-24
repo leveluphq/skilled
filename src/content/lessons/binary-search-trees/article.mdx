@@ -21,13 +21,11 @@ import cons from './cons';
 
 <Section>
 
-A binary search tree is a special implementation of a binary tree and is commonly used for tree interview questions.
+BSTs come up often in tree interview questions.
 Just like a standard binary tree, each node can have at most two children.
-Additionally, we call it a "search" tree because it gets fast data access in <BigO.logn /> time.
+We call it a "search" tree because the order of its nodes makes it fast to search.
 
-A BST is intentionally constructed in ascending order starting with the left-most node (keep following `left` pointers from the root) as the smallest value and the right-most node as the largest value.
-This means at any node in the tree, all the children to its left will be smaller, and all the children to its right will be larger.
-By doing this, we are able to get <BigO.logn /> operations.
+The left-most node (keep following `left` pointers from the root) is always the smallest value, and the right-most node is always the largest.
 
 </Section>
 
@@ -37,7 +35,14 @@ By doing this, we are able to get <BigO.logn /> operations.
 
 <CheatSheetTables table={<BigOTable {...bigO} />} dataStructure={<SvgSimple fill="none"><BinarySearchTree /></SvgSimple>} />
 
+> The worst case is a tree that leans to one side, such as one built from values that were already sorted.
+> A tree that keeps itself balanced stays at <BigO.logn /> for all four.
+
+<div style={{marginTop: '24px'}}>
+
 <ProsCons pros={pros} cons={cons} />
+
+</div>
 
 **Binary Search Trees in Interviews**
 
@@ -79,9 +84,9 @@ The ordering is what separates a BST from a standard binary tree.
 
 <Image src="/images/bst-vs-not-bst.jpg" alt="Two binary trees compare valid search ordering with a misplaced node that violates an ancestor&#x27;s bound." width={745} height={376} />
 
-To achieve <BigO.logn /> time, the BST much be **balanced**.
-There isn't a strict definition of balanced,
-but it means that every time you traverse to a child,
+To achieve <BigO.logn /> time, the BST must be **balanced**.
+Different trees define balanced in slightly different ways,
+but the idea is that every time you traverse to a child,
 you eliminate approximately half of the remaining nodes.
 Being able to divide the data by 2 on each step is exactly what it means to be <BigO.logn />.
 
@@ -106,14 +111,14 @@ Let's take a quick look at each.
 
 **AVL Trees**
 
-AVL trees apply a weight to the nodes and will automatically rotate nodes to rebalance if the height of two child subtrees differs by more than one.
+AVL trees keep track of the height of each subtree and will automatically rotate nodes to rebalance if the heights of two child subtrees differ by more than one.
 
 <Image src="/images/avl-example.gif" alt="An AVL tree tracks subtree heights and uses rotations to restore balance." width={320} height={180} />
 
 **Red-Black Trees**
 
 Each node in the tree stores an extra data bit in memory which gives a node two possible states that are referred to as red or black.
-The tree maintains balance by enforcing a specific arrangements of colors and will adjust as needed when new nodes are added.
+The tree maintains balance by enforcing a specific arrangement of colors and will adjust as needed when new nodes are added.
 
 <Image src="/images/red-black-tree.png" alt="A red-black search tree colors nodes red or black as part of its balancing rules." width={7941} height={2886} />
 

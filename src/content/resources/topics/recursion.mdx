@@ -1,43 +1,176 @@
-A recursive function solves a problem by calling the same kind of function on a smaller state. To explain it, define what one call promises to return, identify a stopping case, and show that every recursive branch makes progress toward that case.
+Recursion interview questions test one skill: solving a problem by trusting a smaller copy of the same problem. Some hand you a short exercise like Fibonacci or a sum of digits. Most hide the recursion inside trees, permutations or grids. Below are the ones worth doing in order, a way to write any of them, and answers to what interviewers ask about base cases, the call stack and cost.
 
-The [recursion lesson](/course/recursion) introduces call-stack behavior. Follow it with [Sum Digits](/course/sum-digits), where arithmetic reduces the remaining number, then [Generate All Permutations](/course/generate-all-permutations), where the function manages several choices and restores state between branches.
+## Recursion interview questions list
 
-## Give one call a contract
+The linked problems have a full solution here, with code in ten languages.
 
-For a digit sum, a call might return the sum of the digits remaining in the current nonnegative integer. Removing the final digit produces a smaller subproblem, and the removed digit contributes to the result. The base case must match the numeric and input constraints.
+<table>
+  <thead><tr><th>Problem</th><th>LeetCode</th><th>Level</th><th>One call answers</th><th>The smaller problem</th></tr></thead>
+  <tbody>
+    <tr><td>Fibonacci Number</td><td>509</td><td>Easy</td><td>The `n`th number</td><td>Add the two numbers before it. Then notice how much work gets repeated.</td></tr>
+    <tr><td>[Sum of Digits](/course/sum-digits/walkthrough)</td><td>None</td><td>Easy</td><td>The sum of this number's digits</td><td>Take the last digit, and ask for the sum of the rest.</td></tr>
+    <tr><td>Reverse String</td><td>344</td><td>Easy</td><td>Is this stretch reversed?</td><td>Swap the two ends, then do the same to the inside.</td></tr>
+    <tr><td>[Reverse Linked List](/course/reverse-a-linked-list/walkthrough)</td><td>206</td><td>Easy</td><td>The new head of this reversed list</td><td>Reverse everything after this node, then hang this node on the end.</td></tr>
+    <tr><td>[Merge Two Sorted Lists](/course/combine-blockchains/walkthrough)</td><td>21</td><td>Easy</td><td>The merge of these two lists</td><td>Take the smaller first node, then merge what is left.</td></tr>
+    <tr><td>[Maximum Depth of Binary Tree](/course/binary-tree-max-depth/walkthrough)</td><td>104</td><td>Easy</td><td>The depth of this tree</td><td>One more than the deeper of the two sides.</td></tr>
+    <tr><td>Pow(x, n)</td><td>50</td><td>Medium</td><td>`x` to the power `n`</td><td>Work out half the power once and square it.</td></tr>
+    <tr><td>Subsets</td><td>78</td><td>Medium</td><td>Every subset from here on</td><td>Each item is either in or out, so each one doubles the number of answers.</td></tr>
+    <tr><td>[Permutations](/course/generate-all-permutations/walkthrough)</td><td>46</td><td>Medium</td><td>Every order of the unused items</td><td>Choose one, order the rest, then put it back.</td></tr>
+    <tr><td>Letter Combinations of a Phone Number</td><td>17</td><td>Medium</td><td>Every ending from this digit on</td><td>Try each letter of this digit, then move to the next digit.</td></tr>
+    <tr><td>Generate Parentheses</td><td>22</td><td>Medium</td><td>Every valid way to finish</td><td>Add `(` while some are left. Add `)` only while there are more open than closed.</td></tr>
+    <tr><td>Combination Sum</td><td>39</td><td>Medium</td><td>Every way to reach what's left of the target</td><td>Use a number again, or move past it for good.</td></tr>
+    <tr><td>[Robot in a Grid](/course/robot-maze/walkthrough)</td><td>None</td><td>Medium</td><td>Is there a way out from this cell?</td><td>Try right and down, and remember the cells that failed.</td></tr>
+    <tr><td>Word Search</td><td>79</td><td>Medium</td><td>Can the rest of the word start here?</td><td>Mark the cell, try its four neighbors, then unmark it.</td></tr>
+    <tr><td>Decode String</td><td>394</td><td>Medium</td><td>The text inside these brackets</td><td>An inner bracket is the same problem again.</td></tr>
+    <tr><td>N-Queens</td><td>51</td><td>Hard</td><td>Every way to fill the rows below</td><td>Place one queen on this row, skip attacked squares, go down a row.</td></tr>
+  </tbody>
+</table>
 
-For tree height, a call can return the height of the subtree rooted at its argument. Combining the two child results gives the parent's result. The empty-tree convention determines whether height is measured in nodes or edges.
+## How to write a recursive function
 
-These contracts help you reason locally. You do not have to hold every call frame in your head at once, but you do need to verify that the recursive assumption applies to the arguments you pass.
+Answer three questions before you type anything.
 
-## Trace calls and returns separately
+1. **What does one call promise to give back?** Say it as a sentence: "It returns the sum of the digits of this number."
+2. **Which input is so small that the answer is obvious?** That is the base case. A single digit is its own sum.
+3. **If a smaller call already worked, how would you use its answer?** That is the recursive case. The sum of 1,234 is 4 plus the sum of 123.
 
-Calling another function suspends the current call's unfinished work. After the child returns, the parent resumes with that result. A traversal's printed order and its return order can therefore differ.
+Then check that every call gets closer to the base case. You don't need to follow every call in your head. Check that the base case is right, and that a call gives the right answer whenever the smaller call does. If both are true, every call is right.
 
-Use the [tree traversal tool](/tools/tree-traversal) to compare when values are processed in preorder, inorder, and postorder. Then add a return-value trace on paper. The tool shows visits, while a height computation depends on values returned after child calls finish.
+## Worked example: Pow(x, n)
 
-A missing return statement can discard a correct child result. A shared variable can accidentally mix answers from independent branches. Tests should inspect the final returned value, not only whether the expected nodes were touched.
+LeetCode 50 asks for `x` to the power `n`. The first idea is that 3¹⁰ is 3 × 3⁹. It's correct, but it makes a call for every step from `n` down to 0, and LeetCode lets `n` be over two billion. That would overflow the stack.
 
-## Restore shared state during backtracking
+Look for a smaller problem that is a lot smaller. 3¹⁰ is 3⁵ × 3⁵, so work out 3⁵ once and square it. When the power is odd, there is one 3 left over: 3⁵ is 3² × 3² × 3.
 
-Permutation generation maintains a working choice path. Add one choice, recurse into the remaining problem, then undo the choice before trying another branch. Every mutation that belongs to one branch needs a corresponding restoration or an independent copy.
+<Steps title="Working out 3 to the power 10" frames={[
+  { text: 'The first call wants the power 10. It needs the power 5, so it waits.', rows: [{ label: 'waiting', cells: [10], on: [0] }], values: { calls: 1 } },
+  { text: 'The power 5 needs the power 2, which needs 1, which needs 0. Each call halves the power and drops any remainder.', rows: [{ label: 'waiting', cells: [10, 5, 2, 1, 0], on: [4] }], values: { calls: 5 } },
+  { text: 'The power 0 is the base case. Anything to the power 0 is 1, so this call answers right away.', rows: [{ label: 'power', cells: [10, 5, 2, 1, 0], done: [4] }, { label: 'answer', cells: [null, null, null, null, 1], done: [4] }] },
+  { text: 'The power 1 is odd: 1 × 1 × 3 is 3.', rows: [{ label: 'power', cells: [10, 5, 2, 1, 0], on: [3], done: [4] }, { label: 'answer', cells: [null, null, null, 3, 1], on: [3], done: [4] }] },
+  { text: 'The power 2 is even: 3 × 3 is 9.', rows: [{ label: 'power', cells: [10, 5, 2, 1, 0], on: [2], done: [3, 4] }, { label: 'answer', cells: [null, null, 9, 3, 1], on: [2], done: [3, 4] }] },
+  { text: 'The power 5 is odd: 9 × 9 × 3 is 243.', rows: [{ label: 'power', cells: [10, 5, 2, 1, 0], on: [1], done: [2, 3, 4] }, { label: 'answer', cells: [null, 243, 9, 3, 1], on: [1], done: [2, 3, 4] }] },
+  { text: 'The power 10 is even: 243 × 243 is 59,049. That took 5 calls, where multiplying by 3 each time would take 11.', rows: [{ label: 'power', cells: [10, 5, 2, 1, 0], on: [0], done: [1, 2, 3, 4] }, { label: 'answer', cells: [59049, 243, 9, 3, 1], on: [0], done: [1, 2, 3, 4] }] }
+]} />
 
-When saving a completed path, copy it if later work will mutate the same array or list. Storing the same mutable reference several times does not preserve several arrangements.
+<CodeTabs name="power">
 
-Repeated values also require a contract. Enumerating positions can produce duplicate-looking permutations. If the task asks for distinct arrangements, add a strategy that avoids or consolidates equivalent branches and include its work in the analysis.
+```python
+class Solution:
+    def myPow(self, x: float, n: int) -> float:
+        def power(exponent):
+            if exponent == 0:
+                return 1
+            half = power(exponent // 2)
+            if exponent % 2 == 0:
+                return half * half
+            return half * half * x
 
-## Separate depth from total work
+        return power(n) if n >= 0 else 1 / power(-n)
+```
 
-A recursion can have a short depth and still create many calls across branches. Another can have one call per level but a deep stack. Count both the number of calls and the local work each performs.
+```java
+class Solution {
+    public double myPow(double x, int n) {
+        // A long, because -n doesn't fit in an int when n is the smallest int.
+        long exponent = n;
+        return exponent >= 0 ? power(x, exponent) : 1 / power(x, -exponent);
+    }
 
-For a tree traversal, active recursion space follows height, while the total visit count follows the number of nodes. For a backtracking enumeration, output size may dominate. A copied path at every result has a different allocation pattern from a few scalar return values.
+    private double power(double x, long exponent) {
+        if (exponent == 0) {
+            return 1;
+        }
+        double half = power(x, exponent / 2);
+        return exponent % 2 == 0 ? half * half : half * half * x;
+    }
+}
+```
 
-A runtime's finite call stack can also constrain an otherwise correct algorithm. An explicit stack is useful when large input depth is allowed. Changing recursion limits does not reduce the memory the algorithm requires.
+```cpp
+class Solution {
+public:
+    double myPow(double x, int n) {
+        // A long long, because -n doesn't fit in an int when n is the smallest int.
+        long long exponent = n;
+        return exponent >= 0 ? power(x, exponent) : 1 / power(x, -exponent);
+    }
 
-## Recognize repeated states before memoizing
+private:
+    double power(double x, long long exponent) {
+        if (exponent == 0) {
+            return 1;
+        }
+        double half = power(x, exponent / 2);
+        return exponent % 2 == 0 ? half * half : half * half * x;
+    }
+};
+```
 
-If independent branches solve the same remaining state, caching may save repeated work. The cache key must include every fact that affects future choices. An index alone is sufficient for some suffix problems; capacity or previous-choice constraints can require more information.
+```javascript
+function myPow(x, n) {
+  function power(exponent) {
+    if (exponent === 0) return 1;
+    const half = power(Math.floor(exponent / 2));
+    return exponent % 2 === 0 ? half * half : half * half * x;
+  }
 
-The [dynamic-programming guide](/patterns/dynamic-programming) starts from a recursive recurrence and develops memoization and tabulation. Learn that transition after you can explain the uncached recursion's state and stopping conditions.
+  return n >= 0 ? power(n) : 1 / power(-n);
+}
+```
 
-For your next attempt, choose a two- or three-entry input and draw every call and return. Mark where progress occurs and where shared state is restored. Then use an empty input and the smallest nonempty input to verify the base case independently.
+</CodeTabs>
+
+Halving the power each time means O(log n) calls, so O(log n) time and O(log n) stack space. The variable `half` matters. If you write `power(n / 2) * power(n / 2)`, each call makes two more, and you are back to O(n) time.
+
+## What order to do them in
+
+1. **One call each.** Sum of Digits, Reverse String and Reverse Linked List. Draw the calls on paper going down, then the answers coming back up.
+2. **Two calls each.** Fibonacci Number and Maximum Depth of Binary Tree. Fibonacci repeats work and the tree doesn't, which is worth noticing.
+3. **Choose, go deeper, undo.** Subsets, Permutations, Generate Parentheses and Combination Sum. This is called [backtracking](/patterns/backtracking), and it's worth the most time.
+4. **Grids.** Robot in a Grid and Word Search.
+5. **A hard one.** N-Queens uses the same choose-and-undo steps with a stricter rule about what you may choose.
+
+## Common mistakes
+
+- **No base case, or one you can jump over.** If each step takes away 2 and you only stop at 0, an odd number goes straight past it. Stop at anything below 1.
+- **Forgetting to return.** Calling the function isn't enough. In most languages you need `return` in front of the smaller call, or its answer is lost.
+- **Saving the same list many times.** In backtracking there is one working list. Save a copy when you find an answer, or every answer ends up empty.
+- **Forgetting to undo.** After the call comes back, remove what you added. Otherwise it leaks into the next choice.
+- **Copying the input on every call.** Passing `nums[1:]` costs O(n) each time. Pass an index instead.
+
+## Questions people ask
+
+### What is the difference between recursion and iteration?
+
+A loop repeats by going around again and changing variables. Recursion repeats by calling itself with a smaller input. Anything one can do, the other can do too. Loops use less memory. Recursion is easier to write when the data branches, as trees and folders do.
+
+### What causes a stack overflow?
+
+Every call that hasn't finished takes some memory on the call stack. Too many at once and the program runs out of room. The usual cause is a missing base case, but correct code can do it too if the input is deep enough.
+
+<Picture src="/images/stack-overflow-visual.png" alt="A box labeled call stack is full of function calls, one more call falls off the top, and a bomb goes off beside it." width={2580} height={1298} maxWidth={560} />
+
+Python stops at about 1,000 nested calls by default. Java and JavaScript depend on the size of the stack and of each call. If the input can be deeper than that, use a loop with your own stack.
+
+### How do you find the time complexity of a recursive function?
+
+Multiply the number of calls by the work each call does, not counting the calls it makes. A tree traversal makes one call for each node and does O(1) work in it, so it takes O(n). Plain Fibonacci makes two calls each time to a depth of `n`, so it is at most O(2ⁿ). Space is the deepest the calls ever get. There are more examples in [how to calculate time complexity](/guides/how-to-calculate-time-complexity).
+
+### What is tail recursion?
+
+It's when the recursive call is the very last thing the function does, with nothing left to do when it comes back. Some languages can then reuse the same stack space for every call. Python and Java don't. Of the main JavaScript engines, only Safari's does. In those languages, a tail call still uses stack, so write a loop.
+
+### How do you turn recursion into a loop?
+
+If there is only one recursive call and it comes last, use a plain loop. Otherwise keep your own stack: push the first input, then pop one, handle it, and push the smaller inputs until the stack is empty. [Depth-first search](/course/depth-first-search) shows both versions.
+
+### What is the difference between recursion and dynamic programming?
+
+Dynamic programming is recursion that remembers. If the same smaller question comes up more than once, save its answer the first time. That turns Fibonacci from exponential time into O(n). If the smaller questions are all different, as in Permutations, saving them doesn't help. See [memoization](/course/memoization).
+
+## What to practice next
+
+- [Sum of Digits](/course/sum-digits/walkthrough) is the gentlest start, and [Permutations](/course/generate-all-permutations/walkthrough) is the one to know well.
+- [The recursion lesson](/course/recursion) builds the idea from a factorial.
+- [The recursion visualizer](/tools/recursion-visualizer) shows calls going onto the stack and coming off.
+- [Tree questions](/topics/trees) and [dynamic programming questions](/topics/dynamic-programming) are both recursion with one more idea added.

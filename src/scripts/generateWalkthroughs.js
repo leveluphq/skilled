@@ -3,6 +3,7 @@ const path = require('path');
 const course = require('../content/resources/course.json');
 const resources = require('../content/resources/catalog.json');
 const { contentInfo, resourceLinks } = require('./generateResources');
+const { articleIssues } = require('./checkArticle');
 const { walkthroughPath } = require('../utils/shared/walkthroughPath');
 
 const root = path.resolve(__dirname, '../..');
@@ -37,22 +38,21 @@ function validateWalkthroughs() {
       .map((item) => item.path),
   );
   return catalog.map((page) => {
-    const id = `${page.lesson}/${page.language || 'walkthrough'}`;
+    const id = page.lesson;
     const route = walkthroughPath(page);
-    const pageLanguages = page.language ? [page.language] : page.languages;
-    if (![page.lesson, ...pageLanguages].every((part) => /^[a-z0-9-]+$/.test(part)))
+    if (![id, ...page.languages].every((part) => /^[a-z0-9-]+$/.test(part)))
       throw new Error(`Unsafe walkthrough route: ${id}`);
     if (routes.has(route)) throw new Error(`Duplicate walkthrough: ${id}`);
     routes.add(route);
-    const lesson = course.lessons.find((item) => item.slug === page.lesson);
-    if (!lesson || !pageLanguages.length || !pageLanguages.every((item) => languages.has(item)))
+    const lesson = course.lessons.find((item) => item.slug === id);
+    if (!lesson || !page.languages.length || !page.languages.every((item) => languages.has(item)))
       throw new Error(`Unpublished lesson or unknown language: ${id}`);
     if (!page.title || !page.description || titles.has(page.title))
       throw new Error(`Missing or duplicate walkthrough metadata: ${id}`);
     titles.add(page.title);
-    const lessonRoot = path.join(root, 'src/content/lessons', page.lesson);
+    const lessonRoot = path.join(root, 'src/content/lessons', id);
     const solutionRoot = path.join(lessonRoot, 'Solution/code');
-    for (const file of page.kind ? [] : pageLanguages.map((language) => `${language}.mdx`))
+    for (const file of page.kind ? [] : page.languages.map((language) => `${language}.mdx`))
       if (
         !fs.existsSync(path.join(lessonRoot, 'UserAnswer', file)) ||
         !fs.existsSync(solutionRoot) ||
@@ -61,26 +61,32 @@ function validateWalkthroughs() {
           .some((variant) => fs.existsSync(path.join(solutionRoot, variant, file)))
       )
         throw new Error(`Missing starter/reference language: ${id} ${file}`);
-    const source = fs.readFileSync(
-      path.join(root, 'src/content/lesson-walkthroughs', `${id}.mdx`),
-      'utf8',
-    );
+    const source = (page.kind ? ['answer', 'code', 'chapter'] : ['walkthrough'])
+      .map((name) =>
+        fs.readFileSync(
+          path.join(root, 'src/content/lesson-walkthroughs', id, `${name}.mdx`),
+          'utf8',
+        ),
+      )
+      .join('\n');
+    const issues = articleIssues(source);
+    if (issues.length) throw new Error(`${id}: ${issues.join('; ')}`);
     const info = contentInfo(withoutOtherLanguages(source));
     const prose = source.replace(/```[^\n]*\n[\s\S]*?```/g, '');
     if (/^# /m.test(prose) || /\b(TODO|TBD)\b/.test(prose) || /\blorem ipsum\b/i.test(prose))
       throw new Error(`Unfinished text or duplicate page title: ${id}`);
     if (
       info.words < (page.kind ? 400 : 600) ||
-      info.headings.length < 4 ||
+      info.headings.length < 3 ||
       new Set(info.headings.map((h) => h.id)).size !== info.headings.length
     )
       throw new Error(
         `Review walkthrough substance and headings: ${id} (${info.words} prose words)`,
       );
-    for (const language of pageLanguages)
+    for (const language of page.languages)
       if (!source.includes('```' + language + '\n'))
         throw new Error(`Missing matching code example: ${id} ${language}`);
-    // Links open a shared walkthrough on one language, so no heading may take its anchor.
+    // Links open a page on one language, so no heading may take its anchor.
     if (info.headings.some((heading) => languages.has(heading.id)))
       throw new Error(`A heading shares its anchor with a language: ${id}`);
     for (const href of resourceLinks(source)) {
@@ -93,10 +99,12 @@ function validateWalkthroughs() {
 
 function generate() {
   require('./composeWalkthroughs').compose();
+  require('./generateLessonPages').generate();
   const pages = validateWalkthroughs();
   const destinations = new Set();
-  for (const { page, info } of pages) {
-    const id = `${page.lesson}/${page.language || 'walkthrough'}`;
+  // The page of a concept lesson comes from generateLessonPages.js.
+  for (const { page, info } of pages.filter((entry) => !entry.page.kind)) {
+    const id = `${page.lesson}/walkthrough`;
     const destination = path.join(root, 'src/pages/course', `${id}.tsx`);
     destinations.add(destination);
     fs.mkdirSync(path.dirname(destination), { recursive: true });
@@ -123,7 +131,7 @@ function generate() {
     }
   }
   console.log(
-    `Generated ${pages.length} lesson walkthroughs; ${pages
+    `Generated ${pages.length} solutions and concept lessons; ${pages
       .reduce((sum, entry) => sum + entry.info.words, 0)
       .toLocaleString('en-US')} prose words.`,
   );

@@ -2,13 +2,8 @@ import course from 'content/resources/course.json';
 import { lessonMetadata } from './lessonMetadata';
 import { absoluteUrl, site } from './site';
 import lessonLanguages from 'content/lessonLanguages.gen';
-import {
-  getLessonWalkthroughs,
-  walkthroughPath,
-  walkthroughLanguages,
-} from 'content/lesson-walkthroughs';
+import { getLessonWalkthrough, walkthroughPath } from 'content/lesson-walkthroughs';
 import { programmingLanguageSubject } from './programmingLanguages';
-import overviews from 'content/resources/lesson-overviews.json';
 
 /** Describe published teaching material without exposing solutions or viewer state. */
 export const lessonStructuredData = (slug: string): Record<string, unknown>[] | null => {
@@ -16,7 +11,8 @@ export const lessonStructuredData = (slug: string): Record<string, unknown>[] | 
   if (!lesson) return null;
   const metadata = lessonMetadata({ slug: lesson.slug, title: lesson.title });
   const url = absoluteUrl(`/course/${lesson.slug}`);
-  const languages = lessonLanguages[slug] || getLessonWalkthroughs(slug).flatMap(walkthroughLanguages);
+  const reading = getLessonWalkthrough(slug);
+  const languages = lessonLanguages[slug] || reading?.languages || [];
   return [
     {
       '@context': 'https://schema.org',
@@ -26,21 +22,22 @@ export const lessonStructuredData = (slug: string): Record<string, unknown>[] | 
       name: metadata.title,
       description: metadata.description,
       inLanguage: 'en',
-      ...(overviews[slug as keyof typeof overviews]
-        ? { teaches: overviews[slug as keyof typeof overviews].focus }
-        : {}),
       ...(languages.length
         ? {
             about: languages.map((language) => programmingLanguageSubject(language.toLowerCase())),
           }
         : {}),
-      ...(getLessonWalkthroughs(slug).length
+      // A concept lesson can be read in full without an account.
+      ...(reading?.kind ? { isAccessibleForFree: true } : {}),
+      ...(reading && !reading.kind
         ? {
-            hasPart: getLessonWalkthroughs(slug).map((page) => ({
-              '@type': 'LearningResource',
-              name: page.title,
-              url: absoluteUrl(walkthroughPath(page)),
-            })),
+            hasPart: [
+              {
+                '@type': 'LearningResource',
+                name: reading.title,
+                url: absoluteUrl(walkthroughPath(reading)),
+              },
+            ],
           }
         : {}),
       learningResourceType: lesson.type === 'INSTRUCTIONAL' ? 'Lesson' : 'Practice question',

@@ -106,7 +106,7 @@
       "category": "arrays",
       "type": "INSTRUCTIONAL",
       "position": 100,
-      "description": "Understand array indexing, insertion, iteration, and resizing, then practice the invariants used in array and matrix interview problems."
+      "description": "How arrays store items, why reading by index is O(1) and inserting is O(n), how they compare with linked lists, and the mistakes to avoid."
     },
     {
       "id": "b369b5c1-3219-4eaa-8647-b711b5307936",
@@ -116,7 +116,7 @@
       "category": "arrays",
       "type": "QUESTION",
       "position": 101,
-      "description": "Build an array abstraction and reason about indexed access, insertion, removal, capacity, and the costs of moving existing elements."
+      "description": "Build a dynamic array from scratch: get, push, pop, insert and remove, how it doubles when full, and why push is O(1) on average."
     },
     {
       "id": "daa7d7ac-f39f-4a33-ab77-07002ea8ab58",
@@ -166,7 +166,7 @@
       "category": "essential-concepts",
       "type": "INSTRUCTIONAL",
       "position": 107,
-      "description": "Analyze how interview solutions grow with input size. Compare loops, recursion, auxiliary memory, and common complexity classes."
+      "description": "What Big O means in plain words, with examples of O(1), O(log n), O(n), O(n log n) and O(n²), a growth table, and one problem solved three ways."
     },
     {
       "id": "7870b03f-fddc-44b1-b2b7-7d60f18c6788",
@@ -176,7 +176,7 @@
       "category": "hashtables",
       "type": "INSTRUCTIONAL",
       "position": 200,
-      "description": "Learn how hashing maps keys to storage, why collisions matter, and how maps and sets support common interview optimizations."
+      "description": "How a hash table finds any key in O(1) on average, what happens when two keys collide, what the load factor is, and hash map vs. hash table."
     },
     {
       "id": "d135211d-100c-4e49-934d-6ebd12e1ab8c",
@@ -186,7 +186,7 @@
       "category": "hashtables",
       "type": "QUESTION",
       "position": 201,
-      "description": "Build a hash-table implementation, store and retrieve key/value pairs, and examine how collisions affect correctness and performance."
+      "description": "Build a hash table from scratch with a hash function, buckets and collisions. Then make it grow, try linear probing, and solve LeetCode 706."
     },
     {
       "id": "ee98bff3-ad03-4f61-b8cc-fe06224e47f7",
@@ -216,7 +216,7 @@
       "category": "strings",
       "type": "INSTRUCTIONAL",
       "position": 300,
-      "description": "Study string traversal, character representation, immutability, and construction costs before practicing text interview problems."
+      "description": "The techniques behind string interview questions, with tested code for four of them, plus why strings are immutable and when to use a string builder."
     },
     {
       "id": "13d29960-7e2b-4ac0-832b-a09a25599250",
@@ -226,7 +226,7 @@
       "category": "strings",
       "type": "INSTRUCTIONAL",
       "position": 301,
-      "description": "Distinguish palindrome order, permutation arrangements, and anagram frequency counts, then choose the state each text problem needs."
+      "description": "What sets palindromes, anagrams and permutations apart, how to check each one in O(n), and how to solve palindrome permutation."
     },
     {
       "id": "b34f6598-4f69-4b0d-b323-abef8b6c7186",
@@ -246,7 +246,7 @@
       "category": "recursion",
       "type": "INSTRUCTIONAL",
       "position": 400,
-      "description": "Trace recursive execution, define a smaller subproblem, and connect base cases and return values to a clear correctness argument."
+      "description": "Learn how recursion works, how to write a recursive function, and when to use a loop instead. Includes a call stack drawing and code in 10 languages."
     },
     {
       "id": "d748e3af-4dc3-452c-ab9c-f6cb21a2041b",
@@ -276,7 +276,7 @@
       "category": "searching-and-sorting",
       "type": "INSTRUCTIONAL",
       "position": 500,
-      "description": "Understand why repeated halving produces logarithmic work and apply that reasoning to search intervals and recursive algorithms."
+      "description": "O(log n) means doubling the input adds one step. See why, with a step-by-step drawing, code examples, and O(log n) vs. O(n)."
     },
     {
       "id": "04aaade9-261e-4302-a58d-1a1158428b15",
@@ -286,7 +286,7 @@
       "category": "searching-and-sorting",
       "type": "INSTRUCTIONAL",
       "position": 501,
-      "description": "Search sorted data by narrowing a candidate interval. Practice boundaries, midpoint updates, and the conditions that guarantee progress."
+      "description": "Learn binary search one step at a time, with iterative and recursive code in Python, Java, C++ and more, its O(log n) time, and the bugs to avoid."
     },
     {
       "id": "1312f73f-2525-4c0c-895a-c09d536a5001",
@@ -296,7 +296,7 @@
       "category": "searching-and-sorting",
       "type": "INSTRUCTIONAL",
       "position": 502,
-      "description": "Compare sorting approaches, runtime assumptions, and the ways sorted order changes an interview problem’s available solutions."
+      "description": "Compare bubble, insertion, selection, merge, quick, heap and counting sort by time, space and stability, with code and the ones to know for interviews."
     },
     {
       "id": "4ee1fea4-f61f-4d89-9ea7-e61a5f8030b6",
@@ -356,7 +356,7 @@
       "category": "linked-lists",
       "type": "INSTRUCTIONAL",
       "position": 600,
-      "description": "Understand linked-list structure, traversal costs, and the pointer relationships behind insertion, deletion, and reversal."
+      "description": "What a linked list is, how singly and doubly linked lists differ, when to use one over an array, and the pointer tricks that solve interview problems."
     },
     {
       "id": "11ec0ab2-9987-4321-8248-0b0d16c00808",
@@ -366,7 +366,7 @@
       "category": "linked-lists",
       "type": "INSTRUCTIONAL",
       "position": 601,
-      "description": "Reason about references, node identity, and reachability so pointer updates do not lose the remainder of a list or tree."
+      "description": "What a pointer is, how pointers and references differ in C++, and what pass by value means in Python, Java, JavaScript, Go and more, with diagrams."
     },
     {
       "id": "bddd3fa3-1756-4c75-a1e0-29dd023ef8d9",
@@ -376,7 +376,7 @@
       "category": "linked-lists",
       "type": "QUESTION",
       "position": 602,
-      "description": "Build linked nodes and list operations, maintain head and tail relationships, and test empty and single-node structures."
+      "description": "Build a singly and a doubly linked list from scratch: prepend, append, insert and delete, with diagrams and tested code in Python, Java, C++, C and more."
     },
     {
       "id": "65e9180c-7275-4d6f-8ca9-408a84a5f76d",
@@ -416,7 +416,7 @@
       "category": "stacks-and-queues",
       "type": "INSTRUCTIONAL",
       "position": 700,
-      "description": "Learn queue operations, implementation choices, and the role of first-in-first-out order in breadth-first traversal and scheduling."
+      "description": "How a queue works, the difference between a stack and a queue, deques and priority queues, and how to use a queue in Python, Java, C++ and JavaScript."
     },
     {
       "id": "25a8a7c9-6cb9-47fd-866a-fb17bb42cde4",
@@ -426,7 +426,7 @@
       "category": "stacks-and-queues",
       "type": "INSTRUCTIONAL",
       "position": 701,
-      "description": "Learn stack operations and use last-in-first-out state for nested structures, traversal, and interview problem solving."
+      "description": "How a stack works, what it's used for, how the call stack relates to it, and how to push, pop and peek in Python, Java, C++, JavaScript and more."
     },
     {
       "id": "b1a7f943-b383-4786-a232-8ebe5c0db39a",
@@ -436,7 +436,7 @@
       "category": "stacks-and-queues",
       "type": "QUESTION",
       "position": 702,
-      "description": "Implement enqueue and dequeue behavior while maintaining first-in-first-out order and handling empty-queue transitions."
+      "description": "Build a queue with a linked list, a circular array and two stacks. Each one has a step-by-step drawing and tested code in Python, Java, C++ and JavaScript."
     },
     {
       "id": "7fca06a5-b9b3-4759-9bcd-5ab2d4805111",
@@ -446,7 +446,7 @@
       "category": "stacks-and-queues",
       "type": "QUESTION",
       "position": 703,
-      "description": "Implement push, pop, and peek, maintain the top of the stack, and reason about operation costs and empty-state behavior."
+      "description": "Build a stack with a linked list, an array and a queue, with step-by-step drawings and tested code for push, pop and peek in Python, Java, C++ and more."
     },
     {
       "id": "e8fee173-a74e-4b96-907d-87a0a8d10007",
@@ -476,7 +476,7 @@
       "category": "trees",
       "type": "INSTRUCTIONAL",
       "position": 800,
-      "description": "Learn tree terminology and recursive structure, then prepare for traversal, depth, ancestor, and binary-search-tree exercises."
+      "description": "What a binary tree is, the terms you need, height vs. depth, and full, complete, perfect and balanced trees, with drawings and code in 10 languages."
     },
     {
       "id": "6a69d4ff-5de6-4ebd-b9e6-93db833224d7",
@@ -486,7 +486,7 @@
       "category": "trees",
       "type": "INSTRUCTIONAL",
       "position": 801,
-      "description": "Compare traversal orders by changing when each node is processed. Trace recursive calls and distinguish traversal from search-tree ordering."
+      "description": "Inorder, preorder, postorder and level order traversal on one tree, with when to use each, plus recursive and iterative code in Python, Java, C++ and JS."
     },
     {
       "id": "4af5f95e-fa5a-4133-878f-114ee9d6774a",
@@ -496,7 +496,7 @@
       "category": "trees",
       "type": "INSTRUCTIONAL",
       "position": 802,
-      "description": "Understand the ordering rules that guide binary-search-tree operations and how tree height affects search performance."
+      "description": "How a binary search tree stays in order, how it differs from a binary tree, its time complexity, and why balance matters, with drawings and code."
     },
     {
       "id": "3d178d15-54c0-4806-b897-af7802523e5d",
@@ -506,7 +506,7 @@
       "category": "trees",
       "type": "QUESTION",
       "position": 803,
-      "description": "Build a binary search tree, preserve its ordering contract during updates, and test search paths and empty-tree behavior."
+      "description": "Build a binary search tree step by step: insert and search in 10 languages, then delete in Python, Java, C++ and JavaScript, with every case drawn."
     },
     {
       "id": "4d848e78-928d-410e-92df-195f5028009d",
@@ -546,7 +546,7 @@
       "category": "graphs",
       "type": "INSTRUCTIONAL",
       "position": 900,
-      "description": "Model relationships with graph nodes and edges, compare representations, and prepare for reachability and traversal exercises."
+      "description": "What a graph is, directed, weighted and cyclic graphs, and how an adjacency list compares with an adjacency matrix, with drawings and code."
     },
     {
       "id": "082ef0b0-460f-405d-b6b3-e99389c2cc06",
@@ -556,7 +556,7 @@
       "category": "graphs",
       "type": "INSTRUCTIONAL",
       "position": 901,
-      "description": "Traverse a graph by following branches, track visited nodes to handle cycles, and reason about recursive or explicit stack state."
+      "description": "How depth-first search works, step by step with the stack drawn, recursive and iterative code, cycle detection, and time and space complexity."
     },
     {
       "id": "06c3401d-f3f4-423d-a0cb-128576471b30",
@@ -566,7 +566,7 @@
       "category": "graphs",
       "type": "INSTRUCTIONAL",
       "position": 902,
-      "description": "Traverse by distance with a queue, avoid duplicate discoveries, and reconstruct shortest paths when edges have equal cost."
+      "description": "How breadth-first search works, step by step with the queue drawn, code in 10 languages, level by level and shortest path versions, and complexity."
     },
     {
       "id": "455e4e93-4ae0-441e-b3d8-8842dabefdab",
@@ -576,7 +576,7 @@
       "category": "graphs",
       "type": "QUESTION",
       "position": 903,
-      "description": "Represent vertices and edges, maintain neighbor relationships, and prepare a graph structure for traversal and reachability queries."
+      "description": "Build a graph with an adjacency list: add vertices and edges, remove a vertex, and compare it with a matrix. Code in Python, Java, C++ and 7 more."
     },
     {
       "id": "f21c4fe5-e79c-4396-96f4-de3e71b76358",
@@ -616,7 +616,7 @@
       "category": "dynamic-programming",
       "type": "INSTRUCTIONAL",
       "position": 1000,
-      "description": "Identify repeated smaller decisions and define state precisely before using caching or a dynamic-programming table."
+      "description": "What overlapping subproblems and optimal substructure mean, how to spot them, and why they lead to dynamic programming. With drawings and code."
     },
     {
       "id": "7fb5c701-9cf4-4470-bea8-dca1ec94571b",
@@ -626,7 +626,7 @@
       "category": "dynamic-programming",
       "type": "INSTRUCTIONAL",
       "position": 1001,
-      "description": "Turn repeated recursive work into reusable results. Choose complete cache keys and distinguish missing results from valid zero values."
+      "description": "Memoization saves a function's result so the same input is only worked out once. See it step by step, with code, costs, and how it differs from caching."
     },
     {
       "id": "1ab39c63-7317-4a7d-83a6-e4f3298541e4",
@@ -636,7 +636,7 @@
       "category": "dynamic-programming",
       "type": "INSTRUCTIONAL",
       "position": 1002,
-      "description": "Compare memoized recursion with tabulation, choose a valid evaluation order, and reason about stack and table storage."
+      "description": "Memoization vs. tabulation on the same problem: how each one works, time and space, which to use in an interview, and how to turn one into the other."
     },
     {
       "id": "2cf5509f-ab34-41c2-8db7-0fa917c4654b",
@@ -646,7 +646,7 @@
       "category": "dynamic-programming",
       "type": "INSTRUCTIONAL",
       "position": 1003,
-      "description": "Develop a recurrence, identify repeated states, and connect memoization and tabulation to interview problem-solving strategies."
+      "description": "Learn dynamic programming in plain English: five steps to solve a problem, coin change and knapsack worked through, and code in 10 languages."
     },
     {
       "id": "0193e203-48a7-49d8-b6c4-0b4df81aacb6",
@@ -686,7 +686,7 @@
       "category": "javascript",
       "type": "INSTRUCTIONAL",
       "position": 1200,
-      "description": "Connect general algorithm skills with JavaScript-specific behavior, browser programming, and practical utility implementations."
+      "description": "What to study for a JavaScript interview, in order: closures, this, promises, the event loop, debounce, and more. With a two-week plan."
     },
     {
       "id": "bc309bff-7757-4970-88c6-4b0078c4ee60",
@@ -696,7 +696,7 @@
       "category": "javascript",
       "type": "QUESTION",
       "position": 1202,
-      "description": "Practice explaining JavaScript behavior and implementation choices alongside algorithm exercises and practical coding questions."
+      "description": "63 JavaScript interview questions with short answers and code: closures, this, types, async, the DOM, and objects. Plus output and coding questions."
     },
     {
       "id": "ebd5d988-5408-4160-be3f-17949cc73a34",
@@ -706,7 +706,7 @@
       "category": "javascript",
       "type": "QUESTION",
       "position": 1204,
-      "description": "Trace JavaScript receivers and callback invocation so you can explain and repair unexpected this values in interview code."
+      "description": "How JavaScript decides what this is, why it gets lost in callbacks, and how to fix it. With arrow functions, bind, call, apply, and interview questions."
     },
     {
       "id": "78ddade3-3687-474f-922a-45f500d9a383",
@@ -716,7 +716,7 @@
       "category": "javascript",
       "type": "QUESTION",
       "position": 1205,
-      "description": "Practice array-method behavior, callback arguments, iteration, and edge cases by implementing familiar JavaScript operations."
+      "description": "Write your own map, filter, and reduce in JavaScript, step by step. Plus exercises, an array methods cheat sheet, and the mistakes to avoid."
     },
     {
       "id": "f14537d2-cdbf-4673-af84-7328389b2b61",
@@ -726,7 +726,7 @@
       "category": "javascript",
       "type": "QUESTION",
       "position": 1206,
-      "description": "Explore asynchronous state, fulfillment, rejection, and chaining by building a teaching implementation of promise behavior."
+      "description": "Build a JavaScript promise step by step, from a simple version to a full polyfill with then, catch, and finally that passes the Promises/A+ tests."
     },
     {
       "id": "b403273b-82b1-4509-91c1-5d07da8e5cae",
@@ -736,7 +736,7 @@
       "category": "javascript",
       "type": "QUESTION",
       "position": 1207,
-      "description": "Implement event subscription and publication, track listeners, and connect the pattern to event-driven JavaScript applications."
+      "description": "Build a pub-sub and an event emitter in JavaScript with on, off, once, and emit. See the unsubscribe bug drawn step by step, and when to use each."
     },
     {
       "id": "02d70f54-d833-477a-a2b9-b78407a16fdd",
@@ -746,7 +746,7 @@
       "category": "javascript",
       "type": "QUESTION",
       "position": 1208,
-      "description": "Implement a debounce that waits for activity to settle. Trace timers, preserve arguments and this, and compare it with throttling."
+      "description": "Write a debounce function in JavaScript, see its timer step by step, then add leading, trailing, and cancel. With React hooks and common mistakes."
     },
     {
       "id": "1a9b8533-6db0-46dd-898e-ff0681492f77",
@@ -756,7 +756,7 @@
       "category": "javascript",
       "type": "QUESTION",
       "position": 1209,
-      "description": "Limit callback frequency during repeated events. Explain cooldown windows, trailing updates, and how throttling differs from debounce."
+      "description": "Write a throttle function in JavaScript that never loses the last call. With a step-by-step trace, leading and trailing options, and React."
     }
   ]
 }

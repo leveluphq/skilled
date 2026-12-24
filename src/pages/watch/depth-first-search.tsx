@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="depth-first-search" answer={"Depth-first search follows one path as far as it goes, then backs up and tries the next. Keep a stack of vertices to visit and a set of the ones already visited. Pop a vertex, skip it if it was visited, mark it, and push its neighbors. Pushing them in reverse keeps the listed order. The visited set stops cycles from looping forever. It takes O(V + E) time. Recursion does the same thing using the call stack."} />;
+  return <WatchPage slug="depth-first-search" answer={"Depth-first search (DFS) explores a graph or tree by following one path to its end, then backing up to try the next one. It goes deep before it goes wide. It uses a stack, which can be your own or the call stack of a recursive function, and it keeps track of visited nodes so that it never goes in circles. It takes O(V + E) time for V nodes and E edges."} />;
 }

@@ -1,0 +1,44 @@
+{
+  "method": "sumDigits",
+  "params": ["int"],
+  "returns": "int",
+  "solutions": {
+    "add-digits": {
+      "method": "addDigits",
+      "cases": [
+        { "args": [0], "expected": 0 },
+        { "args": [1], "expected": 1 },
+        { "args": [9], "expected": 9 },
+        { "args": [10], "expected": 1 },
+        { "args": [18], "expected": 9 },
+        { "args": [38], "expected": 2 },
+        { "args": [99], "expected": 9 },
+        { "args": [123], "expected": 6 },
+        { "args": [199], "expected": 1 },
+        { "args": [6321], "expected": 3 },
+        { "args": [1000000000], "expected": 1 },
+        { "args": [2147483647], "expected": 1 },
+        { "args": [999999999], "expected": 9 }
+      ]
+    }
+  },
+  "cases": [
+    { "args": [0], "expected": 0 },
+    { "args": [1], "expected": 1 },
+    { "args": [9], "expected": 9 },
+    { "args": [10], "expected": 1 },
+    { "args": [11], "expected": 2 },
+    { "args": [99], "expected": 18 },
+    { "args": [123], "expected": 6 },
+    { "args": [200], "expected": 2 },
+    { "args": [1000], "expected": 1 },
+    { "args": [5510], "expected": 11 },
+    { "args": [6321], "expected": 12 },
+    { "args": [50201], "expected": 8 },
+    { "args": [9090], "expected": 18 },
+    { "args": [4096], "expected": 19 },
+    { "args": [999999999], "expected": 81 },
+    { "args": [1000000000], "expected": 1 },
+    { "args": [2147483647], "expected": 46 }
+  ]
+}

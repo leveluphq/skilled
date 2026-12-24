@@ -80,11 +80,9 @@ const out = process.env.BROWSER_QA_OUTPUT || '/tmp/skilled-course-browser';
       }
       const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
       assert(scrollWidth <= width + 1, `Course overflow at ${width}: ${scrollWidth}`);
-      for (const name of ['Twitter', 'LinkedIn', 'YouTube'])
-        assert.equal(
-          await page.getByRole('link', { name: 'Teacher on ' + name, exact: true }).count(),
-          1,
-        );
+      const teacher = page.getByRole('navigation', { name: 'Follow your teacher' });
+      for (const address of ['x.com', 'linkedin.com', 'youtube.com'])
+        assert(await teacher.first().locator(`a[href*="${address}"]`).count(), address);
       await page.screenshot({
         path: path.join(out, `course-${width}-${javaScriptEnabled ? 'js' : 'html'}.png`),
       });

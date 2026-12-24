@@ -6,6 +6,7 @@ import {
   readLanguage,
   rememberLanguage,
 } from 'utils/client/programmingLanguagePreference';
+import useCodingLanguage from 'components/hooks/useCodingLanguage';
 import { codingLanguage } from 'content/lesson-walkthroughs';
 import { programmingLanguageLabel } from 'utils/shared/programmingLanguages';
 
@@ -58,34 +59,70 @@ export const useLanguageChoice = (languages: string[]): Choice => {
   return { languages, selected, choose };
 };
 
+/**
+ * On a lesson page the tabs and the language in the top bar are one choice, so
+ * the whole lesson changes together. A link to #python opens it in Python.
+ */
+export const useLessonLanguageChoice = (languages: string[]): Choice => {
+  const { language, setLanguage } = useCodingLanguage();
+  const [local, setLocal] = React.useState('');
+  // A JavaScript-only lesson offers two languages, which says nothing about the other lessons.
+  const choose = (next: string) =>
+    languages.length > 2 ? setLanguage(codingLanguage(next)) : setLocal(next);
+
+  React.useEffect(() => {
+    const fromLink = () => {
+      const linked = window.location.hash.slice(1);
+      if (languages.includes(linked)) choose(linked);
+    };
+    fromLink();
+    window.addEventListener('hashchange', fromLink);
+    return () => window.removeEventListener('hashchange', fromLink);
+  }, [languages.join()]);
+
+  const preferred = local || language.toLowerCase();
+  return {
+    languages,
+    selected: languages.includes(preferred) ? preferred : languages[0],
+    choose,
+  };
+};
+
 const Tabs = styled.div`
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 20px;
-  && a {
+  && a,
+  && button {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
     padding: 8px 16px;
     border: 1px solid ${({ theme }) => theme.color.border};
     border-radius: 5px;
+    background: none;
+    font: inherit;
     font-size: 15px;
     line-height: 1.4;
     color: ${({ theme }) => theme.color.textPrimary};
     text-decoration: none;
+    cursor: pointer;
   }
-  && a:hover {
+  && a:hover,
+  && button:hover {
     border-color: ${({ theme }) => theme.color.brand};
   }
-  && a[aria-selected='true'] {
+  && a[aria-selected='true'],
+  && button[aria-selected='true'] {
     border-color: ${({ theme }) => theme.color.brand};
     background: ${({ theme }) => theme.color.brand};
     color: #17191b;
     font-weight: 700;
   }
   @media (max-width: 480px) {
-    && a {
+    && a,
+    && button {
       padding: 8px 12px;
       font-size: 14px;
     }
@@ -103,6 +140,12 @@ const Panel = styled.section`
   }
 `;
 
+const EveryPanelWithoutJavaScript = () => (
+  <noscript>
+    <style>{'[data-language-panel][hidden]{display:block!important}'}</style>
+  </noscript>
+);
+
 export const LanguageTabs: React.FC = ({ children }) => {
   const { languages, selected, choose } = React.useContext(LanguageChoice);
   const onKeyDown = (event: React.KeyboardEvent) => {
@@ -116,9 +159,7 @@ export const LanguageTabs: React.FC = ({ children }) => {
   };
   return (
     <>
-      <noscript>
-        <style>{'[data-language-panel][hidden]{display:block!important}'}</style>
-      </noscript>
+      <EveryPanelWithoutJavaScript />
       <Tabs role="tablist" aria-label="Programming language" onKeyDown={onKeyDown}>
         {languages.map((language) => (
           <a
@@ -156,5 +197,67 @@ export const LanguagePanel: React.FC<{ language: string }> = ({ language, childr
     >
       {children}
     </Panel>
+  );
+};
+
+/** The language of a fenced code block, which MDX renders as <pre><code class="language-…">. */
+const blockLanguage = (block: React.ReactElement) =>
+  /language-([a-z]+)/.exec(
+    `${block.props.className || ''} ${block.props.children?.props?.className || ''}`,
+  )?.[1];
+
+/**
+ * One more solution in a few languages. It follows the language the reader is
+ * already on, and picking one here changes it for the whole page.
+ */
+export const CodeTabs: React.FC<{ name: string }> = ({ name, children }) => {
+  const page = React.useContext(LanguageChoice);
+  const [local, setLocal] = React.useState('');
+  const blocks = React.Children.toArray(children).filter(
+    (child): child is React.ReactElement => React.isValidElement(child) && !!blockLanguage(child),
+  );
+  const languages = blocks.map((block) => blockLanguage(block)!);
+  const wanted = page.languages.length ? page.selected : local;
+  const selected = languages.includes(wanted)
+    ? wanted
+    : languages.includes(local)
+      ? local
+      : languages[0];
+  const choose = (language: string) => {
+    setLocal(language);
+    if (page.languages.includes(language)) page.choose(language);
+  };
+  const id = (language: string) => `${name}-${language}`;
+  return (
+    <>
+      <EveryPanelWithoutJavaScript />
+      <Tabs role="tablist" aria-label="Programming language">
+        {languages.map((language) => (
+          <button
+            key={language}
+            type="button"
+            id={`${id(language)}-tab`}
+            role="tab"
+            aria-controls={id(language)}
+            aria-selected={language === selected}
+            onClick={() => choose(language)}
+          >
+            {programmingLanguageLabel(language)}
+          </button>
+        ))}
+      </Tabs>
+      {blocks.map((block, index) => (
+        <Panel
+          key={languages[index]}
+          id={id(languages[index])}
+          role="tabpanel"
+          aria-labelledby={`${id(languages[index])}-tab`}
+          data-language-panel
+          hidden={languages[index] !== selected}
+        >
+          {block}
+        </Panel>
+      ))}
+    </>
   );
 };

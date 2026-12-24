@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="implement-a-graph" answer={"Store a map from each vertex to a list of its neighbors. Adding a vertex creates an empty list. Adding an edge puts the destination in the source's list, and an undirected graph also puts the source in the destination's list. Removing a vertex takes two steps: delete its own list, then remove it from every other list, which takes O(V + E) time."} />;
+  return <WatchPage slug="implement-a-graph" answer={"To implement a graph with an adjacency list, use a hash table where each key is a node and its value is a list of that node's neighbors. Adding a node adds an empty list. Adding an edge puts each node in the other one's list, or in only one of the lists if the graph is directed. It takes O(V + E) space for V nodes and E edges, and it's the version to use for most interview questions."} />;
 }

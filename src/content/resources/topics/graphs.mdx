@@ -1,41 +1,246 @@
-A graph models relationships that do not fit a single list or parent-child tree. Nodes can have several incoming edges, cycles can lead back to earlier nodes, and some nodes may be unreachable from a chosen start. Those features make representation and visited-state rules part of the algorithm's correctness.
+Graph interview questions look varied, but most need one of five things: a flood fill, a shortest path, an ordering, groups that join together, or a copy. Breadth-first and depth-first search handle nearly all of it. This is the list to work through, in order, with the LeetCode number, the technique and the idea for each. The linked problems have full solutions here in ten languages.
 
-Read [Graphs](/course/graphs), then [Depth-First Search](/course/depth-first-search) and [Breadth-First Search](/course/breadth-first-search). The [worked comparison](/guides/bfs-vs-dfs) and [interactive playground](/tools/graph-traversal) let you inspect the same graph under both exploration orders.
+## Graph interview questions list
 
-## Describe the edges before choosing an algorithm
+<table>
+  <thead><tr><th>Problem</th><th>LeetCode</th><th>Level</th><th>Technique</th><th>The idea</th></tr></thead>
+  <tbody>
+    <tr><td>Flood Fill</td><td>733</td><td>Easy</td><td>DFS or BFS</td><td>Recolor the starting cell, then every matching neighbor.</td></tr>
+    <tr><td>[Number of Islands](/course/count-islands/walkthrough)</td><td>200</td><td>Medium</td><td>DFS or BFS</td><td>Scan the grid. Each time you find land, count an island and sink all of it.</td></tr>
+    <tr><td>Max Area of Island</td><td>695</td><td>Medium</td><td>DFS or BFS</td><td>The same search, but it returns how many cells it sank.</td></tr>
+    <tr><td>Number of Provinces</td><td>547</td><td>Medium</td><td>DFS or union-find</td><td>Start a search from each city you haven't seen. Each start is one group.</td></tr>
+    <tr><td>Clone Graph</td><td>133</td><td>Medium</td><td>DFS with a map</td><td>Map each node to its copy, so a loop finds the copy and doesn't start again.</td></tr>
+    <tr><td>[Robot in a Grid](/course/robot-maze/walkthrough)</td><td>None</td><td>Medium</td><td>DFS with memory</td><td>Walk right and down, and remember the cells that lead nowhere.</td></tr>
+    <tr><td>[Shortest Path in an Unweighted Graph](/course/pilot-a-rocket/walkthrough)</td><td>None</td><td>Medium</td><td>BFS</td><td>Save which node you came from, then follow those back from the target.</td></tr>
+    <tr><td>Rotting Oranges</td><td>994</td><td>Medium</td><td>BFS from many starts</td><td>Put every rotten orange in the queue first. Each round is one minute.</td></tr>
+    <tr><td>Pacific Atlantic Water Flow</td><td>417</td><td>Medium</td><td>Search backward</td><td>Start from both oceans and walk uphill. Keep the cells both searches reach.</td></tr>
+    <tr><td>Surrounded Regions</td><td>130</td><td>Medium</td><td>Search from the edge</td><td>Regions that touch the border are safe. Everything else gets captured.</td></tr>
+    <tr><td>Course Schedule</td><td>207</td><td>Medium</td><td>Topological sort</td><td>Keep taking courses with nothing left to wait for. If you get stuck, there is a loop.</td></tr>
+    <tr><td>Course Schedule II</td><td>210</td><td>Medium</td><td>Topological sort</td><td>The same code, but save the order you took them in.</td></tr>
+    <tr><td>Is Graph Bipartite?</td><td>785</td><td>Medium</td><td>Two colors</td><td>Give neighbors opposite colors. Two neighbors with the same color means no.</td></tr>
+    <tr><td>Redundant Connection</td><td>684</td><td>Medium</td><td>Union-find</td><td>The edge that joins two nodes already in one group is the extra one.</td></tr>
+    <tr><td>Number of Connected Components in an Undirected Graph</td><td>323 (Premium)</td><td>Medium</td><td>Union-find</td><td>Start with `n` groups and lose one each time an edge joins two.</td></tr>
+    <tr><td>Graph Valid Tree</td><td>261 (Premium)</td><td>Medium</td><td>Union-find or DFS</td><td>A tree has exactly `n - 1` edges and is all in one piece.</td></tr>
+    <tr><td>Word Ladder</td><td>127</td><td>Hard</td><td>BFS</td><td>Words are nodes, and one changed letter is an edge.</td></tr>
+    <tr><td>Network Delay Time</td><td>743</td><td>Medium</td><td>Dijkstra</td><td>Travel times differ, so always continue from the closest node.</td></tr>
+    <tr><td>Cheapest Flights Within K Stops</td><td>787</td><td>Medium</td><td>Bellman-Ford</td><td>Improve the prices once for each flight you're allowed to take.</td></tr>
+    <tr><td>Min Cost to Connect All Points</td><td>1584</td><td>Medium</td><td>Minimum spanning tree</td><td>Keep adding the cheapest link that reaches a new point.</td></tr>
+    <tr><td>Alien Dictionary</td><td>269 (Premium)</td><td>Hard</td><td>Topological sort</td><td>Compare neighboring words to learn which letter comes first.</td></tr>
+  </tbody>
+</table>
 
-A directed edge from A to B does not imply a route back from B to A. An undirected adjacency list normally stores both directions. A weighted edge introduces a cost that may differ from the number of edges traversed.
+## How to tell which technique a question wants
 
-Ask whether the graph can contain cycles, self-loops, disconnected components, or duplicate neighbor entries. Determine whether all nodes are listed or whether a neighbor-only name represents a node with no outgoing edges.
+A question rarely says "graph". Look for things and connections between them: cells and their neighbors, courses and what they need, words one letter apart, people who know each other.
 
-An adjacency list stores actual neighbors, while a matrix can require scanning potential neighbors. Traversal complexity depends on that representation. “Visit every node” does not capture the edge work needed to find those nodes.
+<table>
+  <thead><tr><th>The question asks</th><th>Use</th><th>Read more</th></tr></thead>
+  <tbody>
+    <tr><td>How many groups or regions are there?</td><td>DFS or BFS from every unvisited node</td><td>[Depth-first search](/course/depth-first-search)</td></tr>
+    <tr><td>What is the fewest steps?</td><td>BFS</td><td>[Breadth-first search](/course/breadth-first-search)</td></tr>
+    <tr><td>What is the cheapest route, when steps cost different amounts?</td><td>Dijkstra</td><td>[BFS vs. DFS](/guides/bfs-vs-dfs)</td></tr>
+    <tr><td>In what order can these be done? Is there a loop?</td><td>Topological sort</td><td>The example below</td></tr>
+    <tr><td>Are these two connected, while links are being added?</td><td>Union-find</td><td>[Union-find](/patterns/union-find)</td></tr>
+    <tr><td>What are all the paths?</td><td>DFS that undoes each step</td><td>[Backtracking](/patterns/backtracking)</td></tr>
+    <tr><td>How far is every cell from the nearest one of these?</td><td>BFS that starts from all of them</td><td>Rotting Oranges</td></tr>
+  </tbody>
+</table>
 
-## Give discovery a precise meaning
+## How to store a graph
 
-A visited or discovered set prevents repeated exploration. BFS normally marks a node when adding it to the queue, before another parent can enqueue it. DFS needs a rule that prevents cycles from reopening an active or completed branch indefinitely.
+LeetCode usually gives you a list of edges, so the first few lines of your answer turn it into something you can search. An adjacency list is nearly always the right choice: for each node, a list of its neighbors.
 
-For some questions, one set is insufficient. Detecting a directed cycle can require distinguishing nodes on the active path from nodes whose exploration has finished. The relevant state depends on the property being proved.
+<Picture src="/images/graph-representations.png" alt="One graph with seven nodes and eight edges, stored three ways: a seven by seven grid of 0s and 1s, a list of neighbors for each node, and a list of the eight edges." width={2156} height={1326} credit="VisuAlgo" caption="The same graph as an adjacency matrix, an adjacency list and an edge list." />
 
-[Implement a Graph](/course/implement-a-graph) helps connect these algorithms to stored neighbor relationships. Test the structure's updates before relying on it to produce traversal input.
+<table>
+  <thead><tr><th></th><th>Adjacency list</th><th>Adjacency matrix</th></tr></thead>
+  <tbody>
+    <tr><td>Memory</td><td>O(V + E)</td><td>O(V²)</td></tr>
+    <tr><td>Are A and B connected?</td><td>Look through A's neighbors</td><td>O(1)</td></tr>
+    <tr><td>Visit all of A's neighbors</td><td>Only the real ones</td><td>Check all V columns</td></tr>
+    <tr><td>Best for</td><td>Most interview graphs, which have few edges</td><td>Small graphs with an edge between most pairs</td></tr>
+  </tbody>
+</table>
 
-## Use BFS for equal-cost shortest routes
+A grid doesn't need either one. The neighbors of a cell are the cells up, down, left and right, so you can work them out as you go.
 
-[Pilot a Rocket](/course/pilot-a-rocket) asks for a route through a satellite network. A queue explores all shorter edge distances before longer ones, and first-discovery parents can reconstruct one shortest route under equal edge costs.
+## Worked example: Course Schedule
 
-Store a predecessor when a node is first discovered. To reconstruct the path, follow predecessors backward from the destination and reverse the result. If the destination was never discovered, the output must reflect that failure under the exercise's contract.
+LeetCode 207 gives you courses and pairs like `[3, 1]`, meaning course 3 needs course 1 first. Can you finish them all?
 
-DFS can find a route, but its first discovered route need not have the fewest edges. A weighted problem needs additional reasoning; fewer hops and lower total weight can be different objectives.
+Think about how you'd plan it by hand. You'd look for a course that needs nothing, take it, and cross it off everyone else's list. That frees up more courses. You carry on until they're all done, or until every course left is waiting for another one. In that case there's a loop, and nobody can graduate.
 
-## Treat grids as implicit graphs
+That is topological sort, in the version called Kahn's algorithm. Keep a count for each course of how many it's still waiting for.
 
-[Count Islands](/course/count-islands) and [Robot Maze](/course/robot-maze) represent relationships with matrix coordinates. The allowed movement directions define adjacency. Diagonal contact can count as connected in one contract and remain separate in another.
+<Steps title="Five courses, where 3 needs 1, 2 and 4" frames={[
+  { text: 'An arrow means "comes before". Count the arrows coming into each course. Courses 0 and 4 have none, so they are ready.', graph: { nodes: { 0: [10, 8], 1: [42, 5], 2: [42, 28], 3: [78, 28], 4: [10, 52] }, edges: [['0', '1'], ['0', '2'], ['1', '3'], ['2', '3'], ['4', '3']], directed: true, on: ['0', '4'] }, rows: [{ label: 'waiting', cells: [0, 1, 1, 3, 0], indexes: true, on: [0, 4] }], values: { ready: '0, 4', finished: 0 } },
+  { text: 'Take course 0. Courses 1 and 2 were only waiting for it, so both are ready now.', graph: { nodes: { 0: [10, 8], 1: [42, 5], 2: [42, 28], 3: [78, 28], 4: [10, 52] }, edges: [['0', '1'], ['0', '2'], ['1', '3'], ['2', '3'], ['4', '3']], directed: true, on: ['4', '1', '2'], done: ['0'] }, rows: [{ label: 'waiting', cells: [0, 0, 0, 3, 0], indexes: true, on: [1, 2, 4], done: [0] }], values: { ready: '4, 1, 2', finished: 1 } },
+  { text: 'Take course 4. Course 3 now waits for two others.', graph: { nodes: { 0: [10, 8], 1: [42, 5], 2: [42, 28], 3: [78, 28], 4: [10, 52] }, edges: [['0', '1'], ['0', '2'], ['1', '3'], ['2', '3'], ['4', '3']], directed: true, on: ['1', '2'], done: ['0', '4'] }, rows: [{ label: 'waiting', cells: [0, 0, 0, 2, 0], indexes: true, on: [1, 2], done: [0, 4] }], values: { ready: '1, 2', finished: 2 } },
+  { text: 'Take course 1. Course 3 waits for one more.', graph: { nodes: { 0: [10, 8], 1: [42, 5], 2: [42, 28], 3: [78, 28], 4: [10, 52] }, edges: [['0', '1'], ['0', '2'], ['1', '3'], ['2', '3'], ['4', '3']], directed: true, on: ['2'], done: ['0', '4', '1'] }, rows: [{ label: 'waiting', cells: [0, 0, 0, 1, 0], indexes: true, on: [2], done: [0, 1, 4] }], values: { ready: '2', finished: 3 } },
+  { text: 'Take course 2. Course 3 has nothing left to wait for, so it is ready.', graph: { nodes: { 0: [10, 8], 1: [42, 5], 2: [42, 28], 3: [78, 28], 4: [10, 52] }, edges: [['0', '1'], ['0', '2'], ['1', '3'], ['2', '3'], ['4', '3']], directed: true, on: ['3'], done: ['0', '4', '1', '2'] }, rows: [{ label: 'waiting', cells: [0, 0, 0, 0, 0], indexes: true, on: [3], done: [0, 1, 2, 4] }], values: { ready: '3', finished: 4 } },
+  { text: 'Take course 3. All 5 are finished, so the answer is true. If 3 also had to come before 1, both would wait forever and the count would stop at 3.', graph: { nodes: { 0: [10, 8], 1: [42, 5], 2: [42, 28], 3: [78, 28], 4: [10, 52] }, edges: [['0', '1'], ['0', '2'], ['1', '3'], ['2', '3'], ['4', '3']], directed: true, done: ['0', '4', '1', '2', '3'] }, rows: [{ label: 'waiting', cells: [0, 0, 0, 0, 0], indexes: true, done: [0, 1, 2, 3, 4] }], values: { ready: 'none', finished: 5 } }
+]} />
 
-Validate bounds before accessing a cell. Decide whether the algorithm may change the input to mark visits or must retain a separate set. Count starts of new unseen land traversals to count regions, rather than incrementing for every land cell.
+<CodeTabs name="course-schedule">
 
-A maze's movement restrictions can also remove cycles or change available paths. Read those rules before reusing a four-direction traversal template.
+```python
+class Solution:
+    def canFinish(self, numCourses: int, prerequisites: List[List[int]]) -> bool:
+        unlocks = [[] for _ in range(numCourses)]
+        waiting = [0] * numCourses
+        for course, needed in prerequisites:
+            unlocks[needed].append(course)
+            waiting[course] += 1
 
-## Explain complete traversal and memory
+        ready = deque(course for course in range(numCourses) if waiting[course] == 0)
+        finished = 0
+        while ready:
+            finished += 1
+            for course in unlocks[ready.popleft()]:
+                waiting[course] -= 1
+                if waiting[course] == 0:
+                    ready.append(course)
+        return finished == numCourses
+```
 
-Starting at one node visits only its reachable region. An outer loop over all vertices is needed when the task asks for every disconnected component. Keep shared visited state across those searches.
+```java
+class Solution {
+    public boolean canFinish(int numCourses, int[][] prerequisites) {
+        List<List<Integer>> unlocks = new ArrayList<>();
+        for (int course = 0; course < numCourses; course++) {
+            unlocks.add(new ArrayList<>());
+        }
+        int[] waiting = new int[numCourses];
+        for (int[] pair : prerequisites) {
+            unlocks.get(pair[1]).add(pair[0]);
+            waiting[pair[0]]++;
+        }
 
-With an adjacency list and suitable bookkeeping, a full traversal can examine O(V + E) structure. A visited set, parent map, output, and frontier each contribute storage. Describe the structures your implementation actually retains, then test a cycle, an unreachable target, and a single isolated node.
+        Queue<Integer> ready = new ArrayDeque<>();
+        for (int course = 0; course < numCourses; course++) {
+            if (waiting[course] == 0) {
+                ready.add(course);
+            }
+        }
+        int finished = 0;
+        while (!ready.isEmpty()) {
+            finished++;
+            for (int course : unlocks.get(ready.remove())) {
+                waiting[course]--;
+                if (waiting[course] == 0) {
+                    ready.add(course);
+                }
+            }
+        }
+        return finished == numCourses;
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    bool canFinish(int numCourses, vector<vector<int>>& prerequisites) {
+        vector<vector<int>> unlocks(numCourses);
+        vector<int> waiting(numCourses, 0);
+        for (auto& pair : prerequisites) {
+            unlocks[pair[1]].push_back(pair[0]);
+            waiting[pair[0]]++;
+        }
+
+        queue<int> ready;
+        for (int course = 0; course < numCourses; course++) {
+            if (waiting[course] == 0) {
+                ready.push(course);
+            }
+        }
+        int finished = 0;
+        while (!ready.empty()) {
+            int current = ready.front();
+            ready.pop();
+            finished++;
+            for (int course : unlocks[current]) {
+                waiting[course]--;
+                if (waiting[course] == 0) {
+                    ready.push(course);
+                }
+            }
+        }
+        return finished == numCourses;
+    }
+};
+```
+
+```javascript
+function canFinish(numCourses, prerequisites) {
+  const unlocks = Array.from({ length: numCourses }, () => []);
+  const waiting = new Array(numCourses).fill(0);
+  for (const [course, needed] of prerequisites) {
+    unlocks[needed].push(course);
+    waiting[course]++;
+  }
+
+  const ready = [];
+  for (let course = 0; course < numCourses; course++) {
+    if (waiting[course] === 0) ready.push(course);
+  }
+  // Every course that is ever ready stays in this list, so its length is the count.
+  for (let next = 0; next < ready.length; next++) {
+    for (const course of unlocks[ready[next]]) {
+      waiting[course]--;
+      if (waiting[course] === 0) ready.push(course);
+    }
+  }
+  return ready.length === numCourses;
+}
+```
+
+</CodeTabs>
+
+Each course and each pair is handled once, so it takes O(V + E) time and space. Return the order in which you took the courses and you have solved Course Schedule II.
+
+## What order to do them in
+
+1. **Search a grid.** Flood Fill, Number of Islands, then Max Area of Island. It's one function with small changes.
+2. **Search a real graph.** Number of Provinces and Clone Graph. Now you need a set of visited nodes.
+3. **Shortest paths.** Shortest Path in an Unweighted Graph, then Rotting Oranges.
+4. **Order and loops.** Course Schedule, then Course Schedule II.
+5. **Think backward.** Pacific Atlantic Water Flow and Surrounded Regions are easy once you start from the edge.
+6. **Union-find and weights.** Redundant Connection, Network Delay Time, then Min Cost to Connect All Points. Do these last. Most of the list doesn't need them.
+
+## Common mistakes
+
+- **Not marking visited nodes.** Unlike a tree, a graph can lead you back to where you were, and the search never ends.
+- **Marking them too late in BFS.** Mark a node when you add it to the queue. Otherwise several neighbors add it before it comes out.
+- **Searching from one node only.** The graph might be in separate pieces. If the question is about the whole graph, loop over every node and start from the ones you haven't seen.
+- **Storing one direction of a two-way edge.** In an undirected graph, add B to A's list and A to B's.
+- **Using DFS for the fewest steps.** DFS finds a path, and it may be a long one.
+
+## Questions people ask
+
+### Should I use BFS or DFS?
+
+Use BFS when the question asks for the shortest path or the nearest something and every step costs the same. Otherwise use whichever you write faster, which is DFS for most people. Both take O(V + E). [BFS vs. DFS](/guides/bfs-vs-dfs) draws both on the same graph.
+
+### How do you detect a cycle in a graph?
+
+It depends on whether the edges have a direction. In an undirected graph, search with DFS: a visited neighbor that isn't the node you just came from means there's a cycle. In a directed graph that isn't enough, because two paths can meet at the same node without a loop. Use the course-counting method above, or DFS that marks which nodes are on the current path.
+
+### When does BFS stop giving the shortest path?
+
+When the edges have different weights. BFS counts steps, and one expensive step can cost more than three cheap ones. Use Dijkstra's algorithm, which always continues from the closest node found so far. Dijkstra needs weights that are zero or more. With negative weights, use Bellman-Ford.
+
+### What is the time complexity of a graph search?
+
+O(V + E) with an adjacency list: you visit each of the V nodes once and look along each of the E edges a fixed number of times. On a grid of m rows and n columns that comes to O(m × n), since each cell has at most four neighbors. With an adjacency matrix it's O(V²).
+
+### What should I ask before I start?
+
+Do the edges have a direction? Do they have weights? Can there be loops? Can the graph be in separate pieces? Is it fine to change the grid? Each answer changes the code, and asking shows you know that.
+
+## What to practice next
+
+- [Number of Islands](/course/count-islands/walkthrough) is the one to do first, and then [Shortest Path in an Unweighted Graph](/course/pilot-a-rocket/walkthrough).
+- [The graphs lesson](/course/graphs) covers the words and the ways to store one, and [Implement a Graph](/course/implement-a-graph) has you build it.
+- [The graph visualizer](/tools/graph-visualizer) lets you draw or type in a graph and step through BFS, DFS, Dijkstra and more.
+- [Union-find](/patterns/union-find) is worth learning once BFS and DFS feel easy.

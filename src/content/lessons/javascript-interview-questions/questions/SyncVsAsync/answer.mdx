@@ -8,7 +8,7 @@ JavaScript also has the concept of asynchronous functions.
 This is code that hands an operation, such as a network request or a timer, to the environment (the browser or Node.js) to handle off the main thread, and then the result is passed to a callback or a resolved/rejected `Promise`.
 A callback is passed to the event queue (also called the task queue), while `Promise` handlers (and the code after an `await`) are passed to the microtask queue.
 Once the call stack is empty, the event loop runs every waiting microtask first, and only then passes the next item from the event queue to the call stack.
-Each callback will then be executed in order as it is popped off the stack, and the async function response is passed as its argument.
+The callbacks run in order, and each one receives the result of its async function as its argument.
 Asynchronous functions prevent the main thread from being blocked while we wait for the result of a slow operation or side effect, so we can continue execution of the main program.
 
 Examples of common asynchronous functions include API calls, database queries, file system I/O, and waiting for the resolution of a `setTimeout` call.

@@ -29,13 +29,7 @@ import { SideBySide, SideBySideText } from './styles';
 
 <SideBySideText>
   <div>
-    A stack is a linear data structure that we use when we care most about the top item (the one that
-    is most recently added). Adding or removing is always done at the top and happens in{' '}
-    <BigO.constant /> time. <strong>Stacks operate in last-in-first-out (LIFO) order.</strong>
-    The last item (most recent) is the first one that will be removed.
-  </div>
-  <div style={{ marginTop: '24px' }}>
-    Think of your browser's "back" button — you only care about the page you most recently visited.
+    Think of your browser's "back" button. You only care about the page you most recently visited.
     You add items to the stack as you visit more pages. When you click "back", the browser grabs the page
     from the top of the stack and displays it to you. As you continue to click back, you get the
     pages starting from the one most recently visited and move backward until you reach the page you

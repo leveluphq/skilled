@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="big-o-time-and-space-complexity" answer={"Big O describes how the work or memory an algorithm needs grows as its input grows. Count the operations as a function of n, keep the fastest-growing term, and drop constants. Look inside each operation too: copying a slice takes time in proportion to its length. The example below copies every suffix of a list, which is n + (n - 1) + ... + 1 values, or O(n²) time and space, from a single loop."} />;
+  return <WatchPage slug="big-o-time-and-space-complexity" answer={"Big O notation describes how the work an algorithm does grows as its input grows. O(n) means twice the input takes about twice the steps. O(1) means the number of steps stays the same no matter how big the input gets, and O(n²) means twice the input takes about four times the steps. It counts steps instead of seconds, so you can compare two solutions without caring whose computer is faster."} />;
 }

@@ -1,0 +1,10 @@
+They all save data in the browser. The difference is how long it stays and who can see it.
+
+- **Cookies** are small, about 4 KB each, and the browser sends them to your server with every matching request. You can set when they expire.
+- **`localStorage`** holds up to 5 MiB for each site and stays until it's cleared. Every tab on the same site shares it.
+- **`sessionStorage`** also holds up to 5 MiB, but belongs to one tab. It survives a reload and is gone when the tab closes.
+
+Both kinds of storage only save strings, so use `JSON.stringify` and `JSON.parse` for objects.
+
+Don't keep login tokens in `localStorage`, because any script running on the page can read them.
+A cookie marked `HttpOnly` can't be read by JavaScript at all.

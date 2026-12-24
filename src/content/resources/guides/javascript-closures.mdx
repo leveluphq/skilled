@@ -1,0 +1,349 @@
+A closure is a function that remembers the variables around the place where it was created, even after the code around it has finished. Every JavaScript function does this. You notice it when a function is returned from another function, or saved to run later.
+
+```javascript
+function makeCounter() {
+  let count = 0;
+  return () => {
+    count += 1;
+    return count;
+  };
+}
+
+const first = makeCounter();
+const second = makeCounter();
+
+console.log(first());
+console.log(first());
+console.log(second());
+```
+
+Output:
+
+```text
+1
+2
+1
+```
+
+`makeCounter` has finished by the time you call `first`. Its `count` variable is still there, because the function it returned uses it.
+
+## JavaScript closures explained, step by step
+
+Follow the two counters from the example. Each call to `makeCounter` makes a new `count`.
+
+<Steps title="Two counters, two closures" frames={[
+  { text: 'The first call to makeCounter runs. It creates a variable, count, and sets it to 0.', rows: [{ label: 'Running', cells: ['makeCounter'], on: [0] }, { label: 'first', cells: ['count = 0'] }, { label: 'Printed', cells: ['nothing yet'], off: [0] }] },
+  { text: 'makeCounter returns the inner function and finishes. Its variables would normally be thrown away now. The inner function still uses count, so JavaScript keeps it.', rows: [{ label: 'Running', cells: ['nothing'], off: [0] }, { label: 'first', cells: ['count = 0'] }, { label: 'Printed', cells: ['nothing yet'], off: [0] }] },
+  { text: 'The second call to makeCounter creates another count. It has nothing to do with the first one.', rows: [{ label: 'Running', cells: ['makeCounter'], on: [0] }, { label: 'first', cells: ['count = 0'] }, { label: 'second', cells: ['count = 0'] }, { label: 'Printed', cells: ['nothing yet'], off: [0] }] },
+  { text: 'We call first(). It adds 1 to the count it remembers and returns 1.', rows: [{ label: 'Running', cells: ['first'], on: [0] }, { label: 'first', cells: ['count = 1'], on: [0] }, { label: 'second', cells: ['count = 0'] }, { label: 'Printed', cells: [1], done: [0] }] },
+  { text: 'We call first() again. The same count goes from 1 to 2.', rows: [{ label: 'Running', cells: ['first'], on: [0] }, { label: 'first', cells: ['count = 2'], on: [0] }, { label: 'second', cells: ['count = 0'] }, { label: 'Printed', cells: [1, 2], done: [0,1] }] },
+  { text: 'We call second(). It has its own count, which is still 0, so it returns 1.', rows: [{ label: 'Running', cells: ['second'], on: [0] }, { label: 'first', cells: ['count = 2'] }, { label: 'second', cells: ['count = 1'], on: [0] }, { label: 'Printed', cells: [1, 2, 1], done: [0,1,2] }] }
+]} />
+
+Think of a backpack. When a function is created, it packs the variables it can see around it. Wherever you take the function, the backpack comes along.
+
+## Closures and scope
+
+A variable's scope is the part of the code that can use it. Code inside a function can see the variables outside it, but not the other way around. When JavaScript needs a variable, it looks in the current function first, then in the function around that, and so on out to the top of the file.
+
+What counts is where the function was written, not where it is called:
+
+```javascript
+const name = 'nobody';
+
+function makeGreeter() {
+  const name = 'Ada';
+  return () => console.log(`Hello, ${name}`);
+}
+
+function callIt(greet) {
+  const name = 'Ben';
+  greet();
+}
+
+callIt(makeGreeter());
+```
+
+Output:
+
+```text
+Hello, Ada
+```
+
+The arrow function was written inside `makeGreeter`, so it uses that `name`. The `name` inside `callIt` makes no difference. This rule is called lexical scope.
+
+### A closure keeps the variable, not a copy of its value
+
+```javascript
+let price = 10;
+const showPrice = () => console.log(price);
+
+price = 20;
+showPrice();
+```
+
+Output:
+
+```text
+20
+```
+
+The function reads `price` when it runs, so it sees the newest value. Remember this one, because the loop question below is built on it.
+
+## Closures in loops: var vs. let
+
+This is the best-known closure question. What does each loop print?
+
+```javascript
+for (var i = 0; i < 3; i++) {
+  setTimeout(() => console.log('var', i), 0);
+}
+
+for (let j = 0; j < 3; j++) {
+  setTimeout(() => console.log('let', j), 0);
+}
+```
+
+Output:
+
+```text
+var 3
+var 3
+var 3
+let 0
+let 1
+let 2
+```
+
+`var` makes one variable for the whole function. All three callbacks remember the same `i`, and by the time they run, the loop has pushed it to 3. `let` makes a new variable for every turn of the loop, so each callback has its own.
+
+<Steps title="Why var prints 3, 3, 3" frames={[
+  { text: 'With var, the first turn of the loop creates callback A. It remembers the variable i, which is 0 right now.', rows: [{ label: 'i', cells: [0], on: [0] }, { label: 'Waiting', cells: ['A reads i'] }] },
+  { text: 'On the second turn i becomes 1. Callback B remembers the same i.', rows: [{ label: 'i', cells: [1], on: [0] }, { label: 'Waiting', cells: ['A reads i', 'B reads i'] }] },
+  { text: 'On the third turn i becomes 2, and callback C remembers the same i too.', rows: [{ label: 'i', cells: [2], on: [0] }, { label: 'Waiting', cells: ['A reads i', 'B reads i', 'C reads i'] }] },
+  { text: 'i becomes 3 and the loop stops. Only now can the callbacks run. All of them read the one i, so they print 3, 3, 3.', rows: [{ label: 'i', cells: [3], on: [0] }, { label: 'Printed', cells: [3, 3, 3], done: [0,1,2] }] },
+  { text: 'With let, every turn gets its own variable. A, B and C each remember a different one, so they print 0, 1, 2.', rows: [{ label: 'Own i', cells: [0, 1, 2], on: [0,1,2] }, { label: 'Printed', cells: [0, 1, 2], done: [0,1,2] }] }
+]} />
+
+If you have to keep `var`, give each callback its own variable by passing the value to a function:
+
+```javascript
+for (var k = 0; k < 3; k++) {
+  ((copy) => {
+    setTimeout(() => console.log(copy), 0);
+  })(k);
+}
+```
+
+Output:
+
+```text
+0
+1
+2
+```
+
+## Closures and hoisting
+
+Before JavaScript runs a function, it finds all the variables declared in it. That is hoisting. A `var` exists from the start with the value `undefined`. A `let` or `const` exists too, but you can't use it until its line has run. The time before that is called the temporal dead zone.
+
+So a closure can use a variable that is declared further down, as long as you don't call it too early:
+
+```javascript
+const readTotal = () => total;
+
+try {
+  readTotal();
+} catch (error) {
+  console.log(error.message);
+}
+
+let total = 5;
+console.log(readTotal());
+```
+
+Output:
+
+```text
+Cannot access 'total' before initialization
+5
+```
+
+With `var total = 5` there would be no error. The first call would quietly return `undefined`, which is harder to notice.
+
+## What closures are used for
+
+**Keeping data private.** Nothing outside can touch `balance`, except through the functions you hand out:
+
+```javascript
+function openAccount() {
+  let balance = 0;
+  return {
+    deposit(amount) {
+      balance += amount;
+    },
+    getBalance() {
+      return balance;
+    },
+  };
+}
+
+const account = openAccount();
+account.deposit(50);
+console.log(account.getBalance(), account.balance);
+```
+
+Output:
+
+```text
+50 undefined
+```
+
+Both functions come from the same call, so they share one `balance`.
+
+**Remembering something between calls.** This function lets another function run only once:
+
+```javascript
+function once(fn) {
+  let called = false;
+  let result;
+  return (...args) => {
+    if (!called) {
+      called = true;
+      result = fn(...args);
+    }
+    return result;
+  };
+}
+
+const connect = once(() => {
+  console.log('connecting');
+  return 'ready';
+});
+console.log(connect());
+console.log(connect());
+```
+
+Output:
+
+```text
+connecting
+ready
+ready
+```
+
+[Debounce](/course/debounce) and [throttle](/course/throttle) remember a timer this way, and [memoize](/guides/javascript-memoization) remembers earlier answers.
+
+**Making functions with a setting built in.** `const double = multiplyBy(2)` is a closure over the 2. [Currying](/guides/javascript-currying) takes the idea further.
+
+**Callbacks.** A click handler that uses a variable from the code around it is a closure, even though nothing was returned.
+
+## Closures and memory
+
+A closure keeps its variables alive for as long as something can still call the function. That's usually what you want. It becomes a problem when a function hangs around longer than you meant it to, such as an event listener on `window` that you never remove, or a `setInterval` you never clear. If that function uses a large array, the array stays in memory too. Remove the listener or clear the timer when you're done.
+
+## Stale closures
+
+A stale closure is a function that uses an old value. It usually happens because the value was worked out too early:
+
+```javascript
+function makeLogger() {
+  let count = 0;
+  const message = `Count is ${count}`;
+  return {
+    increment: () => count++,
+    logMessage: () => console.log(message),
+    logCount: () => console.log(`Count is ${count}`),
+  };
+}
+
+const logger = makeLogger();
+logger.increment();
+logger.logMessage();
+logger.logCount();
+```
+
+Output:
+
+```text
+Count is 0
+Count is 1
+```
+
+`message` was built once, when `count` was 0. Nothing updates it later. `logCount` reads `count` when it runs.
+
+React developers meet this often. Every render of a component has its own variables, so a callback from an old render sees old state. An interval that was set up once and calls `setCount(count + 1)` stops at 1, because it always sees the `count` from the first render. `setCount((current) => current + 1)` fixes it, since React passes in the newest value.
+
+## JavaScript closures interview questions
+
+### What is a closure?
+
+A short answer you can say out loud: "A closure is a function together with the variables it can see from where it was written. It can use them even after the outer function has returned. For example, a counter function can remember its count between calls."
+
+### What does this print?
+
+```javascript
+let total = 0;
+function makeAdder() {
+  return () => ++total;
+}
+
+const a = makeAdder();
+const b = makeAdder();
+a();
+a();
+console.log(b());
+```
+
+Output:
+
+```text
+3
+```
+
+It looks like the counter at the top of this page, but `total` is outside `makeAdder`. Both functions share the one variable.
+
+### Write add(2)(3)
+
+```javascript
+const add = (a) => (b) => a + b;
+console.log(add(2)(3));
+```
+
+Output:
+
+```text
+5
+```
+
+`add(2)` returns a function that remembers `a`. Interviewers often follow up by asking for any number of calls, which is covered in [currying](/guides/javascript-currying).
+
+### Is a closure a way to make private variables?
+
+Yes, and before 2022 it was the main one. Classes now have private fields, written `#balance`. Use a class when you make many objects of the same kind, because the methods are shared on the [prototype](/guides/javascript-prototypes). With closures, every object gets its own copy of each function.
+
+## Questions people ask
+
+### What is the difference between scope and a closure?
+
+Scope is the rule for which variables a piece of code can see. A closure is a function that keeps using that scope after the outer code has finished.
+
+### Does every function create a closure?
+
+Technically, yes. Every function remembers where it was written. People usually say "closure" only when the function outlives the code around it, because that's when you can tell.
+
+### Do closures remember `this`?
+
+Arrow functions do: they use the `this` from the code around them. Regular functions don't. Their `this` depends on how they're called, which is why a method can lose its object when you pass it as a callback. [Fix This](/course/fix-this) is an interview problem on that bug, and it has a closure bug in it as well.
+
+### Are closures slow?
+
+Creating a function costs a little time and memory. You'll rarely notice it. It can matter if you create thousands of objects that each carry their own copies of ten functions.
+
+## What to practice next
+
+- [Fix This](/course/fix-this): find one closure bug and one `this` bug in the same class.
+- [Debounce](/course/debounce) and [throttle](/course/throttle): the closures interviewers ask you to write.
+- [JavaScript output quiz](/tools/javascript-output-questions): includes the loop question and others like it.
+- [Memoize a function](/guides/javascript-memoization): use a closure as a cache.
+- [JavaScript interview questions](/course/javascript-interview-questions): closures, hoisting, prototypes and the rest.

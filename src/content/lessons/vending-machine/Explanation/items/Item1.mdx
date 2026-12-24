@@ -79,7 +79,7 @@ We subtract our denomination of 2 to find the minimum coins required to reach a 
 `6 - 2 = 4`, and the minimum coins it took to reach the `amount` 4 required 2 coins.
 We're always trying to add 1 additional coin to a previous minimum coin subproblem solution, and in this instance the minimum coins to reach 6 is `2 + 1`.
 
-<Image src="/images/vending-machine-subtract-coin.png" alt="Subtracting a coin of value 2 from amount 8 leaves amount 6; add one coin to that subproblem&#x27;s result." width={2012} height={640} />
+<Image src="/images/vending-machine-subtract-coin.png" alt="Looking back from 6: taking away a 2 coin leaves 4, which takes two 2 coins. Two coins plus one more makes 3 coins to reach 6." width={2012} height={640} />
 
 Every time we try to solve the subproblem for the minimum coins to reach the current `amount`, we subtract each of our available denominations to find the minimum coins used to reach a prior `amount`.
 We move to the current value from a previous value by using one of our available denominations.

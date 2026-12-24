@@ -1,0 +1,201 @@
+{/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
+
+## Binary search code in 10 languages
+
+<LanguageTabs>
+
+<LanguagePanel language="python">
+
+```python
+def binary_search(values: list[int], target: int) -> int:
+    low, high = 0, len(values)
+    while low < high:
+        middle = low + (high - low) // 2
+        if values[middle] < target:
+            low = middle + 1
+        else:
+            high = middle
+    return low if low < len(values) and values[low] == target else -1
+```
+
+This version returns the first match when the target appears more than once. `bisect_left(values, target)` from the standard library finds the same position.
+
+</LanguagePanel>
+
+<LanguagePanel language="java">
+
+```java
+import java.util.*;
+
+class BinarySearchExample {
+static int binarySearch(List<Integer> values, int target) {
+    int low = 0, high = values.size();
+    while (low < high) {
+        int middle = low + (high - low) / 2;
+        if (values.get(middle) < target) low = middle + 1;
+        else high = middle;
+    }
+    return low < values.size() && values.get(low) == target ? low : -1;
+}
+}
+```
+
+This version returns the first match when the target appears more than once. Pass an `ArrayList`: `get` on a `LinkedList` has to walk the list, so the search would lose its speed.
+
+</LanguagePanel>
+
+<LanguagePanel language="cpp">
+
+```cpp
+#include <vector>
+
+int binarySearch(const std::vector<int>& values, int target) {
+    std::size_t low = 0, high = values.size();
+    while (low < high) {
+        const auto middle = low + (high - low) / 2;
+        if (values[middle] < target) low = middle + 1;
+        else high = middle;
+    }
+    return low < values.size() && values[low] == target ? static_cast<int>(low) : -1;
+}
+```
+
+This version returns the first match when the target appears more than once. `size_t` can't go below zero, and that's safe here because `high` never becomes `middle - 1`. `std::lower_bound` does the same search.
+
+</LanguagePanel>
+
+<LanguagePanel language="javascript">
+
+```javascript
+function binarySearch(values, target) {
+    let low = 0;
+    let high = values.length;
+    while (low < high) {
+        const middle = low + Math.floor((high - low) / 2);
+        if (values[middle] < target)
+            low = middle + 1;
+        else
+            high = middle;
+    }
+    return low < values.length && values[low] === target ? low : -1;
+}
+```
+
+This version returns the first match when the target appears more than once. JavaScript has no built-in binary search, and without `Math.floor` the middle could be 3.5, which isn't an index.
+
+</LanguagePanel>
+
+<LanguagePanel language="typescript">
+
+```typescript
+function binarySearch(values: readonly number[], target: number): number {
+  let low = 0;
+  let high = values.length;
+  while (low < high) {
+    const middle = low + Math.floor((high - low) / 2);
+    if (values[middle] < target) low = middle + 1;
+    else high = middle;
+  }
+  return low < values.length && values[low] === target ? low : -1;
+}
+```
+
+This version returns the first match when the target appears more than once. `readonly number[]` accepts any number array and promises not to change it. The compiler can't check that it's sorted.
+
+</LanguagePanel>
+
+<LanguagePanel language="csharp">
+
+```csharp
+using System;
+using System.Collections.Generic;
+
+public static class BinarySearchExample {
+public static int BinarySearch(List<int> values, int target) {
+    int low = 0, high = values.Count;
+    while (low < high) {
+        int middle = low + (high - low) / 2;
+        if (values[middle] < target) low = middle + 1;
+        else high = middle;
+    }
+    return low < values.Count && values[low] == target ? low : -1;
+}
+}
+```
+
+This version returns the first match when the target appears more than once. The built-in `values.BinarySearch(target)` is fine when any match will do.
+
+</LanguagePanel>
+
+<LanguagePanel language="go">
+
+```go
+func BinarySearch(values []int, target int) int {
+    low, high := 0, len(values)
+    for low < high {
+        middle := low + (high-low)/2
+        if values[middle] < target { low = middle+1 } else { high = middle }
+    }
+    if low < len(values) && values[low] == target { return low }
+    return -1
+}
+```
+
+This version returns the first match when the target appears more than once. `slices.BinarySearch(values, target)` finds the same position, and also tells you whether the target is there.
+
+</LanguagePanel>
+
+<LanguagePanel language="kotlin">
+
+```kotlin
+fun binarySearch(values: List<Int>, target: Int): Int {
+    var low = 0
+    var high = values.size
+    while (low < high) {
+        val middle = low + (high - low) / 2
+        if (values[middle] < target) low = middle + 1 else high = middle
+    }
+    return if (low < values.size && values[low] == target) low else -1
+}
+```
+
+This version returns the first match when the target appears more than once. The built-in `values.binarySearch(target)` may return any match, and gives a negative number when there isn't one.
+
+</LanguagePanel>
+
+<LanguagePanel language="swift">
+
+```swift
+func binarySearch(_ values: [Int], _ target: Int) -> Int {
+    var low = 0
+    var high = values.count
+    while low < high {
+        let middle = low + (high - low) / 2
+        if values[middle] < target { low = middle + 1 } else { high = middle }
+    }
+    return low < values.count && values[low] == target ? low : -1
+}
+```
+
+This version returns the first match when the target appears more than once. Swift's standard library has no binary search, so you write it yourself.
+
+</LanguagePanel>
+
+<LanguagePanel language="rust">
+
+```rust
+fn binary_search(values: &[i32], target: i32) -> i32 {
+    let (mut low, mut high) = (0, values.len());
+    while low < high {
+        let middle = low + (high - low) / 2;
+        if values[middle] < target { low = middle + 1; } else { high = middle; }
+    }
+    if low < values.len() && values[low] == target { low as i32 } else { -1 }
+}
+```
+
+This version returns the first match when the target appears more than once. The built-in `values.binary_search(&target)` may return any match, while `values.partition_point(|&v| v < target)` always gives you `low`.
+
+</LanguagePanel>
+
+</LanguageTabs>

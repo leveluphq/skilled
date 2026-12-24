@@ -6,7 +6,7 @@ import InputOutput from './code/InputOutput';
 
 <Section>
 
-Have you noticed that when you type into a search input, there will be a delay before the typeahead results appear.
+Have you noticed that when you type into a search input, there's a delay before the suggestions appear?
 This functionality is frequently controlled by a pattern called a debounce (it could also be a throttle function that has a similar outcome).
 The debounce function delays the processing of the `keyup` event until the user has stopped typing for a predetermined amount of time.
 
@@ -24,7 +24,7 @@ It tests your understanding of intermediate and advanced JavaScript concepts suc
 It is also a practical solution used in real-world applications to improve performance and demonstrates that you understand the tools to write good code for real users.
 
 A debounce is a cousin of the <Link href={`/${PageRoot.Course}/throttle`} passHref><a>throttle</a></Link>, and they both improve the performance of web applications. However, they are used in different cases.
-A debounce is utilized when you only care about the final state. For example, waiting until a user stops typing to fetch typeahead search results.
+Use a debounce when you only care about the final state. For example, waiting until a user stops typing to fetch typeahead search results.
 A throttle is best used when you want to handle all intermediate states but at a controlled rate. For example, track the screen width as a user resizes the window and rearrange page content while it changes instead of waiting until the user has finished.
 
 **Write a function `debounce` that takes a callback function and a `wait` time and prevents the callback from executing until the `wait` time elapses.**

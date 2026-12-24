@@ -23,10 +23,13 @@ it('includes published course and resource pages on an independent domain withou
   const paths = publicPaths().map((entry: { path: string }) => entry.path);
   expect(xml).toContain('https://school.example/course/first-bad-version');
   expect(xml).toContain('https://school.example/course/best-time-to-buy-and-sell-stock');
-  expect(xml).toContain('https://school.example/tools/debounce-throttle');
-  expect(xml).toContain('https://school.example/course/target-two-sum/python');
-  expect(xml).toContain('/course/target-two-sum/rust');
-  expect(xml).not.toContain('/course/target-two-sum/ruby');
+  expect(xml).toContain('https://school.example/tools/debounce-throttle-visualizer');
+  // A problem has a practice page and a solution page. A concept is one page.
+  expect(paths).toContain('/course/target-two-sum/walkthrough');
+  expect(paths).toContain('/course/arrays');
+  expect(paths).not.toContain('/course/arrays/walkthrough');
+  for (const path of paths)
+    expect(path).not.toMatch(/^\/course\/[^/]+\/(python|java|javascript|cpp|rust)$/);
   expect(xml).not.toContain('skilled.dev');
   for (const draft of ['knapsack', 'system-design', 'backtracking', 'detect-a-loop'])
     expect(paths).not.toContain(`/course/${draft}`);
@@ -37,8 +40,6 @@ it('includes published course and resource pages on an independent domain withou
   expect(xml).toContain('https://school.example/watch/debounce');
   expect(xml).toContain('<video:duration>831</video:duration>');
   expect(xml).toContain('<video:publication_date>2025-10-15T15:32:27-07:00</video:publication_date>');
-  expect(paths).toContain('/course/count-islands/walkthrough');
-  expect(paths).not.toContain('/course/count-islands/java');
   expect(xml).toContain('<image:loc>https://school.example/images/algorithms/url-shortener-architecture.svg</image:loc>');
 });
 

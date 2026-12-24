@@ -3,5 +3,5 @@ import * as React from 'react';
 import WatchPage from 'components/pages/Resources/WatchPage';
 
 export default function Video() {
-  return <WatchPage slug="binary-search-tree-validate" answer={"Give every node a lower and an upper bound. The root has no bounds. Going left makes the current value the new upper bound, and going right makes it the new lower bound. If any value falls outside its bounds, or equals one, the tree is not a binary search tree. Comparing a node only with its parent misses violations further up. Each node is visited once: O(n) time and O(h) stack space for a tree of height h."} />;
+  return <WatchPage slug="binary-search-tree-validate" answer={"Give every node a lower and an upper bound. The root has none. When you go left, the current value becomes the new upper bound, and when you go right, it becomes the new lower bound. If a value is equal to a bound or outside it, the tree is not a binary search tree. Checking a node only against its parent isn't enough, because it can still break a limit set further up. This takes O(n) time and O(h) space for a tree of height h."} />;
 }

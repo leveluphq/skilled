@@ -1,68 +1,206 @@
-A graph traversal answers “which nodes can I reach from here?” The order in which it explores those nodes determines what additional facts you can obtain along the way. Breadth-first search explores by distance in edges. Depth-first search follows one branch before returning to try another.
+Breadth-first search (BFS) visits everything one step from the start, then everything two steps away, and so on. Depth-first search (DFS) follows one path until it can't go any further, then backs up and tries the next one. Use BFS when you need the fewest steps to something. When you only need to visit everything, both work, and DFS is usually shorter to write.
 
-Both can visit the reachable part of a graph in O(V + E) time with an adjacency list and suitable bookkeeping. Choosing between them requires looking at the result you need, how the graph is represented, and what state the implementation retains. Use the [graph traversal playground](/tools/graph-traversal) to inspect those choices on the same input.
+<table>
+  <thead><tr><th></th><th>BFS</th><th>DFS</th></tr></thead>
+  <tbody>
+    <tr><td>Order</td><td>Closest nodes first, one level at a time</td><td>One path to its end, then back up</td></tr>
+    <tr><td>Keeps track with</td><td>A queue (first in, first out)</td><td>Recursion or a stack (last in, first out)</td></tr>
+    <tr><td>Finds the shortest path?</td><td>Yes, when every edge costs the same</td><td>No. It finds a path, which may be a long one</td></tr>
+    <tr><td>Time</td><td>O(V + E)</td><td>O(V + E)</td></tr>
+    <tr><td>Extra memory</td><td>O(V). The queue is biggest on wide graphs</td><td>O(V). The call stack is biggest on deep graphs</td></tr>
+    <tr><td>Use it for</td><td>Fewest moves, nearest match, level by level</td><td>Cycles, dependency order, backtracking, trying every path</td></tr>
+    <tr><td>Watch out for</td><td>Marking nodes too late, so they enter the queue twice</td><td>Running out of call stack on a long path</td></tr>
+  </tbody>
+</table>
 
-## Start with the graph representation
+V is the number of nodes (vertices) and E is the number of connections between them (edges).
 
-For an adjacency list, each node maps to the neighbors reachable through one outgoing edge. An undirected connection normally appears in both nodes' neighbor lists. A directed edge appears only in the source node's list.
+<Picture src="/images/tree-dfs-vs-bfs.gif" alt="Two copies of the same tree with nodes numbered in visiting order. DFS numbers the whole left branch first, then the middle, then the right. BFS numbers each row from left to right before moving down." width={600} height={290} caption="The same tree, numbered in the order each search visits it." />
 
-```javascript
-const graph = {
-  A: ['B', 'C'],
-  B: ['D'],
-  C: ['E'],
-  D: ['F'],
-  E: ['F'],
-  F: [],
-};
+## The same graph, searched both ways
+
+Here is a small graph with a loop in it. Each node lists its neighbors in alphabetical order, and both searches start at A.
+
+<Steps title="BFS from A" frames={[
+  { text: 'Put A in the queue and mark it as seen.', graph: { nodes: { A: [6,28], B: [48,8], C: [48,48], D: [90,8], E: [90,32], F: [90,56] }, edges: [['A','B'],['A','C'],['B','D'],['D','E'],['C','E'],['C','F']], on: ['A'] }, rows: [{ label: 'Queue', cells: ['A'] }, { label: 'Order', cells: [''] }] },
+  { text: 'Take A out of the queue. Its neighbors B and C are new, so mark them as seen and add them to the back.', graph: { nodes: { A: [6,28], B: [48,8], C: [48,48], D: [90,8], E: [90,32], F: [90,56] }, edges: [['A','B'],['A','C'],['B','D'],['D','E'],['C','E'],['C','F']], on: ['A'] }, rows: [{ label: 'Queue', cells: ['B','C'] }, { label: 'Order', cells: ['A'] }] },
+  { text: 'Take out B. We have seen A already. D is new, so it joins the back of the queue, behind C.', graph: { nodes: { A: [6,28], B: [48,8], C: [48,48], D: [90,8], E: [90,32], F: [90,56] }, edges: [['A','B'],['A','C'],['B','D'],['D','E'],['C','E'],['C','F']], done: ['A'], on: ['B'] }, rows: [{ label: 'Queue', cells: ['C','D'] }, { label: 'Order', cells: ['A','B'] }] },
+  { text: 'Take out C and add E and F. Every node one step from A is finished before any node two steps away.', graph: { nodes: { A: [6,28], B: [48,8], C: [48,48], D: [90,8], E: [90,32], F: [90,56] }, edges: [['A','B'],['A','C'],['B','D'],['D','E'],['C','E'],['C','F']], done: ['A','B'], on: ['C'] }, rows: [{ label: 'Queue', cells: ['D','E','F'] }, { label: 'Order', cells: ['A','B','C'] }] },
+  { text: 'Take out D. Its neighbor E is already in the queue. We marked it when we added it, so it doesn\'t go in twice.', graph: { nodes: { A: [6,28], B: [48,8], C: [48,48], D: [90,8], E: [90,32], F: [90,56] }, edges: [['A','B'],['A','C'],['B','D'],['D','E'],['C','E'],['C','F']], done: ['A','B','C'], on: ['D'] }, rows: [{ label: 'Queue', cells: ['E','F'] }, { label: 'Order', cells: ['A','B','C','D'] }] },
+  { text: 'E and F have no new neighbors, so the queue empties. BFS visited A, B, C, D, E, F.', graph: { nodes: { A: [6,28], B: [48,8], C: [48,48], D: [90,8], E: [90,32], F: [90,56] }, edges: [['A','B'],['A','C'],['B','D'],['D','E'],['C','E'],['C','F']], done: ['A','B','C','D','E','F'] }, rows: [{ label: 'Queue', cells: [''] }, { label: 'Order', cells: ['A','B','C','D','E','F'] }] }
+]} />
+
+<Steps title="DFS from A" frames={[
+  { text: 'Visit A. Its first neighbor is B, so go there right away. C has to wait.', graph: { nodes: { A: [6,28], B: [48,8], C: [48,48], D: [90,8], E: [90,32], F: [90,56] }, edges: [['A','B'],['A','C'],['B','D'],['D','E'],['C','E'],['C','F']], on: ['A'] }, rows: [{ label: 'Path', cells: ['A'] }, { label: 'Order', cells: ['A'] }] },
+  { text: 'Visit B. We have seen A, so go on to D.', graph: { nodes: { A: [6,28], B: [48,8], C: [48,48], D: [90,8], E: [90,32], F: [90,56] }, edges: [['A','B'],['A','C'],['B','D'],['D','E'],['C','E'],['C','F']], done: ['A'], on: ['B'] }, rows: [{ label: 'Path', cells: ['A','B'] }, { label: 'Order', cells: ['A','B'] }] },
+  { text: 'Visit D. We have seen B, so go on to E.', graph: { nodes: { A: [6,28], B: [48,8], C: [48,48], D: [90,8], E: [90,32], F: [90,56] }, edges: [['A','B'],['A','C'],['B','D'],['D','E'],['C','E'],['C','F']], done: ['A','B'], on: ['D'] }, rows: [{ label: 'Path', cells: ['A','B','D'] }, { label: 'Order', cells: ['A','B','D'] }] },
+  { text: 'Visit E. Its first neighbor is C, which is new.', graph: { nodes: { A: [6,28], B: [48,8], C: [48,48], D: [90,8], E: [90,32], F: [90,56] }, edges: [['A','B'],['A','C'],['B','D'],['D','E'],['C','E'],['C','F']], done: ['A','B','D'], on: ['E'] }, rows: [{ label: 'Path', cells: ['A','B','D','E'] }, { label: 'Order', cells: ['A','B','D','E'] }] },
+  { text: 'Visit C. It sits right next to A, but DFS took four steps to reach it. This is why DFS can\'t be trusted with shortest paths.', graph: { nodes: { A: [6,28], B: [48,8], C: [48,48], D: [90,8], E: [90,32], F: [90,56] }, edges: [['A','B'],['A','C'],['B','D'],['D','E'],['C','E'],['C','F']], done: ['A','B','D','E'], on: ['C'] }, rows: [{ label: 'Path', cells: ['A','B','D','E','C'] }, { label: 'Order', cells: ['A','B','D','E','C'] }] },
+  { text: 'A and E are both seen, so C goes on to F. F is a dead end.', graph: { nodes: { A: [6,28], B: [48,8], C: [48,48], D: [90,8], E: [90,32], F: [90,56] }, edges: [['A','B'],['A','C'],['B','D'],['D','E'],['C','E'],['C','F']], done: ['A','B','D','E','C'], on: ['F'] }, rows: [{ label: 'Path', cells: ['A','B','D','E','C','F'] }, { label: 'Order', cells: ['A','B','D','E','C','F'] }] },
+  { text: 'Back up along the path. No node on it has a new neighbor, not even A, because C has been visited by now. DFS visited A, B, D, E, C, F.', graph: { nodes: { A: [6,28], B: [48,8], C: [48,48], D: [90,8], E: [90,32], F: [90,56] }, edges: [['A','B'],['A','C'],['B','D'],['D','E'],['C','E'],['C','F']], done: ['A','B','C','D','E','F'] }, rows: [{ label: 'Path', cells: [''] }, { label: 'Order', cells: ['A','B','D','E','C','F'] }] }
+]} />
+
+Neither order is the only right one. If A listed C before B, both searches would go to C first. What never changes is that BFS finishes one distance before it starts the next. To try a graph of your own, draw it in the [graph visualizer](/tools/graph-visualizer).
+
+## BFS code
+
+The graph is an adjacency list: a map from each node to the list of its neighbors. The queue holds nodes we have found but not visited yet.
+
+<CodeTabs name="bfs">
+
+```python
+from collections import deque
+
+def bfs(graph, start):
+    queue = deque([start])
+    seen = {start}
+    order = []
+    while queue:
+        node = queue.popleft()
+        order.append(node)
+        for neighbor in graph[node]:
+            if neighbor not in seen:
+                seen.add(neighbor)
+                queue.append(neighbor)
+    return order
 ```
 
-The order of those neighbor arrays affects the order of equally eligible visits. It does not change which nodes are reachable. If an expected traversal sequence assumes alphabetical order, the implementation must sort neighbors or receive them in that order. Sorting adds work that should be included in the analysis.
+```java
+class Solution {
+    public List<String> bfs(Map<String, List<String>> graph, String start) {
+        Queue<String> queue = new ArrayDeque<>();
+        Set<String> seen = new HashSet<>();
+        List<String> order = new ArrayList<>();
+        queue.add(start);
+        seen.add(start);
+        while (!queue.isEmpty()) {
+            String node = queue.remove();
+            order.add(node);
+            for (String neighbor : graph.get(node)) {
+                // add returns false when the neighbor was already in the set.
+                if (seen.add(neighbor)) {
+                    queue.add(neighbor);
+                }
+            }
+        }
+        return order;
+    }
+}
+```
 
-A grid is a graph too. Each valid cell is a node, and allowed moves define edges. The “neighbors” function may compute adjacent coordinates instead of looking them up in an object. Walls, diagonals, and movement rules are part of the problem contract.
-
-## BFS uses a queue
-
-Breadth-first search processes the first discovered node before later discoveries. Mark a node as seen when adding it to the queue, so two parents cannot enqueue it repeatedly before its first visit.
+```cpp
+class Solution {
+public:
+    vector<string> bfs(unordered_map<string, vector<string>>& graph, string start) {
+        queue<string> pending;
+        unordered_set<string> seen = {start};
+        vector<string> order;
+        pending.push(start);
+        while (!pending.empty()) {
+            string node = pending.front();
+            pending.pop();
+            order.push_back(node);
+            for (const string& neighbor : graph[node]) {
+                // second is false when the neighbor was already in the set.
+                if (seen.insert(neighbor).second) {
+                    pending.push(neighbor);
+                }
+            }
+        }
+        return order;
+    }
+};
+```
 
 ```javascript
 function bfs(graph, start) {
   const queue = [start];
   const seen = new Set([start]);
-  const parent = new Map([[start, null]]);
   const order = [];
-
-  for (let head = 0; head < queue.length; head += 1) {
-    const node = queue[head];
+  // A moving index, because shift() can move every other item in the array.
+  for (let next = 0; next < queue.length; next++) {
+    const node = queue[next];
     order.push(node);
-    for (const next of graph[node] || []) {
-      if (seen.has(next)) continue;
-      seen.add(next);
-      parent.set(next, node);
-      queue.push(next);
+    for (const neighbor of graph[node]) {
+      if (!seen.has(neighbor)) {
+        seen.add(neighbor);
+        queue.push(neighbor);
+      }
     }
   }
-  return { order, parent };
+  return order;
 }
 ```
 
-The head index avoids repeatedly removing the first array entry. This small implementation retains processed entries in the array until it returns; the storage still stays O(V). A long-lived queue can use a dedicated queue representation or periodically release processed storage when that matters.
+</CodeTabs>
 
-On the example graph, the order is A, B, C, D, E, F. B and C are one edge from A. D and E are two edges away. F is three edges away, regardless of whether its first discovery comes through D or E.
+## DFS code
 
-The parent map records one path back to the start. Reconstruct it by following parents from a target until null, then reversing the collected list. Parent assignment happens on first discovery, so that chain matches the search tree.
+With recursion there is no stack to manage. Each call waits for the calls it makes, so the language's own call stack remembers the way back.
 
-## Why BFS finds a shortest unweighted path
+<CodeTabs name="dfs">
 
-At the start, the queue contains distance zero. Processing a node at distance d discovers unseen neighbors at distance d + 1. Existing nodes at distance d are already ahead of those new entries. The queue therefore processes all shorter distances before a longer one can become the first route to a node.
+```python
+def dfs(graph, start):
+    seen = set()
+    order = []
 
-That argument depends on each edge contributing the same cost. If an edge has a weight, fewer edges need not mean a cheaper path. A weighted shortest-path problem requires an algorithm suited to its weight constraints. Do not apply the BFS proof while silently changing “distance” from edge count to arbitrary total cost.
+    def visit(node):
+        seen.add(node)
+        order.append(node)
+        for neighbor in graph[node]:
+            if neighbor not in seen:
+                visit(neighbor)
 
-Multiple shortest paths can exist. BFS returns one consistent with neighbor order unless the problem asks you to retain all shortest predecessors. Counting or listing every shortest path adds state and may have a much larger output.
+    visit(start)
+    return order
+```
 
-## DFS follows an active path
+```java
+class Solution {
+    private final Set<String> seen = new HashSet<>();
+    private final List<String> order = new ArrayList<>();
 
-A recursive DFS marks a node when it enters the call, then explores each unseen neighbor before trying the next neighbor of the current node.
+    public List<String> dfs(Map<String, List<String>> graph, String start) {
+        visit(graph, start);
+        return order;
+    }
+
+    private void visit(Map<String, List<String>> graph, String node) {
+        seen.add(node);
+        order.add(node);
+        for (String neighbor : graph.get(node)) {
+            if (!seen.contains(neighbor)) {
+                visit(graph, neighbor);
+            }
+        }
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    vector<string> dfs(unordered_map<string, vector<string>>& graph, string start) {
+        visit(graph, start);
+        return order;
+    }
+
+private:
+    unordered_set<string> seen;
+    vector<string> order;
+
+    void visit(unordered_map<string, vector<string>>& graph, const string& node) {
+        seen.insert(node);
+        order.push_back(node);
+        for (const string& neighbor : graph[node]) {
+            if (!seen.count(neighbor)) {
+                visit(graph, neighbor);
+            }
+        }
+    }
+};
+```
 
 ```javascript
 function dfs(graph, start) {
@@ -72,8 +210,8 @@ function dfs(graph, start) {
   function visit(node) {
     seen.add(node);
     order.push(node);
-    for (const next of graph[node] || []) {
-      if (!seen.has(next)) visit(next);
+    for (const neighbor of graph[node]) {
+      if (!seen.has(neighbor)) visit(neighbor);
     }
   }
 
@@ -82,30 +220,303 @@ function dfs(graph, start) {
 }
 ```
 
-This version produces A, B, D, F, C, E for the example. The call to B must return before A's loop proceeds to C. The recursion stack records the unfinished calls along the current path.
+</CodeTabs>
 
-An iterative DFS can use an explicit stack, which avoids relying on the runtime's call-stack limit. To reproduce a recursive neighbor order exactly, preserve a frame's next-neighbor position or account for the reversal caused by pushing several neighbors. A stack that marks every sibling on push may produce a different discovery tree from recursive DFS, even if both visit the same reachable nodes.
+### DFS without recursion
 
-DFS is useful when the reasoning depends on entering and leaving a path: backtracking, recursive tree work, dependency exploration, and detecting certain cycle conditions. A visited set alone is enough to prevent repeated visits, but some cycle-detection problems also need to distinguish nodes on the current path from nodes whose exploration has finished.
+If the graph could be deep, keep your own stack. The code is now almost the same as BFS, with a stack where the queue was. Two details are different:
 
-## Be precise about memory
+- Mark a node when you take it off the stack, and skip it if it was already visited. A node can be on the stack more than once.
+- Push the neighbors in reverse, so the first one ends up on top. This only matters if you want the same order as the recursive version.
 
-Both general graph algorithms often retain a seen set of up to O(V) nodes. A parent map and collected output can each add O(V) references. Those costs remain even if the frontier itself is small.
+<CodeTabs name="dfs-iterative">
 
-For a tree, the active DFS recursion path has length h, the height. A balanced tree can have a short path; a chain can have h = V. BFS can hold a broad level in its queue. A wide tree can therefore make the frontier large even when its height is small.
+```python
+def dfs(graph, start):
+    stack = [start]
+    seen = set()
+    order = []
+    while stack:
+        node = stack.pop()
+        if node in seen:
+            continue
+        seen.add(node)
+        order.append(node)
+        for neighbor in reversed(graph[node]):
+            if neighbor not in seen:
+                stack.append(neighbor)
+    return order
+```
 
-It is misleading to say DFS always uses less memory. A deep graph can make its active path large, while a narrow graph may keep the BFS queue small. State the structures your implementation retains and analyze the actual input family.
+```java
+class Solution {
+    public List<String> dfs(Map<String, List<String>> graph, String start) {
+        Deque<String> stack = new ArrayDeque<>();
+        Set<String> seen = new HashSet<>();
+        List<String> order = new ArrayList<>();
+        stack.push(start);
+        while (!stack.isEmpty()) {
+            String node = stack.pop();
+            if (!seen.add(node)) {
+                continue;
+            }
+            order.add(node);
+            List<String> neighbors = graph.get(node);
+            for (int i = neighbors.size() - 1; i >= 0; i--) {
+                if (!seen.contains(neighbors.get(i))) {
+                    stack.push(neighbors.get(i));
+                }
+            }
+        }
+        return order;
+    }
+}
+```
 
-## Cycles, disconnected nodes, and grid boundaries
+```cpp
+class Solution {
+public:
+    vector<string> dfs(unordered_map<string, vector<string>>& graph, string start) {
+        stack<string> pending;
+        unordered_set<string> seen;
+        vector<string> order;
+        pending.push(start);
+        while (!pending.empty()) {
+            string node = pending.top();
+            pending.pop();
+            if (!seen.insert(node).second) {
+                continue;
+            }
+            order.push_back(node);
+            const vector<string>& neighbors = graph[node];
+            for (auto it = neighbors.rbegin(); it != neighbors.rend(); ++it) {
+                if (!seen.count(*it)) {
+                    pending.push(*it);
+                }
+            }
+        }
+        return order;
+    }
+};
+```
 
-A graph can point back to a node already seen. Without a visited rule, both BFS and DFS can repeat work or loop forever. Self-loops deserve the same treatment. Marking on discovery is especially important for the BFS queue because multiple frontier nodes can share a neighbor.
+```javascript
+function dfs(graph, start) {
+  const stack = [start];
+  const seen = new Set();
+  const order = [];
+  while (stack.length > 0) {
+    const node = stack.pop();
+    if (seen.has(node)) continue;
+    seen.add(node);
+    order.push(node);
+    for (const neighbor of [...graph[node]].reverse()) {
+      if (!seen.has(neighbor)) stack.push(neighbor);
+    }
+  }
+  return order;
+}
+```
 
-Starting at one node explores only its reachable component. To traverse an entire disconnected graph, iterate through all nodes and start a new search whenever a node remains unseen. Keep the seen set across those searches.
+</CodeTabs>
 
-For a grid, validate row and column bounds before reading a cell. Decide whether visiting may mutate the input. Replacing visited land with water saves a separate coordinate set, but it changes the grid and should be part of the contract. An island-counting solution can start a traversal at each unseen land cell and count those starts.
+## Shortest path with BFS
 
-## Choose based on the required result
+This is what BFS is best at. The first time BFS reaches a node, it got there in the fewest steps, because everything closer had already come out of the queue. So write down which node you came from, stop at the target, and follow those notes back to the start.
 
-Use BFS when the task asks for the fewest unweighted moves or processing by distance. Use DFS when an active path, recursive decomposition, or finishing order is central to the reasoning. Either can determine reachability or count connected regions under the appropriate graph assumptions.
+In the graph above, the shortest path from A to E is A, C, E. DFS goes A, B, D, E.
 
-Practice the distinction with [Pilot a Rocket](/course/pilot-a-rocket), which asks for an unweighted route, and [Count Islands](/course/count-islands), where either traversal can mark a connected region. In the playground, add a cycle and a disconnected node, then explain why neither changes the set reachable from the original start unless you add a connecting edge.
+<CodeTabs name="shortest-path">
+
+```python
+from collections import deque
+
+def shortest_path(graph, start, target):
+    came_from = {start: None}
+    queue = deque([start])
+    while queue:
+        node = queue.popleft()
+        if node == target:
+            path = []
+            while node is not None:
+                path.append(node)
+                node = came_from[node]
+            return path[::-1]
+        for neighbor in graph[node]:
+            if neighbor not in came_from:
+                came_from[neighbor] = node
+                queue.append(neighbor)
+    return []
+```
+
+```java
+class Solution {
+    public List<String> shortestPath(Map<String, List<String>> graph, String start, String target) {
+        Map<String, String> cameFrom = new HashMap<>();
+        Queue<String> queue = new ArrayDeque<>();
+        cameFrom.put(start, null);
+        queue.add(start);
+        while (!queue.isEmpty()) {
+            String node = queue.remove();
+            if (node.equals(target)) {
+                LinkedList<String> path = new LinkedList<>();
+                for (String step = node; step != null; step = cameFrom.get(step)) {
+                    path.addFirst(step);
+                }
+                return path;
+            }
+            for (String neighbor : graph.get(node)) {
+                if (!cameFrom.containsKey(neighbor)) {
+                    cameFrom.put(neighbor, node);
+                    queue.add(neighbor);
+                }
+            }
+        }
+        return new ArrayList<>();
+    }
+}
+```
+
+```cpp
+class Solution {
+public:
+    vector<string> shortestPath(unordered_map<string, vector<string>>& graph, string start, string target) {
+        unordered_map<string, string> cameFrom = {{start, start}};
+        queue<string> pending;
+        pending.push(start);
+        while (!pending.empty()) {
+            string node = pending.front();
+            pending.pop();
+            if (node == target) {
+                vector<string> path = {node};
+                while (node != start) {
+                    node = cameFrom[node];
+                    path.push_back(node);
+                }
+                reverse(path.begin(), path.end());
+                return path;
+            }
+            for (const string& neighbor : graph[node]) {
+                if (!cameFrom.count(neighbor)) {
+                    cameFrom[neighbor] = node;
+                    pending.push(neighbor);
+                }
+            }
+        }
+        return {};
+    }
+};
+```
+
+```javascript
+function shortestPath(graph, start, target) {
+  const cameFrom = new Map([[start, null]]);
+  const queue = [start];
+  for (let next = 0; next < queue.length; next++) {
+    const node = queue[next];
+    if (node === target) {
+      const path = [];
+      for (let step = node; step !== null; step = cameFrom.get(step)) {
+        path.push(step);
+      }
+      return path.reverse();
+    }
+    for (const neighbor of graph[node]) {
+      if (!cameFrom.has(neighbor)) {
+        cameFrom.set(neighbor, node);
+        queue.push(neighbor);
+      }
+    }
+  }
+  return [];
+}
+```
+
+</CodeTabs>
+
+The `came_from` map also does the job of the seen set: a node with an entry has been found.
+
+## When to use BFS vs. DFS
+
+Ask whether the answer depends on distance from the start. If it does, use BFS.
+
+**Use BFS when you see:**
+
+- "Fewest moves", "minimum number of steps" or "nearest", and every move costs the same. [Shortest path in an unweighted graph](/course/pilot-a-rocket/walkthrough) is the standard example.
+- "Level by level", such as printing a tree one row at a time.
+- Something spreading from several places at once, such as rot or fire. Put every starting place in the queue before you begin.
+
+**Use DFS when you see:**
+
+- "Every path", "all combinations" or "is there a way through". You build one choice at a time and undo it, which is [backtracking](/patterns/backtracking). [Robot in a Grid](/course/robot-maze/walkthrough) is a small one to start with.
+- An answer for a node that needs its children's answers first, such as [the depth of a tree](/course/binary-tree-max-depth/walkthrough).
+- Cycles in a directed graph, or tasks that must be done in order.
+
+**Use either one when you see:**
+
+- "Can you get from A to B?" or "how many separate groups are there?" [Number of Islands](/course/count-islands/walkthrough) has a tested solution with each.
+
+## BFS vs. DFS vs. Dijkstra
+
+BFS counts edges. It has no idea that one road is 2 miles long and another is 90. When the edges have different costs, the path with the fewest edges may not be the cheapest, and you need Dijkstra's algorithm.
+
+<table>
+  <thead><tr><th>Algorithm</th><th>Takes next</th><th>Shortest path when</th><th>Time</th></tr></thead>
+  <tbody>
+    <tr><td>BFS</td><td>The oldest node in a queue</td><td>Every edge costs the same</td><td>O(V + E)</td></tr>
+    <tr><td>Dijkstra</td><td>The cheapest node in a priority queue</td><td>Costs differ but are never negative</td><td>O((V + E) log V) with a binary heap</td></tr>
+    <tr><td>DFS</td><td>The newest node on a stack</td><td>Not a shortest path algorithm</td><td>O(V + E)</td></tr>
+  </tbody>
+</table>
+
+The three are closely related: all of them take a node, look at its neighbors, and store the new ones. The difference is which one they take next.
+
+## Time and space complexity
+
+**Time is O(V + E) for both.** Each node is visited once, and each list of neighbors is read once. That is with an adjacency list. With an adjacency matrix, finding one node's neighbors means reading a whole row, so both take O(V²).
+
+**Memory is O(V) for both at worst**, but the shape of the graph decides which one uses less. Take a full binary tree with 20 levels, which has 1,048,575 nodes. The bottom row holds 524,288 of them, and BFS has that whole row in its queue at once. DFS is never more than 20 calls deep.
+
+Now take 1,000,000 nodes in a single line. The BFS queue never holds more than one node. Recursive DFS needs a million nested calls, and most languages will crash long before that. So "DFS uses less memory" is true for wide, shallow graphs and false for long, thin ones.
+
+The version of DFS with its own stack can hold the same node several times, so its stack can grow to O(E).
+
+## Common mistakes
+
+- **Marking a node when it leaves the queue.** In BFS, mark it when you add it. In the graph above, D and C would otherwise both add E.
+- **No seen set.** Any loop, even two nodes that point at each other, will keep you going round forever. A tree is the exception, as long as you only move from parent to child.
+- **Using DFS for the fewest steps.** It often passes the small examples and fails on a graph with a shortcut.
+- **Searching from only one node.** A graph can be in several separate pieces. To visit all of it, loop over every node and start a new search from each one you haven't seen.
+- **`queue.pop(0)` in Python or `queue.shift()` in JavaScript.** Removing the first item of an array can move all the others. Use `deque.popleft()` in Python and a moving index in JavaScript.
+- **Deep recursion.** Python stops at about 1,000 nested calls by default. Use BFS or a stack of your own if a path could be longer.
+
+## Questions people ask
+
+### Is BFS faster than DFS?
+
+Not in general. Both take O(V + E) to visit everything. If you stop as soon as you find a target, BFS tends to win when the target is close to the start. DFS can win when targets are deep and there are many of them.
+
+### Can DFS find the shortest path?
+
+Only by trying every path and keeping the shortest, which can take exponential time. A tree is different. There is just one path between any two nodes, so whichever search finds it has found the shortest.
+
+### Why does BFS use a queue and DFS use a stack?
+
+A queue gives back the oldest item, so nodes come out in the order they were found, closest first. A stack gives back the newest item, so you always continue from the node you just reached.
+
+### Which traversals of a binary tree are BFS and DFS?
+
+Level order is BFS. Preorder, inorder and postorder are all DFS, and they differ only in when they use the node's value: before, between or after its children. [Tree traversal](/course/tree-traversal-in-order-pre-order-post-order) shows all of them.
+
+### Which one should I use in an interview?
+
+Say what the question needs first: "I need the fewest moves, so I'll use BFS." If either works, choose the one you write without mistakes and mention the other. For most people that is recursive DFS.
+
+## What to practice next
+
+- [Number of Islands](/course/count-islands/walkthrough) can be solved with either search, so write it both ways.
+- [Shortest path in an unweighted graph](/course/pilot-a-rocket/walkthrough) needs BFS and the path back to the start.
+- [Breadth-first search](/course/breadth-first-search) and [depth-first search](/course/depth-first-search) teach each one from the beginning.
+- [The graph visualizer](/tools/graph-visualizer) steps through both on a graph you draw.
+- [Graph interview questions](/topics/graphs) has the full list to work through.
+- [The pathfinding visualizer](/tools/pathfinding-visualizer) compares BFS, DFS, Dijkstra's algorithm and A* on a maze you draw.

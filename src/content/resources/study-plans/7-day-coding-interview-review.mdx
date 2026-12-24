@@ -1,73 +1,99 @@
-This is a review plan for a developer who has already studied basic data structures and solved some coding problems. It assumes roughly 60 to 90 focused minutes each day. Seven days is enough to inspect weaknesses and rehearse familiar methods; it is not a reliable way to learn an unfamiliar curriculum from scratch.
+A week is enough to sharpen what you already know and to practice saying it out loud. It isn't enough to learn data structures from nothing. This plan covers one or two problems for each of the main topics, about 75 minutes on a weekday and more on Saturday, so it fits around a job. If your interview is a week away, start tonight.
 
-If the first day's work feels new, use the [30-day plan](/study-plans/30-day-coding-interview-plan) as a slower sequence. If you have less time on a day, complete one problem and its review carefully. Move unfinished material into a later session instead of compressing every explanation into a rushed pass.
+## The 7-day coding interview plan
 
-## Set up a review log
+The days assume a Monday start. If yours is different, put Day 6 on the day you have the most time. The linked problems are free here and have full solutions, and nearly all of them run in your browser.
 
-Create a small record with columns for the problem, the approach you chose, the first failing case, the correction, and the date you will retry it. Keep the note specific enough that it identifies a decision. “Forgot to check the complement before insertion” is more useful than “need more practice.”
+<table>
+  <thead><tr><th>Day</th><th>Do this</th><th>Why</th><th>Time</th></tr></thead>
+  <tbody>
+    <tr><td>1 (Mon)</td><td>[Two Sum](/course/target-two-sum/walkthrough) (25 min), [Best Time to Buy and Sell Stock](/course/best-time-to-buy-and-sell-stock/walkthrough) (20 min), read [how to explain your solution](/guides/explain-your-interview-solution) (15 min), then explain Two Sum out loud (15 min)</td><td>Remembering what you've already seen is the trick you'll use most. You also start talking on the first day, because the interview is spoken.</td><td>75 min</td></tr>
+    <tr><td>2 (Tue)</td><td>[Valid Parentheses](/course/valid-brackets/walkthrough) (25 min), [Longest Substring Without Repeating Characters](/guides/longest-substring-without-repeating-characters) (35 min), redo one from yesterday (15 min)</td><td>A stack and a sliding window, which are the two ideas behind most string questions.</td><td>75 min</td></tr>
+    <tr><td>3 (Wed)</td><td>[Binary search templates](/patterns/binary-search) (15 min), [First Bad Version](/course/first-bad-version/walkthrough) (25 min), [Merge Intervals](/course/interview-scheduler/walkthrough) (35 min)</td><td>Both use order. One halves what's left, and the other sorts first to make the rest easy.</td><td>75 min</td></tr>
+    <tr><td>4 (Thu)</td><td>[Reverse Linked List](/course/reverse-a-linked-list/walkthrough) (30 min), [Maximum Depth of Binary Tree](/course/binary-tree-max-depth/walkthrough) (20 min), [Validate Binary Search Tree](/course/binary-search-tree-validate/walkthrough) (25 min)</td><td>Changing links without losing any, then two trees: one where the answer comes up from the children, and one where limits go down to them.</td><td>75 min</td></tr>
+    <tr><td>5 (Fri)</td><td>[Number of Islands](/course/count-islands/walkthrough) (35 min), [BFS vs. DFS](/guides/bfs-vs-dfs) (15 min), redo the problem that went worst so far (25 min)</td><td>One grid search covers a lot of graph questions. Friday is also a good time to look back.</td><td>75 min</td></tr>
+    <tr><td>6 (Sat)</td><td>[Climbing Stairs](/course/three-moves/walkthrough) (20 min), [House Robber](/course/steal-packages/walkthrough) (30 min), a [practice interview](/tools/mock-coding-interview) on Product of Array Except Self (45 min), score it with the [rubric](/reference/mock-interview-rubric) (25 min)</td><td>Two small dynamic programming problems in the morning. Later, one full problem with a timer, out loud, that isn't on this week's list.</td><td>120 min</td></tr>
+    <tr><td>7 (Sun)</td><td>Redo two problems from an empty editor (40 min), read the cheat sheet for [your language](/interview-prep) (20 min)</td><td>You check what stuck, then stop early enough to sleep.</td><td>60 min</td></tr>
+  </tbody>
+</table>
 
-Choose the language you can use comfortably in the interview environment. Review its queue, map, set, numeric sorting, and recursion behavior with the [JavaScript](/interview-prep/javascript), [TypeScript](/interview-prep/typescript), or [Python](/interview-prep/python) guide. Check that you can run code and read test feedback before a timed rehearsal.
+That's 12 problems and about 9 hours. It's a small number on purpose. Twelve that you can explain will help you more than forty you've only read.
 
-For each problem below, spend a few minutes restating the contract, attempt a solution without the answer open, then reserve time for testing and explanation. Reading a solution after getting stuck can help; mark that attempt as guided and retry it later from an empty editor.
+## How to spend the time on each problem
 
-## Day 1: maps and a clear explanation
+The minutes above are for the whole problem, including the part people skip at the end. For a 25-minute problem:
 
-Read [how to explain a solution](/guides/explain-your-interview-solution), then attempt [Target Two Sum](/course/target-two-sum). Explain the quadratic baseline before implementing the map-based approach. Test duplicate values, index zero, a single entry, and no valid answer.
+1. **Minutes 0 to 5.** Read it, say it back in your own words, and work through a small example by hand. Don't write any code yet.
+2. **Minutes 5 to 8.** Say the slow answer and what it costs. Then ask what it does more than once.
+3. **Minutes 8 to 20.** Write the better one. Talk while you type.
+4. **Minutes 20 to 25.** Test it on an empty input, one item, and something with repeats. Then say the time and space.
 
-Your review question is why the map contains only earlier indices at the moment of lookup. If you can answer that precisely, move to the complexity statement and name the expected hash-operation assumption. End by writing two tests you would keep for the next attempt.
+If you have no idea at all after about 10 minutes, read the first part of the solution, close it, and carry on by yourself. If you're still stuck when the time is up, read the whole thing. Then write it again from an empty editor, and put it on the list for Friday or Sunday. Getting stuck is useful, because it tells you what to redo.
 
-If time remains, use [Catch the Hacker](/course/catch-the-hacker) to practice frequency counts. Notice how the map's meaning changes: it stores counts rather than original indices.
+## Keep a short list of what went wrong
 
-## Day 2: arrays, strings, and pointer movement
+Write one line after each problem: the name, and the thing that stopped you. Be exact. "Stored the number before looking it up" is useful next Sunday. "Need to practice more" isn't.
 
-Work through [Product Array](/course/product-array). Explain what each prefix or suffix value represents and how zero entries affect the result. Check whether your implementation allocates additional arrays and include those arrays in its space analysis.
+By Friday you'll see a pattern. It's usually one of these:
 
-Read the [two-pointers guide](/patterns/two-pointers) and trace a sorted pair search by hand. For every move, name the endpoint you can safely discard. Then inspect the negative-value counterexample in [sliding windows](/patterns/sliding-window) so you do not apply a variable-window rule outside its assumptions.
+<table>
+  <thead><tr><th>If you keep</th><th>Do this</th></tr></thead>
+  <tbody>
+    <tr><td>Not knowing where to start</td><td>Read the clues in the [topic pages](/topics), such as [arrays](/topics/arrays), before you look at any solution</td></tr>
+    <tr><td>Getting the idea but not the code</td><td>Slow down. Write the steps as comments first, then fill them in</td></tr>
+    <tr><td>Failing on odd inputs</td><td>Use the [edge case checklist](/guides/coding-interview-edge-cases) before you say you're done</td></tr>
+    <tr><td>Fighting your language</td><td>Spend one session on its [cheat sheet](/interview-prep): sorting, maps, queues and strings</td></tr>
+    <tr><td>Running out of time</td><td>Practice saying the slow answer within the first few minutes, and write that if nothing better comes</td></tr>
+  </tbody>
+</table>
 
-The goal is to distinguish two approaches that both move indices forward but rely on different invariants. Record any boundary convention that caused an error.
+## If you have less than an hour a day
 
-## Day 3: stacks and linked references
+Do the first problem of each day and skip the rest, in this order of importance: [Two Sum](/course/target-two-sum/walkthrough), [Valid Parentheses](/course/valid-brackets/walkthrough), [Reverse Linked List](/course/reverse-a-linked-list/walkthrough), [Number of Islands](/course/count-islands/walkthrough), [First Bad Version](/course/first-bad-version/walkthrough), then [Maximum Depth of Binary Tree](/course/binary-tree-max-depth/walkthrough). Keep the practice interview, even if you have to drop a problem for it. Saying a solution out loud to a clock is a separate skill from solving one, so try it before the real thing.
 
-Attempt [Valid Brackets](/course/valid-brackets). Test a closing bracket first, a mismatched type, an unclosed opening, and an empty input under the lesson's contract. Explain what remains in the stack after processing a prefix.
+If the interview is for a frontend job, swap Day 5 for [debounce](/course/debounce) and [`Promise.all`](/guides/implement-promise-all), and look through the [JavaScript coding questions](/topics/javascript). Ask your recruiter which kind of round it is before you change the plan.
 
-Then attempt [Reverse a Linked List](/course/reverse-a-linked-list). Draw a three-node list and identify which next reference must be saved before redirecting a link. Check the empty list and a one-node list.
+## What a week can't do
 
-Use the remaining review time to retry Day 1's first failing case from memory. A second attempt should show whether the correction transferred beyond the original code.
+Be honest with yourself about where you're starting.
 
-## Day 4: recursive trees
+- **If hash maps, linked lists or recursion are new to you**, you'll be learning them, not reviewing them. Seven days of that is a good start, and you'll need more. Ask whether the interview can move. It's a normal request, and the worst they can say is no.
+- **You won't cover every topic.** This plan leaves out heaps, backtracking, tries, union-find and harder dynamic programming. If one of them comes up, work through a small example out loud and get as far as you can. Interviewers can give credit for clear thinking even when the code isn't finished.
+- **It covers one kind of interview.** System design and questions about your past work need their own time. If you'll have those rounds, take an evening for [how to explain a project](/guides/how-to-explain-a-project-in-an-interview).
 
-Use the [tree traversal tool](/tools/tree-traversal) to predict preorder, inorder, and postorder before advancing through the example. Apply a tree with a missing child so the exercise is more than reciting a balanced-tree sequence.
+With more time, use the [30-day plan](/study-plans/30-day-coding-interview-plan), which has room to learn each topic before you practice it.
 
-Attempt [Binary Tree Max Depth](/course/binary-tree-max-depth), then read the [BST validation lesson](/course/binary-search-tree-validate). Explain why comparing only a node and its immediate children cannot enforce every ancestor constraint.
+## The day before and the day itself
 
-Analyze a balanced tree and a chain separately when discussing recursion depth. Write down whether you are counting nodes or edges for depth, then make the empty-tree case agree with that choice.
+- Don't start new topics. Redo something you can already solve, so you go in feeling able to do it.
+- Open the editor or the video link they sent you and check that it works. Know whether you can run code in it.
+- Have a pen and paper, some water, and your language's documentation if it's allowed.
+- When the problem arrives, take a minute to read it twice. Then ask about sizes, empty inputs and repeats before you write anything.
 
-## Day 5: graphs and shortest paths
+## Questions people ask
 
-Read [BFS versus DFS](/guides/bfs-vs-dfs), then use the [graph tool](/tools/graph-traversal) on a cyclic input. Predict the visit order and inspect the queue or active call path after each step.
+### Can I prepare for a coding interview in a week?
 
-Attempt [Count Islands](/course/count-islands). State the allowed neighbor directions and whether visiting mutates the grid. Explain why starting a search at each unseen land cell counts regions rather than individual cells.
+Yes, if you've solved problems like these before and need to get back into it. If you haven't, a week will teach you a few patterns and how an interview feels, but it won't cover enough to be confident.
 
-If shortest paths are a weak area, use [Pilot a Rocket](/course/pilot-a-rocket) instead of adding another graph problem. State that BFS minimizes edge count for equal-cost edges. An explanation that silently assumes weighted edges needs correction.
+### How many problems should I do in a week?
 
-## Day 6: dynamic programming or language-specific work
+Ten to fifteen, done properly. You should be able to rewrite each one without looking and say what it costs. After that, repeating one you got wrong is worth more than starting another.
 
-Choose the branch most relevant to the interview. For an algorithm-focused round, study the [dynamic-programming recurrence](/patterns/dynamic-programming) and attempt [Steal Packages](/course/steal-packages). State the complete cache key and compare memoization with bottom-up evaluation.
+### Should I do hard problems?
 
-For a JavaScript-focused round, implement [debounce](/course/debounce) or [throttle](/course/throttle), then test the contract with the [timing visualizer](/tools/debounce-throttle). Follow the output traces in the [event-loop guide](/guides/javascript-event-loop) if callback ordering is uncertain.
+Not this week. Hard ones take a whole evening each, and many of them are two medium ideas joined together. Get the medium ones solid first.
 
-Do one branch well before choosing an optional second branch. Reserve the final part of the session to revisit the most persistent error in your review log.
+### What if I fail a problem I've already done?
 
-## Day 7: timed rehearsal and final checks
+That's useful to know now and not on the day. Read the solution again, wait a day, and write it from an empty editor. The waiting matters. If you repeat it straight away, you're only copying from memory.
 
-Choose a problem you have not just reviewed. Set a realistic interview-length timer, work in the expected environment, and explain the contract, baseline, implementation, tests, and complexity out loud. A peer can ask clarifying questions; a recording can also reveal where your explanation becomes vague.
+### Which language should I use?
 
-Review the attempt using observable questions. Did the code run? Did the tests cover the boundary that mattered? Could a listener identify your maintained state? Did you describe actual allocations and stack usage? Write one correction and retry the affected part.
+The one you know best, unless they've told you otherwise. This isn't the week to learn a new one. Short languages such as Python save some typing, but knowing your language well saves more.
 
-Use the last session for practical readiness: environment access, editor familiarity, how to share or submit code, and a concise explanation of a project you know well. Stop adding unfamiliar topics at the expense of correcting known errors.
+## What to do next
 
-## Adapt the plan after the rehearsal
-
-A missed syntax detail and a missing algorithmic idea require different next sessions. Fix a collection API mistake with a small focused implementation. Fix a weak recurrence by writing states and transitions on paper before coding. Fix an unclear explanation by replaying a short part of the rehearsal and making the state definition explicit.
-
-Continue the review log after the seven days. Schedule another attempt for problems you completed with guidance. Use the broader course topics to fill the gaps the rehearsal exposed, rather than treating completion of the calendar as evidence that every topic is ready.
+- Start with [Two Sum](/course/target-two-sum/walkthrough). It takes under half an hour and it's today's task.
+- [The plan builder](/tools/coding-interview-study-plan-generator) makes a version of this for the days and minutes you have.
+- [The interview worksheet](/reference/coding-interview-cheat-sheet) fits the steps above on one page to print.

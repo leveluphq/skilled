@@ -1,41 +1,228 @@
-Searching and sorting both use order, but they solve different parts of a problem. Sorting may prepare data for later searches or make a greedy comparison possible. Binary search narrows a candidate interval when a consistent order or monotonic condition tells you which side can still contain the answer.
+Binary search interview questions rarely ask you to find a number in a sorted list. They ask for the first bad version, a value in a rotated array, or the smallest speed that is fast enough. Sorting questions are similar: you'll sort first to make the rest easy, or be asked how a sort works. Here are both sets in the order to do them, with the idea behind each.
 
-Begin with [Logarithms and Time Complexity](/course/logarithms-and-time-complexity), then [Searching and Binary Search](/course/searching-and-binary-search). Study [Sorting](/course/sorting) before treating sorting as a free preprocessing step in another solution.
+## Binary search interview questions
 
-## Choose a binary-search interval convention
+The linked problems have a full solution here, with code in ten languages.
 
-An inclusive interval and a half-open interval can both work. Mixing their loop conditions and boundary updates is a common source of missing answers or nontermination. Write down what the endpoints mean before writing the loop.
+<table>
+  <thead><tr><th>Problem</th><th>LeetCode</th><th>Level</th><th>What you search</th><th>The idea</th></tr></thead>
+  <tbody>
+    <tr><td>Binary Search</td><td>704</td><td>Easy</td><td>A sorted array</td><td>Look at the middle and throw away the half that can't hold the target.</td></tr>
+    <tr><td>Search Insert Position</td><td>35</td><td>Easy</td><td>A sorted array</td><td>Find the first value that isn't smaller than the target.</td></tr>
+    <tr><td>[First Bad Version](/course/first-bad-version/walkthrough)</td><td>278</td><td>Easy</td><td>A row of good, then bad</td><td>If the middle is bad, the first bad one is here or to the left, so keep the middle.</td></tr>
+    <tr><td>Find First and Last Position of Element in Sorted Array</td><td>34</td><td>Medium</td><td>A sorted array with repeats</td><td>Search twice: once for the first match and once for the last.</td></tr>
+    <tr><td>Find Minimum in Rotated Sorted Array</td><td>153</td><td>Medium</td><td>A rotated array</td><td>If the middle is larger than the last value, the smallest is to its right.</td></tr>
+    <tr><td>[Search in Rotated Sorted Array](/course/shifted-search/walkthrough)</td><td>33</td><td>Medium</td><td>A rotated array</td><td>One half is always in order. Check whether the target is inside that half.</td></tr>
+    <tr><td>Find Peak Element</td><td>162</td><td>Medium</td><td>Any array</td><td>Walk uphill. The larger neighbor's side always has a peak.</td></tr>
+    <tr><td>Search a 2D Matrix</td><td>74</td><td>Medium</td><td>A grid that reads like one long sorted list</td><td>Treat it as one array and turn an index into a row and column.</td></tr>
+    <tr><td>[Search a 2D Matrix II](/course/sorted-matrix-search/walkthrough)</td><td>240</td><td>Medium</td><td>A grid with sorted rows and columns</td><td>Start in the top right corner. Each step rules out a row or a column.</td></tr>
+    <tr><td>Time Based Key-Value Store</td><td>981</td><td>Medium</td><td>Times saved in order</td><td>Keep a sorted list for each key and find the last time that isn't too late.</td></tr>
+    <tr><td>Koko Eating Bananas</td><td>875</td><td>Medium</td><td>Every possible speed</td><td>Guess a speed and check whether it is fast enough.</td></tr>
+    <tr><td>Capacity To Ship Packages Within D Days</td><td>1011</td><td>Medium</td><td>Every possible capacity</td><td>The same guess and check, with a different check.</td></tr>
+    <tr><td>Split Array Largest Sum</td><td>410</td><td>Hard</td><td>Every possible largest sum</td><td>The same again, and the hardest to spot.</td></tr>
+    <tr><td>Median of Two Sorted Arrays</td><td>4</td><td>Hard</td><td>Where to split the shorter array</td><td>Find the split where everything on the left is no larger than everything on the right.</td></tr>
+  </tbody>
+</table>
 
-After every update, the remaining interval should still contain the answer if it exists. It should also be smaller unless the algorithm has returned. Test an empty interval, one candidate, two candidates, an answer at either endpoint, and an absent answer between values.
+## Sorting interview questions
 
-The midpoint calculation must fit the numeric model. In languages with fixed-width arithmetic, adding endpoints directly can overflow. In JavaScript, bitwise shortcuts introduce 32-bit coercions that may not match large array-index assumptions. Use arithmetic that fits the actual environment and explain it.
+<table>
+  <thead><tr><th>Problem</th><th>LeetCode</th><th>Level</th><th>Technique</th><th>The idea</th></tr></thead>
+  <tbody>
+    <tr><td>Merge Sorted Array</td><td>88</td><td>Easy</td><td>Merge from the back</td><td>Fill the first array from its end, so nothing gets overwritten.</td></tr>
+    <tr><td>[Counting Sort](/course/age-sort/walkthrough)</td><td>None</td><td>Easy</td><td>Counting sort</td><td>With a small range of values, count each one and write them back out.</td></tr>
+    <tr><td>[Merge Intervals](/course/interview-scheduler/walkthrough)</td><td>56</td><td>Medium</td><td>Sort by start</td><td>Then each interval can only overlap the last merged one.</td></tr>
+    <tr><td>Sort Colors</td><td>75</td><td>Medium</td><td>Three pointers</td><td>Move 0s to the front and 2s to the back in one pass.</td></tr>
+    <tr><td>Sort an Array</td><td>912</td><td>Medium</td><td>Merge sort or heap sort</td><td>Write the sort yourself. Know why you picked it.</td></tr>
+    <tr><td>Kth Largest Element in an Array</td><td>215</td><td>Medium</td><td>Heap, or quickselect</td><td>You don't need the whole order. Keep the `k` largest.</td></tr>
+    <tr><td>K Closest Points to Origin</td><td>973</td><td>Medium</td><td>Heap, or sort by distance</td><td>Compare squared distances, since the square root changes nothing.</td></tr>
+    <tr><td>Largest Number</td><td>179</td><td>Medium</td><td>Custom comparison</td><td>Put `a` before `b` if the text `ab` is larger than `ba`.</td></tr>
+    <tr><td>Non-overlapping Intervals</td><td>435</td><td>Medium</td><td>Sort by end</td><td>Keep the interval that finishes first, because it leaves the most room.</td></tr>
+    <tr><td>Meeting Rooms II</td><td>253 (Premium)</td><td>Medium</td><td>Sort, then a heap of end times</td><td>Reuse a room if the earliest meeting has ended.</td></tr>
+    <tr><td>Sort List</td><td>148</td><td>Medium</td><td>Merge sort on a list</td><td>Split at the middle, sort both halves, merge.</td></tr>
+  </tbody>
+</table>
 
-## Search for a boundary, not only a matching value
+## How to tell when to use binary search
 
-[First Bad Version](/course/first-bad-version) asks for a transition in a monotonic predicate. A matching “bad” answer is not necessarily the first one, so an implementation must retain the possibility of an earlier boundary.
+You need a question with a yes or no answer that changes only once. In First Bad Version the answers run "good, good, good, bad, bad". Once you know the middle is good, everything before it is good too, so half the work is gone.
 
-[Interview Scheduler](/course/interview-scheduler) offers another setting for reasoning from ordered information. Identify which condition splits the remaining candidates and whether that condition remains monotonic under the problem's rules.
+<table>
+  <thead><tr><th>The question says</th><th>Try this</th></tr></thead>
+  <tbody>
+    <tr><td>The array is sorted, or was sorted and then rotated</td><td>Binary search on the positions</td></tr>
+    <tr><td>"First", "last" or "insert position"</td><td>Binary search for a [boundary](/patterns/binary-search)</td></tr>
+    <tr><td>"The smallest value that still works" or "the largest that fits"</td><td>Binary search on the answer itself</td></tr>
+    <tr><td>It must run in O(log n)</td><td>Almost certainly binary search</td></tr>
+    <tr><td>Overlapping times or ranges</td><td>Sort by start or by end</td></tr>
+    <tr><td>The `k` largest or closest</td><td>A [heap](/patterns/heaps-and-priority-queues) of size `k`</td></tr>
+    <tr><td>Whole numbers in a small range</td><td>Counting sort</td></tr>
+  </tbody>
+</table>
 
-A binary-search-shaped loop does not justify logarithmic time if evaluating the predicate scans a large input or copies a subarray. Multiply the number of iterations by the actual predicate work.
+## Worked example: Koko Eating Bananas
 
-## Adapt the proof to rotated arrays and matrices
+LeetCode 875 has no sorted array in it, and that is why it's a good one to learn from. Koko has piles of bananas and `h` hours. Each hour she picks one pile and eats up to `k` bananas from it. What is the smallest `k` that finishes every pile in time?
 
-[Shifted Search](/course/shifted-search) uses the structure of a rotated sorted array. Determine which region is ordered, then check whether the target can fall within its bounds. Clarify duplicate handling because repeated values can make some comparisons less informative.
+Take piles of 4, 9 and 6, with 6 hours. By hand, you'd guess a speed and check it. At speed 3 the piles take 2, 3 and 2 hours, which is 7. Too slow. At speed 4 they take 1, 3 and 2 hours, which is 6. That works.
 
-[Sorted Matrix Search](/course/sorted-matrix-search) relies on the matrix's particular ordering guarantees. Rows sorted independently are not the same contract as one globally ordered flattened sequence. An efficient strategy for one can be invalid for the other.
+Now notice the shape. Every speed below 4 is too slow, and every speed from 4 up works. The answers change once, so you can binary search the speeds. The slowest possible speed is 1, and nothing faster than the largest pile helps.
 
-Draw the remaining candidate region after each move. The discarded region should be excluded by a specific comparison, rather than by the visual direction of a pointer alone.
+<Steps title="Piles of 4, 9 and 6, with 6 hours" frames={[
+  { text: 'The answer is somewhere from 1 to 9, the size of the largest pile.', rows: [{ label: 'speed', cells: [1, 2, 3, 4, 5, 6, 7, 8, 9], pointers: { low: 0, high: 8 } }, { label: 'hours', cells: [null, null, null, null, null, null, null, null, null] }] },
+  { text: 'Try the middle, 5. The piles take 1, 2 and 2 hours, which is 5. That is in time, so 5 could be the answer and nothing above it can be.', rows: [{ label: 'speed', cells: [1, 2, 3, 4, 5, 6, 7, 8, 9], on: [4], off: [5, 6, 7, 8], pointers: { low: 0, high: 4 } }, { label: 'hours', cells: [null, null, null, null, 5, null, null, null, null], on: [4] }] },
+  { text: 'Try 3. The piles take 2, 3 and 2 hours, which is 7. Too slow, so 3 and everything below it is out.', rows: [{ label: 'speed', cells: [1, 2, 3, 4, 5, 6, 7, 8, 9], on: [2], off: [0, 1, 5, 6, 7, 8], pointers: { low: 3, high: 4 } }, { label: 'hours', cells: [null, null, 7, null, 5, null, null, null, null], on: [2] }] },
+  { text: 'Try 4. The piles take 1, 3 and 2 hours, which is 6. That is just in time, so the answer is 4 or lower.', rows: [{ label: 'speed', cells: [1, 2, 3, 4, 5, 6, 7, 8, 9], on: [3], off: [0, 1, 2, 4, 5, 6, 7, 8], pointers: { low: 3, high: 3 } }, { label: 'hours', cells: [null, null, 7, 6, 5, null, null, null, null], on: [3] }] },
+  { text: 'Only 4 is left. It took three checks to search nine speeds.', rows: [{ label: 'speed', cells: [1, 2, 3, 4, 5, 6, 7, 8, 9], done: [3], off: [0, 1, 2, 4, 5, 6, 7, 8], pointers: { low: 3, high: 3 } }, { label: 'hours', cells: [null, null, 7, 6, 5, null, null, null, null], done: [3] }] }
+]} />
 
-## Include sorting's costs and side effects
+<CodeTabs name="koko">
 
-A comparison sort often provides an O(n log n) model for preparation, but exact guarantees depend on the algorithm and implementation. Include extra storage, copying, or mutation in the analysis. JavaScript numeric sorting also needs a suitable comparator; see the [JavaScript guide](/interview-prep/javascript).
+```python
+class Solution:
+    def minEatingSpeed(self, piles: List[int], h: int) -> int:
+        low, high = 1, max(piles)
+        while low < high:
+            speed = (low + high) // 2
+            hours = sum((pile + speed - 1) // speed for pile in piles)
+            if hours <= h:
+                high = speed
+            else:
+                low = speed + 1
+        return low
+```
 
-[Age Sort](/course/age-sort) explores the effect of a bounded value range. Counting-based work depends on both the number of entries and the size of that range. It is not a universal replacement for comparison sorting over arbitrary values.
+```java
+class Solution {
+    public int minEatingSpeed(int[] piles, int h) {
+        int low = 1;
+        int high = 0;
+        for (int pile : piles) {
+            high = Math.max(high, pile);
+        }
+        while (low < high) {
+            int speed = low + (high - low) / 2;
+            long hours = 0;
+            for (int pile : piles) {
+                hours += (pile + speed - 1L) / speed;
+            }
+            if (hours <= h) {
+                high = speed;
+            } else {
+                low = speed + 1;
+            }
+        }
+        return low;
+    }
+}
+```
 
-If a task asks for original indices, preserve them through sorting or choose an approach that does not reorder the input. If it asks for stable ordering among equal keys, make that requirement explicit.
+```cpp
+class Solution {
+public:
+    int minEatingSpeed(vector<int>& piles, int h) {
+        int low = 1;
+        int high = *max_element(piles.begin(), piles.end());
+        while (low < high) {
+            int speed = low + (high - low) / 2;
+            long long hours = 0;
+            for (int pile : piles) {
+                hours += (pile + speed - 1LL) / speed;
+            }
+            if (hours <= h) {
+                high = speed;
+            } else {
+                low = speed + 1;
+            }
+        }
+        return low;
+    }
+};
+```
 
-## Practice the invariant under a small input
+```javascript
+function minEatingSpeed(piles, h) {
+  let low = 1;
+  let high = Math.max(...piles);
+  while (low < high) {
+    const speed = Math.floor((low + high) / 2);
+    let hours = 0;
+    for (const pile of piles) hours += Math.ceil(pile / speed);
+    if (hours <= h) {
+      high = speed;
+    } else {
+      low = speed + 1;
+    }
+  }
+  return low;
+}
+```
 
-For each search exercise, list the candidate interval before and after one comparison. For each sorting-based solution, explain what new property the sorted order supplies and which later step uses it.
+</CodeTabs>
 
-Then compare the full solution with a direct scan. Preprocessing can be worthwhile for many queries but unnecessary for a single query. The [Big O guide](/guides/big-o-time-space-complexity) helps keep one-time work, repeated work, and output costs in the same comparison.
+Each check goes through all `n` piles, and there are about log m checks when the largest pile is `m`. That makes O(n log m) time and O(1) extra space. Swap the check, and the same loop solves Capacity To Ship Packages Within D Days and Split Array Largest Sum.
+
+## Sorting algorithms to know
+
+<table>
+  <thead><tr><th>Sort</th><th>Average time</th><th>Worst time</th><th>Extra memory</th><th>Stable</th><th>Good to know</th></tr></thead>
+  <tbody>
+    <tr><td>Merge sort</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n)</td><td>Yes</td><td>Never slows down, and works on linked lists</td></tr>
+    <tr><td>Quicksort</td><td>O(n log n)</td><td>O(n²)</td><td>O(log n) on average</td><td>No</td><td>Fast in practice. A random pivot makes the worst case unlikely</td></tr>
+    <tr><td>Heap sort</td><td>O(n log n)</td><td>O(n log n)</td><td>O(1)</td><td>No</td><td>No bad case and no extra array</td></tr>
+    <tr><td>Insertion sort</td><td>O(n²)</td><td>O(n²)</td><td>O(1)</td><td>Yes</td><td>Very quick on short or nearly sorted lists</td></tr>
+    <tr><td>Counting sort</td><td>O(n + k)</td><td>O(n + k)</td><td>O(n + k)</td><td>Yes, in its full form</td><td>Only for whole numbers in a range of size `k`</td></tr>
+  </tbody>
+</table>
+
+If you're asked to write one, merge sort is a safe choice. The merging step is [Merge Two Sorted Lists](/course/combine-blockchains/walkthrough), and there's no pivot to get wrong. [The sorting lesson](/course/sorting) goes through each, and [the sorting visualizer](/tools/sorting-visualizer) runs them side by side.
+
+## What order to do them in
+
+1. **The plain search.** Binary Search, until you can write it without an off-by-one error.
+2. **Boundaries.** Search Insert Position, First Bad Version, then Find First and Last Position.
+3. **Almost sorted.** Find Minimum in Rotated Sorted Array before Search in Rotated Sorted Array.
+4. **Sorting as a first step.** Merge Intervals, Sort Colors and Kth Largest Element in an Array.
+5. **Searching the answer.** Koko Eating Bananas, then Capacity To Ship Packages. Leave Split Array Largest Sum and Median of Two Sorted Arrays until last.
+
+## Common mistakes
+
+- **A loop that never ends.** With `low < high`, setting `low = middle` can leave both ends where they were. Move past the middle, or round the middle up.
+- **Throwing away the answer.** When the middle could be the answer, use `high = middle`, not `middle - 1`.
+- **Overflow.** In Java, C++ and other languages with fixed-size integers, `low + high` can overflow. Write `low + (high - low) / 2`.
+- **JavaScript's default sort.** `[10, 9, 1].sort()` gives `[1, 10, 9]`, because it compares the numbers as text. Use `sort((a, b) => a - b)`.
+- **Leaving out the cost of the sort.** One pass after sorting is still O(n log n) overall.
+
+## Questions people ask
+
+### Why is binary search O(log n)?
+
+Every step throws away half of what's left. A million items become 500,000, then 250,000, and after about 20 steps there is one left. The number of times you can halve `n` is log₂ n.
+
+### Should I write `low < high` or `low <= high`?
+
+Both work, but the rest of the loop has to match. Use `low <= high` when you return from inside the loop and both ends move past the middle. Use `low < high` when you're closing in on a boundary, and the answer is where they meet. Pick one for each kind of question and keep to it. The [binary search templates](/patterns/binary-search) show both.
+
+### What is the difference between merge sort and quicksort?
+
+Merge sort splits the list in half, sorts each half, and merges them. It always takes O(n log n) but needs O(n) extra memory. Quicksort picks a value, moves smaller items to one side and larger ones to the other, then repeats on each side. It sorts in place and is usually fast, but bad pivots make it O(n²).
+
+### What is a stable sort?
+
+A stable sort keeps equal items in the order they started in. If you sort people by name and then by city with a stable sort, everyone in the same city is still in order by name.
+
+### Which sort does my language use?
+
+Python's `sorted` and JavaScript's `sort` are both stable. Python uses a variation of merge sort called Timsort, or a close relative of it in newer versions. Java uses Timsort for objects and a quicksort for primitive values such as `int`. C++'s `std::sort` isn't guaranteed to be stable, and `std::stable_sort` is. All of them are O(n log n), so that is the figure to quote.
+
+### Should I sort the array so I can binary search it?
+
+For one search, no. Sorting takes O(n log n) and just looking through the array takes O(n). For many searches on the same data, yes, or use a hash map if you only need exact matches.
+
+## What to practice next
+
+- [First Bad Version](/course/first-bad-version/walkthrough) is the best first binary search, and [Search in Rotated Sorted Array](/course/shifted-search/walkthrough) is the one to be able to explain.
+- [Merge Intervals](/course/interview-scheduler/walkthrough) is the best first sorting question.
+- [Binary search](/course/searching-and-binary-search) and [logarithms](/course/logarithms-and-time-complexity) explain the ideas from the start.
+- [Greedy algorithms](/patterns/greedy-algorithms) covers what to do after you sort by start or end time.
+- [The binary search visualizer](/tools/binary-search-visualizer) steps through a search on your own numbers.

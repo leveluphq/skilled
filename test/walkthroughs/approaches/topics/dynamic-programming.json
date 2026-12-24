@@ -1,0 +1,19 @@
+{
+  "method": "longestCommonSubsequence",
+  "params": ["string", "string"],
+  "returns": "int",
+  "compare": "exact",
+  "cases": [
+    {"args": ["horse", "rose"], "expected": 3},
+    {"args": ["abcde", "ace"], "expected": 3},
+    {"args": ["abc", "abc"], "expected": 3},
+    {"args": ["abc", "def"], "expected": 0},
+    {"args": ["a", "a"], "expected": 1},
+    {"args": ["a", "b"], "expected": 0},
+    {"args": ["bl", "yby"], "expected": 1},
+    {"args": ["aaaa", "aa"], "expected": 2},
+    {"args": ["ezupkr", "ubmrapg"], "expected": 2},
+    {"args": ["oxcpqrsvwf", "shmtulqrypy"], "expected": 2},
+    {"args": ["abcba", "abcbcba"], "expected": 5}
+  ]
+}
