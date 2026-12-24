@@ -311,7 +311,7 @@ def inspect_page(path, base, canonical, resource, timeout, expect_noindex):
                     result['issues'].append('Published article opening or ending is absent from initial HTML')
                 else:
                     result['resourceBody'] = True
-            if resource.get('languages') and any(page.ids.count(language) != 1 for language in resource['languages']):
+            if resource.get('lesson') and any(page.ids.count(language) != 1 for language in resource.get('languages', [])):
                 result['issues'].append('Walkthrough omits the code for a published language')
             own = [item for item in graph if item.get('url') == canonical + path]
             if not own or own[0].get('isAccessibleForFree') is not True:
