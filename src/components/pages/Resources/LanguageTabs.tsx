@@ -96,6 +96,8 @@ const Tabs = styled.div`
 `;
 
 const Panel = styled.section`
+  /* A link to #python leaves the tabs in view above the code. */
+  scroll-margin-top: 250px;
   pre {
     margin-top: 0;
   }

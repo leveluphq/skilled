@@ -6,7 +6,7 @@ The application can publish useful HTML, structured data, and discovery files. A
 
 Configure ROOT_URL as the deployment's public origin. Use that same identity in canonicals, publisher metadata, sitemap locations, and public links. Configure the site name, description, logo, and social metadata through the documented site settings. A fork should identify its own operator rather than inherit an unrelated publisher's identity.
 
-Choose indexing deliberately. Production eligibility requires APP_STAGE=production and an indexing policy that permits it. Development, previews, and private teaching instances should retain noindex and blocked crawling. Keep account, checkout, API, and generated session routes outside public discovery. Robots blocking and noindex have different effects; do not treat one as proof of the other.
+Choose indexing deliberately. Production eligibility requires APP_STAGE=production and an indexing policy that permits it. Development, previews, and private teaching instances should retain noindex and blocked crawling. Keep account, API, and generated session routes outside public discovery. Robots blocking and noindex have different effects; do not treat one as proof of the other.
 
 Record the source commit and deployment timestamp. Keep the course's published inventory and deployment database aligned, using the normal release process. This SEO work does not require a database migration. Existing access rules continue to determine which course modules a visitor can use; public articles and reading walkthroughs are independent of course completion.
 
@@ -35,13 +35,13 @@ The llms.txt response is a text navigation asset and deliberately carries a noin
 
 Open the site in a fresh browser context without signing in. Read a guide, use a tool, follow a practice link, and return through related material. Disable JavaScript and confirm that public article explanations and code remain readable. Interactive controls need JavaScript, while their explanatory content should not depend on finishing an interaction.
 
-On an ordinary exercise, change the editor's programming language and move to the next lesson. The URL should remain the normal course route, and the preference should persist according to the course's existing behavior. Reading language-specific walkthroughs should not change that preference. An explicit practice action may save a supported choice before opening the ordinary exercise. Concept and implementation pages link to the original course lesson while preserving that choice. Check language subjects, reading links, and membership for all 66 published lessons; JavaScript-focused lessons correctly list only JavaScript and TypeScript.
+On an ordinary exercise, change the editor's programming language and move to the next lesson. The URL should remain the normal course route, and the preference should persist according to the course's existing behavior. Reading a walkthrough should not change that preference; choosing one of its language tabs should. An explicit practice action may save a supported choice before opening the ordinary exercise. Concept and implementation pages link to the original course lesson while preserving that choice. Check language subjects, reading links, and membership for all 66 published lessons; JavaScript-focused lessons correctly list only JavaScript and TypeScript.
 
 Try narrow viewports, keyboard navigation, reference tables, and printable worksheets. A diagram can scroll inside its panel without widening the entire page. Controls need visible focus, clear labels, and a readable result. Check malformed tool inputs, empty structures, a missing graph path, and a paused rehearsal timer. The public audit does not replace this interaction review.
 
 ## Inspect indexing with Search Console
 
-Use the Search Console property that covers the real canonical host and verify ownership through the owner's normal process. Submit or inspect the sitemap for that property. Representative URLs should cover the homepage, course index, a free exercise, a restricted exercise preview, a language guide, a tool, and a language-specific walkthrough.
+Use the Search Console property that covers the real canonical host and verify ownership through the owner's normal process. Submit or inspect the sitemap for that property. Representative URLs should cover the homepage, course index, a free exercise, a restricted exercise preview, a language guide, a tool, and a lesson walkthrough.
 
 For each sample, compare the live test with the indexed version. The live test checks current retrieval and eligibility; it does not prove the URL is already indexed. The indexed record can show Google's selected canonical and an older crawl. Inspect the rendered page and relevant page-indexing details when they disagree with the current release. [URL Inspection documentation](https://support.google.com/webmasters/answer/9012289)
 

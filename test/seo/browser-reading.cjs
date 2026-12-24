@@ -3,7 +3,6 @@ const { chromium } = require(process.env.BROWSER_QA_PLAYWRIGHT || 'playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const readings = require('../../src/content/lesson-walkthroughs/catalog.json');
 const base = process.env.BROWSER_QA_ORIGIN || 'http://localhost:3000';
 const isLocalOrigin = ['localhost', '127.0.0.1', '[::1]'].includes(new URL(base).hostname);
 const out = process.env.BROWSER_QA_OUTPUT || '/tmp/skilled-reading-browser';
@@ -42,7 +41,7 @@ const languageKey = '@@skilled/preferred-language';
     await page.waitForURL(base + destination, { waitUntil: 'networkidle' });
     assert.equal(
       await page.locator('link[rel="canonical"]').getAttribute('href'),
-      base + destination,
+      base + destination.split('#')[0],
     );
   };
   try {
@@ -75,13 +74,15 @@ const languageKey = '@@skilled/preferred-language';
         await noOverflow(page, 'Guide at ' + width);
         await enterLink(
           page,
-          practice.locator('a[href="/course/count-islands/python"]'),
-          '/course/count-islands/python',
+          practice.locator('a[href="/course/count-islands/walkthrough#python"]'),
+          '/course/count-islands/walkthrough#python',
         );
-        const trail = page.getByRole('navigation', { name: 'Python reading sequence' });
+        // Without JavaScript the links keep the page's first language.
+        const shown = javaScriptEnabled ? 'python' : 'javascript';
+        const trail = page.getByRole('navigation', { name: 'Reading sequence' });
         assert(await trail.locator('a[rel="prev"]').count());
         const previous = await trail.locator('a[rel="prev"]').getAttribute('href');
-        assert(previous.endsWith('/python'));
+        assert(previous.endsWith('/walkthrough#' + shown), previous);
         for (const link of await trail.locator('a').all()) {
           assert((await link.boundingBox()).height >= 44);
           assert.equal(
@@ -99,25 +100,19 @@ const languageKey = '@@skilled/preferred-language';
         if (javaScriptEnabled) await preference(page);
 
         await page.goto(base + '/watch/debounce', { waitUntil: 'networkidle' });
-        const videoReadings = page.getByRole('navigation', {
-          name: 'Video lesson programming-language walkthroughs',
-        });
-        assert.equal(await videoReadings.locator('a').count(), 2);
+        const videoReadings = page.getByRole('navigation', { name: 'Written walkthrough' });
+        assert.equal(await videoReadings.locator('a').count(), 1);
         await noOverflow(page, 'Watch at ' + width);
         if (javaScriptEnabled)
           await videoReadings
             .locator('..')
             .screenshot({ path: path.join(out, `video-readings-${width}.png`) });
-        await enterLink(
-          page,
-          videoReadings.getByRole('link', { name: 'TypeScript walkthrough' }),
-          '/course/debounce/typescript',
-        );
+        await enterLink(page, videoReadings.locator('a'), '/course/debounce/walkthrough');
         const next = page
-          .getByRole('navigation', { name: 'TypeScript reading sequence' })
+          .getByRole('navigation', { name: 'Reading sequence' })
           .locator('a[rel="next"]');
-        assert.equal(await next.getAttribute('href'), '/course/throttle/typescript');
-        await enterLink(page, next, '/course/throttle/typescript');
+        assert.equal(await next.getAttribute('href'), '/course/throttle/walkthrough#javascript');
+        await enterLink(page, next, '/course/throttle/walkthrough#javascript');
         if (javaScriptEnabled) await preference(page);
         results.push({
           width,
@@ -131,26 +126,6 @@ const languageKey = '@@skilled/preferred-language';
       }
       if (javaScriptEnabled) {
         await page.setViewportSize({ width: 320, height: 900 });
-        for (const language of [...new Set(readings.map((item) => item.language))]) {
-          for (const lesson of ['arrays', 'implement-an-array', 'walk-a-matrix']) {
-            const destination = `/course/${lesson}/${language}`;
-            await page.goto(base + destination, { waitUntil: 'networkidle' });
-            const trail = page.locator('nav[aria-label$=" reading sequence"]');
-            assert.equal(await trail.count(), 1, destination);
-            for (const link of await trail.locator('a').all()) {
-              assert((await link.getAttribute('href')).endsWith('/' + language), destination);
-              assert((await link.boundingBox()).height >= 44, destination);
-            }
-            await preference(page);
-            await noOverflow(page, destination);
-            results.push({
-              path: destination,
-              width: 320,
-              languagePreserved: true,
-              overflow: false,
-            });
-          }
-        }
         // Artificial API failures belong only in a local browser review.
         for (const lesson of isLocalOrigin ? ['arrays', 'target-two-sum'] : []) {
           await page.route('**/api/v1/lessons/*/solutionVideoUrl', (route) =>

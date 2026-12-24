@@ -1,194 +1,107 @@
-// Read-only browser QA against a production build. Supply an existing Playwright installation.
+// Read-only browser check of every shared walkthrough page. Supply an existing Playwright installation.
 const { chromium } = require(process.env.BROWSER_QA_PLAYWRIGHT || 'playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const manifest = require('../../src/content/lesson-walkthroughs/foundations/manifest.json');
+const catalog = require('../../src/content/lesson-walkthroughs/catalog.json');
 const base = process.env.BROWSER_QA_ORIGIN || 'http://localhost:3000';
-const out = process.env.BROWSER_QA_OUTPUT || '/tmp/skilled-foundations-browser';
-const routes = manifest.flatMap((entry) =>
-  entry.languages.map((language) => ({
-    path: `/course/${entry.lesson}/${language}`,
-    lesson: entry.lesson,
-    language,
-    count: entry.languages.length,
-  })),
-);
+const out = process.env.BROWSER_QA_OUTPUT || '/tmp/skilled-walkthroughs-browser';
+const languageKey = '@@skilled/preferred-language';
+const pages = catalog.filter((page) => page.languages);
+
 (async () => {
   fs.mkdirSync(out, { recursive: true });
   const browser = await chromium.launch({ headless: true });
   const errors = [];
-  const results = [];
-  const context = await browser.newContext({ viewport: { width: 320, height: 900 } });
-  await context.route('**/*', (route) =>
-    route.request().url().startsWith(base) ? route.continue() : route.abort(),
-  );
-  await context.addInitScript(() =>
-    localStorage.setItem('@@skilled/preferred-language', JSON.stringify('JAVA')),
-  );
-  async function inspect(page, entry, width) {
-    await page.setViewportSize({ width, height: 900 });
-    const response = await page.goto(base + entry.path, { waitUntil: 'networkidle' });
-    assert.equal(response.status(), 200, entry.path);
-    assert.equal(await page.locator('h1').count(), 1, entry.path);
-    const sizes = await page.evaluate(() => ({
-      width: innerWidth,
-      scroll: document.documentElement.scrollWidth,
-    }));
-    assert(sizes.scroll <= width + 1, entry.path + ' ' + JSON.stringify(sizes));
-    assert.equal(
-      await page
-        .getByRole('navigation', { name: 'Walkthrough programming language', exact: true })
-        .locator('a')
-        .count(),
-      entry.count,
-      entry.path,
+  const open = async (options) => {
+    const context = await browser.newContext(options);
+    await context.route('**/*', (route) =>
+      route.request().url().startsWith(base) ? route.continue() : route.abort(),
     );
-    assert((await page.locator('article pre').innerText()).length > 50, entry.path + ' code');
-    assert((await page.locator('article').innerText()).length > 2500, entry.path + ' body');
-    const action = page.getByRole('link', { name: 'Open the course lesson', exact: true }).first();
-    assert.equal(await action.getAttribute('href'), '/course/' + entry.lesson);
-    assert.equal(await action.evaluate((el) => getComputedStyle(el).textDecorationLine), 'none');
-    assert((await action.boundingBox()).height >= 44);
-    assert.equal(
-      await page.evaluate(() => localStorage.getItem('@@skilled/preferred-language')),
-      JSON.stringify('JAVA'),
-    );
-    for (const href of await page
-      .getByRole('navigation', { name: 'On this page', exact: true })
-      .locator('a')
-      .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href'))))
-      assert.equal(await page.locator(href).count(), 1, entry.path + ' ' + href);
-    results.push({ path: entry.path, width, languageOptions: entry.count, overflow: false });
-  }
-  const pages = await Promise.all([context.newPage(), context.newPage(), context.newPage()]);
-  for (const page of pages) {
-    page.on('pageerror', (error) => errors.push(String(error)));
+    const page = await context.newPage();
+    page.on('pageerror', (error) => errors.push(`${page.url()} ${error}`));
     page.on('console', (message) => {
       if (
         message.type() === 'error' &&
         /hydration|did not match|validateDOMNesting|unhandled/i.test(message.text())
       )
-        errors.push(message.text());
+        errors.push(`${page.url()} ${message.text()}`);
     });
-  }
-  let cursor = 0;
-  await Promise.all(
-    pages.map(async (page) => {
-      while (cursor < routes.length) {
-        const entry = routes[cursor++];
-        await inspect(page, entry, 320);
-      }
-    }),
-  );
-  const samples = manifest.map((entry, index) =>
-    routes.find(
-      (route) =>
-        route.lesson === entry.lesson &&
-        route.language === entry.languages[index % entry.languages.length],
-    ),
-  );
-  for (const entry of samples) await inspect(pages[0], entry, 1440);
-  for (const entry of [
-    routes.find((e) => e.lesson === 'implement-a-linked-list' && e.language === 'rust'),
-    routes.find((e) => e.lesson === 'debounce' && e.language === 'typescript'),
-  ]) {
-    await inspect(pages[0], entry, 375);
-    await pages[0].screenshot({
-      path: path.join(out, entry.lesson + '-mobile.png'),
-      fullPage: true,
-    });
-  }
-  for (const width of [320, 768, 1440])
-    for (const slug of ['python', 'typescript']) {
-      const page = pages[0];
-      await page.setViewportSize({ width, height: 900 });
-      await page.goto(base + '/interview-prep/' + slug, { waitUntil: 'networkidle' });
-      const expected = slug === 'typescript' ? 66 : 58;
-      assert.equal(
-        await page.locator('#lesson-walkthroughs a[href^="/course/"]').count(),
-        expected,
-      );
-      assert.equal(
-        await page.getByRole('navigation', { name: 'Walkthrough categories' }).locator('a').count(),
-        slug === 'typescript' ? 4 : 3,
-      );
-      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
-    }
-  await pages[0].setViewportSize({ width: 375, height: 900 });
-  await pages[0].goto(base + '/interview-prep', { waitUntil: 'networkidle' });
-  assert.equal(
-    await pages[0].getByRole('link', { name: /Browse all \d+ lessons in this language/ }).count(),
-    10,
-  );
-  await pages[0].screenshot({ path: path.join(out, 'language-index-mobile.png'), fullPage: true });
-  await pages[0].goto(base + '/course/arrays/python', { waitUntil: 'networkidle' });
-  const sibling = pages[0]
-    .getByRole('navigation', { name: 'Walkthrough programming language', exact: true })
-    .getByRole('link', { name: 'Rust', exact: true });
-  await sibling.focus();
-  assert(await sibling.evaluate((el) => el === document.activeElement));
-  await pages[0].keyboard.press('Enter');
-  await pages[0].waitForURL(base + '/course/arrays/rust');
-  assert.equal(
-    await pages[0].evaluate(() => localStorage.getItem('@@skilled/preferred-language')),
-    JSON.stringify('JAVA'),
-  );
-  await pages[0].getByRole('link', { name: 'Open the course lesson', exact: true }).first().click();
-  await pages[0].waitForURL(base + '/course/arrays');
-  assert.equal(
-    await pages[0].evaluate(() => localStorage.getItem('@@skilled/preferred-language')),
-    JSON.stringify('JAVA'),
-  );
-  assert.equal(
-    await pages[0]
-      .getByRole('navigation', { name: 'Language walkthroughs', exact: true })
-      .locator('a')
-      .count(),
-    10,
-  );
-  await pages[0].goto(base + '/course/javascript-interview-questions', {
-    waitUntil: 'networkidle',
-  });
-  assert.equal(
-    await pages[0]
-      .getByRole('navigation', { name: 'Language walkthroughs', exact: true })
-      .locator('a')
-      .count(),
-    2,
-  );
-  const nojs = await browser.newContext({
-    javaScriptEnabled: false,
-    viewport: { width: 320, height: 900 },
-  });
-  await nojs.route('**/*', (route) =>
-    route.request().url().startsWith(base) ? route.continue() : route.abort(),
-  );
-  const read = await nojs.newPage();
-  for (const entry of samples) {
-    const response = await read.goto(base + entry.path, { waitUntil: 'domcontentloaded' });
-    assert.equal(response.status(), 200);
-    assert((await read.locator('article').innerText()).length > 2500);
-    assert((await read.locator('article pre').innerText()).length > 50);
-    assert(await read.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
-  }
-  await nojs.close();
-  await context.close();
-  await browser.close();
-  assert.deepEqual(errors, []);
-  const report = {
-    mobileReadingPages: routes.length,
-    desktopReadingPages: samples.length,
-    additionalPhoneLayouts: 2,
-    languageLibraryLayouts: 6,
-    noJavaScriptReadingPages: samples.length,
-    keyboard: 'Enter follows a sibling anchor; passive reading preserves preference',
-    courseHandoff: 'Original article URL; preference preserved; complete sibling links',
-    errors,
-    results,
+    return { context, page };
   };
-  fs.writeFileSync(path.join(out, 'browser.json'), JSON.stringify(report, null, 2) + '\n');
-  console.log(JSON.stringify({ ...report, results: undefined }, null, 2));
+  const fits = (page) =>
+    page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
+  const saved = (page) => page.evaluate((key) => localStorage.getItem(key), languageKey);
+  try {
+    const { context, page } = await open({ viewport: { width: 320, height: 900 } });
+    await context.addInitScript((key) => {
+      if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify('JAVA'));
+    }, languageKey);
+    for (const entry of pages) {
+      const route = `/course/${entry.lesson}/walkthrough`;
+      for (const width of [1440, 320]) {
+        await page.setViewportSize({ width, height: 900 });
+        const response = await page.goto(base + route, { waitUntil: 'networkidle' });
+        assert.equal(response.status(), 200, route);
+        assert.equal(await page.locator('h1').count(), 1, route);
+        assert(await fits(page), `${route} is wider than ${width}`);
+      }
+      const tabs = page.getByRole('tab');
+      assert.equal(await tabs.count(), entry.languages.length, route);
+      const start = entry.languages.includes('java') ? 'java' : 'javascript';
+      assert(await page.locator(`#${start}`).isVisible(), `${route} opens the saved language`);
+      assert.equal(await page.getByRole('tabpanel').count(), 1, route);
+      for (const tab of await tabs.all()) assert((await tab.boundingBox()).height >= 44, route);
+      const last = entry.languages[entry.languages.length - 1];
+      await page.locator(`#${last}-tab`).click();
+      assert(await page.locator(`#${last}`).isVisible(), route);
+      assert.equal(await page.evaluate(() => location.hash), `#${last}`);
+      assert(await fits(page), `${route} ${last}`);
+      const expected = entry.languages.length > 2 ? last.toUpperCase() : 'JAVA';
+      assert.equal(await saved(page), JSON.stringify(expected), route);
+      await page.evaluate((key) => localStorage.setItem(key, JSON.stringify('JAVA')), languageKey);
+      await page.evaluate(() => sessionStorage.clear());
+      const duplicates = await page.evaluate(() => {
+        const ids = Array.from(document.querySelectorAll('[id]'), (node) => node.id);
+        return ids.filter((id, index) => ids.indexOf(id) !== index);
+      });
+      assert.deepEqual(duplicates, [], route);
+      for (const href of await page
+        .locator('nav[aria-label="On this page"] a')
+        .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('href'))))
+        assert.equal(await page.locator(href).count(), 1, `${route} ${href}`);
+    }
+    // An old language address lands on that language's code.
+    await page.goto(`${base}/course/arrays/rust`, { waitUntil: 'networkidle' });
+    assert.equal(page.url(), `${base}/course/arrays/walkthrough#rust`);
+    assert(await page.locator('#rust').isVisible());
+    await page.locator('#rust-tab').focus();
+    await page.keyboard.press('ArrowLeft');
+    assert(await page.locator('#swift').isVisible());
+    assert(await page.locator('#swift-tab').evaluate((node) => node === document.activeElement));
+    await page.goto(`${base}/course/count-islands/walkthrough#python`, {
+      waitUntil: 'networkidle',
+    });
+    await page.screenshot({ path: path.join(out, 'walkthrough-mobile.png'), fullPage: true });
+    await context.close();
+
+    const plain = await open({
+      javaScriptEnabled: false,
+      viewport: { width: 320, height: 900 },
+    });
+    for (const entry of pages) {
+      const route = `/course/${entry.lesson}/walkthrough`;
+      const response = await plain.page.goto(base + route, { waitUntil: 'domcontentloaded' });
+      assert.equal(response.status(), 200);
+      for (const language of entry.languages)
+        assert(await plain.page.locator(`#${language}`).isVisible(), `${route} ${language}`);
+    }
+    await plain.context.close();
+    assert.deepEqual(errors, []);
+    console.log(JSON.stringify({ pages: pages.length, errors: errors.length, out }));
+  } finally {
+    await browser.close();
+  }
 })().catch((error) => {
   console.error(error);
   process.exitCode = 1;

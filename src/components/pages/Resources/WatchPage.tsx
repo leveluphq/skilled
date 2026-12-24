@@ -166,7 +166,7 @@ export default function WatchPage({ slug, answer }: { slug: string; answer: stri
           referrerPolicy="strict-origin-when-cross-origin"
         />
       </Player>
-      <p>
+      <p style={{ marginTop: 16 }}>
         <a href={`https://www.youtube.com/watch?v=${video.videoId}${start ? `&t=${start}s` : ''}`}>
           Watch on YouTube
         </a>{' '}
