@@ -161,6 +161,14 @@ class PublicSeoChecks(unittest.TestCase):
         self.assertEqual(seo.prose_marker(text), seo.prose_marker(text.split('\n\n')[1]))
         jsx = '{/* Composed by the publisher. */}\n\n' + text.split('\n\n')[1]
         self.assertEqual(seo.prose_marker(jsx), seo.prose_marker(text))
+        self.assertEqual(seo.prose_marker('## Short answer\n\n' + text), seo.prose_marker(text))
+
+    def test_video_pages_are_titled_with_the_name_people_search_for(self):
+        titles = {item['slug']: seo.published_title(item)
+                  for item in json.loads((seo.CONTENT.parent / 'videos/catalog.json').read_text())}
+        self.assertEqual(titles['count-islands'], 'Number of Islands: Video Explanation')
+        self.assertEqual(titles['first-bad-version'], 'First Bad Version | Coding Interview Question')
+        self.assertEqual(titles['depth-first-search'], 'Depth First Search | Coding Interview Algorithm')
 
     def test_video_iframes_are_collected_from_initial_html(self):
         page = seo.Page()

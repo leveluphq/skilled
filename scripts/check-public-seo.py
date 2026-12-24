@@ -19,6 +19,7 @@ CONTENT = ROOT / 'src/content/resources'
 MAX_BYTES = 4 * 1024 * 1024
 OVERVIEWS = json.loads((CONTENT / 'lesson-overviews.json').read_text())
 COURSE = json.loads((CONTENT / 'course.json').read_text())
+LESSON_NAMES = json.loads((CONTENT / 'lesson-names.json').read_text())
 ANSWERS = json.loads((CONTENT.parent / 'lesson-walkthroughs/answers.json').read_text())
 LANGUAGE_POLICY = json.loads((CONTENT.parent / 'lesson-walkthroughs/coverage.json').read_text())
 LESSON_LANGUAGES = {entry['lesson']: entry['languages'] for entry in LANGUAGE_POLICY}
@@ -36,6 +37,16 @@ def reading_languages(reading):
     return [reading['language']] if reading.get('language') else reading['languages']
 
 
+def published_title(resource):
+    """Video pages use the well-known name of a problem when the recording's title lacks it."""
+    if resource.get('videoId'):
+        lesson = next(item for item in COURSE['lessons'] if item['slug'] == resource['slug'])
+        name = LESSON_NAMES.get(resource['slug'], {}).get('name')
+        if name and lesson['type'] != 'INSTRUCTIONAL' and name not in resource['title']:
+            return name + ': Video Explanation'
+    return resource['title']
+
+
 def normalize(text):
     return re.sub(r'\s+', ' ', text).strip()
 
@@ -43,7 +54,7 @@ def normalize(text):
 def prose_marker(source):
     source = re.sub(r'<!--[\s\S]*?-->', '', source)
     source = re.sub(r'\{/\*[\s\S]*?\*/\}', '', source)
-    paragraph = source.strip().split('\n\n', 1)[0]
+    paragraph = next((part for part in source.strip().split('\n\n') if part.strip() and not part.startswith('#')), '')
     paragraph = re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', paragraph)
     paragraph = re.sub(r'</?[A-Za-z][^>]*>', '', paragraph)
     paragraph = paragraph.replace('`', '').replace('**', '')
@@ -285,7 +296,7 @@ def inspect_page(path, base, canonical, resource, timeout, expect_noindex):
             if not {canonical + link for link in lesson_links}.issubset(declared_lessons):
                 result['issues'].append('Course structured data omits published lessons')
         if resource:
-            if normalize(''.join(page.heading_text)) != normalize(resource['title']):
+            if normalize(''.join(page.heading_text)) != normalize(published_title(resource)):
                 result['issues'].append('Resource H1 does not match published title')
             if resource.get('videoId'):
                 if normalize(ANSWERS[resource['slug']]['answer']) not in normalize(''.join(page.text)):
