@@ -8,12 +8,7 @@ import ContentLoader from 'react-content-loader';
 import videos from 'content/videos/catalog.json';
 import { chapterPath } from 'utils/shared/videoChapters';
 import { TREY_TWITTER, TREY_LINKEDIN, TREY_YOUTUBE } from 'utils/constants/internal';
-import {
-  LogoLinkedin16,
-  LogoTwitter16,
-  LogoYoutube16,
-  PlayFilledAlt32,
-} from '@carbon/icons-react';
+import { LogoLinkedin16, LogoTwitter16, LogoYoutube16, PlayFilledAlt32 } from '@carbon/icons-react';
 import { Props } from './props';
 
 export interface VideoSegment {
@@ -66,32 +61,40 @@ const remainingSeconds = (time: number) => {
 
 export const toMinutes = (time: number) => `${Math.floor(time / 60)}:${remainingSeconds(time)}`;
 
-/** The free recording on YouTube, for a visitor who isn't logged in. It loads when played. */
-const PublicVideo = ({ video }: { video: typeof videos[number] }) => {
-  const [isPlaying, setIsPlaying] = React.useState(false);
-  return (
-    <PublicVideoWrapper>
-      {isPlaying ? (
-        <iframe
-          title={video.title}
-          src={`https://www.youtube-nocookie.com/embed/${video.videoId}?autoplay=1&rel=0`}
-          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-          allowFullScreen
-          referrerPolicy="strict-origin-when-cross-origin"
-        />
-      ) : (
-        <Poster
-          type="button"
-          aria-label={`Play video: ${video.title}`}
-          style={{ backgroundImage: `url(/images/videos/${video.slug}.jpg)` }}
-          onClick={() => setIsPlaying(true)}
-        >
-          <PlayFilledAlt32 />
-        </Poster>
-      )}
-    </PublicVideoWrapper>
-  );
-};
+/**
+ * The free recording on YouTube, for a visitor who isn't logged in or whose
+ * login is still being checked. It loads when played.
+ */
+const PublicVideo = ({
+  video,
+  isPlaying,
+  onPlay,
+}: {
+  video: (typeof videos)[number];
+  isPlaying: boolean;
+  onPlay: () => void;
+}) => (
+  <PublicVideoWrapper>
+    {isPlaying ? (
+      <iframe
+        title={video.title}
+        src={`https://www.youtube-nocookie.com/embed/${video.videoId}?autoplay=1&rel=0`}
+        allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+        allowFullScreen
+        referrerPolicy="strict-origin-when-cross-origin"
+      />
+    ) : (
+      <Poster
+        type="button"
+        aria-label={`Play video: ${video.title}`}
+        style={{ backgroundImage: `url(/images/videos/${video.slug}.jpg)` }}
+        onClick={onPlay}
+      >
+        <PlayFilledAlt32 />
+      </Poster>
+    )}
+  </PublicVideoWrapper>
+);
 
 const Loader = ({ uniqueKey }: { uniqueKey: string }) => {
   const theme = React.useContext(ThemeContext);
@@ -128,6 +131,8 @@ const LessonVideo: React.FC<Props> = ({
   const [videoHeight, setVideoHeight] = React.useState(DEFAULT_HEIGHT);
   const ref = React.useRef<ReactPlayer>(null);
   const publicVideo = videos.find((video) => video.slug === slug);
+  const [playingPublic, setPlayingPublic] = React.useState('');
+  const isPlayingPublic = !!slug && playingPublic === slug;
   // Inside the table of contents, the part that scrolls under the video, so it
   // scrolls away rather than staying pinned below the player
   const videoChanges = !isLoading && url && changesSinceRecording.length > 0 && (
@@ -145,10 +150,14 @@ const LessonVideo: React.FC<Props> = ({
   return (
     <>
       <VideoBox>
-        {isLoading ? (
+        {publicVideo && emptyMessage === undefined && (isLoading || !url || isPlayingPublic) ? (
+          <PublicVideo
+            video={publicVideo}
+            isPlaying={isPlayingPublic}
+            onPlay={() => setPlayingPublic(publicVideo.slug)}
+          />
+        ) : isLoading ? (
           <Loader uniqueKey={uniqueKey} />
-        ) : !url && publicVideo && emptyMessage === undefined ? (
-          <PublicVideo key={publicVideo.slug} video={publicVideo} />
         ) : !url ? (
           <EmptyMessageWrapper>
             {emptyMessage === undefined ? <span>Log in to watch videos</span> : emptyMessage}

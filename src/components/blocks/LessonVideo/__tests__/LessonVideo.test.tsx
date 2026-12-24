@@ -38,6 +38,32 @@ const renderVideo = (props: Partial<Props> = {}) =>
 const changesNote = () =>
   screen.queryByRole('complementary', { name: 'The written lesson is newer than this video' });
 
+describe('LessonVideo while the login is checked', () => {
+  const [video] = videos;
+  const poster = () => screen.queryByRole('button', { name: /^Play / });
+  const lesson = (props: Partial<Props>) => (
+    <ThemeProvider theme={themeMap[ThemeNames.Dark]}>
+      <LessonVideo url={null} segments={SEGMENTS} uniqueKey="x" slug={video.slug} {...props} />
+    </ThemeProvider>
+  );
+
+  it('shows the video picture straight away, then the player for a learner who is logged in', () => {
+    const { rerender } = render(lesson({ isLoading: true }));
+    expect(poster()).toBeInTheDocument();
+    rerender(lesson({ url: 'https://youtu.be/video' }));
+    expect(poster()).toBeNull();
+    expect(screen.getByTestId('player')).toBeInTheDocument();
+  });
+
+  it('keeps playing for a learner who pressed play before the check finished', () => {
+    const { container, rerender } = render(lesson({ isLoading: true }));
+    fireEvent.click(poster()!);
+    rerender(lesson({ url: 'https://youtu.be/video' }));
+    expect(container.querySelector('iframe')).toBeInTheDocument();
+    expect(screen.queryByTestId('player')).toBeNull();
+  });
+});
+
 describe('LessonVideo changes since recording', () => {
   it('offers every published public recording when private playback is absent', () => {
     for (const video of videos) {
