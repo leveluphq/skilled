@@ -7,11 +7,12 @@ if (process.env.NODE_ENV === 'development') {
 
 const withImages = require('next-images');
 const rehypePrism = require('@mapbox/rehype-prism');
+const rehypeCodeHtml = require('./src/scripts/rehypeCodeHtml');
 const withMDX = require('@next/mdx')({
   extension: /.mdx?$/,
   pageExtensions: ['js', 'jsx', 'ts', 'tsx', 'md', 'mdx'],
   options: {
-    rehypePlugins: [rehypePrism],
+    rehypePlugins: [rehypePrism, rehypeCodeHtml],
     providerImportSource: '@mdx-js/react',
   },
 });
