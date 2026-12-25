@@ -33,6 +33,15 @@ const pathOf = ({ lesson, kind }) => (kind ? `/course/${lesson}` : `/course/${le
   };
   const fits = (page) =>
     page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
+  // These lessons are exercises, so their code waits behind a button that needs no login.
+  const closed = ['/course/fix-this', '/course/pub-sub-and-event-driven-programming'];
+  const openSolution = async (page, route) => {
+    const solution = page.locator('details', { hasText: 'Show solution' });
+    assert.equal(await solution.count(), closed.includes(route) ? 1 : 0, route);
+    if (!closed.includes(route)) return;
+    assert.equal(await solution.getAttribute('open'), null, `${route} starts closed`);
+    await solution.locator('summary').first().click();
+  };
   const saved = (page) => page.evaluate((key) => localStorage.getItem(key), languageKey);
   try {
     const { context, page } = await open({ viewport: { width: 320, height: 900 } });
@@ -48,6 +57,7 @@ const pathOf = ({ lesson, kind }) => (kind ? `/course/${lesson}` : `/course/${le
         assert.equal(await page.locator('h1').count(), 1, route);
         assert(await fits(page), `${route} is wider than ${width}`);
       }
+      await openSolution(page, route);
       const tabs = page.locator(entry.languages.map((language) => `#${language}-tab`).join());
       assert.equal(await tabs.count(), entry.languages.length, route);
       const start = entry.languages.includes('java') ? 'java' : 'javascript';
@@ -97,6 +107,7 @@ const pathOf = ({ lesson, kind }) => (kind ? `/course/${lesson}` : `/course/${le
       const route = pathOf(entry);
       const response = await plain.page.goto(base + route, { waitUntil: 'domcontentloaded' });
       assert.equal(response.status(), 200);
+      await openSolution(plain.page, route);
       for (const language of entry.languages)
         assert(await plain.page.locator(`#${language}`).isVisible(), `${route} ${language}`);
     }

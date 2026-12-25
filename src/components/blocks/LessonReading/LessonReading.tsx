@@ -57,10 +57,12 @@ interface Props {
   slug: string;
   Content: React.FC<{ slug: string; code?: React.ReactNode }>;
   reading?: LessonReading;
+  /** The article places the full code itself, for example inside a closed solution. */
+  isCodeInArticle?: boolean;
 }
 
 /** The lesson's article, then its code in every language and what else a reader asks. */
-export const LessonArticle: React.FC<Props> = ({ slug, Content, reading }) => {
+export const LessonArticle: React.FC<Props> = ({ slug, Content, reading, isCodeInArticle }) => {
   const choice = useLessonLanguageChoice(reading?.languages || []);
   if (!reading)
     return (
@@ -69,8 +71,7 @@ export const LessonArticle: React.FC<Props> = ({ slug, Content, reading }) => {
       </StyledMarkdown>
     );
   const code = <reading.Code components={components} />;
-  // The article of an implementation lesson has its own place for the full code.
-  const isInArticle = reading.kind === 'implementation';
+  const isInArticle = isCodeInArticle || reading.kind === 'implementation';
   return (
     <LanguageChoice.Provider value={choice}>
       <StyledMarkdown>
