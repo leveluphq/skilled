@@ -1,21 +1,32 @@
 import * as React from 'react';
-import ViewerContext from 'components/context/ViewerContext';
-import { useGetLessonBySlugWithViewerQuery } from 'types/generated/client';
-import QuestionHiddenSolution from './QuestionHiddenSolution';
-import { OwnProps } from './props';
+import { Details, Summary } from './styles';
 
-const QuestionHiddenSolutionContainer: React.FC<OwnProps> = (props) => {
-  const viewerToken = React.useContext(ViewerContext);
-  const slug = props.slug;
+interface Props {
+  introduction: React.ReactNode;
+  solution: React.ReactNode;
+  isDefaultOpen?: boolean;
+}
 
-  if (viewerToken && slug) {
-    const { data, loading, error } = useGetLessonBySlugWithViewerQuery({
-      variables: { slug: slug as string, userId: viewerToken },
-    });
-    return <QuestionHiddenSolution loading={loading} error={error} data={data} {...props} />;
-  } else {
-    return <QuestionHiddenSolution loading={false} {...props} />;
-  }
-};
+/**
+ * An exercise with its solution behind a button. The solution is always in the
+ * page, so search engines read it, and anyone can open it without logging in.
+ * Google allows hidden text only when a visitor can reveal the same words.
+ */
+const QuestionHiddenSolution: React.FC<Props> = ({ introduction, solution, isDefaultOpen }) => (
+  <>
+    {introduction}
+    {isDefaultOpen ? (
+      solution
+    ) : (
+      <Details>
+        <Summary>
+          <span>Show solution</span>
+          <span>Hide solution</span>
+        </Summary>
+        {solution}
+      </Details>
+    )}
+  </>
+);
 
-export default QuestionHiddenSolutionContainer;
+export default QuestionHiddenSolution;

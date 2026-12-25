@@ -5,7 +5,7 @@ import { video } from './data';
 import Content from './article.mdx';
 
 const Lesson: React.FC<ContentProps> = (props) => (
-  <LearningArticleDualView {...props} Content={Content} video={video} />
+  <LearningArticleDualView {...props} Content={Content} video={video} isCodeInArticle />
 );
 
 export default Lesson;

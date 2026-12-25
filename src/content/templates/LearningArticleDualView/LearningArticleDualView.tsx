@@ -23,9 +23,16 @@ import {
 interface Props extends ContentProps {
   Content: React.FC<{ slug: string; code?: React.ReactNode }>;
   video: VideoDetails;
+  isCodeInArticle?: boolean;
 }
 
-const LearningArticleDualView: React.FC<Props> = ({ lesson, Content, video, reading }) => {
+const LearningArticleDualView: React.FC<Props> = ({
+  lesson,
+  Content,
+  video,
+  reading,
+  isCodeInArticle,
+}) => {
   const { videoWidth, textWidth } = useLessonDimensions();
   const { solutionVideoUrl, hasFetchedVideo } = useFetchSolutionVideo(lesson.id);
 
@@ -57,7 +64,12 @@ const LearningArticleDualView: React.FC<Props> = ({ lesson, Content, video, read
                 slug={lesson.slug}
               />
             </VisibleMobile>
-            <LessonArticle slug={lesson.slug} Content={Content} reading={reading} />
+            <LessonArticle
+              slug={lesson.slug}
+              Content={Content}
+              reading={reading}
+              isCodeInArticle={isCodeInArticle}
+            />
             <RelatedResources slug={lesson.slug} />
             <ButtonWrapper>
               <NavigateCourseButtons slug={lesson.slug} displayText />

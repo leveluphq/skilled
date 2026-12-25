@@ -1,5 +1,18 @@
 {/* Composed by contentgen:walkthroughs. Edit the walkthrough sources. */}
 
+## Pub-sub vs. observer vs. event emitter
+
+<table>
+<thead><tr><th>Pattern</th><th>Who knows about whom</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td>Observer</td><td>An object keeps a list of its own observers and calls them when it changes</td><td>A Redux store and its <code>subscribe</code> method</td></tr>
+<tr><td>Event emitter</td><td>The same, but one object can have many named events</td><td>A Node.js stream with <code>data</code> and <code>end</code></td></tr>
+<tr><td>Pub-sub</td><td>Publishers and subscribers only know the channel in the middle, not each other</td><td>One event bus shared by a whole app</td></tr>
+</tbody>
+</table>
+
+The code is nearly the same for all three, and people mix up the names. What changes is where the list of callbacks lives.
+
 ## Event emitter in JavaScript
 
 An event emitter is the same idea with the names Node.js uses: `on` to subscribe, `off` to unsubscribe, and `emit` to publish. Interviewers often ask for this version, usually with `once` added.
@@ -82,19 +95,6 @@ Both `PubSub` and `EventEmitter` are safe, because `unsubscribe` and `off` use `
 Two more follow-ups have the same answer. A callback added during an `emit` waits for the next one. A callback that gets removed during an `emit` might still run one last time.
 
 `once` needs a little more care. If a callback emits the same event again, the inner `emit` can use up the `once` callback while the outer loop still has it in its list. The `hasRun` variable makes sure it only runs one time.
-
-## Pub-sub vs. observer vs. event emitter
-
-<table>
-<thead><tr><th>Pattern</th><th>Who knows about whom</th><th>Example</th></tr></thead>
-<tbody>
-<tr><td>Observer</td><td>An object keeps a list of its own observers and calls them when it changes</td><td>A Redux store and its <code>subscribe</code> method</td></tr>
-<tr><td>Event emitter</td><td>The same, but one object can have many named events</td><td>A Node.js stream with <code>data</code> and <code>end</code></td></tr>
-<tr><td>Pub-sub</td><td>Publishers and subscribers only know the channel in the middle, not each other</td><td>One event bus shared by a whole app</td></tr>
-</tbody>
-</table>
-
-The code is nearly the same for all three, and people mix up the names. What changes is where the list of callbacks lives.
 
 ## Events that are already built in
 
